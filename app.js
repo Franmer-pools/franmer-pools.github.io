@@ -133,6 +133,10 @@ function open(i){
   $('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
   const d=$('dlg');if(!d.open)d.showModal();
 }
+function goHash(){const m=/^#t=([0-9a-f]{6,20})$/.exec(location.hash);if(!m||!D)return;const id=m[1];let i=list.findIndex(x=>x.id===id);
+  if(i<0&&byId[id]){st.q='';$('q').value='';st.flags.clear();st.g='all';shown=PAGE;render();i=list.findIndex(x=>x.id===id)}
+  if(i>=0){if(i>=shown){shown=i+1;render()}open(i)}}
+window.addEventListener('hashchange',goHash);
 $('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');if(c)open(+c.dataset.i)};
 $('flags').onclick=e=>{const g=e.target.closest('[data-g]');if(g){location.href='./#catalog';return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(st.flags.has(f))st.flags.delete(f);else{st.flags.add(f);if(f==='u')st.flags.delete('s');if(f==='s')st.flags.delete('u')}shown=PAGE;render()};
 let t;$('q').oninput=e=>{clearTimeout(t);$('qx').hidden=!e.target.value;t=setTimeout(()=>{st.q=e.target.value.trim();shown=PAGE;render()},150)};
@@ -210,6 +214,6 @@ Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
   d.items=d.items.filter(x=>price(x)!=null);
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
-  tiles();render();syncCart();
+  tiles();render();syncCart();goHash();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
 }
