@@ -79,7 +79,7 @@ const BASE='../';
 const PK='franmer-partner',PMK='franmer-pmode',OK2='franmer-porders',ONK='franmer-pno',SALT='franmer-p1:';
 const CODES={"f4715e294bd97a6613427707ad1e780cf6763ad991936a00fe4e9b38a46ac8f9": "Артём (проверка)", "1931767be3fb9aa9471fb07759040e160b112485100859c7dc0ee36a1d2c4cef": "Монтажник 1", "b0f70d3141190067ea4aec2067f55da07daded047f73302abb0062ec000b13b9": "Монтажник 2", "4e19677e0aca3caf61b7beafb8a54636bde94b76ec024b6428f839589b40fee6": "Монтажник 3", "397df0125c4776d3be8417b5cd63d9c3b84c361f56dadcb6f4facae7b86f024e": "Монтажник 4", "88b5607aa43d5d017f303ee47342ba01098ec80748d0e2249a9e3e1d3bac0475": "Монтажник 5"};
 let PU=null;try{PU=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
-if(PU&&!CODES[PU.h])PU=null;
+if(PU&&!CODES[PU.h]&&!PU.s)PU=null;
 let PM='cab';try{if(sessionStorage.getItem(PMK)==='site')PM='site'}catch(e){}
 let R={};
 function pmCls(){const b=document.body;b.classList.toggle('pm-lock',!PU);b.classList.toggle('pm-site',PM==='site');b.classList.toggle('pm-cab',PM!=='site')}
@@ -155,8 +155,11 @@ function pmSend(no){
 }
 function pmInit(){
   $('pf').addEventListener('submit',async e=>{e.preventDefault();const c=$('pcode').value.replace(/\D/g,'');let h='';try{h=await sha(SALT+c)}catch(err){$('perr').hidden=false;$('perr').textContent='Браузер не может проверить код. Откройте страницу в Chrome или Safari.';return}
-    if(!CODES[h]){$('perr').hidden=false;$('perr').textContent='Код не подошёл. Проверьте цифры.';return}
-    PU={h,n:CODES[h],c};try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textContent=PU.n;pmMode('cab')});
+    let W=null;if(GAS){const btn=$('pf').querySelector('button');if(btn)btn.disabled=true;W=await fetch(GAS+'?p=cab&a=who&k='+encodeURIComponent(c)).then(r=>r.json()).catch(()=>null);if(btn)btn.disabled=false}
+    if(W&&W.ok)PU={h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',b:W.b?1:0};
+    else if(CODES[h])PU={h,n:CODES[h],c};
+    else{$('perr').hidden=false;$('perr').textContent=W?'Код не подошёл. Проверьте цифры.':'Нет связи. Проверьте интернет и попробуйте ещё раз.';return}
+try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textContent=PU.n;if(window.__PMroles)window.__PMroles();pmMode('cab')});
   if(PU)$('pmname').textContent=PU.n;
   $('pmsite').onclick=()=>pmMode('site');$('pmback').onclick=()=>pmMode('cab');
   $('pmout').onclick=()=>{try{localStorage.removeItem(PK);sessionStorage.removeItem(PMK)}catch(e){}location.reload()};
@@ -384,11 +387,13 @@ document.body.insertAdjacentHTML('beforeend','<dialog id="tdlg"><div class="tt">
 const api=(q)=>fetch(GAS+'?p=cab&'+new URLSearchParams(Object.assign({k:(M.PU&&M.PU.c)||''},q))).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи с 1С. Проверьте интернет.'}));
 const fmt=d=>{const m=String(d).match(/(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+', '+m[4]:d};
 function needCode(msg){$('tbody').innerHTML='<p class="tnote">'+(msg||'Для данных из 1С введите личный код ещё раз.')+'</p><input id="tcode" inputmode="numeric" maxlength="12" placeholder="Личный код"><button class="go" id="tcgo" style="width:100%">Показать задачи</button>';
-  $('tcgo').onclick=async()=>{const c=$('tcode').value.replace(/\D/g,'');const h=await sha(SALT+c);if(!CODES[h]){needCode('Код не подошёл.');return}M.PU.c=c;try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}load()}}
+  $('tcgo').onclick=async()=>{const c=$('tcode').value.replace(/\D/g,'');const W=await api({a:'who',k:c});if(!W.ok){needCode(W.message==='Неверный код.'?'Код не подошёл.':W.message);return}const h=await sha(SALT+c);Object.assign(M.PU,{h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',b:W.b?1:0});try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}if(window.__PMroles)window.__PMroles();if(W.b)load();else $('tdlg').close()}}
 async function load(){
   if(!M.PU)return;if(!M.PU.c){needCode();return}
   $('tbody').innerHTML='<p class="tnote">Загружаю из 1С…</p>';
-  const E=await api({a:'emps'});if(!E.ok){if(/код/i.test(E.message||''))needCode(E.message);else $('tbody').innerHTML='<p class="tnote">'+esc(E.message)+'</p>';return}
+  const E=await api({a:'emps'});if(!E.ok){if(/код/i.test(E.message||''))needCode('Для задач из 1С нужен личный код, который выдал FRANMER.');else $('tbody').innerHTML='<p class="tnote">'+esc(E.message)+'</p>';return}
+  if(E.me===-2){$('tbody').innerHTML='<p class="tnote">Вас нет в списке специалистов 1С, поэтому выездов здесь нет.</p>';return}
+  if(E.me>=0){$('tbody').innerHTML='<p class="tnote">'+esc(E.emps[E.me])+'</p><div id="tlist"></div><p class="tnote">'+esc(E.at)+'. Отметка «Выполнено» и перенос в 1С заработают, когда откроют запись в 1С.</p>';tasks(E.me);return}
   let e=-1;try{e=+(localStorage.getItem(EK)??-1)}catch(x){}
   const sel='<label class="tnote">Кто вы в 1С<select id="temp"><option value="-1">— выберите себя —</option>'+E.emps.map((n,i)=>'<option value="'+i+'"'+(i===e?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
   $('tbody').innerHTML=sel+'<div id="tlist"></div><p class="tnote">'+esc(E.at)+'. Отметка «Выполнено» и перенос в 1С заработают, когда откроют запись в 1С.</p>';
@@ -403,4 +408,59 @@ $('pmtask').onclick=()=>{$('tdlg').showModal();load()};$('tclose').onclick=()=>$
 let tm=0;document.addEventListener('input',ev=>{if(ev.target.id!=='ocl')return;clearTimeout(tm);const q=ev.target.value.trim(),S=$('oclsug');if(!S)return;if(q.length<2||!M.PU||!M.PU.c){S.innerHTML='';return}
   tm=setTimeout(async()=>{const r=await api({a:'clients',q});const S2=$('oclsug');if(!S2||$('ocl').value.trim()!==q)return;S2.innerHTML=(r.list||[]).map(c=>'<button type="button" data-n="'+esc(c[0])+'" data-s="'+esc(c[1])+'">'+esc(c[0])+' <small>спец. №'+esc(c[1])+'</small></button>').join('')},350)});
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#oclsug button');if(!b)return;$('ocl').value=b.dataset.n;const s=$('ospec');if(s)s.value=b.dataset.s;$('oclsug').innerHTML=''});
+})();
+
+/* ---- Роли: владелец (Артём) создаёт коды; администратор или пользователь (монтажник, сервисник) входит кодом и один раз выбирает себя из списка 1С.
+   Сменить выбор может только владелец (сброс). Коды не пересылаются: владелец говорит их лично ---- */
+(function(){
+const M=window.__PM;if(!M)return;const $=id=>document.getElementById(id),GAS=M.GAS,PK=M.PK,SALT=M.SALT,sha=M.sha;if(!GAS)return;
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'adm'},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
+const RN={o:'владелец',a:'администратор',u:'пользователь'};
+document.head.insertAdjacentHTML('beforeend','<style>#kdlg{border:0;padding:0;width:min(560px,100vw);max-height:92vh;border-radius:12px}#kdlg::backdrop{background:rgba(0,0,0,.45)}#kdlg .tt{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff4ea;border-bottom:2px solid #e8772e;font-weight:bold;position:sticky;top:0;z-index:1}#kdlg .tb{padding:12px 14px}#kdlg h3{font-size:15px;margin:14px 0 8px}.kr{border:1px solid #ddd;border-radius:10px;padding:10px 12px;margin:0 0 8px}.kr b{font-size:15px}.kr .ks{font-size:12px;color:#999}.kr .ks.y{color:#2a7a2a}.kf{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.kf input,.kf select{flex:1;min-width:0;font-size:16px;padding:7px 8px;border:1px solid #ccc;border-radius:8px}.kf button,.kbig{padding:9px 12px;border:0;border-radius:8px;background:#e8772e;color:#fff;font-weight:bold;font-size:15px}.kf button.g{background:#eee;color:#555;font-weight:normal}.kbig{width:100%;margin-top:8px}.kbig:disabled,.kf button:disabled{opacity:.5}.kcode{margin:6px 0 0;padding:8px 10px;background:#fff4ea;border-radius:8px;font-size:14px}.kcode b{font-size:24px;letter-spacing:4px;color:#c25a12}.kmsg{font-size:13px;margin:6px 0 0;color:#c0392b}.kmsg.ok{color:#2a7a2a}.knote{font-size:12px;color:#777;margin:0 0 8px}#pown{display:block;margin:12px auto 0;background:none;border:0;color:#777;font-size:14px;text-decoration:underline}#pownm{font-size:14px;text-align:center;margin:6px 0 0}#kemps label{display:block;padding:8px 6px;border-bottom:1px solid #eee;font-size:15px}#kemps input{margin-right:8px}.kreg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.kreg .kl{flex:1;min-width:160px}.kreg .kc{font-size:20px;font-weight:bold;letter-spacing:3px;color:#c25a12}.kreg .kbtn{display:flex;gap:6px}.kreg .kbtn button{padding:8px 10px;border:0;border-radius:8px;background:#e8772e;color:#fff;font-weight:bold;font-size:14px}.kreg .kbtn button.g{background:#eee;color:#555;font-weight:normal}.kreg .kmsg{flex-basis:100%;margin:0}</style>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="kdlg"><div class="tt"><span id="kh">Коды для входа</span><button class="ib" id="kclose" aria-label="Закрыть">✕</button></div><div class="tb" id="kbody"></div></dialog>');
+const bt=$('pmtask');if(bt)bt.insertAdjacentHTML('beforebegin','<button id="pmcodes" hidden>Коды</button>');
+const save=()=>{try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}};
+function roles(){const P=M.PU,b=$('pmcodes');if(b)b.hidden=!(P&&P.o);const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+(P.r==='a'?' · администратор':'');if(P&&P.s&&!P.b)bind()}
+window.__PMroles=roles;
+/* Первый вход сотрудника: выбрать себя и сохранить. Потом кнопка неактивна, сменить может только владелец */
+async function bind(){const P=M.PU;$('kh').textContent='Кто вы?';$('kbody').innerHTML='<p class="knote">Загружаю список сотрудников…</p>';if(!$('kdlg').open)$('kdlg').showModal();
+  const W=await fetch(GAS+'?p=cab&a=who&k='+encodeURIComponent(P.c)).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
+  if(!W.ok){$('kbody').innerHTML='<p class="kmsg">'+esc(W.message)+'</p>';return}
+  if(W.b){Object.assign(P,{n:W.who,e:W.e,b:1,r:W.r});save();roles();$('kdlg').close();return}
+  $('kbody').innerHTML='<p class="knote">Выберите себя один раз и нажмите «Сохранить». Сменить выбор потом может только владелец.</p><div id="kemps">'+W.emps.map((n,i)=>'<label><input type="radio" name="kme" value="'+i+'">'+esc(n)+'</label>').join('')+'<label><input type="radio" name="kme" value="-1">Меня нет в списке</label></div><div class="kf" id="knmw" hidden><input id="knm" maxlength="60" placeholder="Фамилия и имя"></div><button class="kbig" id="kbsave" disabled>Сохранить</button><p class="kmsg" id="kbm"></p>';
+  $('kemps').onchange=()=>{const v=$('kemps').querySelector('input:checked');$('knmw').hidden=!(v&&v.value==='-1');$('kbsave').disabled=!v};
+  $('kbsave').onclick=async function(){const v=$('kemps').querySelector('input:checked');if(!v)return;const e=+v.value,nm=e<0?$('knm').value.trim():'';if(e<0&&nm.length<2){$('kbm').textContent='Впишите фамилию и имя.';return}
+    this.disabled=true;const r=await post({a:'bind',k:P.c,e,nm});
+    if(!r.ok){$('kbm').textContent=r.message||'Не получилось.';if(!/уже выбрали/.test(r.message||''))this.disabled=false;return}
+    Object.assign(P,{n:r.who,e:r.e,b:1,r:r.r});save();roles();$('kemps').querySelectorAll('input').forEach(x=>x.disabled=true);$('knm').disabled=true;
+    $('kbm').className='kmsg ok';$('kbm').textContent='Сохранено: '+r.who+'. Сменить может только владелец.'}}
+/* Первый вход владельца: разовая ссылка во «Входящие» Артёма */
+const pb=document.querySelector('#plog .pbox');if(pb){pb.insertAdjacentHTML('beforeend','<button type="button" id="pown">Я владелец, войти первый раз</button><p id="pownm"></p>');
+  $('pown').onclick=async function(){this.disabled=true;const r=await fetch(GAS+'?p=adm&a=link').then(x=>x.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));const m=$('pownm');
+    m.textContent=r.ok?'Ссылка ушла владельцу во «Входящие» Gmail. Откройте письмо «Вход владельца в кабинет монтажника».':(r.message||'Не получилось.');if(!r.ok)this.disabled=false}}
+const om=location.hash.match(/own=([0-9a-f]{32,})/);
+if(om){const t=om[1];history.replaceState(null,'',location.pathname+location.search);
+  $('kh').textContent='Код владельца';
+  $('kbody').innerHTML='<p class="knote">Придумайте свой код владельца из 4 цифр. Им вы входите в кабинет и выдаёте коды сотрудникам. Никому его не говорите.</p><div class="kf"><input id="okc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 цифры"><button id="okgo">Сохранить</button></div><p class="kmsg" id="okm"></p>';
+  $('kdlg').showModal();
+  $('okgo').onclick=async function(){const c=$('okc').value.replace(/\D/g,'');if(!/^\d{4}$/.test(c)){$('okm').textContent='Код — ровно 4 цифры.';return}this.disabled=true;
+    const r=await post({a:'own',t,nk:c});if(!r.ok){$('okm').textContent=r.message||'Не получилось.';this.disabled=!!r.expired;return}
+    const h=await sha(SALT+c);try{localStorage.setItem(PK,JSON.stringify({h,n:r.who,c,e:-1,s:1,o:1,r:'o',b:1}))}catch(e){}location.reload()}}
+else roles();
+/* Владелец: создать код, сбросить выбор, отключить */
+let L=null,fresh=null;
+function draw(){if(!L)return;const row=u=>'<div class="kr kreg"><div class="kl"><b>'+(u.b?esc(u.n):'ещё не выбрал себя')+'</b> — <span class="kc">'+esc(u.k)+'</span><div class="ks'+(u.b?' y':'')+'">'+RN[u.r]+(u.at?', с '+esc(u.at):'')+'</div></div>'
+    +'<div class="kbtn"><button data-k="reset" data-id="'+esc(u.id)+'">Сбросить</button><button class="g" data-k="del" data-id="'+esc(u.id)+'">Отключить</button></div><p class="kmsg"></p></div>';
+  const A=L.codes.filter(u=>u.r==='a'),U=L.codes.filter(u=>u.r==='u');
+  $('kbody').innerHTML='<p class="knote">Создайте код и скажите его сотруднику. Он войдёт и один раз выберет себя из списка 1С. «Сбросить» отключает старый код и выдаёт новый: сотрудник войдёт с ним и выберет себя заново.</p><div class="kf"><button data-k="gen" data-r="u">+ Код пользователю</button><button data-k="gen" data-r="a">+ Код администратору</button></div><p class="kmsg" id="kgm"></p>'
+    +'<h3>Администраторы</h3>'+(A.length?A.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Пользователи: монтажники, сервисники</h3>'+(U.length?U.map(row).join(''):'<p class="knote">Пока нет.</p>')}
+async function open(){$('kh').textContent='Коды для входа';$('kbody').innerHTML='<p class="knote">Загружаю…</p>';$('kdlg').showModal();fresh=null;
+  const r=await post({a:'list',k:M.PU.c});if(!r.ok){$('kbody').innerHTML='<p class="kmsg">'+esc(r.message)+'</p>';return}L=r;draw()}
+if($('pmcodes'))$('pmcodes').onclick=open;$('kclose').onclick=()=>{$('kdlg').close();fresh=null};
+$('kbody').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+  if((k==='del'||k==='reset')&&!b.dataset.sure){b.dataset.sure='1';b.textContent=k==='del'?'Точно отключить?':'Точно сбросить?';return}
+  b.disabled=true;const r=await post({a:k,k:M.PU.c,r:b.dataset.r,id:b.dataset.id});
+  if(!r.ok){const m=(b.closest('.kr')||$('kbody')).querySelector('.kmsg');if(m)m.textContent=r.message||'Не получилось.';b.disabled=false;return}
+  L=r;draw()});
 })();
