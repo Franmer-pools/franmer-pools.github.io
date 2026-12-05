@@ -85,7 +85,7 @@ let R={};
 function pmCls(){const b=document.body;b.classList.toggle('pm-lock',!PU);b.classList.toggle('pm-site',PM==='site');b.classList.toggle('pm-cab',PM!=='site')}
 const LOCK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 document.querySelector('.mast .wrap').insertAdjacentHTML('beforeend','<button class="pmback" id="pmback" aria-label="Кабинет">'+LOCK+'</button>');
-document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pmbar" id="pmbar"><div class="wrap"><span class="pmwho">Кабинет: <b id="pmname"></b></span><span class="pmbtns"><button id="pmtask">Задачи из 1С</button><button id="pmord">Мои заказы<b id="pmon"></b></button><button id="pmsite" class="go">Сайт для клиента</button><button id="pmout">Выйти</button></span></div><p class="wrap pmnote" id="pmnote"></p></div>');
+document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pmbar" id="pmbar"><div class="wrap"><span class="pmwho">Кабинет: <b id="pmname"></b></span><span class="pmbtns"><button id="pmtask">Задачи из 1С</button><button id="pmord">Заказы<b id="pmon"></b></button><button id="pmsite" class="go">Сайт для клиента</button><button id="pmout">Выйти</button></span></div><p class="wrap pmnote" id="pmnote"></p></div>');
 document.body.insertAdjacentHTML('beforeend','<div id="plog"><div class="pbox"><img src="'+BASE+'logo.png" alt="FRANMER"><h1>Кабинет монтажника</h1><form id="pf" novalidate><label>Личный код<input id="pcode" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="go" type="submit">Войти</button><p class="err" id="perr" hidden></p></form><p class="pfoot">Код выдаёт FRANMER: <span >+7 (495) 545-49-60</span></p></div></div><dialog id="odlg" aria-labelledby="oh"><div class="dtop"><span id="oh">Заказы</span><button class="ib" id="oclose" aria-label="Закрыть">×</button></div><div class="dbody" id="obody"></div></dialog>');
 pmCls();
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
@@ -104,7 +104,10 @@ function pmOrdersList(){try{return JSON.parse(localStorage.getItem(OK2)||'[]')||
 function pmSaveOrders(L){try{localStorage.setItem(OK2,JSON.stringify(L))}catch(e){}pmBadge()}
 function pmBadge(){const n=pmOrdersList().length;$('pmon').textContent=n?' ('+n+')':''}
 let pmDel=null;
-function pmOrders(){pmDraw();$('odlg').showModal()}
+let REM=null;
+function pmOrders(){pmDraw();$('odlg').showModal();pmRemote()}
+function pmRemote(){if(!GAS||!PU||!PU.s||!PU.c)return;fetch(GAS+'?p=cab&a=orders&k='+encodeURIComponent(PU.c)).then(r=>r.json()).then(j=>{if(j&&j.ok){REM=j;if($('odlg').open){const y=$('obody').scrollTop;pmDraw();$('obody').scrollTop=y}}}).catch(()=>{})}
+function oCardR(r){const o=Object.assign({},r.order||{items:[]});return '<div class="oc"><div class="oh"><b>Заказ №'+esc(o.no||'?')+'</b><span>'+esc(o.d||'')+'</span></div><p>Монтажник: <b>'+esc(r.who)+'</b></p><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+'<div class="otw">'+oTable({items:(o.items||[]).map(i=>Object.assign({},i,{img:i.img&&!/^https?:/.test(i.img)?BASE+i.img:i.img}))},1)+'</div><p class="ost'+(r.sent?' ok':'')+'">'+(r.sent?'Отправлен '+esc(r.sent)+(r.no?' · №'+esc(r.no):''):'Ещё не отправлен')+'</p></div>'}
 function oSum(o){return o.items.reduce((a,i)=>a+(i.p||0)*i.q,0)}
 const oNew=o=>o.items.some(i=>i.r!=null);
 function oTot(o){let g=0,d=0,f=0;o.items.forEach(i=>{if(i.r!=null){g+=i.r*i.q;d+=i.dr||0;f+=i.f!=null?i.f:i.r*i.q}});return{g,d,f}}
@@ -125,15 +128,17 @@ function pmDraw(){
   if(!L.length)h+='<p class="cempty">Добавьте товары кнопкой «В заказ».</p>';
   else h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
     (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
-  h+='</section><section class="olist"><h3>Мои заказы</h3><p class="ohint">Хранятся на этом телефоне.</p>'+(GAS?pmMailBox():'');
-  if(!O.length)h+='<p class="cempty">Пока нет заказов.</p>';
-  h+=O.slice().reverse().map(oCard).join('');
+  h+='</section><section class="olist"><h3>Заказы</h3><p class="ohint">'+(REM&&REM.all?'Заказы всех сотрудников.':'Ваши заказы.')+'</p>'+(GAS?pmMailBox():'');
+  const OL=O.filter(o=>!o.by||o.by===PU.h),U=new Set(OL.map(o=>o.u).filter(Boolean)),RL=REM?REM.list.filter(r=>!U.has(r.u)):[];
+  const A=OL.map(o=>({t:o.t||'',c:oCard(o)})).concat(RL.map(r=>({t:r.t||'',c:oCardR(r)})));A.sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+  if(!A.length)h+='<p class="cempty">'+(REM?'Пока нет заказов.':'Загружаю заказы…')+'</p>';
+  h+=A.map(a=>a.c).join('');
   $('obody').innerHTML=h+'</section>';
 }
 function pmMake(){
   const cl=$('ocl').value.trim();if(!cl){$('oclerr').hidden=false;$('oclerr').textContent='Впишите фамилию клиента.';return}
   const L=lines();if(!L.length)return;let no=1;try{no=+(localStorage.getItem(ONK)||0)+1;localStorage.setItem(ONK,no)}catch(e){}
-  const sp=(($('ospec')||{}).value||'').replace(/\D/g,'').replace(/^0+/,'').slice(0,12);const O=pmOrdersList(),nw={no,d:new Date().toLocaleDateString('ru-RU'),cl,sp,items:L.map(({x,n})=>{const c=lcalc(x,n),o={id:x.id,n:x.n,q:n,p:price(x),img:x.img||''};if(ART[x.id])o.a=ART[x.id];if(c.r!=null)Object.assign(o,{r:c.r,dp:c.dp,dr:c.dr,f:c.f});return o}),sent:null};O.push(nw);pmSaveOrders(O);pmEv('make',nw);
+  const sp=(($('ospec')||{}).value||'').replace(/\D/g,'').replace(/^0+/,'').slice(0,12);const O=pmOrdersList(),nw={no,u:pmUid(),by:PU.h,t:new Date().toISOString(),d:new Date().toLocaleDateString('ru-RU'),cl,sp,items:L.map(({x,n})=>{const c=lcalc(x,n),o={id:x.id,n:x.n,q:n,p:price(x),img:x.img||''};if(ART[x.id])o.a=ART[x.id];if(c.r!=null)Object.assign(o,{r:c.r,dp:c.dp,dr:c.dr,f:c.f});return o}),sent:null};O.push(nw);pmSaveOrders(O);pmEv('make',nw);
   C={};save();DS={};dsSave();syncCart();pmDel=null;pmDraw();$('obody').querySelector('.olist').scrollIntoView({block:'start'});
 }
 function pmText(o){if(!oNew(o))return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+'\n\n'+o.items.map((i,k)=>(k+1)+'. '+i.n+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p)+' = '+rub(i.p*i.q):' (цена по запросу)')).join('\n')+'\n\nИтого: '+rub(o.items.reduce((a,i)=>a+(i.p||0)*i.q,0));
@@ -141,7 +146,7 @@ function pmText(o){if(!oNew(o))return 'Заявка монтажника '+PU.n+
 function pmDoc(o){return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Заявка №'+o.no+'</title><style>body{font:16px/1.45 Arial,Helvetica,sans-serif;color:#000;margin:24px}h1{font-size:22px;margin:0 0 12px}p{margin:4px 0}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #000;padding:6px 8px;text-align:right;vertical-align:top}th{font-weight:bold;text-align:center}td.l{text-align:left}tfoot td{font-weight:bold}</style></head><body><h1>Заявка №'+o.no+' от '+esc(o.d)+'</h1><p>Монтажник: <b>'+esc(PU.n)+'</b></p><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+oTable(o)+'</body></html>'}
 function pmMail(o){return 'mailto:'+OPS.join(',')+'?subject='+encodeURIComponent('Заявка монтажника '+PU.n+': заказ №'+o.no+', клиент '+o.cl)+'&body='+encodeURIComponent(pmText(o))}
 function pmSend(no){
-  const O=pmOrdersList(),o=O.find(v=>v.no===no);if(!o)return;const st0=$('ost'+no),btn=$('obody').querySelector('[data-send="'+no+'"]');
+  const O=pmOrdersList(),o=O.find(v=>v.no===no);if(!o)return;if(!o.u){o.u=pmUid();o.t=o.t||new Date().toISOString();o.by=o.by||PU.h;pmSaveOrders(O)}const st0=$('ost'+no),btn=$('obody').querySelector('[data-send="'+no+'"]');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>Отправляю…';st0.className='ost';st0.textContent='Отправляю…';const om=$('obody').querySelector('#pmm'+no);if(om)om.remove();
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000),txt=pmText(o);
   const F={_subject:'Заявка монтажника '+PU.n+': заказ №'+o.no+', клиент '+o.cl,_cc:MAILS.slice(1).join(','),_template:'table','Монтажник':PU.n,'Заказ':'№'+o.no+' от '+o.d,'Клиент':o.cl,'Состав':txt},U='https://formsubmit.co/ajax/'+MAILS[0],ok=j=>j&&(j.success===true||j.success==='true');
@@ -261,8 +266,9 @@ const MAILS=['artem010@yandex.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=M
 const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',OPS=GAS?['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru']:MAILS,PMM='franmer-pmail';
 function pmMailGet(){try{return localStorage.getItem(PMM)||''}catch(e){return ''}}
 window.__PM={get PU(){return PU},GAS,PK,SALT,CODES,sha};
-function pmEv(act,o,signal){if(!GAS||!PU)return Promise.resolve(null);const m=pmMailGet();if(act!=='send'&&!m)return Promise.resolve(null);
-  const opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'inst',act,h:PU.h,mail:m,order:o})};if(signal)opt.signal=signal;else opt.keepalive=true;
+function pmUid(){const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function pmEv(act,o,signal){if(!GAS||!PU)return Promise.resolve(null);const m=pmMailGet();if(act==='mail'&&!m)return Promise.resolve(null);
+  const opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'inst',act,h:PU.h,u:o&&o.u||'',mail:m,order:o})};if(signal)opt.signal=signal;else opt.keepalive=true;
   return fetch(GAS,opt).then(r=>r.json()).catch(e=>{if(e&&e.name==='AbortError')throw e;return null})}
 let pmMailEd=false;
 function pmMailBox(){const m=pmMailGet();if(m&&!pmMailEd)return '<div class="omail" id="omailw"><p class="ohint">Копии заказов приходят на <b>'+esc(m)+'</b> · <a href="#" id="pmmedit">Изменить</a></p><p class="ost" id="pmmst" hidden></p></div>';
