@@ -434,7 +434,7 @@ async function bind(){const P=M.PU;$('kh').textContent='Кто вы?';$('kbody')
     this.disabled=true;const r=await post({a:'bind',k:P.c,e,nm});
     if(!r.ok){$('kbm').textContent=r.message||'Не получилось.';if(!/уже выбрали/.test(r.message||''))this.disabled=false;return}
     Object.assign(P,{n:r.who,e:r.e,b:1,r:r.r});save();roles();$('kemps').querySelectorAll('input').forEach(x=>x.disabled=true);$('knm').disabled=true;
-    $('kbm').className='kmsg ok';$('kbm').textContent='Сохранено: '+r.who+'. Сменить может только владелец.'}}
+    $('kbm').className='kmsg ok';$('kbm').textContent='Сохранено: '+r.who+'.';setTimeout(()=>{$('kdlg').close();location.reload()},800)}}
 /* Первый вход владельца: разовая ссылка во «Входящие» Артёма */
 const pb=document.querySelector('#plog .pbox');if(pb){pb.insertAdjacentHTML('beforeend','<button type="button" id="pown">Я владелец, войти первый раз</button><p id="pownm"></p>');
   $('pown').onclick=async function(){this.disabled=true;const r=await fetch(GAS+'?p=adm&a=link').then(x=>x.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));const m=$('pownm');
