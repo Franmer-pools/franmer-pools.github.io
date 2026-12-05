@@ -254,7 +254,7 @@ new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting
 // ---- cart
 const MAILS=['artem010@yandex.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=MAILS.join(' и '),KEY='franmer-pcart';
 // Почта через скрипт Google на Gmail Артёма. Пока адрес пустой, заказы идут как раньше, а поля «Своя почта» нет.
-const GAS='',OPS=GAS?['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru']:MAILS,PMM='franmer-pmail';
+const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',OPS=GAS?['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru']:MAILS,PMM='franmer-pmail';
 function pmMailGet(){try{return localStorage.getItem(PMM)||''}catch(e){return ''}}
 function pmEv(act,o,signal){if(!GAS||!PU)return Promise.resolve(null);const m=pmMailGet();if(act!=='send'&&!m)return Promise.resolve(null);
   const opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'inst',act,h:PU.h,mail:m,order:o})};if(signal)opt.signal=signal;else opt.keepalive=true;
