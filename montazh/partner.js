@@ -108,15 +108,15 @@ function pmOrders(){pmDraw();$('odlg').showModal()}
 function oSum(o){return o.items.reduce((a,i)=>a+(i.p||0)*i.q,0)}
 const oNew=o=>o.items.some(i=>i.r!=null);
 function oTot(o){let g=0,d=0,f=0;o.items.forEach(i=>{if(i.r!=null){g+=i.r*i.q;d+=i.dr||0;f+=i.f!=null?i.f:i.r*i.q}});return{g,d,f}}
-function oTable(o){const t=oTot(o);return '<table class="oinv"><thead><tr><th>№</th><th>Артикул</th><th>Наименование</th><th>Цена</th><th>Кол-во</th><th>Скидка, %</th><th>Скидка, ₽</th><th>Сумма</th></tr></thead><tbody>'+
-  o.items.map((i,k)=>'<tr><td>'+(k+1)+'</td><td>'+esc(i.a||'—')+'</td><td class="l">'+esc(i.n)+'</td><td>'+(i.r!=null?rubk(i.r):'по запросу')+'</td><td>'+i.q+'</td><td>'+(i.r!=null?pct(i.dp||0):'—')+'</td><td>'+(i.r!=null?rubk(i.dr||0):'—')+'</td><td>'+(i.r!=null?rubk(i.f!=null?i.f:i.r*i.q):'—')+'</td></tr>').join('')+
+function oTable(o,m){const t=oTot(o);return '<table class="oinv'+(m?' omob':'')+'"><thead><tr><th>№</th><th>Артикул</th><th>Наименование</th><th>Цена</th><th>Кол-во</th><th>Скидка, %</th><th>Скидка, ₽</th><th>Сумма</th></tr></thead><tbody>'+
+  o.items.map((i,k)=>'<tr><td class="on">'+(k+1)+'</td><td data-l="Артикул">'+esc(i.a||'—')+'</td><td class="l onm">'+(m&&i.img?'<img class="oimg" src="'+esc(i.img)+'" alt="">':'')+'<span>'+(m?(k+1)+'. ':'')+esc(i.n)+'</span></td><td data-l="Цена">'+(i.r!=null?rubk(i.r):'по запросу')+'</td><td data-l="Кол-во">'+i.q+' шт</td><td data-l="Скидка, %">'+(i.r!=null?pct(i.dp||0):'—')+'</td><td data-l="Скидка, ₽">'+(i.r!=null?rubk(i.dr||0):'—')+'</td><td data-l="Сумма" class="osum">'+(i.r!=null?rubk(i.f!=null?i.f:i.r*i.q):'—')+'</td></tr>').join('')+
   '</tbody><tfoot><tr><td colspan="7">Сумма по рознице</td><td>'+rubk(t.g)+'</td></tr><tr><td colspan="7">Скидка</td><td>'+rubk(t.d)+'</td></tr><tr class="ofin"><td colspan="7">Итого к оплате</td><td>'+rubk(t.f)+'</td></tr></tfoot></table>'}
 function ctotHtml(){const k=ctot();return '<div class="ctot ctotc" id="octc"><span>Клиенту со скидкой'+(k.d?' (скидка '+rubk(k.d)+')':'')+'</span><span>'+rubk(k.f)+'</span></div>'}
 function pmDpInput(i){const id=i.dataset.dp,v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;if(v==='')delete DS[id];else DS[id]=v;dsSave();
   const li=i.closest('li'),x=byId[id];if(!li||!x)return;const c=lcalc(x,C[id]||0),dr=li.querySelector('.odr'),f=li.querySelector('.odf');if(dr)dr.textContent=c.dr?'−'+rubk(c.dr):'';if(f)f.textContent='Клиенту '+rubk(c.f);
   const t=$('octc');if(t)t.outerHTML=ctotHtml()}
 function oCard(o){
-  let h='<div class="oc" data-no="'+o.no+'"><div class="oh"><b>Заказ №'+o.no+'</b><span>'+esc(o.d)+'</span></div><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+(oNew(o)?'<div class="otw">'+oTable(o)+'</div>':'<ol>'+o.items.map(i=>'<li>'+esc(i.n)+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p):'')+'</li>').join('')+'</ol><p class="ots">Итого: <b>'+rub(oSum(o))+'</b></p>')+'<p class="ost'+(o.sent?' ok':'')+'" id="ost'+o.no+'">'+(o.sent?'Отправлен '+esc(o.sent):'Ещё не отправлен')+'</p>';
+  let h='<div class="oc" data-no="'+o.no+'"><div class="oh"><b>Заказ №'+o.no+'</b><span>'+esc(o.d)+'</span></div><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+(oNew(o)?'<div class="otw">'+oTable(o,1)+'</div>':'<ol>'+o.items.map(i=>'<li>'+esc(i.n)+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p):'')+'</li>').join('')+'</ol><p class="ots">Итого: <b>'+rub(oSum(o))+'</b></p>')+'<p class="ost'+(o.sent?' ok':'')+'" id="ost'+o.no+'">'+(o.sent?'Отправлен '+esc(o.sent):'Ещё не отправлен')+'</p>';
   return h+'<div class="oact"><button class="go" data-send="'+o.no+'">'+(o.sent?'Отправить ещё раз':'Отправить')+'</button><button data-del="'+o.no+'">'+(pmDel===o.no?'Точно удалить?':'Удалить')+'</button></div></div>';
 }
 function pmDraw(){
@@ -125,7 +125,7 @@ function pmDraw(){
   if(!L.length)h+='<p class="cempty">Добавьте товары кнопкой «В заказ».</p>';
   else h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
     (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
-  h+='</section><section class="olist"><h3>Мои заказы</h3><p class="ohint">Хранятся на этом телефоне.</p>'+(GAS?'<div class="omail"><label class="ocl">Своя почта, если нужны копии<input id="pmmail" type="email" inputmode="email" autocomplete="email" placeholder="необязательно" value="'+esc(pmMailGet())+'"></label><button id="pmmsave">Сохранить</button><p class="ohint">Сюда придёт копия каждого заказа и каждого действия: сформирован, отправлен, удалён.</p><p class="ost" id="pmmst" hidden></p></div>':'');
+  h+='</section><section class="olist"><h3>Мои заказы</h3><p class="ohint">Хранятся на этом телефоне.</p>'+(GAS?pmMailBox():'');
   if(!O.length)h+='<p class="cempty">Пока нет заказов.</p>';
   h+=O.slice().reverse().map(oCard).join('');
   $('obody').innerHTML=h+'</section>';
@@ -168,7 +168,7 @@ try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textCont
   $('obody').onclick=e=>{if(cartClick(e)){pmDraw();return}
     if(e.target.closest('#omake')){pmMake();return}
     const s=e.target.closest('[data-send]');if(s){pmSend(+s.dataset.send);return}
-    if(e.target.closest('#pmmsave')){pmMailSave();return}
+    if(e.target.closest('#pmmsave')){pmMailSave();return}if(e.target.closest('#pmmedit')){e.preventDefault();pmMailEd=true;$('omailw').outerHTML=pmMailBox();const i=$('pmmail');if(i)i.focus();return}
     const d=e.target.closest('[data-del]');if(d){const no=+d.dataset.del;if(pmDel===no){const L0=pmOrdersList(),gone=L0.find(o=>o.no===no);pmSaveOrders(L0.filter(o=>o.no!==no));pmDel=null;if(gone)pmEv('del',gone)}else pmDel=no;pmDraw()}};
   $('tiles').addEventListener('click',e=>{const a=e.target.closest('a.tile');if(!a)return;e.preventDefault();const h=a.getAttribute('href');st.flags.clear();st.g='all';
     if(h===SL.p)st.flags.add('p');else if(h===SL.u)st.flags.add('u');else if(h===SL.s)st.flags.add('s');else{const k=Object.keys(SL).find(k=>SL[k]===h);if(k)st.g=k}
@@ -264,10 +264,14 @@ window.__PM={get PU(){return PU},GAS,PK,SALT,CODES,sha};
 function pmEv(act,o,signal){if(!GAS||!PU)return Promise.resolve(null);const m=pmMailGet();if(act!=='send'&&!m)return Promise.resolve(null);
   const opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'inst',act,h:PU.h,mail:m,order:o})};if(signal)opt.signal=signal;else opt.keepalive=true;
   return fetch(GAS,opt).then(r=>r.json()).catch(e=>{if(e&&e.name==='AbortError')throw e;return null})}
-function pmMailSave(){const i=$('pmmail'),st0=$('pmmst');if(!i)return;const v=i.value.trim(),old=pmMailGet();st0.hidden=false;
+let pmMailEd=false;
+function pmMailBox(){const m=pmMailGet();if(m&&!pmMailEd)return '<div class="omail" id="omailw"><p class="ohint">Копии заказов приходят на <b>'+esc(m)+'</b> · <a href="#" id="pmmedit">Изменить</a></p><p class="ost" id="pmmst" hidden></p></div>';
+  return '<div class="omail" id="omailw"><label class="ocl">Своя почта, если нужны копии<input id="pmmail" type="email" inputmode="email" autocomplete="email" placeholder="необязательно" value="'+esc(m)+'"></label><button id="pmmsave">Сохранить</button><p class="ohint">Сюда придёт копия каждого заказа и каждого действия: сформирован, отправлен, удалён.</p><p class="ost" id="pmmst" hidden></p></div>'}
+function pmMailSave(){const i=$('pmmail');let st0=$('pmmst');if(!i)return;const v=i.value.trim(),old=pmMailGet();st0.hidden=false;
   if(v&&!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v)){st0.className='ost no';st0.textContent='Проверьте адрес почты.';return}
   try{if(v)localStorage.setItem(PMM,v);else localStorage.removeItem(PMM)}catch(e){}
   if(!v){st0.className='ost';st0.textContent='Копии выключены.';return}
+  pmMailEd=false;$('omailw').outerHTML=pmMailBox();st0=$('pmmst');st0.hidden=false;
   if(v===old){st0.className='ost ok';st0.textContent='Сохранено.';return}
   st0.className='ost';st0.textContent='Сохраняю…';pmEv('mail',null).then(j=>{st0.className='ost'+(j&&j.success?' ok':' no');st0.textContent=j&&j.success?(j.copy?'Сохранено. На '+v+' ушло письмо-проверка.':'Сохранено. Письмо-проверку не отправили: дневной лимит писем, копии пойдут завтра.'):'Сохранено, но сервис отправки не ответил. Копии пойдут, когда появится связь.'})}
 let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
