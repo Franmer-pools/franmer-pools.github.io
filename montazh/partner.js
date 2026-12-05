@@ -340,3 +340,35 @@ Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.j
   tiles();render();syncCart();pmLoaded();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
 }
+
+/* FRANMER: установка кабинета на телефон */
+(function(){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  var XK='franmer-pinst-x',ua=navigator.userAgent||'',B=document.body;
+  var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;draw()});
+  var SH='<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  var OS=ios?'ios':'and';
+  var T={
+    ios:'<ol class="pmist"><li>Откройте эту страницу в <b>Safari</b>.</li><li>Нажмите «Поделиться» '+SH+' внизу экрана.</li><li>Выберите «На экран „Домой“» и нажмите «Добавить».</li><li>Откройте значок <b>FRANMER</b> на экране и введите код ещё раз.</li><li>Когда кабинет спросит про уведомления, нажмите «Разрешить».</li></ol><p class="pminote">На iPhone уведомления приходят только в кабинет, открытый со значка на экране. Нужна iOS 16.4 или новее.</p>',
+    and:'<ol class="pmist"><li>Откройте эту страницу в <b>Chrome</b>.</li><li>Нажмите <b>⋮</b> вверху справа.</li><li>Выберите «Добавить на главный экран» или «Установить приложение», затем «Установить».</li><li>Открывайте кабинет значком <b>FRANMER</b> на экране.</li><li>Когда кабинет спросит про уведомления, нажмите «Разрешить».</li></ol>'
+  };
+  document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pminst" id="pminst"><div class="wrap"><div class="pmih"><b>Установите кабинет на телефон</b><button class="pmix" id="pmix" aria-label="Закрыть">×</button></div><div class="pmios"><button data-os="ios">iPhone</button><button data-os="and">Android</button></div><div id="pmisteps"></div></div></div>');
+  var box=document.getElementById('pminst');
+  function draw(){
+    [].forEach.call(box.querySelectorAll('[data-os]'),function(b){b.classList.toggle('on',b.dataset.os===OS)});
+    document.getElementById('pmisteps').innerHTML=(OS==='and'&&dp?'<button id="pmigo">Установить</button>':'')+T[OS];
+  }
+  function show(){if(app)return;draw();box.classList.add('on');}
+  function hide(){box.classList.remove('on');try{sessionStorage.setItem(XK,'1')}catch(e){}}
+  box.addEventListener('click',function(e){
+    var o=e.target.closest('[data-os]');if(o){OS=o.dataset.os;draw();return}
+    if(e.target.closest('#pmix')){hide();return}
+    if(e.target.closest('#pmigo')&&dp){dp.prompt();dp.userChoice.then(function(){dp=null;draw()})}
+  });
+  var seen=false;try{seen=sessionStorage.getItem(XK)==='1'}catch(e){}
+  var locked=B.classList.contains('pm-lock');
+  if(!locked&&!seen)show();
+  new MutationObserver(function(){var l=B.classList.contains('pm-lock');if(locked&&!l)show();locked=l}).observe(B,{attributes:true,attributeFilter:['class']});
+})();
