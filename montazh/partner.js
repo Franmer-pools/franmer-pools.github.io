@@ -105,8 +105,8 @@ function pmSaveOrders(L){try{localStorage.setItem(OK2,JSON.stringify(L))}catch(e
 function pmBadge(){const n=pmOrdersList().length;$('pmon').textContent=n?' ('+n+')':''}
 let pmDel=null;
 let REM=null;
-function pmOrders(){pmDraw();$('odlg').showModal();pmRemote()}
-function pmRemote(){if(!GAS||!PU||!PU.s||!PU.c)return;fetch(GAS+'?p=cab&a=orders&k='+encodeURIComponent(PU.c)).then(r=>r.json()).then(j=>{if(j&&j.ok){REM=j;if($('odlg').open){const y=$('obody').scrollTop;pmDraw();$('obody').scrollTop=y}}}).catch(()=>{})}
+function pmOrders(){pmGo('ord')}
+function pmRemote(){if(!GAS||!PU||!PU.s||!PU.c)return;fetch(GAS+'?p=cab&a=orders&k='+encodeURIComponent(PU.c)).then(r=>r.json()).then(j=>{if(j&&j.ok){REM=j;if(PV==='ord')pmDraw()}}).catch(()=>{})}
 function oCardR(r){const o=Object.assign({},r.order||{items:[]});return '<div class="oc"><div class="oh"><b>Заказ №'+esc(o.no||'?')+'</b><span>'+esc(o.d||'')+'</span></div><p>Монтажник: <b>'+esc(r.who)+'</b></p><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+'<div class="otw">'+oTable({items:(o.items||[]).map(i=>Object.assign({},i,{img:i.img&&!/^https?:/.test(i.img)?BASE+i.img:i.img}))},1)+'</div><p class="ost'+(r.sent?' ok':'')+'">'+(r.sent?'Отправлен '+esc(r.sent)+(r.no?' · №'+esc(r.no):''):'Ещё не отправлен')+'</p></div>'}
 function oSum(o){return o.items.reduce((a,i)=>a+(i.p||0)*i.q,0)}
 const oNew=o=>o.items.some(i=>i.r!=null);
@@ -124,12 +124,11 @@ function oCard(o){
 }
 function pmDraw(){
   const L=lines(),t=totals(),O=pmOrdersList();let no=1;try{no=+(localStorage.getItem(ONK)||0)+1}catch(e){}
-  let h='<section class="onew"><h3>Новый заказ №'+no+'</h3>';
-  if(!L.length)h+='<p class="cempty">Добавьте товары кнопкой «В заказ».</p>';
-  else h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
+  let h=L.length?'<section class="onew"><h3>Новый заказ №'+no+'</h3>':'<section>';
+  if(L.length)h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
     (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
   h+='</section><section class="olist"><h3>Заказы</h3><p class="ohint">'+(REM&&REM.all?'Заказы всех сотрудников.':'Ваши заказы.')+'</p>'+(GAS?pmMailBox():'');
-  const OL=O.filter(o=>!o.by||o.by===PU.h),U=new Set(OL.map(o=>o.u).filter(Boolean)),RL=REM?REM.list.filter(r=>!U.has(r.u)):[];
+  const OL=O.filter(o=>o.by?o.by===PU.h:PU.r==='o'),U=new Set(OL.map(o=>o.u).filter(Boolean)),RL=REM?REM.list.filter(r=>!U.has(r.u)):[];
   const A=OL.map(o=>({t:o.t||'',c:oCard(o)})).concat(RL.map(r=>({t:r.t||'',c:oCardR(r)})));A.sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
   if(!A.length)h+='<p class="cempty">'+(REM?'Пока нет заказов.':'Загружаю заказы…')+'</p>';
   h+=A.map(a=>a.c).join('');
@@ -178,7 +177,37 @@ try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textCont
   $('tiles').addEventListener('click',e=>{const a=e.target.closest('a.tile');if(!a)return;e.preventDefault();const h=a.getAttribute('href');st.flags.clear();st.g='all';
     if(h===SL.p)st.flags.add('p');else if(h===SL.u)st.flags.add('u');else if(h===SL.s)st.flags.add('s');else{const k=Object.keys(SL).find(k=>SL[k]===h);if(k)st.g=k}
     shown=PAGE;render();$('catalog').scrollIntoView({block:'start'})});
-  pmBadge();
+  pmBadge();pmNav();
+}
+/* ---- Экран по макету: домик в шапке, нижняя панель «Заказы» / «Задачи» / «Поручения» ---- */
+let PV=null;const PVK='franmer-pview';
+const NI={ord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+  task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>',
+  pr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
+function pmNavBadge(){const b=$('pvn-ord');if(b)b.textContent=lines().length?lines().length:''}
+function pmGo(v){PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessionStorage.removeItem(PVK)}catch(e){}
+  document.body.classList.toggle('pm-v',!!PV);
+  document.querySelectorAll('#pmnav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===PV));
+  document.querySelectorAll('#pmview>section').forEach(x=>x.classList.toggle('on',x.id==='pv-'+PV));
+  window.scrollTo(0,0);
+  if(PV==='ord'){pmDraw();pmRemote()}
+  if(PV==='task'&&window.__PMtasks)window.__PMtasks();
+  pmNavBadge()}
+function pmNav(){
+  document.querySelector('.mast .wrap').insertAdjacentHTML('afterbegin','<a class="pmhome" href="https://franmer-shop.ru/" aria-label="Сайт FRANMER"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a>');
+  const ch=['Все','Новые','Счёт выставлен','Оплачен','Отгружен','Не продан','Долго ждать','Архив'];
+  $('pmbar').insertAdjacentHTML('afterend','<div id="pmview">'+
+    '<section id="pv-ord" class="wrap"><div class="pvtop"><h2>Заказы</h2><button class="go" id="pvnew">+ Новый заказ</button></div><div class="pvchips">'+ch.map((c,i)=>'<button'+(i?' disabled':' class="on"')+'>'+c+'</button>').join('')+'</div></section>'+
+    '<section id="pv-task" class="wrap"><div class="pvtop"><h2>Задачи</h2></div><div id="tbody"></div></section>'+
+    '<section id="pv-pr" class="wrap"><div class="pvtop"><h2>Поручения</h2></div><div class="pvchips"><button class="on" data-pr="o">Отправленные</button><button data-pr="i">Полученные</button></div><p class="pvempty">Пока нет поручений.</p></section></div>');
+  $('pv-ord').appendChild($('obody'));
+  document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Задачи'],['pr','Поручения']].map(([v,t])=>'<button data-v="'+v+'">'+NI[v]+'<span>'+t+(v==='ord'?'<b class="pvn" id="pvn-ord"></b>':'')+'</span></button>').join('')+'</nav>');
+  $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)pmGo(b.dataset.v)};
+  $('pvnew').onclick=()=>{pmGo(null);$('catalog').scrollIntoView({block:'start'})};
+  $('pv-pr').onclick=e=>{const b=e.target.closest('[data-pr]');if(!b)return;$('pv-pr').querySelectorAll('[data-pr]').forEach(x=>x.classList.toggle('on',x===b))};
+  window.__PMgo=pmGo;
+  let v=null;try{v=sessionStorage.getItem(PVK)}catch(e){}
+  if(PU&&v&&$('pv-'+v))pmGo(v);else pmNavBadge();
 }
 function pmLoaded(){const n=D.items.filter(x=>price(x)!=null&&retail(x)!=null).length;$('pmnote').textContent='Розница = средняя цена по 3 первым сайтам в интернете. Найдена для '+n+' из '+D.items.length+' позиций, остальные ищу.'}
 
@@ -301,6 +330,7 @@ const pct=v=>String(Math.round(v*100)/100).replace('.',',')+'%';
 function lines(){return Object.keys(C).filter(id=>byId[id]).map(id=>({x:byId[id],n:C[id]}))}
 function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
 function syncCart(){
+  if(typeof pmNavBadge==='function')pmNavBadge();
   document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(x)el.innerHTML=buyHtml(x)});
   const t=totals();$('cartn').hidden=!t.q;$('cartn').textContent=t.q;
   $('cartbar').hidden=!t.q;document.body.classList.toggle('hc',!!t.q);
@@ -347,6 +377,8 @@ $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
+/* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
+const PM_VER=16;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -392,29 +424,37 @@ Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.j
 (function(){
 const M=window.__PM;if(!M)return;const $=id=>document.getElementById(id),GAS=M.GAS,PK=M.PK,SALT=M.SALT,CODES=M.CODES,sha=M.sha;
 const EK='franmer-pemp',esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.head.insertAdjacentHTML('beforeend','<style>#tdlg{border:0;padding:0;width:min(560px,100vw);max-height:92vh;border-radius:12px}#tdlg::backdrop{background:rgba(0,0,0,.45)}#tdlg .tt{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff4ea;border-bottom:2px solid #e8772e;font-weight:bold;position:sticky;top:0}#tdlg .tb{padding:12px 14px}#tdlg select,#tdlg input{width:100%;font-size:16px;padding:8px;margin:4px 0 10px;box-sizing:border-box}.tk{border:1px solid #ddd;border-radius:10px;padding:10px 12px;margin:0 0 10px}.tk b{font-size:15px}.tk .tm{color:#555;font-size:13px}.tk .st{float:right;font-size:12px;padding:2px 8px;border-radius:10px;background:#eef6ee;color:#2a7a2a}.tk .st.p{background:#fff4ea;color:#c25a12}.tk .ta{display:flex;gap:8px;margin-top:8px}.tk .ta button{flex:1;padding:8px;border:1px solid #ccc;border-radius:8px;background:#f6f6f6;color:#999}.tnote{font-size:12px;color:#777;margin:0 0 10px}.csug{margin:-4px 0 8px}.csug button{display:block;width:100%;text-align:left;padding:8px 10px;border:1px solid #ddd;border-top:0;background:#fff;font-size:14px}.csug button:first-child{border-top:1px solid #ddd}.csug small{color:#777}</style>');
-document.body.insertAdjacentHTML('beforeend','<dialog id="tdlg"><div class="tt"><span>Задачи из 1С</span><button class="ib" id="tclose" aria-label="Закрыть">✕</button></div><div class="tb" id="tbody"></div></dialog>');
+document.head.insertAdjacentHTML('beforeend','<style>#tbody select,#tbody input{width:100%;font-size:16px;padding:8px;margin:4px 0 10px;box-sizing:border-box}.tnote{font-size:13px;color:#6b7785;margin:0 0 10px}.tgrp{font-size:13px;font-weight:700;color:#6b7785;text-transform:uppercase;letter-spacing:.03em;margin:16px 0 6px}.tk{border:1px solid #dfe4ea;border-radius:12px;background:#fff;margin:0 0 8px;overflow:hidden}.tk .th{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;text-align:left;border:0;background:none;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.tk .tt1{font-weight:700;font-size:17px;color:#222f3c}.tk .tw{font-weight:700;color:#222f3c}.tk .tc{grid-column:2;color:#4a5562;font-size:14px}.tk .st{grid-row:1/3;grid-column:3;font-size:12px;padding:3px 9px;border-radius:10px;background:#eef6ee;color:#2a7a2a;white-space:nowrap}.tk .st.p{background:#fff1e6;color:#c25a12}.tk .tsh{display:none;border-top:1px solid #dfe4ea;padding:12px 14px;background:#f6f8fa}.tk.open .tsh{display:block}.tk.open{border-color:#f5873e}.tsh dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px;font-size:15px}.tsh dt{color:#6b7785}.tsh dd{margin:0;font-weight:600}.tsh dd a{color:inherit}.tsh textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;font:16px/1.4 inherit;padding:8px 10px;border:1px solid #cfd6de;border-radius:8px;margin:0 0 10px;background:#fff}.tsh .tb3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 6px}.tsh .tb3 button{min-height:46px;border:0;border-radius:8px;background:#222f3c;color:#fff;font-weight:700;font-size:14px;padding:4px}.tsh .tb3 button:first-child{background:#f5873e}.tsh .tmsg{display:block;width:100%;min-height:46px;border:2px solid #222f3c;border-radius:8px;background:#fff;color:#222f3c;font-weight:700;font-size:15px}.tsh button:disabled,.tsh textarea:disabled{opacity:.5;cursor:default}.csug{margin:-4px 0 8px}.csug button{display:block;width:100%;text-align:left;padding:8px 10px;border:1px solid #ddd;border-top:0;background:#fff;font-size:14px}.csug button:first-child{border-top:1px solid #ddd}.csug small{color:#777}</style>');
 const api=(q)=>fetch(GAS+'?p=cab&'+new URLSearchParams(Object.assign({k:(M.PU&&M.PU.c)||''},q))).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи с 1С. Проверьте интернет.'}));
 const fmt=d=>{const m=String(d).match(/(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+', '+m[4]:d};
 function needCode(msg){$('tbody').innerHTML='<p class="tnote">'+(msg||'Для данных из 1С введите личный код ещё раз.')+'</p><input id="tcode" inputmode="numeric" maxlength="12" placeholder="Личный код"><button class="go" id="tcgo" style="width:100%">Показать задачи</button>';
-  $('tcgo').onclick=async()=>{const c=$('tcode').value.replace(/\D/g,'');const W=await api({a:'who',k:c});if(!W.ok){needCode(W.message==='Неверный код.'?'Код не подошёл.':W.message);return}const h=await sha(SALT+c);Object.assign(M.PU,{h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',b:W.b?1:0});try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}if(window.__PMroles)window.__PMroles();if(W.b)load();else $('tdlg').close()}}
+  $('tcgo').onclick=async()=>{const c=$('tcode').value.replace(/\D/g,'');const W=await api({a:'who',k:c});if(!W.ok){needCode(W.message==='Неверный код.'?'Код не подошёл.':W.message);return}const h=await sha(SALT+c);Object.assign(M.PU,{h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',b:W.b?1:0});try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}if(window.__PMroles)window.__PMroles();load()}}
 async function load(){
   if(!M.PU)return;if(!M.PU.c){needCode();return}
   $('tbody').innerHTML='<p class="tnote">Загружаю из 1С…</p>';
   const E=await api({a:'emps'});if(!E.ok){if(/код/i.test(E.message||''))needCode('Для задач из 1С нужен личный код, который выдал FRANMER.');else $('tbody').innerHTML='<p class="tnote">'+esc(E.message)+'</p>';return}
   if(E.me===-2){$('tbody').innerHTML='<p class="tnote">Вас нет в списке специалистов 1С, поэтому выездов здесь нет.</p>';return}
-  if(E.me>=0){$('tbody').innerHTML='<p class="tnote">'+esc(E.emps[E.me])+'</p><div id="tlist"></div><p class="tnote">'+esc(E.at)+'. Отметка «Выполнено» и перенос в 1С заработают, когда откроют запись в 1С.</p>';tasks(E.me);return}
+  if(E.me>=0){$('tbody').innerHTML='<p class="tnote">'+esc(E.emps[E.me])+'</p><div id="tlist"></div><p class="tnote">'+esc(E.at)+'</p>';tasks(E.me);return}
   let e=-1;try{e=+(localStorage.getItem(EK)??-1)}catch(x){}
   const sel='<label class="tnote">Кто вы в 1С<select id="temp"><option value="-1">— выберите себя —</option>'+E.emps.map((n,i)=>'<option value="'+i+'"'+(i===e?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
-  $('tbody').innerHTML=sel+'<div id="tlist"></div><p class="tnote">'+esc(E.at)+'. Отметка «Выполнено» и перенос в 1С заработают, когда откроют запись в 1С.</p>';
+  $('tbody').innerHTML=sel+'<div id="tlist"></div><p class="tnote">'+esc(E.at)+'</p>';
   $('temp').onchange=()=>{try{localStorage.setItem(EK,$('temp').value)}catch(x){}tasks(+$('temp').value)};
   if(e>=0)tasks(e)}
 async function tasks(e){
   const L=$('tlist');if(e<0){L.innerHTML='';return}L.innerHTML='<p class="tnote">Загружаю задачи…</p>';
   const T=await api({a:'tasks',e});if(!T.ok){L.innerHTML='<p class="tnote">'+esc(T.message)+'</p>';return}
   if(!T.tasks.length){L.innerHTML='<p class="tnote">В 1С нет выездов на вас.</p>';return}
-  L.innerHTML=T.tasks.map(t=>'<div class="tk"><span class="st'+(t.st==='Запланировано'?' p':'')+'">'+esc(t.st)+'</span><b>'+esc(fmt(t.d))+' · '+esc(t.t)+'</b><div>'+esc(t.cl||'Клиент не указан')+'</div><div class="tm">Спецификация №'+esc(t.sp)+(t.tel?' · <a href="tel:'+esc(String(t.tel).replace(/[^\d+]/g,''))+'">'+esc(t.tel)+'</a>':'')+'</div>'+(t.with.length?'<div class="tm">Вместе с: '+esc(t.with.join(', '))+'</div>':'')+'<div class="tm">Выезд в 1С №'+esc(t.no)+'</div><div class="ta"><button disabled>Выполнено</button><button disabled>Перенести</button></div></div>').join('')}
-$('pmtask').onclick=()=>{$('tdlg').showModal();load()};$('tclose').onclick=()=>$('tdlg').close();
+  const pl=T.tasks.filter(t=>t.st==='Запланировано').sort((x,y)=>x.d<y.d?-1:1),dn=T.tasks.filter(t=>t.st!=='Запланировано');
+  const dk=d=>String(d).slice(0,10),now=new Date(),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),td=iso(now),tm1=iso(new Date(now.getTime()+864e5));
+  const dl=k=>k===td?'Сегодня':k===tm1?'Завтра':(s=>s.charAt(0).toUpperCase()+s.slice(1))(new Date(k+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'}));
+  const card=t=>{const tel=t.tel?'<a href="tel:'+esc(String(t.tel).replace(/[^\d+]/g,''))+'">'+esc(t.tel)+'</a>':'';
+    return '<div class="tk"><button class="th" type="button"><span class="tt1">'+esc((String(t.d).match(/T(\d\d:\d\d)/)||[])[1]||'')+'</span><span class="tw">'+esc(t.t)+'</span><span class="st'+(t.st==='Запланировано'?' p':'')+'">'+esc(t.st)+'</span><span class="tc">'+esc(t.cl||'Клиент не указан')+'</span></button>'+
+    '<div class="tsh"><dl><dt>Клиент</dt><dd>'+esc(t.cl||'—')+'</dd><dt>Спецификация</dt><dd>№'+esc(t.sp)+'</dd>'+(tel?'<dt>Телефон</dt><dd>'+tel+'</dd>':'')+(t.with.length?'<dt>Вместе с</dt><dd>'+esc(t.with.join(', '))+'</dd>':'')+'<dt>Выезд в 1С</dt><dd>№'+esc(t.no)+'</dd></dl>'+
+    '<textarea placeholder="Комментарий" disabled></textarea><div class="tb3"><button disabled>Выполнено</button><button disabled>Перенести</button><button disabled>Прикрепить фото</button></div><button class="tmsg" disabled>Сообщение</button></div></div>'};
+  const grp=(A,ttl)=>{let h='',k0=null;A.forEach(t=>{const k=dk(t.d);if(ttl==null&&k!==k0){h+='<div class="tgrp">'+esc(dl(k))+'</div>';k0=k}h+=card(t)});return A.length?(ttl?'<div class="tgrp">'+ttl+'</div>':'')+h:''};
+  L.innerHTML=grp(pl,null)+grp(dn,'Выполненные');
+  L.onclick=ev=>{const b=ev.target.closest('.th');if(b)b.parentNode.classList.toggle('open')}}
+$('pmtask').onclick=()=>window.__PMgo&&window.__PMgo('task');window.__PMtasks=load;{const v=$('pv-task');if(v&&v.classList.contains('on'))load()}
 let tm=0;document.addEventListener('input',ev=>{if(ev.target.id!=='ocl')return;clearTimeout(tm);const q=ev.target.value.trim(),S=$('oclsug');if(!S)return;if(q.length<2||!M.PU||!M.PU.c){S.innerHTML='';return}
   tm=setTimeout(async()=>{const r=await api({a:'clients',q});const S2=$('oclsug');if(!S2||$('ocl').value.trim()!==q)return;S2.innerHTML=(r.list||[]).map(c=>'<button type="button" data-n="'+esc(c[0])+'" data-s="'+esc(c[1])+'">'+esc(c[0])+' <small>спец. №'+esc(c[1])+'</small></button>').join('')},350)});
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#oclsug button');if(!b)return;$('ocl').value=b.dataset.n;const s=$('ospec');if(s)s.value=b.dataset.s;$('oclsug').innerHTML=''});

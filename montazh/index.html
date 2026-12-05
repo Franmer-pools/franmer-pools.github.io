@@ -47,7 +47,7 @@
 #oclerr{color:var(--red);font-weight:600;margin:6px 0 0}
 .omail{padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.omail .ocl{margin-top:0}.omail button{font:inherit;font-weight:700;font-size:16px;padding:10px 14px;margin-top:8px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}.omail .ohint{margin:8px 0 0}
 /* скидка и заявка-счёт */
-#odlg .dbody{font-family:Arial,Helvetica,Roboto,sans-serif;font-size:16px}
+#obody{font-family:Arial,Helvetica,Roboto,sans-serif;font-size:16px}
 .oart{display:block;font-size:14px;color:#555;font-weight:400}
 .odl{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:16px}
 .odl label{display:inline-flex;align-items:center;gap:6px;font-weight:700}
@@ -75,6 +75,32 @@
 .pmist .ic{display:inline-block;vertical-align:-4px}
 .pminote{margin:8px 0 0;font-size:14px;opacity:.8}
 #pmigo{margin-top:10px;width:100%;font:inherit;font-weight:700;font-size:17px;padding:12px;background:var(--or);color:#fff;border:0;cursor:pointer}
+#pmtask,#pmord{display:none!important}
+.pmhome{display:none;width:36px;height:36px;border-radius:50%;background:var(--or);color:#fff;align-items:center;justify-content:center;flex:0 0 auto;text-decoration:none}
+.pm-cab:not(.pm-lock) .pmhome{display:inline-flex}
+#pmnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));box-shadow:0 -4px 14px #0c213920}
+.pm-cab:not(.pm-lock) #pmnav{display:flex}
+body.pm-cab:not(.pm-lock){padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+#pmnav button{flex:1;max-width:240px;margin:0 auto;min-height:52px;border:0;border-radius:10px;background:transparent;color:var(--navy);font:700 14px 'Exo 2',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+#pmnav button svg{width:22px;height:22px}
+#pmnav button.on{background:var(--or);color:#fff}
+#pmnav .pvn{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--navy);color:#fff;font-size:12px;line-height:18px}
+#pmnav .pvn:empty{display:none}
+#pmnav button.on .pvn{background:#fff;color:var(--or)}
+#pmview{display:none}
+.pm-cab.pm-v:not(.pm-lock) #pmview{display:block}
+.pm-cab.pm-v .hero,.pm-cab.pm-v #cats,.pm-cab.pm-v #catalog,.pm-cab.pm-v .info,.pm-cab.pm-v .foot,.pm-cab.pm-v #pminst{display:none!important}
+#pmview>section{display:none;padding-block:14px 24px}
+#pmview>section.on{display:block}
+.pvtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.pvtop h2{margin:0;font-size:24px;color:var(--navy)}
+.pvtop .go{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--or);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.pvchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
+.pvchips button{flex:0 0 auto;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--navy);font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.pvchips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pvchips button:disabled{opacity:.45;cursor:default}
+.pvempty{color:var(--muted);margin:18px 0}
+#pv-ord #obody{padding:0}
 </style>
 </head><body>
 <header class="mast"><div class="wrap"><a href="./"><img src="../logo.png" alt="FRANMER"></a><nav></nav><span class="tph"><span>☎ </span>+7 (495) 545-49-60</span></div></header>
@@ -97,5 +123,5 @@
 <div><h3>Возврат</h3><p>По статье 26.1 закона «О защите прав потребителей»: от товара можно отказаться до получения, а после получения в течение 7 дней, если сохранены товарный вид и документ о покупке.</p><p>Деньги возвращаются не позднее 10 дней после требования, на карту в течение 21 рабочего дня после заявления. Заявление: buh.moscow@franmer.ru</p></div>
 </div></div></section>
 <footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 774301001 · ОГРН 1117746064260</p><p>Юридический адрес: 127410, г. Москва, Алтуфьевское ш., д. 79А, стр. 25, помещ. 4/1</p><p>Политика конфиденциальности · Правила оплаты и возврата · Реквизиты</p><p>В некоторых карточках на фото такая же или похожая модель. Цены указаны в рублях.</p></div></footer>
-<script src="partner.js?v=15" defer></script>
+<script src="partner.js?v=16" defer></script>
 </body></html>
