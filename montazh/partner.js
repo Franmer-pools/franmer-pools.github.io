@@ -76,7 +76,7 @@ const $0=id=>document.getElementById(id);document.querySelector('.mast .wrap').i
 const $=id=>document.getElementById(id);
 const BASE='../';
 const PK='franmer-partner',PMK='franmer-pmode',OK2='franmer-porders',ONK='franmer-pno',SALT='franmer-p1:';
-const CODES={"f4715e294bd97a6613427707ad1e780cf6763ad991936a00fe4e9b38a46ac8f9": "Артём (проверка)", "1931767be3fb9aa9471fb07759040e160b112485100859c7dc0ee36a1d2c4cef": "Монтажник 1", "b0f70d3141190067ea4aec2067f55da07daded047f73302abb0062ec000b13b9": "Монтажник 2", "4e19677e0aca3caf61b7beafb8a54636bde94b76ec024b6428f839589b40fee6": "Монтажник 3", "397df0125c4776d3be8417b5cd63d9c3b84c361f56dadcb6f4facae7b86f024e": "Монтажник 4", "88b5607aa43d5d017f303ee47342ba01098ec80748d0e2249a9e3e1d3bac0475": "Монтажник 5"};
+const CODES={"f529f65eb03b61e7ff5ee7f01dd5e7ec9ce63e9c855f7aec4b9316c27587e1a3": "Проверка", "f4715e294bd97a6613427707ad1e780cf6763ad991936a00fe4e9b38a46ac8f9": "Артём (проверка)", "1931767be3fb9aa9471fb07759040e160b112485100859c7dc0ee36a1d2c4cef": "Монтажник 1", "b0f70d3141190067ea4aec2067f55da07daded047f73302abb0062ec000b13b9": "Монтажник 2", "4e19677e0aca3caf61b7beafb8a54636bde94b76ec024b6428f839589b40fee6": "Монтажник 3", "397df0125c4776d3be8417b5cd63d9c3b84c361f56dadcb6f4facae7b86f024e": "Монтажник 4", "88b5607aa43d5d017f303ee47342ba01098ec80748d0e2249a9e3e1d3bac0475": "Монтажник 5"};
 let PU=null;try{PU=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
 if(PU&&!CODES[PU.h])PU=null;
 let PM='cab';try{if(sessionStorage.getItem(PMK)==='site')PM='site'}catch(e){}
