@@ -57,7 +57,7 @@ input,select,textarea{font:13px Arial;border:1px solid var(--line);border-radius
 .items{font-size:12px;color:var(--muted);white-space:pre-wrap;margin-top:4px;display:none}
 .item.open .items{display:block}
 .sum{font-weight:700}
-.modal{position:fixed;inset:0;background:rgba(20,25,35,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:12px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,25,35,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:12px}
 .modal .box{background:#fff;border-radius:10px;padding:14px;width:100%;max-width:340px}
 .modal .box h3{margin:0 0 10px;font-size:15px}
 .modal label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
@@ -83,11 +83,12 @@ var GAS = '';
 var ROLES = ['Офис','Инженер','Сервисная служба'];
 var TO = ['','Офис','Инженер','Сервисная служба','Монтажник'];
 var STATUSES = ['Новая','В работе','Выполнена'];
+var LS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 var hash = new URLSearchParams(location.hash.slice(1)), qs = new URLSearchParams(location.search);
 var KEY = hash.get('k') || qs.get('k') || '';
 var DEMO = qs.has('demo') || hash.has('demo');
-var S = { tab:'chats', chats:[], orders:[], chat:null, msgs:[], q:'', photos:{}, seenO: +localStorage.getItem('lenta.seenO')||0 };
-var me = JSON.parse(localStorage.getItem('lenta.me')||'null') || { role:'Офис', name:'' };
+var S = { tab:'chats', chats:[], orders:[], chat:null, msgs:[], q:'', photos:{}, seenO: +LS.get('lenta.seenO')||0 };
+var me = JSON.parse(LS.get('lenta.me')||'null') || { role:'Офис', name:'' };
 var $ = function(s,r){return (r||document).querySelector(s)};
 var main = $('#main');
 
@@ -144,7 +145,7 @@ function renderChats(){
   main.querySelectorAll('[data-c]').forEach(function(el){ el.onclick=function(){ openChat(el.getAttribute('data-c')) } });
 }
 function renderOrders(){
-  S.seenO = Date.now(); localStorage.setItem('lenta.seenO', S.seenO);
+  S.seenO = Date.now(); LS.set('lenta.seenO', S.seenO);
   main.innerHTML = S.orders.length ? '<div style="height:8px"></div>'+S.orders.map(function(o){
     return '<div class="item" data-o="'+esc(o.id)+'"><div class="row"><span class="t">№'+esc(o.no||'—')+'</span> <span class="tag '+(o.source==='inst'?'r-Монтажник':'r-Офис')+'">'+(o.source==='inst'?'Монтажник':'Сайт')+'</span><span class="r">'+esc(dt(o.ts))+'</span></div>'+
       '<div class="row" style="margin-top:3px"><span>'+esc(o.client||'Без имени')+'</span><span class="r sum">'+(o.sum?rub(o.sum):'')+'</span></div>'+
@@ -178,7 +179,7 @@ function renderChat(scroll){
   if(!box){ box=document.createElement('div'); box.id='compose'; box.className='compose';
     box.innerHTML='<textarea id="tx" placeholder="Сообщение по клиенту…"></textarea><div class="opts">'+
       '<select id="to" title="Кому">'+TO.map(function(t){return '<option value="'+t+'">'+(t?'Кому: '+t:'Кому: всем')+'</option>'}).join('')+'</select>'+
-      '<input type="date" id="due" title="Срок">'+
+      '<input type="date" id="due" title="Срок" placeholder="Срок ДД.ММ.ГГГГ" style="max-width:150px">'+
       '<label class="btn gray" style="padding:4px 8px">📷 Фото<input type="file" id="fl" accept="image/*" hidden></label>'+
       '<span class="prev" id="pv"></span><button class="btn" id="send" style="margin-left:auto">Отправить</button></div>';
     $('#app').insertBefore(box, $('#err'));
@@ -200,8 +201,11 @@ function send(){
   var box=$('#compose'), text=$('#tx').value.trim(), photo=box._photo||'';
   if(!me.name){ return whoAmI(send); }
   if(!text && !photo) return;
+  var dv=$('#due').value.trim(), dm=dv.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);   // старый движок 1С может не показать календарь
+  if(dm) dv=dm[3]+'-'+pad(+dm[2])+'-'+pad(+dm[1]);
+  if(dv && !/^\d{4}-\d{2}-\d{2}$/.test(dv)){ err('Срок: дата в виде ДД.ММ.ГГГГ'); return; }
   var b=$('#send'); b.disabled=true; b.textContent='…';
-  post({a:'msg', chat:S.chat.id, role:me.role, name:me.name, to:$('#to').value, due:$('#due').value, text:text, photo:photo}).then(function(d){
+  post({a:'msg', chat:S.chat.id, role:me.role, name:me.name, to:$('#to').value, due:dv, text:text, photo:photo}).then(function(d){
     b.disabled=false; b.textContent='Отправить';
     if(!d.ok){ err(d.error||'Не отправлено'); return; }
     $('#tx').value=''; $('#due').value=''; $('#to').value=''; box._photo=''; $('#pv').textContent=''; $('#fl').value='';
@@ -238,7 +242,7 @@ function whoAmI(then){
   var m=modal('<h3>Кто вы</h3><label>Отдел</label><select id="wr">'+ROLES.map(function(r){return '<option'+(r===me.role?' selected':'')+'>'+r+'</option>'}).join('')+'</select>'+
     '<label>Имя</label><input id="wn" value="'+esc(me.name)+'"><div class="acts"><button class="btn" id="wo">Готово</button></div>');
   $('#wo',m).onclick=function(){ var n=$('#wn',m).value.trim(); if(!n) return; me={role:$('#wr',m).value, name:n};
-    localStorage.setItem('lenta.me', JSON.stringify(me)); paintMe(); m.remove(); if(then) then(); };
+    LS.set('lenta.me', JSON.stringify(me)); paintMe(); m.remove(); if(then) then(); };
 }
 function paintMe(){ $('#me').textContent = me.name ? me.name+' · '+me.role : 'Кто я?'; }
 $('#me').onclick=function(){ whoAmI() };
