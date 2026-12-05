@@ -124,7 +124,7 @@ function pmDraw(){
   if(!L.length)h+='<p class="cempty">Добавьте товары кнопкой «В заказ».</p>';
   else h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
     (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Фамилия клиента<input id="ocl" autocomplete="off"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
-  h+='</section><section class="olist"><h3>Мои заказы</h3><p class="ohint">Хранятся на этом телефоне.</p>';
+  h+='</section><section class="olist"><h3>Мои заказы</h3><p class="ohint">Хранятся на этом телефоне.</p>'+(GAS?'<div class="omail"><label class="ocl">Своя почта, если нужны копии<input id="pmmail" type="email" inputmode="email" autocomplete="email" placeholder="необязательно" value="'+esc(pmMailGet())+'"></label><button id="pmmsave">Сохранить</button><p class="ohint">Сюда придёт копия каждого заказа и каждого действия: сформирован, отправлен, удалён.</p><p class="ost" id="pmmst" hidden></p></div>':'');
   if(!O.length)h+='<p class="cempty">Пока нет заказов.</p>';
   h+=O.slice().reverse().map(oCard).join('');
   $('obody').innerHTML=h+'</section>';
@@ -132,20 +132,20 @@ function pmDraw(){
 function pmMake(){
   const cl=$('ocl').value.trim();if(!cl){$('oclerr').hidden=false;$('oclerr').textContent='Впишите фамилию клиента.';return}
   const L=lines();if(!L.length)return;let no=1;try{no=+(localStorage.getItem(ONK)||0)+1;localStorage.setItem(ONK,no)}catch(e){}
-  const O=pmOrdersList();O.push({no,d:new Date().toLocaleDateString('ru-RU'),cl,items:L.map(({x,n})=>{const c=lcalc(x,n),o={id:x.id,n:x.n,q:n,p:price(x)};if(ART[x.id])o.a=ART[x.id];if(c.r!=null)Object.assign(o,{r:c.r,dp:c.dp,dr:c.dr,f:c.f});return o}),sent:null});pmSaveOrders(O);
+  const O=pmOrdersList(),nw={no,d:new Date().toLocaleDateString('ru-RU'),cl,items:L.map(({x,n})=>{const c=lcalc(x,n),o={id:x.id,n:x.n,q:n,p:price(x)};if(ART[x.id])o.a=ART[x.id];if(c.r!=null)Object.assign(o,{r:c.r,dp:c.dp,dr:c.dr,f:c.f});return o}),sent:null};O.push(nw);pmSaveOrders(O);pmEv('make',nw);
   C={};save();DS={};dsSave();syncCart();pmDel=null;pmDraw();$('obody').querySelector('.olist').scrollIntoView({block:'start'});
 }
 function pmText(o){if(!oNew(o))return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+'\n\n'+o.items.map((i,k)=>(k+1)+'. '+i.n+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p)+' = '+rub(i.p*i.q):' (цена по запросу)')).join('\n')+'\n\nИтого: '+rub(o.items.reduce((a,i)=>a+(i.p||0)*i.q,0));
   const t=oTot(o);return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+'\n\n'+o.items.map((i,k)=>(k+1)+'. Арт. '+(i.a||'—')+' | '+i.n+' | цена '+(i.r!=null?rubk(i.r):'по запросу')+' | '+i.q+' шт | скидка '+(i.r!=null?pct(i.dp||0)+' = '+rubk(i.dr||0):'—')+' | сумма '+(i.r!=null?rubk(i.f!=null?i.f:i.r*i.q):'—')).join('\n')+'\n\nСумма по рознице: '+rubk(t.g)+'\nСкидка: '+rubk(t.d)+'\nИтого к оплате: '+rubk(t.f)}
 function pmDoc(o){return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Заявка №'+o.no+'</title><style>body{font:16px/1.45 Arial,Helvetica,sans-serif;color:#000;margin:24px}h1{font-size:22px;margin:0 0 12px}p{margin:4px 0}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #000;padding:6px 8px;text-align:right;vertical-align:top}th{font-weight:bold;text-align:center}td.l{text-align:left}tfoot td{font-weight:bold}</style></head><body><h1>Заявка №'+o.no+' от '+esc(o.d)+'</h1><p>Монтажник: <b>'+esc(PU.n)+'</b></p><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+oTable(o)+'</body></html>'}
-function pmMail(o){return 'mailto:'+MAILS.join(',')+'?subject='+encodeURIComponent('Заявка монтажника '+PU.n+': заказ №'+o.no+', клиент '+o.cl)+'&body='+encodeURIComponent(pmText(o))}
+function pmMail(o){return 'mailto:'+OPS.join(',')+'?subject='+encodeURIComponent('Заявка монтажника '+PU.n+': заказ №'+o.no+', клиент '+o.cl)+'&body='+encodeURIComponent(pmText(o))}
 function pmSend(no){
   const O=pmOrdersList(),o=O.find(v=>v.no===no);if(!o)return;const st0=$('ost'+no),btn=$('obody').querySelector('[data-send="'+no+'"]');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>Отправляю…';st0.className='ost';st0.textContent='Отправляю…';const om=$('obody').querySelector('#pmm'+no);if(om)om.remove();
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000),txt=pmText(o);
   const F={_subject:'Заявка монтажника '+PU.n+': заказ №'+o.no+', клиент '+o.cl,_cc:MAILS.slice(1).join(','),_template:'table','Монтажник':PU.n,'Заказ':'№'+o.no+' от '+o.d,'Клиент':o.cl,'Состав':txt},U='https://formsubmit.co/ajax/'+MAILS[0],ok=j=>j&&(j.success===true||j.success==='true');
   const plain=()=>fetch(U,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(F)}).then(r=>r.json().catch(()=>({})));
-  let req;try{if(oNew(o)){const fd=new FormData();Object.keys(F).forEach(k=>fd.append(k,F[k]));fd.append('attachment',new Blob([pmDoc(o)],{type:'text/html'}),'Заявка-'+o.no+'.html');
+  let req;try{if(GAS)req=pmEv('send',o,ctl.signal).then(j=>{if(!j)throw new Error('нет связи с сервисом отправки.');return j});else if(oNew(o)){const fd=new FormData();Object.keys(F).forEach(k=>fd.append(k,F[k]));fd.append('attachment',new Blob([pmDoc(o)],{type:'text/html'}),'Заявка-'+o.no+'.html');
       req=fetch(U,{method:'POST',signal:ctl.signal,headers:{Accept:'application/json'},body:fd}).then(r=>r.json().catch(()=>({}))).catch(e=>{if(e&&e.name==='AbortError')throw e;return {}}).then(j=>ok(j)?j:plain())}
     else req=plain()}catch(e){req=Promise.reject(e)}
   req.then(j=>{if(j&&(j.success===true||j.success==='true')){const L=pmOrdersList(),v=L.find(z=>z.no===no);if(v){v.sent=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});pmSaveOrders(L)}pmDraw();const s=$('ost'+no);if(s)s.textContent='✓ Отправлен '+(v?v.sent:'')}else throw new Error(j&&j.message?'сервис ответил: '+j.message:'сервис отправки ответил ошибкой.')})
@@ -164,7 +164,8 @@ function pmInit(){
   $('obody').onclick=e=>{if(cartClick(e)){pmDraw();return}
     if(e.target.closest('#omake')){pmMake();return}
     const s=e.target.closest('[data-send]');if(s){pmSend(+s.dataset.send);return}
-    const d=e.target.closest('[data-del]');if(d){const no=+d.dataset.del;if(pmDel===no){pmSaveOrders(pmOrdersList().filter(o=>o.no!==no));pmDel=null}else pmDel=no;pmDraw()}};
+    if(e.target.closest('#pmmsave')){pmMailSave();return}
+    const d=e.target.closest('[data-del]');if(d){const no=+d.dataset.del;if(pmDel===no){const L0=pmOrdersList(),gone=L0.find(o=>o.no===no);pmSaveOrders(L0.filter(o=>o.no!==no));pmDel=null;if(gone)pmEv('del',gone)}else pmDel=no;pmDraw()}};
   $('tiles').addEventListener('click',e=>{const a=e.target.closest('a.tile');if(!a)return;e.preventDefault();const h=a.getAttribute('href');st.flags.clear();st.g='all';
     if(h===SL.p)st.flags.add('p');else if(h===SL.u)st.flags.add('u');else if(h===SL.s)st.flags.add('s');else{const k=Object.keys(SL).find(k=>SL[k]===h);if(k)st.g=k}
     shown=PAGE;render();$('catalog').scrollIntoView({block:'start'})});
@@ -252,6 +253,18 @@ document.addEventListener('keydown',e=>{if(!$('dlg').open)return;if(e.key==='Arr
 new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-1px 0px 0px 0px'}).observe($('cats'));
 // ---- cart
 const MAILS=['artem010@yandex.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=MAILS.join(' и '),KEY='franmer-pcart';
+// Почта через скрипт Google на Gmail Артёма. Пока адрес пустой, заказы идут как раньше, а поля «Своя почта» нет.
+const GAS='',OPS=GAS?['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru']:MAILS,PMM='franmer-pmail';
+function pmMailGet(){try{return localStorage.getItem(PMM)||''}catch(e){return ''}}
+function pmEv(act,o,signal){if(!GAS||!PU)return Promise.resolve(null);const m=pmMailGet();if(act!=='send'&&!m)return Promise.resolve(null);
+  const opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'inst',act,h:PU.h,mail:m,order:o})};if(signal)opt.signal=signal;else opt.keepalive=true;
+  return fetch(GAS,opt).then(r=>r.json()).catch(e=>{if(e&&e.name==='AbortError')throw e;return null})}
+function pmMailSave(){const i=$('pmmail'),st0=$('pmmst');if(!i)return;const v=i.value.trim(),old=pmMailGet();st0.hidden=false;
+  if(v&&!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v)){st0.className='ost no';st0.textContent='Проверьте адрес почты.';return}
+  try{if(v)localStorage.setItem(PMM,v);else localStorage.removeItem(PMM)}catch(e){}
+  if(!v){st0.className='ost';st0.textContent='Копии выключены.';return}
+  if(v===old){st0.className='ost ok';st0.textContent='Сохранено.';return}
+  st0.className='ost';st0.textContent='Сохраняю…';pmEv('mail',null).then(j=>{st0.className='ost'+(j&&j.success?' ok':' no');st0.textContent=j&&j.success?(j.copy?'Сохранено. На '+v+' ушло письмо-проверка.':'Сохранено. Письмо-проверку не отправили: дневной лимит писем, копии пойдут завтра.'):'Сохранено, но сервис отправки не ответил. Копии пойдут, когда появится связь.'})}
 let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
 const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
