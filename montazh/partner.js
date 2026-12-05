@@ -85,7 +85,7 @@ let R={};
 function pmCls(){const b=document.body;b.classList.toggle('pm-lock',!PU);b.classList.toggle('pm-site',PM==='site');b.classList.toggle('pm-cab',PM!=='site')}
 const LOCK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 document.querySelector('.mast .wrap').insertAdjacentHTML('beforeend','<button class="pmback" id="pmback" aria-label="Кабинет">'+LOCK+'</button>');
-document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pmbar" id="pmbar"><div class="wrap"><span class="pmwho">Кабинет: <b id="pmname"></b></span><span class="pmbtns"><button id="pmord">Мои заказы<b id="pmon"></b></button><button id="pmsite" class="go">Сайт для клиента</button><button id="pmout">Выйти</button></span></div><p class="wrap pmnote" id="pmnote"></p></div>');
+document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pmbar" id="pmbar"><div class="wrap"><span class="pmwho">Кабинет: <b id="pmname"></b></span><span class="pmbtns"><button id="pmtask">Задачи из 1С</button><button id="pmord">Мои заказы<b id="pmon"></b></button><button id="pmsite" class="go">Сайт для клиента</button><button id="pmout">Выйти</button></span></div><p class="wrap pmnote" id="pmnote"></p></div>');
 document.body.insertAdjacentHTML('beforeend','<div id="plog"><div class="pbox"><img src="'+BASE+'logo.png" alt="FRANMER"><h1>Кабинет монтажника</h1><form id="pf" novalidate><label>Личный код<input id="pcode" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="go" type="submit">Войти</button><p class="err" id="perr" hidden></p></form><p class="pfoot">Код выдаёт FRANMER: <span >+7 (495) 545-49-60</span></p></div></div><dialog id="odlg" aria-labelledby="oh"><div class="dtop"><span id="oh">Заказы</span><button class="ib" id="oclose" aria-label="Закрыть">×</button></div><div class="dbody" id="obody"></div></dialog>');
 pmCls();
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
@@ -124,7 +124,7 @@ function pmDraw(){
   let h='<section class="onew"><h3>Новый заказ №'+no+'</h3>';
   if(!L.length)h+='<p class="cempty">Добавьте товары кнопкой «В заказ».</p>';
   else h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
-    (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Фамилия клиента<input id="ocl" autocomplete="off"></label><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
+    (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
   h+='</section><section class="olist"><h3>Мои заказы</h3><p class="ohint">Хранятся на этом телефоне.</p>'+(GAS?'<div class="omail"><label class="ocl">Своя почта, если нужны копии<input id="pmmail" type="email" inputmode="email" autocomplete="email" placeholder="необязательно" value="'+esc(pmMailGet())+'"></label><button id="pmmsave">Сохранить</button><p class="ohint">Сюда придёт копия каждого заказа и каждого действия: сформирован, отправлен, удалён.</p><p class="ost" id="pmmst" hidden></p></div>':'');
   if(!O.length)h+='<p class="cempty">Пока нет заказов.</p>';
   h+=O.slice().reverse().map(oCard).join('');
@@ -156,7 +156,7 @@ function pmSend(no){
 function pmInit(){
   $('pf').addEventListener('submit',async e=>{e.preventDefault();const c=$('pcode').value.replace(/\D/g,'');let h='';try{h=await sha(SALT+c)}catch(err){$('perr').hidden=false;$('perr').textContent='Браузер не может проверить код. Откройте страницу в Chrome или Safari.';return}
     if(!CODES[h]){$('perr').hidden=false;$('perr').textContent='Код не подошёл. Проверьте цифры.';return}
-    PU={h,n:CODES[h]};try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textContent=PU.n;pmMode('cab')});
+    PU={h,n:CODES[h],c};try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textContent=PU.n;pmMode('cab')});
   if(PU)$('pmname').textContent=PU.n;
   $('pmsite').onclick=()=>pmMode('site');$('pmback').onclick=()=>pmMode('cab');
   $('pmout').onclick=()=>{try{localStorage.removeItem(PK);sessionStorage.removeItem(PMK)}catch(e){}location.reload()};
@@ -257,6 +257,7 @@ const MAILS=['artem010@yandex.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=M
 // Почта через скрипт Google на Gmail Артёма. Пока адрес пустой, заказы идут как раньше, а поля «Своя почта» нет.
 const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',OPS=GAS?['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru']:MAILS,PMM='franmer-pmail';
 function pmMailGet(){try{return localStorage.getItem(PMM)||''}catch(e){return ''}}
+window.__PM={get PU(){return PU},GAS,PK,SALT,CODES,sha};
 function pmEv(act,o,signal){if(!GAS||!PU)return Promise.resolve(null);const m=pmMailGet();if(act!=='send'&&!m)return Promise.resolve(null);
   const opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'inst',act,h:PU.h,mail:m,order:o})};if(signal)opt.signal=signal;else opt.keepalive=true;
   return fetch(GAS,opt).then(r=>r.json()).catch(e=>{if(e&&e.name==='AbortError')throw e;return null})}
@@ -372,4 +373,34 @@ Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.j
   var locked=B.classList.contains('pm-lock');
   if(!locked&&!seen)show();
   new MutationObserver(function(){var l=B.classList.contains('pm-lock');if(locked&&!l)show();locked=l}).observe(B,{attributes:true,attributeFilter:['class']});
+})();
+
+/* ---- Связь с 1С: задачи (выезды) и поиск клиента. Данные отдаёт сервис FRANMER только по личному коду ---- */
+(function(){
+const M=window.__PM;if(!M)return;const $=id=>document.getElementById(id),GAS=M.GAS,PK=M.PK,SALT=M.SALT,CODES=M.CODES,sha=M.sha;
+const EK='franmer-pemp',esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.head.insertAdjacentHTML('beforeend','<style>#tdlg{border:0;padding:0;width:min(560px,100vw);max-height:92vh;border-radius:12px}#tdlg::backdrop{background:rgba(0,0,0,.45)}#tdlg .tt{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff4ea;border-bottom:2px solid #e8772e;font-weight:bold;position:sticky;top:0}#tdlg .tb{padding:12px 14px}#tdlg select,#tdlg input{width:100%;font-size:16px;padding:8px;margin:4px 0 10px;box-sizing:border-box}.tk{border:1px solid #ddd;border-radius:10px;padding:10px 12px;margin:0 0 10px}.tk b{font-size:15px}.tk .tm{color:#555;font-size:13px}.tk .st{float:right;font-size:12px;padding:2px 8px;border-radius:10px;background:#eef6ee;color:#2a7a2a}.tk .st.p{background:#fff4ea;color:#c25a12}.tk .ta{display:flex;gap:8px;margin-top:8px}.tk .ta button{flex:1;padding:8px;border:1px solid #ccc;border-radius:8px;background:#f6f6f6;color:#999}.tnote{font-size:12px;color:#777;margin:0 0 10px}.csug{margin:-4px 0 8px}.csug button{display:block;width:100%;text-align:left;padding:8px 10px;border:1px solid #ddd;border-top:0;background:#fff;font-size:14px}.csug button:first-child{border-top:1px solid #ddd}.csug small{color:#777}</style>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="tdlg"><div class="tt"><span>Задачи из 1С</span><button class="ib" id="tclose" aria-label="Закрыть">✕</button></div><div class="tb" id="tbody"></div></dialog>');
+const api=(q)=>fetch(GAS+'?p=cab&'+new URLSearchParams(Object.assign({k:(M.PU&&M.PU.c)||''},q))).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи с 1С. Проверьте интернет.'}));
+const fmt=d=>{const m=String(d).match(/(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+', '+m[4]:d};
+function needCode(msg){$('tbody').innerHTML='<p class="tnote">'+(msg||'Для данных из 1С введите личный код ещё раз.')+'</p><input id="tcode" inputmode="numeric" maxlength="12" placeholder="Личный код"><button class="go" id="tcgo" style="width:100%">Показать задачи</button>';
+  $('tcgo').onclick=async()=>{const c=$('tcode').value.replace(/\D/g,'');const h=await sha(SALT+c);if(!CODES[h]){needCode('Код не подошёл.');return}M.PU.c=c;try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}load()}}
+async function load(){
+  if(!M.PU)return;if(!M.PU.c){needCode();return}
+  $('tbody').innerHTML='<p class="tnote">Загружаю из 1С…</p>';
+  const E=await api({a:'emps'});if(!E.ok){if(/код/i.test(E.message||''))needCode(E.message);else $('tbody').innerHTML='<p class="tnote">'+esc(E.message)+'</p>';return}
+  let e=-1;try{e=+(localStorage.getItem(EK)??-1)}catch(x){}
+  const sel='<label class="tnote">Кто вы в 1С<select id="temp"><option value="-1">— выберите себя —</option>'+E.emps.map((n,i)=>'<option value="'+i+'"'+(i===e?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+  $('tbody').innerHTML=sel+'<div id="tlist"></div><p class="tnote">'+esc(E.at)+'. Отметка «Выполнено» и перенос в 1С заработают, когда откроют запись в 1С.</p>';
+  $('temp').onchange=()=>{try{localStorage.setItem(EK,$('temp').value)}catch(x){}tasks(+$('temp').value)};
+  if(e>=0)tasks(e)}
+async function tasks(e){
+  const L=$('tlist');if(e<0){L.innerHTML='';return}L.innerHTML='<p class="tnote">Загружаю задачи…</p>';
+  const T=await api({a:'tasks',e});if(!T.ok){L.innerHTML='<p class="tnote">'+esc(T.message)+'</p>';return}
+  if(!T.tasks.length){L.innerHTML='<p class="tnote">В 1С нет выездов на вас.</p>';return}
+  L.innerHTML=T.tasks.map(t=>'<div class="tk"><span class="st'+(t.st==='Запланировано'?' p':'')+'">'+esc(t.st)+'</span><b>'+esc(fmt(t.d))+' · '+esc(t.t)+'</b><div>'+esc(t.cl||'Клиент не указан')+'</div><div class="tm">Спецификация №'+esc(t.sp)+(t.tel?' · <a href="tel:'+esc(String(t.tel).replace(/[^\d+]/g,''))+'">'+esc(t.tel)+'</a>':'')+'</div>'+(t.with.length?'<div class="tm">Вместе с: '+esc(t.with.join(', '))+'</div>':'')+'<div class="tm">Выезд в 1С №'+esc(t.no)+'</div><div class="ta"><button disabled>Выполнено</button><button disabled>Перенести</button></div></div>').join('')}
+$('pmtask').onclick=()=>{$('tdlg').showModal();load()};$('tclose').onclick=()=>$('tdlg').close();
+let tm=0;document.addEventListener('input',ev=>{if(ev.target.id!=='ocl')return;clearTimeout(tm);const q=ev.target.value.trim(),S=$('oclsug');if(!S)return;if(q.length<2||!M.PU||!M.PU.c){S.innerHTML='';return}
+  tm=setTimeout(async()=>{const r=await api({a:'clients',q});const S2=$('oclsug');if(!S2||$('ocl').value.trim()!==q)return;S2.innerHTML=(r.list||[]).map(c=>'<button type="button" data-n="'+esc(c[0])+'" data-s="'+esc(c[1])+'">'+esc(c[0])+' <small>спец. №'+esc(c[1])+'</small></button>').join('')},350)});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#oclsug button');if(!b)return;$('ocl').value=b.dataset.n;const s=$('ospec');if(s)s.value=b.dataset.s;$('oclsug').innerHTML=''});
 })();
