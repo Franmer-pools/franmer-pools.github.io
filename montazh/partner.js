@@ -439,14 +439,14 @@ async function bind(){const P=M.PU;$('kh').textContent='Кто вы?';$('kbody')
 const pb=document.querySelector('#plog .pbox');if(pb){pb.insertAdjacentHTML('beforeend','<button type="button" id="pown">Я владелец, войти первый раз</button><p id="pownm"></p>');
   $('pown').onclick=async function(){this.disabled=true;const r=await fetch(GAS+'?p=adm&a=link').then(x=>x.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));const m=$('pownm');
     m.textContent=r.ok?'Ссылка ушла владельцу во «Входящие» Gmail. Откройте письмо «Вход владельца в кабинет монтажника».':(r.message||'Не получилось.');if(!r.ok)this.disabled=false}}
-const om=location.hash.match(/own=([0-9a-f]{32,})/);
-if(om){const t=om[1];history.replaceState(null,'',location.pathname+location.search);
+let om=location.hash.match(/own=([0-9a-f]{32,})/);if(om){try{sessionStorage.setItem('pmown',om[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search)}else{try{const st=sessionStorage.getItem('pmown');if(st&&/^[0-9a-f]{32,}$/.test(st))om=[0,st]}catch(e){}}
+if(om){const t=om[1];
   $('kh').textContent='Код владельца';
   $('kbody').innerHTML='<p class="knote">Придумайте свой код владельца из 4 цифр. Им вы входите в кабинет и выдаёте коды сотрудникам. Никому его не говорите.</p><div class="kf"><input id="okc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 цифры"><button id="okgo">Сохранить</button></div><p class="kmsg" id="okm"></p>';
   $('kdlg').showModal();
   $('okgo').onclick=async function(){const c=$('okc').value.replace(/\D/g,'');if(!/^\d{4}$/.test(c)){$('okm').textContent='Код — ровно 4 цифры.';return}this.disabled=true;
-    const r=await post({a:'own',t,nk:c});if(!r.ok){$('okm').textContent=r.message||'Не получилось.';this.disabled=!!r.expired;return}
-    const h=await sha(SALT+c);try{localStorage.setItem(PK,JSON.stringify({h,n:r.who,c,e:-1,s:1,o:1,r:'o',b:1}))}catch(e){}location.reload()}}
+    const r=await post({a:'own',t,nk:c});if(!r.ok){$('okm').textContent=r.message||'Не получилось.';this.disabled=!!r.expired;if(r.expired)try{sessionStorage.removeItem('pmown')}catch(e){}return}
+    try{sessionStorage.removeItem('pmown')}catch(e){}const h=await sha(SALT+c);try{localStorage.setItem(PK,JSON.stringify({h,n:r.who,c,e:-1,s:1,o:1,r:'o',b:1}))}catch(e){}location.reload()}}
 else roles();
 /* Владелец: создать код, сбросить выбор, отключить */
 let L=null,fresh=null;
