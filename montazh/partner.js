@@ -343,20 +343,18 @@ Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.j
   };
   document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pminst" id="pminst"><div class="wrap"><div class="pmih"><b>Установите кабинет на телефон</b><button class="pmix" id="pmix" aria-label="Закрыть">×</button></div><div class="pmios"><button data-os="ios">iPhone</button><button data-os="and">Android</button></div><div id="pmisteps"></div></div></div>');
   var box=document.getElementById('pminst');
-  var pb=document.querySelector('.pmbtns');if(pb&&!app)pb.insertAdjacentHTML('afterbegin','<button id="pmiopen">На телефон</button>');
   function draw(){
     [].forEach.call(box.querySelectorAll('[data-os]'),function(b){b.classList.toggle('on',b.dataset.os===OS)});
     document.getElementById('pmisteps').innerHTML=(OS==='and'&&dp?'<button id="pmigo">Установить</button>':'')+T[OS];
   }
   function show(){if(app)return;draw();box.classList.add('on');}
-  function hide(){box.classList.remove('on');try{localStorage.setItem(XK,'1')}catch(e){}}
+  function hide(){box.classList.remove('on');try{sessionStorage.setItem(XK,'1')}catch(e){}}
   box.addEventListener('click',function(e){
     var o=e.target.closest('[data-os]');if(o){OS=o.dataset.os;draw();return}
     if(e.target.closest('#pmix')){hide();return}
     if(e.target.closest('#pmigo')&&dp){dp.prompt();dp.userChoice.then(function(){dp=null;draw()})}
   });
-  var ob=document.getElementById('pmiopen');if(ob)ob.onclick=function(){show();window.scrollTo(0,0)};
-  var seen=false;try{seen=localStorage.getItem(XK)==='1'}catch(e){}
+  var seen=false;try{seen=sessionStorage.getItem(XK)==='1'}catch(e){}
   var locked=B.classList.contains('pm-lock');
   if(!locked&&!seen)show();
   new MutationObserver(function(){var l=B.classList.contains('pm-lock');if(locked&&!l)show();locked=l}).observe(B,{attributes:true,attributeFilter:['class']});
