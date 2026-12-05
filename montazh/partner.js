@@ -1,0 +1,298 @@
+/* FRANMER sha256 for http */
+(function(){var C=window.crypto;if(!C||C.subtle)return;function h(b){var K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],i,j,n=2,c=0;while(c<64){for(j=2;j*j<=n;j++)if(n%j==0)break;if(j*j>n){K[c++]=(Math.pow(n,1/3)%1)*4294967296|0}n++}b=Array.prototype.slice.call(b);var l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);for(i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);function r(x,y){return(x>>>y)|(x<<(32-y))}for(i=0;i<b.length;i+=64){var w=[],a=H.slice(0);for(j=0;j<64;j++){if(j<16)w[j]=(b[i+j*4]<<24)|(b[i+j*4+1]<<16)|(b[i+j*4+2]<<8)|b[i+j*4+3];else{var s0=r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3),s1=r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)|0}var t1=(a[7]+(r(a[4],6)^r(a[4],11)^r(a[4],25))+((a[4]&a[5])^(~a[4]&a[6]))+K[j]+w[j])|0,t2=((r(a[0],2)^r(a[0],13)^r(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0].concat(a.slice(0,7));a[4]=(a[4]+t1)|0}for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}var o=new Uint8Array(32);for(j=0;j<32;j++)o[j]=(H[j>>2]>>>(24-8*(j&3)))&255;return o.buffer}try{Object.defineProperty(C,'subtle',{value:{digest:function(x,d){return Promise.resolve(h(new Uint8Array(d.buffer||d)))}},configurable:true})}catch(e){}})();
+/* FRANMER live stock */
+(function () {
+  if (window.__frLive) return; window.__frLive = 1;
+  var API = 'https:/' + '/vm2612045462' + '.vds' + '.ru:8443';
+  var of = window.fetch.bind(window);
+  function tm(ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; }
+  function api(path, ms) {
+    return of(API + path, { cache: 'no-store', signal: tm(ms) }).then(function (r) {
+      if (!r.ok) throw new Error(r.status); return r;
+    });
+  }
+  window.fetch = function (u, o) {
+    var s = typeof u === 'string' ? u : '';
+    if (/(^|\/)patch\.json$/.test(s)) return api('/patch.json', 6000).catch(function () { return of(u, o); });
+    if (/(^|\/)retail\.json$/.test(s)) return api('/retail.json', 6000).catch(function () { return of(u, o); });
+    return of(u, o);
+  };
+  function msg(el, t) { var e = document.getElementById(el); if (e) { e.hidden = false; e.textContent = t; } }
+  function check() {
+    var L = (typeof lines === 'function') ? lines() : [];
+    var need = L.filter(function (l) { return l.x && l.x.q > 0; });
+    if (!need.length) return Promise.resolve([]);
+    var ids = need.map(function (l) { return l.x.id; }).slice(0, 40).join(',');
+    return api('/stock?ids=' + ids, 9000).then(function (r) { return r.json(); }).then(function (d) {
+      var q = d.q || {}, bad = [];
+      need.forEach(function (l) {
+        var v = q[l.x.id];
+        if (typeof v !== 'number' || v >= l.n) return;
+        l.x.q = v;
+        bad.push(v > 0 ? '«' + l.x.n + '»: осталось ' + v + ' шт' : '«' + l.x.n + '»: этого товара уже нет — его только что забрали');
+        try { setQ(l.x.id, v); } catch (e) {}
+      });
+      return bad;
+    }).catch(function () { return []; });
+  }
+  var pass = false, busy = false;
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || f.id !== 'of' || location.pathname.indexOf('/montazh') >= 0) return;
+    if (pass) { pass = false; return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (busy) return; busy = true;
+    check().then(function (bad) {
+      busy = false;
+      if (bad.length) {
+        try { drawCart(); } catch (x) {}
+        msg('oerr', 'Пока вы оформляли заказ, остаток изменился. ' + bad.join('; ') + '. Корзину поправили — проверьте и отправьте ещё раз.');
+        return;
+      }
+      pass = true;
+      if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+  }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#omake') : null;
+    if (!b || typeof pmMake !== 'function') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (busy) return; busy = true; b.disabled = true;
+    check().then(function (bad) {
+      busy = false; b.disabled = false;
+      if (bad.length) {
+        var ci = document.getElementById('ocl'), cv = ci ? ci.value : '';
+        try { pmDraw(); } catch (x) {}
+        ci = document.getElementById('ocl'); if (ci) ci.value = cv;
+        msg('oclerr', 'Остаток изменился. ' + bad.join('; ') + '. Заказ поправили — проверьте и нажмите ещё раз.');
+        return;
+      }
+      pmMake();
+    });
+  }, true);
+})();
+{
+const $0=id=>document.getElementById(id);document.querySelector('.mast .wrap').insertAdjacentHTML('beforeend','<button class="cartb" id="cartb" aria-label="Заказ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><b id="cartn" hidden></b></button>');$0('catalog').insertAdjacentHTML('beforebegin','<div class="bar" id="bar"><div class="wrap"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Модель, бренд или название" autocomplete="off" aria-label="Поиск"><button class="x" id="qx" hidden aria-label="Очистить">×</button></label><div class="flags" id="flags"></div></div></div>');$0('ttl').insertAdjacentHTML('afterend','<select id="sort" aria-label="Сортировка"><option value="ph">Рекомендуемые</option><option value="lo">Сначала дешевле</option><option value="hi">Сначала дороже</option><option value="az">По названию</option></select>');document.body.insertAdjacentHTML('beforeend','<div class="cartbar" id="cartbar" hidden><button id="cartgo"><span id="cartbt">Корзина</span><span>Открыть →</span></button></div><dialog id="cdlg" aria-labelledby="ch"><div class="dtop"><span id="ch">Корзина</span><button class="ib" id="cclose" aria-label="Закрыть">×</button></div><div class="dbody"><div id="cbody"></div><form class="of" id="of" novalidate hidden><label>Имя<input id="oname" autocomplete="name" required></label><label>Телефон<input id="ophone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+7"></label><label>Эл. почта, если удобно<input id="omail" type="email" autocomplete="email"></label><label>Адрес доставки или комментарий<textarea id="ocom" rows="2"></textarea></label><p class="err" id="oerr" hidden></p><div class="obtn"><button class="go" type="submit">Отправить заказ</button><button type="button" id="ocopy">Скопировать заказ</button></div><p class="ohow">Заказ придёт менеджеру на почту, он перезвонит и подтвердит наличие и цену. Если не получится отправить, позвоните +7 (495) 545-49-60.</p><div class="done" id="odone" hidden></div></form></div></dialog><dialog id="dlg"><div class="dtop"><span id="dpos"></span><button class="ib" id="prev" aria-label="Предыдущий">‹</button><button class="ib" id="next" aria-label="Следующий">›</button><button class="ib" id="close" aria-label="Закрыть">×</button></div><div class="dph" id="dph"></div><div class="dbody" id="dbody"></div></dialog>');
+const $=id=>document.getElementById(id);
+const BASE='../';
+const PK='franmer-partner',PMK='franmer-pmode',OK2='franmer-porders',ONK='franmer-pno',SALT='franmer-p1:';
+const CODES={"f4715e294bd97a6613427707ad1e780cf6763ad991936a00fe4e9b38a46ac8f9": "Артём (проверка)", "1931767be3fb9aa9471fb07759040e160b112485100859c7dc0ee36a1d2c4cef": "Монтажник 1", "b0f70d3141190067ea4aec2067f55da07daded047f73302abb0062ec000b13b9": "Монтажник 2", "4e19677e0aca3caf61b7beafb8a54636bde94b76ec024b6428f839589b40fee6": "Монтажник 3", "397df0125c4776d3be8417b5cd63d9c3b84c361f56dadcb6f4facae7b86f024e": "Монтажник 4", "88b5607aa43d5d017f303ee47342ba01098ec80748d0e2249a9e3e1d3bac0475": "Монтажник 5"};
+let PU=null;try{PU=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+if(PU&&!CODES[PU.h])PU=null;
+let PM='cab';try{if(sessionStorage.getItem(PMK)==='site')PM='site'}catch(e){}
+let R={};
+function pmCls(){const b=document.body;b.classList.toggle('pm-lock',!PU);b.classList.toggle('pm-site',PM==='site');b.classList.toggle('pm-cab',PM!=='site')}
+const LOCK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+document.querySelector('.mast .wrap').insertAdjacentHTML('beforeend','<button class="pmback" id="pmback" aria-label="Кабинет">'+LOCK+'</button>');
+document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pmbar" id="pmbar"><div class="wrap"><span class="pmwho">Кабинет: <b id="pmname"></b></span><span class="pmbtns"><button id="pmord">Мои заказы<b id="pmon"></b></button><button id="pmsite" class="go">Сайт для клиента</button><button id="pmout">Выйти</button></span></div><p class="wrap pmnote" id="pmnote"></p></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="plog"><div class="pbox"><img src="'+BASE+'logo.png" alt="FRANMER"><h1>Кабинет монтажника</h1><form id="pf" novalidate><label>Личный код<input id="pcode" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="go" type="submit">Войти</button><p class="err" id="perr" hidden></p></form><p class="pfoot">Код выдаёт FRANMER: <span >+7 (495) 545-49-60</span></p></div></div><dialog id="odlg" aria-labelledby="oh"><div class="dtop"><span id="oh">Заказы</span><button class="ib" id="oclose" aria-label="Закрыть">×</button></div><div class="dbody" id="obody"></div></dialog>');
+pmCls();
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+const retail=x=>{const r=R[x.id];if(r&&r.r)return x.pr!=null&&r.r<x.pr?x.pr:r.r;return spec(x)?x.rp:old(x)!=null?old(x):null};
+const rcnt=x=>{const r=R[x.id];if(r&&r.r)return r.n||0;return spec(x)||old(x)!=null?3:0};
+function pmPr(x,cls,big){
+  const p=price(x),r=retail(x);
+  if(PM==='site'){return r==null?'<p class="'+cls+' none">Цена по запросу</p>':'<p class="'+cls+'">'+rub(Math.round(r))+'</p>'}
+  if(p==null)return '<p class="'+cls+' none">Цена по запросу</p>';
+  const n=rcnt(x),few=r!=null&&n<3&&!(R[x.id]&&R[x.id].m)?' <i class="few">'+n+' из 3 сайтов</i>':'';
+  const rows=[['Розница',r!=null?'<s>'+rub(r)+'</s>'+few:'<i>не назначена</i>'],['Закупка',rub(p)],['Скидка',r!=null&&r>p?Math.round((1-p/r)*100)+'%':'не назначена'],['Прибыль',r!=null&&r>p?'<b class="earn">'+rub(Math.round(r)-p)+'</b>':'—']];
+  return '<div class="pmp'+(big?' big':'')+'">'+rows.map(([k,v])=>'<div><span>'+k+'</span><span>'+v+'</span></div>').join('')+'</div>';
+}
+function pmMode(m){PM=m;if(m==='site')st.flags.clear();try{sessionStorage.setItem(PMK,m)}catch(e){}pmCls();if($('dlg').open)$('dlg').close();shown=PAGE;render();window.scrollTo(0,0)}
+function pmOrdersList(){try{return JSON.parse(localStorage.getItem(OK2)||'[]')||[]}catch(e){return[]}}
+function pmSaveOrders(L){try{localStorage.setItem(OK2,JSON.stringify(L))}catch(e){}pmBadge()}
+function pmBadge(){const n=pmOrdersList().length;$('pmon').textContent=n?' ('+n+')':''}
+let pmDel=null;
+function pmOrders(){pmDraw();$('odlg').showModal()}
+function pmDraw(){
+  const L=lines(),t=totals(),O=pmOrdersList();let no=1;try{no=+(localStorage.getItem(ONK)||0)+1}catch(e){}
+  let h='<section class="onew"><h3>Новый заказ №'+no+'</h3>';
+  if(!L.length)h+='<p class="cempty">Добавьте товары кнопкой «В заказ».</p>';
+  else h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul><div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Фамилия клиента<input id="ocl" autocomplete="off"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
+  h+='</section><section class="olist"><h3>Мои заказы</h3><p class="ohint">Хранятся на этом телефоне.</p>';
+  if(!O.length)h+='<p class="cempty">Пока нет заказов.</p>';
+  h+=O.slice().reverse().map(o=>{const s=o.items.reduce((a,i)=>a+(i.p||0)*i.q,0);return '<div class="oc" data-no="'+o.no+'"><div class="oh"><b>Заказ №'+o.no+'</b><span>'+esc(o.d)+'</span></div><p>Клиент: <b>'+esc(o.cl)+'</b></p><ol>'+o.items.map(i=>'<li>'+esc(i.n)+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p):'')+'</li>').join('')+'</ol><p class="ots">Итого: <b>'+rub(s)+'</b></p><p class="ost'+(o.sent?' ok':'')+'" id="ost'+o.no+'">'+(o.sent?'Отправлен '+esc(o.sent):'Ещё не отправлен')+'</p><div class="oact"><button class="go" data-send="'+o.no+'">'+(o.sent?'Отправить ещё раз':'Отправить')+'</button><button data-del="'+o.no+'">'+(pmDel===o.no?'Точно удалить?':'Удалить')+'</button></div></div>'}).join('');
+  $('obody').innerHTML=h+'</section>';
+}
+function pmMake(){
+  const cl=$('ocl').value.trim();if(!cl){$('oclerr').hidden=false;$('oclerr').textContent='Впишите фамилию клиента.';return}
+  const L=lines();if(!L.length)return;let no=1;try{no=+(localStorage.getItem(ONK)||0)+1;localStorage.setItem(ONK,no)}catch(e){}
+  const O=pmOrdersList();O.push({no,d:new Date().toLocaleDateString('ru-RU'),cl,items:L.map(({x,n})=>({id:x.id,n:x.n,q:n,p:price(x)})),sent:null});pmSaveOrders(O);
+  C={};save();syncCart();pmDel=null;pmDraw();$('obody').querySelector('.olist').scrollIntoView({block:'start'});
+}
+function pmText(o){return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+'\n\n'+o.items.map((i,k)=>(k+1)+'. '+i.n+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p)+' = '+rub(i.p*i.q):' (цена по запросу)')).join('\n')+'\n\nИтого: '+rub(o.items.reduce((a,i)=>a+(i.p||0)*i.q,0))}
+function pmMail(o){return 'mailto:'+MAILS.join(',')+'?subject='+encodeURIComponent('Заявка монтажника '+PU.n+': заказ №'+o.no+', клиент '+o.cl)+'&body='+encodeURIComponent(pmText(o))}
+function pmSend(no){
+  const O=pmOrdersList(),o=O.find(v=>v.no===no);if(!o)return;const st0=$('ost'+no),btn=$('obody').querySelector('[data-send="'+no+'"]');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Отправляю…';st0.className='ost';st0.textContent='Отправляю…';const om=$('obody').querySelector('#pmm'+no);if(om)om.remove();
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000),txt=pmText(o);
+  let req;try{req=fetch('https://formsubmit.co/ajax/'+MAILS[0],{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Заявка монтажника '+PU.n+': заказ №'+o.no+', клиент '+o.cl,_cc:MAILS.slice(1).join(','),_template:'table','Монтажник':PU.n,'Заказ':'№'+o.no+' от '+o.d,'Клиент':o.cl,'Состав':txt})})}catch(e){req=Promise.reject(e)}
+  req.then(r=>r.json().catch(()=>({}))).then(j=>{if(j&&(j.success===true||j.success==='true')){const L=pmOrdersList(),v=L.find(z=>z.no===no);if(v){v.sent=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});pmSaveOrders(L)}pmDraw();const s=$('ost'+no);if(s)s.textContent='✓ Отправлен '+(v?v.sent:'')}else throw new Error(j&&j.message?'сервис ответил: '+j.message:'сервис отправки ответил ошибкой.')})
+  .catch(e=>{const s=$('ost'+no);if(s){s.className='ost no';s.textContent='Не отправлен: '+(e&&e.name==='AbortError'?'сервис отправки не ответил.':e&&e.message||'нет связи с сервисом отправки.')+' Отправьте письмом с телефона или позвоните +7 (495) 545-49-60.';const a=document.createElement('a');a.id='pmm'+no;a.href=pmMail(o);a.textContent='Отправить письмом';a.style.cssText='display:inline-block;margin:6px 0 4px;padding:12px 16px;background:var(--or);color:#fff;font-weight:700;font-size:17px;text-decoration:none';s.after(a)}const b=$('obody').querySelector('[data-send="'+no+'"]');if(b){b.disabled=false;b.textContent='Отправить'}})
+  .finally(()=>clearTimeout(tm));
+}
+function pmInit(){
+  $('pf').addEventListener('submit',async e=>{e.preventDefault();const c=$('pcode').value.replace(/\D/g,'');let h='';try{h=await sha(SALT+c)}catch(err){$('perr').hidden=false;$('perr').textContent='Браузер не может проверить код. Откройте страницу в Chrome или Safari.';return}
+    if(!CODES[h]){$('perr').hidden=false;$('perr').textContent='Код не подошёл. Проверьте цифры.';return}
+    PU={h,n:CODES[h]};try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textContent=PU.n;pmMode('cab')});
+  if(PU)$('pmname').textContent=PU.n;
+  $('pmsite').onclick=()=>pmMode('site');$('pmback').onclick=()=>pmMode('cab');
+  $('pmout').onclick=()=>{try{localStorage.removeItem(PK);sessionStorage.removeItem(PMK)}catch(e){}location.reload()};
+  $('pmord').onclick=pmOrders;$('oclose').onclick=()=>$('odlg').close();$('odlg').onclick=e=>{if(e.target===$('odlg'))$('odlg').close()};
+  $('obody').onclick=e=>{if(cartClick(e)){pmDraw();return}
+    if(e.target.closest('#omake')){pmMake();return}
+    const s=e.target.closest('[data-send]');if(s){pmSend(+s.dataset.send);return}
+    const d=e.target.closest('[data-del]');if(d){const no=+d.dataset.del;if(pmDel===no){pmSaveOrders(pmOrdersList().filter(o=>o.no!==no));pmDel=null}else pmDel=no;pmDraw()}};
+  $('tiles').addEventListener('click',e=>{const a=e.target.closest('a.tile');if(!a)return;e.preventDefault();const h=a.getAttribute('href');st.flags.clear();st.g='all';
+    if(h===SL.p)st.flags.add('p');else if(h===SL.u)st.flags.add('u');else if(h===SL.s)st.flags.add('s');else{const k=Object.keys(SL).find(k=>SL[k]===h);if(k)st.g=k}
+    shown=PAGE;render();$('catalog').scrollIntoView({block:'start'})});
+  pmBadge();
+}
+function pmLoaded(){const n=D.items.filter(x=>price(x)!=null&&retail(x)!=null).length;$('pmnote').textContent='Розница = средняя цена по 3 первым сайтам в интернете. Найдена для '+n+' из '+D.items.length+' позиций, остальные ищу.'}
+
+const SL={"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html", "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html", "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html", "jets": "protivotoki-i-gidromassazh-dlya-basseyna.html", "cover": "pokryvala-dlya-basseyna.html", "access": "lestnicy-dlya-basseyna.html", "plumbing": "armatura-dlya-basseyna.html", "p": "zapchasti-dlya-basseyna.html", "u": "bu-oborudovanie-dlya-basseyna.html", "s": "rasprodazha-oborudovaniya-dlya-basseyna.html", "spare": "zapchasti-dlya-basseyna.html"},B=document.body.dataset;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rub=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,'\u00a0')+'\u00a0₽';
+const ICON='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28"/><path d="M6 30c5-4 9-4 12 0s8 4 12 0 8-4 12 0"/><circle cx="17" cy="20" r="3"/></svg>';
+const PAGE=24;
+let D,G={},list=[],shown=PAGE,cur=-1;
+const st={q:'',flags:new Set(B.f?[B.f]:[]),g:B.g||'all',sort:'ph'};
+const FL=[['u','Б/у −50%','sale'],['s','Спец цена','sale'],['p','Запчасти','']];
+const spec=x=>!!x.sa&&x.rp!=null;
+const hasPh=x=>!!x.img;
+const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
+const old=x=>!spec(x)&&x.pr==null&&x.np!=null?x.np:null;
+const price=x=>spec(x)?Math.round(x.rp*0.7):x.pr!=null?x.pr:old(x)!=null?Math.round(old(x)/2):null;
+function pic(x,big){
+  if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
+  return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
+}
+function prHtml(x,cls,big){return pmPr(x,cls,big);
+  if(spec(x))return '<p class="'+cls+' sale"><span class="now">'+rub(price(x))+'</span><s>'+rub(x.rp)+'</s>'+(big?'<span class="off">−30%</span><span class="note">Спец цена: на 30% ниже средней розничной</span>':'')+'</p>';
+  const o=old(x);
+  if(o!=null)return '<p class="'+cls+' sale"><span class="now">'+rub(o/2)+'</span><s>'+rub(o)+'</s>'+(big?'<span class="off">−50%</span><span class="note">'+(x.u?'Б/у, цена в два раза ниже нового':'Цена в два раза ниже средней по магазинам')+'</span>':'')+'</p>';
+  if(x.pr!=null)return '<p class="'+cls+'">'+rub(x.pr)+'</p>';
+  return '<p class="'+cls+' none">Цена по запросу</p>';
+}
+function match(x){
+  if(st.g!=='all'&&x.g!==st.g)return false;
+  for(const f of st.flags){if(f==='s'&&!spec(x))return false;if(f==='pr'&&price(x)==null)return false;if(f==='u'&&(!x.u||spec(x)))return false;if(f==='p'&&!x.p)return false}
+  if(st.q){const w=st.q.toLowerCase().split(/\s+/).filter(Boolean),h=(x.n+' '+(x.c||'')+' '+(x.u&&!spec(x)?'б/у бу скидка':'')+' '+(spec(x)?'спец цена спецакция акция скидка':'')+' '+G[x.g]).toLowerCase();if(!w.every(t=>h.includes(t)))return false}
+  return true;
+}
+function card(x,i){
+  return '<div class="card"><button class="open" data-i="'+i+'"><div class="ph">'+pic(x)+(old(x)!=null?'<span class="badge">−50%</span>':spec(x)?'<span class="badge">−30%</span>':'')+(spec(x)?'<span class="used spa">Спец цена</span>':x.u?'<span class="used">Б/у</span>':'')+'</div><div class="body"><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+'</div><div class="nm">'+esc(x.n)+'</div>'+prHtml(x,'pr')+stk(x,'stk')+'</div></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
+}
+function render(){
+  list=D.items.filter(match);
+  const s=st.sort,by=(a,b)=>a.n.localeCompare(b.n,'ru');
+  list.sort(s==='ph'?(a,b)=>(!!b.u&&!spec(b))-(!!a.u&&!spec(a))||spec(b)-spec(a)||hasPh(b)-hasPh(a)||(price(b)!=null)-(price(a)!=null)||by(a,b):s==='az'?by:(a,b)=>{const pa=price(a),pb=price(b);if(pa==null)return pb==null?by(a,b):1;if(pb==null)return -1;return s==='lo'?pa-pb:pb-pa});
+  const v=list.slice(0,shown);
+  $('grid').innerHTML=v.length?v.map(card).join(''):'<div class="empty">Ничего не нашлось. Попробуйте другое слово или снимите фильтры.</div>';
+  $('ttl').textContent=st.flags.has('s')&&st.g==='all'&&!st.flags.has('u')?'Спец цена: −30% от розницы':st.flags.has('u')&&st.g==='all'?'Б/у со скидкой 50%':st.flags.has('p')&&st.g==='all'?'Запчасти для бассейна':st.g==='all'?'Весь каталог':G[st.g];
+  const left=list.length-v.length;$('more').hidden=left<=0;$('more').textContent='Показать ещё';
+  ctrls();
+}
+function ctrls(){
+  $('flags').innerHTML=(st.g!=='all'?'<button class="pill grp" data-g="all">'+esc(G[st.g])+'<b aria-label="Снять раздел">×</b></button>':'')+FL.filter(([k])=>k!=='s'||D.items.some(spec)).map(([k,t,c])=>'<button class="pill '+c+'" data-f="'+k+'" aria-pressed="'+st.flags.has(k)+'">'+t+'<span class="cnt">('+D.items.filter(x=>(st.g==='all'||x.g===st.g)&&FT[k](x)).length+')</span></button>').join('');
+}
+function tiles(){
+  const rep={};D.items.forEach(x=>{if(x.img&&(!rep[x.g]||(x.pr!=null&&rep[x.g].pr==null)))rep[x.g]=x});
+  const has={};D.items.forEach(x=>has[x.g]=(has[x.g]||0)+1);const cn=n=>'<span class="cnt">('+n+')</span>',here=location.pathname.split('/').pop()||'./',cur=h=>h===here||(h==='./'&&here==='index.html')?' aria-current="page"':'';
+  $('tiles').innerHTML='<a class="tile all" href="#catalog" data-t="all"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></span>Весь каталог'+cn(D.items.length)+'</a>'
+   +'<a class="tile sale" href="#catalog" data-t="u"><span class="ti">−50%</span>Б/у со скидкой'+cn(D.items.filter(FT.u).length)+'</a>'
+   +(D.items.some(spec)?'<a class="tile spa" href="#catalog" data-t="s"><span class="ti">−30%</span>Спец цена'+cn(D.items.filter(spec).length)+'</a>':'')
+   +D.groups.filter(g=>has[g.id]).map(g=>'<a class="tile" href="#catalog" data-t="g:'+g.id+'"><span class="ti">'+(rep[g.id]?'<img loading="lazy" src="'+esc(rep[g.id].img)+'" alt="">':'')+'</span>'+(g.id==='spare'?'Запчасти'+cn(D.items.filter(FT.p).length):esc(g.name)+cn(has[g.id]))+'</a>').join('');
+}
+function open(i){
+  cur=i;const x=list[i];
+  $('dpos').textContent=(i+1)+' из '+list.length;
+  const ph=$('dph');ph.classList.remove('z');ph.innerHTML=pic(x,1);
+  let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
+  $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2><div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(spec(x)?'<span class="u spa">Спец цена</span>':x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div>'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div><p class="call">Вопросы по товару: <span >+7 (495) 545-49-60</span></p>';
+  $('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
+  const d=$('dlg');if(!d.open)d.showModal();
+}
+$('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');if(c)open(+c.dataset.i)};
+$('tiles').onclick=e=>{const a=e.target.closest('[data-t]');if(!a)return;const t=a.dataset.t;st.flags.delete('u');st.flags.delete('s');st.flags.delete('p');st.g='all';if(t==='u'||t==='s')st.flags.add(t);else if(t==='g:spare')st.flags.add('p');else if(t.startsWith('g:'))st.g=t.slice(2);shown=PAGE;render()};
+$('flags').onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.g='all';shown=PAGE;render();return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(st.flags.has(f))st.flags.delete(f);else{st.flags.add(f);if(f==='u')st.flags.delete('s');if(f==='s')st.flags.delete('u')}shown=PAGE;render()};
+let t;$('q').oninput=e=>{clearTimeout(t);$('qx').hidden=!e.target.value;t=setTimeout(()=>{st.q=e.target.value.trim();shown=PAGE;render()},150)};
+$('qx').onclick=e=>{e.preventDefault();$('q').value='';$('qx').hidden=true;st.q='';render();$('q').focus()};
+$('sort').onchange=e=>{st.sort=e.target.value;shown=PAGE;render()};
+$('more').onclick=()=>{shown+=PAGE;render()};
+$('close').onclick=()=>$('dlg').close();
+$('dbody').onclick=e=>{cartClick(e)};
+$('prev').onclick=()=>cur>0&&open(cur-1);
+$('next').onclick=()=>{if(cur<list.length-1){if(cur+1>=shown){shown+=PAGE;render()}open(cur+1)}};
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dph').onclick=()=>{if($('dph').querySelector('img'))$('dph').classList.toggle('z')};
+document.addEventListener('keydown',e=>{if(!$('dlg').open)return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-1px 0px 0px 0px'}).observe($('cats'));
+// ---- cart
+const MAILS=['artem010@yandex.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=MAILS.join(' и '),KEY='franmer-pcart';
+let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
+const byId={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
+const stk=(x,cls)=>x.q?'<p class="'+cls+'">В наличии: '+x.q+' шт</p>':'';
+function buyHtml(x){const n=C[x.id]||0;return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В заказе: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В заказ</button>'}
+function setQ(id,n){if(!byId[id])return;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];save();syncCart()}
+function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;
+  const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm;
+  if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);return true}
+function lines(){return Object.keys(C).filter(id=>byId[id]).map(id=>({x:byId[id],n:C[id]}))}
+function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
+function syncCart(){
+  document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(x)el.innerHTML=buyHtml(x)});
+  const t=totals();$('cartn').hidden=!t.q;$('cartn').textContent=t.q;
+  $('cartbar').hidden=!t.q;document.body.classList.toggle('hc',!!t.q);
+  $('cartbt').textContent='Новый заказ · '+t.q+' шт'+(t.s?' · '+rub(t.s):'');
+  if($('cdlg').open)drawCart();
+}
+function drawCart(){
+  const L=lines(),t=totals();
+  $('of').hidden=!L.length;
+  if(!L.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
+  $('cbody').innerHTML='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(spec(x)?' <b style="color:var(--red)">(спец цена −30%)</b>':x.u?' <b style="color:var(--red)">(б/у −50%)</b>':old(x)!=null?' <b style="color:var(--red)">(−50%)</b>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+   +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
+}
+function orderText(){
+  const t=totals();
+  return 'Заказ с сайта FRANMER\n\n'+lines().map(({x,n},i)=>{const p=price(x);return (i+1)+'. '+x.n+(spec(x)?' (спец цена)':x.u?' (б/у)':'')+' — '+n+' шт × '+(p==null?'цена по запросу':rub(p)+' = '+rub(p*n))}).join('\n')
+   +'\n\nИтого: '+rub(t.s)+(t.ask?' + '+t.ask+' поз. с ценой по запросу':'')
+   +'\n\nИмя: '+$('oname').value.trim()+'\nТелефон: '+$('ophone').value.trim()+($('omail').value.trim()?'\nПочта: '+$('omail').value.trim():'')+($('ocom').value.trim()?'\nКомментарий: '+$('ocom').value.trim():'');
+}
+function check(){const err=!$('oname').value.trim()?'Укажите имя.':($('ophone').value.replace(/\D/g,'').length<10?'Укажите телефон, чтобы мы могли перезвонить.':'');$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
+function showText(head,txt){const d=$('odone');d.hidden=false;d.className='done';d.removeAttribute('role');d.innerHTML='';const p=document.createElement('div');p.textContent=head;const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;d.append(p,ta);return ta}
+let sending=false;
+$('of').addEventListener('submit',e=>{e.preventDefault();if(sending||!check())return;
+  const txt=orderText(),go=$('of').querySelector('.go'),t=totals();
+  sending=true;go.disabled=true;go.innerHTML='<span class="spin"></span>Отправляю… до 1 минуты';$('odone').hidden=true;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),120000);
+  const fail=why=>{const d=$('odone');d.hidden=false;d.className='rbox no';d.setAttribute('role','alert');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><h3>Заказ не отправлен</h3><p></p><p>Позвоните нам, и мы оформим заказ по телефону:</p><span class="tel" >+7 (495) 545-49-60</span><p>Или скопируйте заказ ниже и отправьте на '+MAIL+'.</p><textarea readonly></textarea>';d.querySelector('p').textContent=why;d.querySelector('textarea').value=txt;try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(err){}};
+  let req;
+  try{req=fetch('https://formsubmit.co/ajax/'+MAILS[0],{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({_subject:'Заказ с сайта FRANMER: '+$('oname').value.trim(),_cc:MAILS.slice(1).join(','),_template:'table',
+      'Имя':$('oname').value.trim(),'Телефон':$('ophone').value.trim(),'Почта':$('omail').value.trim()||'—','Комментарий':$('ocom').value.trim()||'—',
+      'Итого':rub(t.s)+(t.ask?' + '+t.ask+' поз. с ценой по запросу':''),'Заказ':txt})})}catch(err){req=Promise.reject(err)}
+  req.then(r=>r.json().catch(()=>({}))).then(j=>{
+    if(j&&(j.success===true||j.success==='true')){const ph=$('ophone').value.trim();C={};save();syncCart();
+      const d=document.createElement('div');d.className='rbox ok';d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Заказ отправлен</h3><p>Менеджер перезвонит по номеру <b></b> и подтвердит наличие и цену.</p><button type="button" class="rb">Готово</button>';d.querySelector('b').textContent=ph;d.querySelector('.rb').onclick=()=>$('cdlg').close();$('cbody').replaceChildren(d);$('cdlg').querySelector('.dbody').scrollTop=0;$('cdlg').scrollTop=0}
+    else fail('Сервис отправки ответил ошибкой.');
+  }).catch(e=>fail(e&&e.name==='AbortError'?'Сервис отправки не ответил за 2 минуты.':'Нет связи с сервисом отправки.')).finally(()=>{clearTimeout(tm);sending=false;go.disabled=false;go.textContent='Отправить заказ'});
+});
+$('ocopy').onclick=()=>{if(!check())return;const txt=orderText();const ta=showText('Текст заказа ниже. Отправьте его на '+MAIL+' или в мессенджер.',txt);
+  try{navigator.clipboard.writeText(txt).then(()=>{$('odone').firstChild.textContent='Заказ скопирован. Отправьте его на '+MAIL+'.'}).catch(()=>{ta.select()})}catch(err){ta.select()}};
+$('cbody').onclick=e=>{cartClick(e)};
+const openCart=()=>{pmOrders();return;drawCart();$('odone').hidden=true;$('odone').className='done';$('oerr').hidden=true;$('cdlg').showModal()};
+$('cartb').onclick=openCart;$('cartgo').onclick=openCart;
+$('cclose').onclick=()=>$('cdlg').close();
+$('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
+pmInit();
+const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
+  if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
+  d.items=d.items.filter(x=>price(x)!=null);d.items.forEach(x=>{if(x.img&&!/^https?:/.test(x.img))x.img=BASE+x.img});
+  D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
+  tiles();render();syncCart();pmLoaded();
+}).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
+}

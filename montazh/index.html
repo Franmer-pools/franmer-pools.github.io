@@ -1,0 +1,70 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кабинет монтажника | FRANMER</title><meta name="robots" content="noindex,nofollow">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css">
+
+<style>
+#plog{display:none}
+.pm-lock>*:not(#plog){display:none!important}
+.pm-lock #plog{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px max(5vw,16px);background:var(--navy)}
+.pbox{background:#fff;padding:28px 24px;width:100%;max-width:380px;text-align:center}
+.pbox img{height:40px;margin:0 auto 12px}.pbox h1{font-size:26px;margin:0 0 18px;color:var(--ink)}
+.pbox label{display:block;text-align:left;font-weight:600;font-size:15px}
+.pbox input{display:block;width:100%;margin-top:6px;font:inherit;font-size:26px;letter-spacing:.15em;text-align:center;padding:10px;border:2px solid var(--line)}
+.pbox .go{width:100%;margin-top:14px;padding:14px;font:inherit;font-weight:700;font-size:18px;background:var(--or);color:#fff;border:0;cursor:pointer}
+.pbox .err{color:var(--red);font-weight:600;margin:10px 0 0}.pfoot{font-size:14px;color:var(--muted);margin:16px 0 0}
+.pmback{display:none}
+.pm-site .pmback{display:flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;opacity:.55;padding:6px;cursor:pointer}
+.pmbar{background:#fff4ea;border-bottom:2px solid var(--or)}
+.pmbar .wrap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-block:10px}
+.pmwho{font-size:15px}.pmbtns{display:flex;flex-wrap:wrap;gap:8px}
+.pmbtns button{font:inherit;font-weight:700;font-size:15px;padding:9px 12px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.pmbtns .go{background:var(--or);border-color:var(--or);color:#fff}
+.pmnote{margin:0;padding-bottom:10px;font-size:13px;color:var(--muted)}
+.pm-site .pmbar,.pm-site .cartb,.pm-site .cartbar,.pm-site .buy,.pm-site .ph .badge,.pm-site .ph .used.spa,.pm-site .chips .spa,.pm-site .tile.sale,.pm-site .tile.spa,.pm-site .pill.sale{display:none!important}
+.pm-site .hc{padding-bottom:0}
+.pmp{margin:auto 0 0;padding-top:6px;display:grid;gap:2px;font-size:14px}
+.pmp>div{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap}
+.pmp>div>span:first-child{color:var(--muted);font-weight:600}
+.pmp>div>span:last-child{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pmp s{color:var(--muted);font-weight:700}.pmp i{font-style:normal;font-weight:600;color:var(--muted);font-size:13px}
+.pmp i.few{color:var(--red);display:block;text-align:right}
+.pmp .earn{color:#2f8a3e}
+.pmp.big{font-size:18px;gap:6px;margin:6px 0 4px;max-width:420px}
+.pmp.big>div{border-bottom:1px solid var(--line);padding-bottom:5px}
+#obody h3{margin:4px 0 10px;font-size:20px}
+.onew{padding-bottom:16px;border-bottom:3px solid var(--line);margin-bottom:14px}
+.ocl{display:block;font-weight:600;margin-top:12px}.ocl input{display:block;width:100%;font:inherit;font-size:17px;padding:10px;border:2px solid var(--line);margin-top:4px}
+#omake,.oact .go{background:var(--or);color:#fff;border:0;font:inherit;font-weight:700;font-size:17px;padding:12px 16px;margin-top:12px;cursor:pointer}
+#omake{width:100%}
+.ohint{margin:-6px 0 10px;color:var(--muted);font-size:14px}
+.oc{border:1px solid var(--line);padding:12px;margin-bottom:12px;background:#fff}
+.oc .oh{display:flex;justify-content:space-between;gap:8px;font-size:17px}.oc p{margin:6px 0}.oc ol{margin:6px 0;padding-left:20px;font-size:14px}
+.ost{font-weight:600;color:var(--muted)}.ost.ok{color:#2f8a3e}.ost.no{color:var(--red)}
+.oact{display:flex;gap:8px;flex-wrap:wrap}.oact button{font:inherit;font-weight:700;font-size:16px;padding:10px 14px;margin-top:6px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.oact .go{margin-top:6px;border:0}
+#oclerr{color:var(--red);font-weight:600;margin:6px 0 0}
+</style>
+</head><body>
+<header class="mast"><div class="wrap"><a href="./"><img src="../logo.png" alt="FRANMER"></a><nav></nav><span class="tph"><span>☎ </span>+7 (495) 545-49-60</span></div></header>
+<section class="hero" id="top"><div class="wrap">
+<h1>Оборудование для бассейнов со склада в Москве</h1>
+<p>Насосы, фильтры, подсветка, противотоки, химия и запчасти для частного бассейна.</p>
+<div class="cta"><a class="btn main" href="#catalog">Смотреть каталог</a></div>
+</div></section>
+<section class="cats wrap" id="cats" aria-labelledby="cath"><h2 id="cath">Разделы каталога</h2><div class="tiles" id="tiles"></div></section>
+<main class="cat wrap" id="catalog">
+<div class="res"><h2 id="ttl">Весь каталог</h2></div>
+<div class="grid" id="grid"><div class="empty">Загружаю каталог…</div></div>
+<button class="more" id="more" hidden></button>
+</main>
+<section class="info" id="contacts" aria-labelledby="infoh"><div class="wrap">
+<h2 id="infoh">Как купить</h2>
+<div class="icols">
+<div><h3>Контакты</h3><p><span class="bigph">+7 (495) 545-49-60</span></p><p>Контакт-центр FRANMER: пн–сб с 10:00 до 21:00, вс с 10:00 до 20:00.</p><p>Салон продаж: БЦ «Румянцево», Киевское ш., 22-й км, корпус Г, этаж 2, павильон 308Г.</p></div>
+<div><h3>Оплата и доставка</h3><p>Оплата банковской картой VISA, MasterCard или МИР через АО «Альфа-Банк».</p><p>Доставка по договору после 100% предоплаты. Подробные условия указаны в договоре купли-продажи.</p></div>
+<div><h3>Возврат</h3><p>По статье 26.1 закона «О защите прав потребителей»: от товара можно отказаться до получения, а после получения в течение 7 дней, если сохранены товарный вид и документ о покупке.</p><p>Деньги возвращаются не позднее 10 дней после требования, на карту в течение 21 рабочего дня после заявления. Заявление: buh.moscow@franmer.ru</p></div>
+</div></div></section>
+<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 774301001 · ОГРН 1117746064260</p><p>Юридический адрес: 127410, г. Москва, Алтуфьевское ш., д. 79А, стр. 25, помещ. 4/1</p><p>Политика конфиденциальности · Правила оплаты и возврата · Реквизиты</p><p>В некоторых карточках на фото такая же или похожая модель. Цены указаны в рублях.</p></div></footer>
+<script src="partner.js" defer></script>
+</body></html>

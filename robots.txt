@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /montazh/
+Allow: /
+Disallow: /_t.html
+
+Sitemap: https://franmer-shop.ru/sitemap.xml
