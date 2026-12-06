@@ -417,7 +417,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=35;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=36;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -712,11 +712,11 @@ function sync(){
   if(B.classList.contains('pm-home')!==home)B.classList.toggle('pm-home',home);
   const s=v?document.querySelector('#pmview>section.on'):null,id=s?s.id:'';
   let t='FRANMER',u='Кабинет монтажника';
-  if(id==='pv-ord'){t='Заказы';u=''}else if(id==='pv-task'){t='Задачи';u='Мои выезды'}else if(id==='pv-pr'){t='Поручения';u='Отправленные и полученные'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Витрина';u=''}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
+  if(id==='pv-ord'){t='Заказы';u=''}else if(id==='pv-task'){t='Задачи';u='Мои выезды'}else if(id==='pv-pr'){t='Поручения';u='Отправленные и полученные'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Витрина';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
   const sq=id==='pv-task'?document.querySelector('#tlist .sps'):null;if(sq){t=sq.dataset.h;u='Спецификация'}$('pmhead').classList.toggle('rev',!!sq);
   if($('pmht').textContent!==t)$('pmht').textContent=t;if($('pmhs').textContent!==u)$('pmhs').textContent=u;
   const n=(M.PU&&M.PU.n)||'';if($('pmhin').textContent!==n)$('pmhin').textContent=n}
-window.__PMsync=()=>sync();$('pmhb').onclick=()=>{if(window.__PMspBack&&window.__PMspBack())return;if(B.classList.contains('pm-vit')&&window.__PMgo){window.__PMgo('new');return}if(document.querySelector('#pv-new.on')&&window.__PMgo){window.__PMgo('ord');return}if(B.classList.contains('pm-v')&&window.__PMgo)window.__PMgo(null);B.classList.remove('pm-cat');sync();window.scrollTo(0,0)};
+window.__PMsync=()=>sync();$('pmhb').onclick=()=>{if(window.__PMspBack&&window.__PMspBack())return;if(B.classList.contains('pm-vit')&&!B.classList.contains('pm-vc')){B.classList.add('pm-vc');sync();window.scrollTo(0,0);return}if(B.classList.contains('pm-vit')&&window.__PMgo){window.__PMgo('new');return}if(document.querySelector('#pv-new.on')&&window.__PMgo){window.__PMgo('ord');return}if(B.classList.contains('pm-v')&&window.__PMgo)window.__PMgo(null);B.classList.remove('pm-cat');sync();window.scrollTo(0,0)};
 $('pmhio').onclick=()=>{B.classList.remove('pm-cat');window.__PMgo&&window.__PMgo('ord')};
 if($('tiles'))$('tiles').addEventListener('click',e=>{if(!e.target.closest('a.tile'))return;setTimeout(()=>{B.classList.add('pm-cat');sync();window.scrollTo(0,0)},0)});
 if($('q'))$('q').addEventListener('input',()=>{if(!B.classList.contains('pm-v')&&!B.classList.contains('pm-cat')){B.classList.add('pm-cat');sync()}});
@@ -793,11 +793,12 @@ document.addEventListener('pmtasks',()=>{if($('pv-new')&&$('pv-new').classList.c
 document.addEventListener('input',e=>{if(e.target.id!=='nq')return;Q=e.target.value.trim();RES=null;clearTimeout(tmr);list();if(Q.length<2)return;const q=Q;
   tmr=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){RES=[];list();return}fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({})).then(r=>{if(q!==Q)return;RES=(r&&r.list)||[];list()})},350)});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#nlist .ncl');if(c){SEL={n:c.dataset.nn,s:c.dataset.ns||''};list();return}
-  if(e.target.closest&&e.target.closest('#ngo')){if(!SEL)return;V()&&V().set(SEL);window.__PMgo&&window.__PMgo(null);B.classList.add('pm-cat','pm-vit');window.scrollTo(0,0);return}
+  if(e.target.closest&&e.target.closest('#ngo')){if(!SEL)return;V()&&V().set(SEL);window.__PMgo&&window.__PMgo(null);B.classList.add('pm-cat','pm-vit','pm-vc');window.scrollTo(0,0);return}
   if(e.target.closest&&e.target.closest('#vfch')){window.__PMgo&&window.__PMgo('new')}});
-const bar=$('bar');if(bar)bar.insertAdjacentHTML('beforebegin','<div id="vfor"><div class="wrap"><div class="vfb"><span><small>Заказ на</small><b id="vforn"></b></span><button type="button" id="vfch">Сменить</button></div></div></div>');
+const bar=$('cats')||$('bar');if(bar)bar.insertAdjacentHTML('beforebegin','<div id="vfor"><div class="wrap"><div class="vfb"><span><small>Заказ на</small><b id="vforn"></b></span><button type="button" id="vfch">Сменить</button></div></div></div>');
+if($('tiles'))$('tiles').addEventListener('click',e=>{if(e.target.closest('[data-t]')&&B.classList.contains('pm-vc')){B.classList.remove('pm-vc');window.scrollTo(0,0)}});
 let was=B.classList.contains('pm-vit');
-new MutationObserver(()=>{if(B.classList.contains('pm-vit')&&B.classList.contains('pm-v'))B.classList.remove('pm-vit');const now=B.classList.contains('pm-vit');if(now===was)return;was=now;const oc=V()&&V().oc();if($('vforn'))$('vforn').textContent=oc?oc.n:'';V()&&V().render()}).observe(B,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(B.classList.contains('pm-vit')&&B.classList.contains('pm-v'))B.classList.remove('pm-vit');if(!B.classList.contains('pm-vit')&&B.classList.contains('pm-vc'))B.classList.remove('pm-vc');const now=B.classList.contains('pm-vit');if(now===was)return;was=now;const oc=V()&&V().oc();if($('vforn'))$('vforn').textContent=oc?oc.n:'';V()&&V().render()}).observe(B,{attributes:true,attributeFilter:['class']});
 if($('pv-new')&&$('pv-new').classList.contains('on'))open();
 const A='.pm-cab:not(.pm-lock)',OR='#f5873e',NV='#222f3c';
 document.head.insertAdjacentHTML('beforeend','<style id="pmnew">'+[
@@ -811,6 +812,7 @@ A+' .ncl .nav{display:flex;align-items:center;justify-content:center;width:48px;
 A+' .ncl .ntx{min-width:0}'+A+' .ncl .ntx b{display:block;font:700 16px/1.25 "Exo 2",Arial,sans-serif}'+A+' .ncl .ntx small{display:block;margin-top:3px;font:500 13px/1.25 "Exo 2",Arial,sans-serif;color:#6b7785}',
 A+' .ncl .nbd{padding:4px 10px;border-radius:8px;background:'+OR+';color:#fff;font:700 12px "Exo 2",Arial,sans-serif;white-space:nowrap}',
 A+' #ngo{display:block;width:100%;min-height:56px;margin:8px 0 0;border:0;border-radius:14px;background:'+OR+';color:#fff;font:800 18px "Exo 2",Arial,sans-serif;cursor:pointer}'+A+' #ngo:disabled{opacity:.45;cursor:default}',
+A+'.pm-vit.pm-vc #cats{display:block!important}'+A+'.pm-vit.pm-vc #catalog,'+A+'.pm-vit.pm-vc #bar{display:none!important}'+A+'.pm-vit #cats .pmcath{margin-top:4px}',
 '#vfor{display:none}'+A+'.pm-vit #vfor{display:block}'+A+' #vfor .wrap{padding-top:14px}',
 A+' .vfb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff4ea;border:2px solid '+OR+';border-radius:14px}',
 A+' .vfb small{display:block;font:500 13px "Exo 2",Arial,sans-serif;color:#6b7785}'+A+' .vfb b{display:block;font:700 17px/1.3 "Exo 2",Arial,sans-serif;color:'+NV+'}',
