@@ -127,7 +127,10 @@ function oCard(o){
   let h='<div class="oc'+(op?' open':'')+'" data-no="'+o.no+'">'+oHead(k,o.no,o.cl,o.t,o.d,o.sent,oNew(o)?oTot(o).f:oSum(o),o.items)+'<div class="odt"><div class="oh"><b>Заказ №'+o.no+'</b><span>'+esc(o.d)+'</span></div><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+(oNew(o)?'<div class="otw">'+oTable(o,1)+'</div>':'<ol>'+o.items.map(i=>'<li>'+esc(i.n)+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p):'')+'</li>').join('')+'</ol><p class="ots">Итого: <b>'+rub(oSum(o))+'</b></p>')+'<p class="ost'+(o.sent?' ok':'')+'" id="ost'+o.no+'">'+(o.sent?'Отправлен '+esc(o.sent):'Ещё не отправлен')+'</p>';
   return h+'<div class="oact"><button class="go" data-send="'+o.no+'">'+(o.sent?'Отправить ещё раз':'Отправить')+'</button><button data-del="'+o.no+'">'+(pmDel===o.no?'Точно удалить?':'Удалить')+'</button></div></div></div>';
 }
-let OALL=0;
+let OALL=0,OCH=0;
+function pmChips(nAll,nNew){const w=document.querySelector('#pv-ord .pvchips');if(!w)return;const N=['Все','Новые','Счёт выставлен','Оплачен','Отгружен','Не продан','Долго ждать','Архив'],K=[nAll,nNew];
+  w.innerHTML=N.map((c,i)=>{const n=K[i]||0;return '<button type="button" data-och="'+i+'"'+(i===OCH?' class="on"':'')+(i>1&&!n?' disabled':'')+'>'+c+(n?'<span class="cn">'+n+'</span>':'')+'</button>'}).join('');
+  if(!w.dataset.b){w.dataset.b=1;w.addEventListener('click',e=>{const b=e.target.closest('[data-och]');if(!b||b.disabled)return;OCH=+b.dataset.och;OALL=1;FOC=null;pmDraw()})}}
 function pmDraw(){
   const L=lines(),t=totals(),O=pmOrdersList();let no=1;try{no=+(localStorage.getItem(ONK)||0)+1}catch(e){}
   let h=L.length?'<section class="onew"><h3>Новый заказ №'+no+'</h3>':'<section>';
@@ -135,12 +138,12 @@ function pmDraw(){
     (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия, телефон или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
   const OL=O.filter(o=>o.by?o.by===PU.h:PU.r==='o'),U=new Set(OL.map(o=>o.u).filter(Boolean)),RL=REM?REM.list.filter(r=>!U.has(r.u)):[];
   const A=OL.map(o=>({t:o.t||'',u:o.u,c:oCard(o)})).concat(RL.map(r=>({t:r.t||'',u:r.u,c:oCardR(r)})));A.sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+  pmChips(A.length,A.length);
   if(FOC){const F=A.filter(a=>a.u===FOC);if(F.length||!REM){$('obody').innerHTML=h+'</section><section class="olist ofoc">'+(F.length?F.map(a=>a.c).join(''):'<p class="cempty">Загружаю заказ…</p>')+'<button class="b2 wide" id="ofall" type="button">Все заказы</button></section>';return}FOC=null}
   if(L.length&&!OALL){$('obody').innerHTML=h+'</section>'+(A.length?'<button class="b2 wide" id="ofall2" type="button">Все заказы</button>':'');return}
   h+='</section><section class="olist">';
   if(!A.length)h+='<p class="cempty">'+(REM?'Пока нет заказов.':'Загружаю заказы…')+'</p>';
   h+=A.map(a=>a.c).join('')+(GAS?pmMailBox():'');
-  {const c=document.querySelector('#pv-ord .pvchips button');if(c)c.innerHTML='Все<span class="cn">'+A.length+'</span>'}
   $('obody').innerHTML=h+'</section>';
 }
 function pmMake(){
@@ -389,7 +392,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=25;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=26;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
