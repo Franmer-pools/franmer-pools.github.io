@@ -392,7 +392,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=26;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=27;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -464,7 +464,7 @@ async function tasks(e){
   {const b=document.getElementById('pvn-task');if(b)b.textContent=pl.filter(t=>dk(t.d)<=td).length||''}
   const short=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>=3&&/^[А-ЯЁ]/.test(w[1])&&/^[А-ЯЁ]/.test(w[2])?w[0]+' '+w[1][0]+'. '+w[2][0]+'.':String(n||'')};
   const CH={};T.tasks.forEach(t=>{CH[t.sp]=t.n||[]});
-  const chat=sp=>(CH[sp]||[]).map(m=>'<div class="msg"><small>'+[String(m[3]||'').replace(/, \d\d\.\d\d$/,''),m[0],m[1]].filter(Boolean).map(esc).join(' · ')+'</small>'+esc(m[2])+'</div>').join('');
+  const chat=sp=>'<div class="tchh">Переписка по клиенту</div>'+((CH[sp]||[]).length?'':'<p class="tche">Пока нет сообщений</p>')+(CH[sp]||[]).map(m=>'<div class="msg"><small>'+[String(m[3]||'').replace(/, \d\d\.\d\d$/,''),m[0],m[1]].filter(Boolean).map(esc).join(' · ')+'</small>'+esc(m[2])+'</div>').join('');
   const ICL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>',ISN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6z"/><path d="M11 14l9-10"/></svg>',ICH='<svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
   const card=t=>{const tel=t.tel?'<a href="tel:'+esc(String(t.tel).replace(/[^\d+]/g,''))+'">'+esc(t.tel)+'</a>':'',k=dk(t.d),done=t.st!=='Запланировано',tm=(String(t.d).match(/T(\d\d:\d\d)/)||[])[1]||'';
     const pill=done?'<span class="pl ok">Сделано</span>':k===td?'<span class="pl now">Сегодня</span>':k<td?'<span class="pl late">Просрочено</span>':'';
@@ -710,7 +710,7 @@ A+' .ohd{display:block;width:100%;margin:0;padding:14px 16px;border:0;background
 A+' .oh1,'+A+' .oh2{display:flex;justify-content:space-between;align-items:center;gap:10px}'+A+' .oh2{margin-top:4px}',
 A+' .ocn{font-size:16px;font-weight:700}'+A+' .opl{flex:0 0 auto;padding:3px 10px;border-radius:8px;background:var(--or,#f5873e);color:#fff;font-size:12px;font-weight:700}'+A+' .opl.ok{background:#e4f4e8;color:#2a7a3e}',
 A+' .omt{font-size:13px;color:#6b7785}'+A+' .opr{font-size:17px;font-weight:800;white-space:nowrap}',
-A+' .oli{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid #edf0f4;font-size:13px;color:#4a5562}'+A+' .oli li{margin:2px 0}'+A+' .prc .pl.ok{background:#2a8a4a;color:#fff}'+A+' .oli:empty,'+A+' .oc:not(.open) .oli{display:none}',
+A+' .oli{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid #edf0f4;font-size:13px;color:#4a5562}'+A+' .oli li{margin:2px 0}'+A+' .tchh{font-size:15px;font-weight:700;color:#222f3c;margin:4px 0 0}'+A+' .tche{margin:0;font-size:13px;color:#7a8592}'+A+' .prc .pl.ok{background:#2a8a4a;color:#fff}'+A+' .oli:empty,'+A+' .oc:not(.open) .oli{display:none}',
 A+' .oc .odt{display:none;padding:0 16px 16px}'+A+' .oc.open .odt{display:block}'+A+' .oc.open .oli{display:none}',
 A+' .pvchips .cn{margin-left:6px;opacity:.75}'
 ].join('')+'</style>');
