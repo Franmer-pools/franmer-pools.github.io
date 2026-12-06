@@ -216,7 +216,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('montazh/retail.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,pt,rt])=>{RT=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
-  d.items=d.items.filter(x=>price(x)!=null&&x.q>0);   // на сайте только товар со свободным остатком из 1С
+  d.items=d.items.filter(x=>price(x)!=null&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
   tiles();render();syncCart();goHash();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
