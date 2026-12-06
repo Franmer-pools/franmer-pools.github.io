@@ -451,7 +451,7 @@ async function tasks(e){
   const dl=k=>k===td?'Сегодня':k===tm1?'Завтра':(s=>s.charAt(0).toUpperCase()+s.slice(1))(new Date(k+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'}));
   const short=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>=3&&/^[А-ЯЁ]/.test(w[1])&&/^[А-ЯЁ]/.test(w[2])?w[0]+' '+w[1][0]+'. '+w[2][0]+'.':String(n||'')};
   const CH={};T.tasks.forEach(t=>{CH[t.sp]=t.n||[]});
-  const chat=sp=>(CH[sp]||[]).map(m=>'<div class="msg"><small>'+esc(m[3]||'')+(m[0]?', '+esc(m[0]):'')+(m[1]?' · '+esc(m[1]):'')+'</small>'+esc(m[2])+'</div>').join('');
+  const chat=sp=>(CH[sp]||[]).map(m=>'<div class="msg"><small>'+[String(m[3]||'').replace(/, \d\d\.\d\d$/,''),m[0],m[1]].filter(Boolean).map(esc).join(' · ')+'</small>'+esc(m[2])+'</div>').join('');
   const ICL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>',ISN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6z"/><path d="M11 14l9-10"/></svg>',ICH='<svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
   const card=t=>{const tel=t.tel?'<a href="tel:'+esc(String(t.tel).replace(/[^\d+]/g,''))+'">'+esc(t.tel)+'</a>':'',k=dk(t.d),done=t.st!=='Запланировано',tm=(String(t.d).match(/T(\d\d:\d\d)/)||[])[1]||'';
     const pill=done?'<span class="pl ok">Сделано</span>':k===td?'<span class="pl now">Сегодня</span>':k<td?'<span class="pl late">Просрочено</span>':'<span class="pl">Запланировано</span>';
@@ -460,7 +460,7 @@ async function tasks(e){
     (done?'':'<div class="r2"><button class="bp" type="button" disabled>Выполнено</button><button class="bd" type="button" disabled>Перенести</button></div>')+
     '<div class="tchat">'+chat(t.sp)+'</div><div class="thumbs"></div><p class="terr" hidden></p>'+
     '<div class="mbar"><label class="ib" aria-label="Прикрепить фото">'+ICL+'<input type="file" accept="image/*" multiple hidden></label><input class="mtx" maxlength="600" placeholder="Комментарий или сообщение…" autocomplete="off"><button class="ib go" type="button" aria-label="Отправить">'+ISN+'</button></div></div></div>'};
-  const grp=(A,ttl)=>{let h='',k0=null;A.forEach(t=>{const k=dk(t.d);if(ttl==null&&k!==k0){h+='<div class="tgrp">'+esc(dl(k))+'</div>';k0=k}h+=card(t)});return A.length?(ttl?'<div class="tgrp">'+ttl+': '+A.length+'</div>':'')+h:''};
+  const grp=(A,ttl)=>{let h='',k0=null;A.forEach(t=>{const k=dk(t.d);h+=card(t)});return A.length?(ttl?'<div class="tgrp">'+ttl+': '+A.length+'</div>':'')+h:''};
   L.innerHTML=grp(pl,null)+grp(dn,'Сделано');
   const sendMsg=async tk=>{const i=tk.querySelector('.mtx'),v=i.value.trim(),er=tk.querySelector('.terr');if(!v)return;const b=tk.querySelector('.go');b.disabled=true;
     const r=await api({a:'vnote',no:tk.dataset.no,t:v});b.disabled=false;if(!r.ok){er.hidden=false;er.textContent=r.message||'Не отправилось.';return}er.hidden=true;i.value='';CH[tk.dataset.sp]=r.n||[];
@@ -483,7 +483,7 @@ function prDraw(){const B=$('prbody');if(!B)return;$('prnew').hidden=!!PRF;
     '<button class="bpw" id="prsend" type="button">Отправить</button><button class="b2 wide" id="prcancel" type="button">Отмена</button></div>';return}
   if(!PRL){B.innerHTML='<p class="pvempty">Загружаю…</p>';return}if(!PRL.ok){B.innerHTML='<p class="pvempty">'+esc(PRL.message||'Нет связи.')+'</p>';return}
   const L=PRL.list.filter(x=>PRM==='o'?(x.byk?x.byk===PRL.me:x.bye===PRL.meE):!(x.byk?x.byk===PRL.me:x.bye===PRL.meE)&&PRL.all);
-  B.innerHTML=L.length?L.map(prCard).join(''):'<p class="pvempty">Пока нет поручений.</p>'}
+  const td0=new Date().toISOString().slice(0,10),rk=x=>x.st==='Выполнено'?2:x.due<td0?0:1;L.sort((x,y)=>rk(x)-rk(y)||(rk(x)===2?(x.t<y.t?1:-1):(x.due<y.due?-1:x.due>y.due?1:0)));B.innerHTML=L.length?L.map(prCard).join(''):'<p class="pvempty">Пока нет поручений.</p>'}
 async function prLoad(){PRF=null;PRL=null;prDraw();if(!M.PU||!M.PU.c){PRL={ok:false,message:'Для поручений нужен личный код.'};prDraw();return}PRL=await api({a:'prlist'});prDraw()}
 window.__PMpr=prLoad;
 document.addEventListener('click',async ev=>{const P=$('pv-pr');if(!P||!P.contains(ev.target))return;const g=ev.target.closest('[data-pr]');
@@ -609,14 +609,14 @@ document.head.insertAdjacentHTML('beforeend','<style id="pmui">'+[
 /* карточки */
 '.pm-cab .tk,.pm-cab .oc,.pm-cab .prc,.pm-cab .prf,.pm-cab .onew{background:#fff;border:0;border-radius:16px;box-shadow:var(--sh);margin:0 0 12px;padding:0;overflow:hidden}',
 '.pm-cab .oc,.pm-cab .prc,.pm-cab .prf,.pm-cab .onew{padding:16px}.pm-cab .onew h3{margin-top:0}',
-'.pm-cab .tk.open{box-shadow:0 0 0 2px var(--or,#f5873e) inset,var(--sh)}.pm-cab .prc.late{box-shadow:0 0 0 2px #d93a3a inset,var(--sh)}',
+'.pm-cab .tk{border:2px solid transparent}.pm-cab .tk.open{border-color:var(--or,#f5873e)}.pm-cab .prc.late{box-shadow:0 0 0 2px #d93a3a inset,var(--sh)}',
 '.pm-cab .tk .th{display:grid;grid-template-columns:1fr;gap:4px;padding:14px 16px;text-align:left;width:100%;border:0;background:none;font:inherit;color:inherit;cursor:pointer}',
 '.pm-cab .thr{display:flex;align-items:center;gap:8px;min-width:0}.pm-cab .thr .chev{margin-left:auto;flex:0 0 auto;color:#6b7785;transition:transform .2s}.pm-cab .tk.open .chev{transform:rotate(180deg)}',
 '.pm-cab .tdt{font-weight:700;font-size:14px;color:var(--navy,#222f3c);white-space:nowrap}.pm-cab .tdt.red{color:#d93a3a}',
 '.pm-cab .tcl{display:block;font-size:19px;font-weight:800;color:var(--navy,#222f3c);line-height:1.2}.pm-cab .tmeta{display:block;font-size:14px;color:#6b7785}',
 '.pm-cab .pl{display:inline-block;flex:0 0 auto;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;background:#fff1e6;color:#c25a12;white-space:nowrap}.pm-cab .pl.now{background:#fff1e6;color:#c25a12}.pm-cab .pl.ok{background:#e4f4e8;color:#2a7a3e}.pm-cab .pl.late,.pm-cab .pl.bad{background:#d93a3a;color:#fff}',
 '.pm-cab .tgrp{margin:18px 2px 8px;font-size:15px;font-weight:800;color:var(--navy,#222f3c);text-transform:none;letter-spacing:0}',
-'.pm-cab .tk .tsh{display:none;padding:4px 16px 16px;background:#fff;border:0}.pm-cab .tk.open .tsh{display:block}',
+'.pm-cab .tk .tsh{display:none;padding:4px 16px 16px;background:none;border:0}.pm-cab .tk.open .tsh{display:block}',
 '.pm-cab .tsh dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 4px;font-size:15px}.pm-cab .tsh dt{color:#6b7785}.pm-cab .tsh dd{margin:0;font-weight:600;text-align:right}',
 '.pm-cab .tchat{display:grid;gap:8px;margin:12px 0 0}.pm-cab .tchat:empty{display:none}.pm-cab .msg{background:var(--bg2);border-radius:12px;padding:8px 12px;font-size:15px;color:var(--navy,#222f3c)}.pm-cab .msg small{display:block;font-size:12px;color:#6b7785;font-weight:600;margin-bottom:2px}',
 '.pm-cab .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.pm-cab .thumbs:empty{display:none}.pm-cab .thumbs img{width:56px;height:56px;object-fit:cover;border-radius:10px}',
@@ -634,5 +634,5 @@ document.head.insertAdjacentHTML('beforeend','<style id="pmui">'+[
 /* нижняя панель: плавающая, активная оранжевая */
 '.pm-cab #pmnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:0;border-radius:20px;box-shadow:0 6px 24px rgba(12,33,57,.16)}',
 '.pm-cab #pmnav button{min-height:54px;border-radius:14px;font-weight:700}',
-'body.pm-cab:not(.pm-lock){padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}'
+'.pm-cab [hidden]{display:none!important}.pm-cab .pmnote{display:none}.pm-cab .pmbtns{width:100%}','.pm-cab .omail{background:#fff;border:0;border-radius:16px;box-shadow:var(--sh);padding:16px;margin:0 0 12px}.pm-cab .omail .ocl{display:block;font-weight:700}.pm-cab .omail button{width:100%;margin-top:4px}.pm-cab .omail .ohint{margin:0}','.pm-cab .olist{border:0;padding-top:0}','.pm-cab .oinv.omob{border:0;background:none;font-family:"Exo 2",Arial,sans-serif;color:var(--navy,#222f3c)}.pm-cab .oinv.omob tbody tr{border:0;border-radius:12px;background:var(--bg2);padding:10px 12px;margin:0 0 8px}.pm-cab .oinv.omob td,.pm-cab .oinv.omob th{border:0}.pm-cab .oinv.omob td.onm{border-bottom:1px solid #dbe2ea}.pm-cab .oinv.omob td[data-l]::before{color:#6b7785}','.pm-cab .oinv.omob tfoot tr{border:0;display:flex;justify-content:space-between;padding:4px 2px}.pm-cab .oinv.omob tfoot td{border:0;padding:0;display:block}.pm-cab .oinv.omob tfoot tr.ofin{font-size:17px;padding-top:8px;border-top:1px solid #dbe2ea}','.pm-cab .oc .ost{margin:10px 0 0}','body.pm-cab:not(.pm-lock){padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}'
 ].join('')+'</style>');
