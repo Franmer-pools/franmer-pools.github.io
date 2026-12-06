@@ -137,6 +137,7 @@ function pmChips(nAll,nNew){const w=document.querySelector('#pv-ord .pvchips');i
   w.innerHTML=N.map((c,i)=>{const n=K[i]||0;return '<button type="button" data-och="'+i+'"'+(i===OCH?' class="on"':'')+(i>1&&!n?' disabled':'')+'>'+c+(n?'<span class="cn">'+n+'</span>':'')+'</button>'}).join('');
   if(!w.dataset.b){w.dataset.b=1;w.addEventListener('click',e=>{const b=e.target.closest('[data-och]');if(!b||b.disabled)return;OCH=+b.dataset.och;OALL=1;FOC=null;pmDraw()})}}
 function pmDraw(){
+  queueMicrotask(vFill);
   const L=lines(),t=totals(),O=pmOrdersList();let no=1;try{no=+(localStorage.getItem(ONK)||0)+1}catch(e){}
   let h=L.length?'<section class="onew"><h3>Новый заказ №'+no+'</h3>':'<section>';
   if(L.length)h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
@@ -155,7 +156,7 @@ function pmMake(){
   const cl=$('ocl').value.trim();if(!cl){$('oclerr').hidden=false;$('oclerr').textContent='Впишите фамилию клиента.';return}
   const L=lines();if(!L.length)return;let no=1;try{no=+(localStorage.getItem(ONK)||0)+1;localStorage.setItem(ONK,no)}catch(e){}
   const sp=(($('ospec')||{}).value||'').replace(/\D/g,'').replace(/^0+/,'').slice(0,12);const O=pmOrdersList(),nw={no,u:pmUid(),by:PU.h,t:new Date().toISOString(),d:new Date().toLocaleDateString('ru-RU'),cl,sp,items:L.map(({x,n})=>{const c=lcalc(x,n),o={id:x.id,n:x.n,q:n,p:price(x),img:x.img||''};if(ART[x.id])o.a=ART[x.id];if(c.r!=null)Object.assign(o,{r:c.r,dp:c.dp,dr:c.dr,f:c.f});return o}),sent:null};O.push(nw);pmSaveOrders(O);pmEv('make',nw);
-  C={};save();DS={};dsSave();syncCart();pmDel=null;OALL=0;FOC=nw.u;pmDraw();window.scrollTo(0,0);
+  C={};save();DS={};dsSave();vSetOC(null);document.body.classList.remove('pm-vit');syncCart();pmDel=null;OALL=0;FOC=nw.u;pmDraw();window.scrollTo(0,0);
 }
 function pmText(o){if(!oNew(o))return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+'\n\n'+o.items.map((i,k)=>(k+1)+'. '+i.n+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p)+' = '+rub(i.p*i.q):' (цена по запросу)')).join('\n')+'\n\nИтого: '+rub(o.items.reduce((a,i)=>a+(i.p||0)*i.q,0));
   const t=oTot(o);return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+(o.sp?'\nСпецификация в 1С: №'+o.sp:'')+'\n\n'+o.items.map((i,k)=>(k+1)+'. Арт. '+(i.a||'—')+' | '+i.n+' | цена '+(i.r!=null?rubk(i.r):'по запросу')+' | '+i.q+' шт | скидка '+(i.r!=null?pct(i.dp||0)+' = '+rubk(i.dr||0):'—')+' | сумма '+(i.r!=null?rubk(i.f!=null?i.f:i.r*i.q):'—')).join('\n')+'\n\nСумма по рознице: '+rubk(t.g)+'\nСкидка: '+rubk(t.d)+'\nИтого к оплате: '+rubk(t.f)}
@@ -206,12 +207,13 @@ const NI={ord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function pmNavBadge(){const b=$('pvn-ord');if(b)b.textContent=lines().length?lines().length:''}
 function pmGo(v){if(v==='pr')v=null;PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessionStorage.removeItem(PVK)}catch(e){}
   document.body.classList.toggle('pm-v',!!PV);
-  document.querySelectorAll('#pmnav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===PV));
+  document.querySelectorAll('#pmnav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(PV==='new'?'ord':PV)));
   document.querySelectorAll('#pmview>section').forEach(x=>x.classList.toggle('on',x.id==='pv-'+PV));
   window.scrollTo(0,0);
   if(PV==='ord'){pmDraw();pmRemote()}
   if(PV==='task'&&window.__PMtasks)window.__PMtasks();
   if(PV==='pr'&&window.__PMpr)window.__PMpr();
+  if(PV==='new'&&window.__PMnew)window.__PMnew();
   pmNavBadge()}
 function pmNav(){
   document.querySelector('.mast .wrap').insertAdjacentHTML('afterbegin','<a class="pmhome" href="https://franmer-shop.ru/" aria-label="Сайт FRANMER"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a>');
@@ -219,11 +221,12 @@ function pmNav(){
   $('pmbar').insertAdjacentHTML('afterend','<div id="pmview">'+
     '<section id="pv-ord" class="wrap"><div class="pvtop"><h2>Заказы</h2><button class="go" id="pvnew">+ Новый заказ</button></div><div class="pvchips">'+ch.map((c,i)=>'<button'+(i?' disabled':' class="on"')+'>'+c+'</button>').join('')+'</div></section>'+
     '<section id="pv-task" class="wrap"><div class="pvtop"><h2>Задачи</h2></div><div id="tbody"></div></section>'+
+    '<section id="pv-new" class="wrap"><div id="nbody"></div></section>'+
     '</div>');
   $('pv-ord').appendChild($('obody'));
   document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Задачи']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
   $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
-  $('pvnew').onclick=()=>{OALL=0;pmGo(null);$('catalog').scrollIntoView({block:'start'})};
+  $('pvnew').onclick=()=>{OALL=0;pmGo('new')};
   window.__PMgo=pmGo;
   let v=null;try{v=sessionStorage.getItem(PVK)}catch(e){}if(/^#ord(=|$)/.test(location.hash)){v='ord';const m=location.hash.match(/^#ord=([0-9a-zA-Z]{1,32})$/);if(m)FOC=m[1];history.replaceState(null,'',location.pathname+location.search)}
   if(PU&&v&&$('pv-'+v))pmGo(v);else pmNavBadge();
@@ -261,7 +264,7 @@ function match(x){
   return true;
 }
 function card(x,i){
-  return '<div class="card"><button class="open" data-i="'+i+'"><div class="ph">'+pic(x)+(old(x)!=null?'<span class="badge">−50%</span>':spec(x)?'<span class="badge">−30%</span>':'')+(spec(x)?'<span class="used spa">Спец цена</span>':x.u?'<span class="used">Б/у</span>':'')+'</div><div class="body"><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+'</div><div class="nm">'+esc(x.n)+'</div>'+prHtml(x,'pr')+stk(x,'stk')+'</div></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
+  return '<div class="card"><button class="open" data-i="'+i+'"><div class="ph">'+pic(x)+(old(x)!=null?'<span class="badge">−50%</span>':spec(x)?'<span class="badge">−30%</span>':'')+(spec(x)?'<span class="used spa">Спец цена</span>':x.u?'<span class="used">Б/у</span>':'')+'</div><div class="body"><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+'</div><div class="nm">'+esc(x.n)+'</div>'+(VIT()?vPr(x):prHtml(x,'pr')+stk(x,'stk'))+'</div></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
 }
 function render(){
   list=D.items.filter(match);
@@ -332,7 +335,7 @@ let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
 const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
 const stk=(x,cls)=>x.q?'<p class="'+cls+'">В наличии: '+x.q+' шт</p>':'';
-function buyHtml(x){const n=C[x.id]||0;return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В заказе: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В заказ</button>'}
+function buyHtml(x){if(VIT())return vBuy(x);const n=C[x.id]||0;return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В заказе: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В заказ</button>'}
 function setQ(id,n){if(!byId[id])return;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];save();syncCart()}
 function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;
   const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm;
@@ -343,6 +346,22 @@ fetch('art.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{ART=j||{}}).catc
 const r2=v=>Math.round(v*100)/100;
 function dpOf(id){const v=parseFloat(String(DS[id]??'').replace(',','.'));return isFinite(v)?Math.min(100,Math.max(0,v)):0}
 function lcalc(x,n){const rv=retail(x),r=rv==null?null:Math.round(rv),dp=dpOf(x.id);if(r==null)return{r:null,dp,dr:null,f:null};const g=r*n,dr=r2(g*dp/100);return{r,dp,dr,f:r2(g-dr)}}
+/* витрина по макету Figma 41-2: розница, количество, скидка на позицию, тёмная корзина */
+const VIT=()=>document.body.classList.contains('pm-vit'),vrub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' руб.',OCK='franmer-pocl';
+function vOC(){try{return JSON.parse(localStorage.getItem(OCK)||'null')}catch(e){return null}}
+function vSetOC(o){try{if(o)localStorage.setItem(OCK,JSON.stringify(o));else localStorage.removeItem(OCK)}catch(e){}}
+function vPr(x){const r=retail(x);return '<p class="vpr">'+(r==null?'Цена по запросу':vrub(r))+'</p>'}
+function vBuy(x){const n=C[x.id]||0,id=esc(x.id);if(!n)return '<button class="add vadd" data-add="'+id+'">В корзину</button>';const c=lcalc(x,n);
+  return '<div class="qty vq"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+'</span><button data-inc="'+id+'" aria-label="Больше">+</button></div>'+(c.r==null?'':'<div class="vds"><label>Скидка <span class="vdw"><input class="vdp" data-vdp="'+id+'" inputmode="decimal" maxlength="5" value="'+esc(DS[x.id]??'')+'" placeholder="0" aria-label="Скидка, %"> %</span></label><b class="vdf">'+vrub(c.f)+'</b></div>')}
+const vPl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+function vCart(){const el=$('vcart');if(!el)return;const L=lines(),on=VIT()&&L.length>0;el.hidden=!on;document.body.classList.toggle('vc-on',on);if(!on)return;const k=ctot(),q=L.reduce((a,l)=>a+l.n,0);
+  el.innerHTML='<div class="vr"><span>Сумма · '+q+' '+vPl(q,'товар','товара','товаров')+'</span><b>'+vrub(k.g)+'</b></div><div class="vr"><span>Скидка по позициям</span><b class="vgr">− '+vrub(k.d)+'</b></div>'+(k.miss?'<div class="vr vms"><span>Без розничной цены, в сумму не вошли: '+k.miss+' поз.</span></div>':'')+'<div class="vt"><span><small>Итого</small><b>'+vrub(k.f)+'</b></span><button class="go" id="vgo" type="button">Оформить</button></div>'}
+function vFill(){const oc=vOC(),i=$('ocl');if(oc&&i&&!i.value){i.value=oc.n;const s=$('ospec');if(s&&oc.s&&!s.value)s.value=oc.s}}
+document.body.insertAdjacentHTML('beforeend','<div id="vcart" hidden></div>');
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-vdp]');if(!i)return;const id=i.dataset.vdp,v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;if(v==='')delete DS[id];else DS[id]=v;dsSave();const x=byId[id];if(!x)return;const c=lcalc(x,C[id]||0);
+  document.querySelectorAll('.vdp').forEach(j=>{if(j.dataset.vdp!==id)return;if(j!==i)j.value=i.value;const f=j.closest('.vds')&&j.closest('.vds').querySelector('.vdf');if(f)f.textContent=vrub(c.f)});vCart()});
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#vgo'))return;const oc=vOC();if(!oc){pmGo('new');return}pmGo('ord');const i=$('ocl'),s=$('ospec');if(i)i.value=oc.n;if(s)s.value=oc.s||'';const b=$('omake');if(b)b.click()});
+window.__PMvc={oc:vOC,set:vSetOC,render:()=>{if(D){shown=PAGE;render()}syncCart()}};
 function ctot(){let g=0,d=0,f=0,miss=0;lines().forEach(({x,n})=>{const c=lcalc(x,n);if(c.r==null)miss++;else{g+=c.r*n;d+=c.dr;f+=c.f}});return{g,d,f,miss}}
 const rubk=n=>n==null?'—':(Math.round(n*100)%100?(Math.round(n*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g,'\u00a0')+'\u00a0₽':rub(n));
 const pct=v=>String(Math.round(v*100)/100).replace('.',',')+'%';
@@ -355,6 +374,7 @@ function syncCart(){
   $('cartbar').hidden=!t.q;document.body.classList.toggle('hc',!!t.q);
   $('cartbt').textContent='Новый заказ · '+t.q+' шт'+(t.s?' · '+rub(t.s):'');
   if($('cdlg').open)drawCart();
+  vCart();
 }
 function drawCart(){
   const L=lines(),t=totals();
@@ -397,7 +417,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=34;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=35;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -461,7 +481,7 @@ async function load(){
   if(e>=0)tasks(e)}
 async function tasks(e){
   const L=$('tlist');if(e<0){L.innerHTML='';return}L.innerHTML='<p class="tnote">Загружаю задачи…</p>';
-  const T=await api({a:'tasks',e});if(!T.ok){L.innerHTML='<p class="tnote">'+esc(T.message)+'</p>';return}
+  const T=await api({a:'tasks',e});if(!T.ok){L.innerHTML='<p class="tnote">'+esc(T.message)+'</p>';return}window.__PMtl=T.tasks;document.dispatchEvent(new Event('pmtasks'));
   if(!T.tasks.length){L.innerHTML='<p class="tnote">В 1С нет выездов на вас.</p>';return}
   const pl=T.tasks.filter(t=>t.st==='Запланировано').sort((x,y)=>x.d<y.d?-1:1),dn=T.tasks.filter(t=>t.st!=='Запланировано');
   const dk=d=>String(d).slice(0,10),now=new Date(),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),td=iso(now),tm1=iso(new Date(now.getTime()+864e5));
@@ -692,11 +712,11 @@ function sync(){
   if(B.classList.contains('pm-home')!==home)B.classList.toggle('pm-home',home);
   const s=v?document.querySelector('#pmview>section.on'):null,id=s?s.id:'';
   let t='FRANMER',u='Кабинет монтажника';
-  if(id==='pv-ord'){t='Заказы';u=''}else if(id==='pv-task'){t='Задачи';u='Мои выезды'}else if(id==='pv-pr'){t='Поручения';u='Отправленные и полученные'}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
+  if(id==='pv-ord'){t='Заказы';u=''}else if(id==='pv-task'){t='Задачи';u='Мои выезды'}else if(id==='pv-pr'){t='Поручения';u='Отправленные и полученные'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Витрина';u=''}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
   const sq=id==='pv-task'?document.querySelector('#tlist .sps'):null;if(sq){t=sq.dataset.h;u='Спецификация'}$('pmhead').classList.toggle('rev',!!sq);
   if($('pmht').textContent!==t)$('pmht').textContent=t;if($('pmhs').textContent!==u)$('pmhs').textContent=u;
   const n=(M.PU&&M.PU.n)||'';if($('pmhin').textContent!==n)$('pmhin').textContent=n}
-window.__PMsync=()=>sync();$('pmhb').onclick=()=>{if(window.__PMspBack&&window.__PMspBack())return;if(B.classList.contains('pm-v')&&window.__PMgo)window.__PMgo(null);B.classList.remove('pm-cat');sync();window.scrollTo(0,0)};
+window.__PMsync=()=>sync();$('pmhb').onclick=()=>{if(window.__PMspBack&&window.__PMspBack())return;if(B.classList.contains('pm-vit')&&window.__PMgo){window.__PMgo('new');return}if(document.querySelector('#pv-new.on')&&window.__PMgo){window.__PMgo('ord');return}if(B.classList.contains('pm-v')&&window.__PMgo)window.__PMgo(null);B.classList.remove('pm-cat');sync();window.scrollTo(0,0)};
 $('pmhio').onclick=()=>{B.classList.remove('pm-cat');window.__PMgo&&window.__PMgo('ord')};
 if($('tiles'))$('tiles').addEventListener('click',e=>{if(!e.target.closest('a.tile'))return;setTimeout(()=>{B.classList.add('pm-cat');sync();window.scrollTo(0,0)},0)});
 if($('q'))$('q').addEventListener('input',()=>{if(!B.classList.contains('pm-v')&&!B.classList.contains('pm-cat')){B.classList.add('pm-cat');sync()}});
@@ -715,7 +735,7 @@ A+' #pmhead{display:block;background:#222f3c;color:#fff}',A+' .mast{display:none
 '.pm-home #pmhead .phb{display:none}.pm-home #pmhead .phh{display:flex}',
 '#pmhead .pht{min-width:0}#pmhead .pht b{display:block;font:800 22px/1.15 "Exo 2",Arial,sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pmhead .pht small{display:block;margin-top:2px;font:500 13px/1.2 "Exo 2",Arial,sans-serif;color:#c9d0d8}#pmhead .pht small:empty{display:none}',
 '.pm-home #pmhead .pht b{font-size:24px}',
-A+'.pm-home #pmhi{display:block;background:#fff4ea;border-bottom:2px solid var(--or,#f5873e)}#pmhi .wrap{padding-block:12px 14px}#pmhi p{margin:0 0 10px;font:500 16px/1.3 "Exo 2",Arial,sans-serif;color:#222f3c}',
+A+'.pm-home #pmhi{display:block;background:#fff4ea;border-bottom:2px solid var(--or,#f5873e)}#pmhi .wrap{padding-block:12px 14px}#pmhio{display:none!important}#pmhi p{margin:0;font:500 16px/1.3 "Exo 2",Arial,sans-serif;color:#222f3c}',
 A+' .hero,'+A+' .info,'+A+' .foot,'+A+' .pmwho,'+A+' #cath{display:none!important}',
 A+':not(.pm-home) #pmbar{display:none!important}',A+' #pmbar{background:none;border:0;margin:6px 0 24px}',
 A+'.pm-home #catalog,'+A+'.pm-home #bar,'+A+'.pm-home .cartbar{display:none!important}',A+'.pm-cat #cats{display:none!important}',
@@ -743,5 +763,78 @@ A+' .omt{font-size:13px;color:#6b7785}'+A+' .opr{font-size:17px;font-weight:800;
 A+' .oli{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid #edf0f4;font-size:13px;color:#4a5562}'+A+' .oli li{margin:2px 0}'+A+' #pmhead.rev .pht{display:flex;flex-direction:column-reverse}'+A+' #pmhead.rev #pmhs{margin:0 0 2px}'+A+' .spc{display:grid;gap:8px;width:100%;text-align:left;background:#fff;border:0;border-radius:16px;padding:19px;margin:0 0 12px;box-shadow:0 2px 10px rgba(34,47,60,.08);font:inherit;color:inherit;cursor:pointer}'+A+' .spn{font-size:20px;font-weight:800;line-height:25px;color:#222f3c}'+A+' .spno{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#222f3c}'+A+' .mk{display:inline-flex;align-items:center;gap:6px;justify-self:start;background:#fdeee2;color:#e0701f;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}'+A+' .pg{display:flex;gap:4px;height:8px}'+A+' .pg i{flex:1;border-radius:4px;background:#dbe4ee}'+A+' .pg i.ok{background:#2aa052}'+A+' .spf{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#6b7785}'+A+' .spt{font-size:24px;font-weight:800;line-height:28px;margin:4px 0 8px;color:#222f3c}'+A+' .sps2{margin:0 0 10px;color:#6b7785;font-size:15px}'+A+' .spcl{display:flex;align-items:center;gap:12px;background:#f3f5f8;border:1px solid #e3e8ee;border-radius:14px;padding:11px 13px;margin:0 0 14px;color:#6b7785}'+A+' .spcl .ico{width:36px;height:36px;border-radius:50%;background:#e3f2ee;color:#1f8a6b;display:grid;place-items:center;flex:none}'+A+' .spcl>span:not(.ico){display:grid;flex:1;min-width:0}'+A+' .spcl small{font-size:12px;color:#6b7785}'+A+' .spcl b{font-size:15px;color:#222f3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+A+' .spseg{margin:0 0 12px}'+A+' .spv{background:#fff;border-radius:16px;margin:0 0 10px;padding:13px;box-shadow:0 2px 10px rgba(34,47,60,.08)}'+A+' .spvr{display:grid;grid-template-columns:44px 1fr;gap:12px}'+A+' .cb{width:44px;height:44px;border-radius:12px;background:#eef1f5;border:1.5px solid #dfe4ea;box-sizing:border-box;display:grid;place-items:center;color:#fff}'+A+' .cb.on{background:#f58a3c;border-color:#f58a3c}'+A+' .spvh{all:unset;display:block;cursor:pointer;font-size:17px;font-weight:800;line-height:22px;color:#222f3c}'+A+' .spvp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 8px;font-size:14px;color:#4a5562}'+A+' .av{width:26px;height:26px;border-radius:50%;background:#222f3c;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}'+A+' .spmv{width:100%;min-height:41px;border:0;border-radius:10px;background:#222f3c;color:#fff;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}'+A+' .spmv:disabled{background:#222f3c;color:#fff;opacity:1!important}'+A+' .spv .tinf{margin:12px 0 0}'+A+' .cday{text-align:center;margin:10px 0}'+A+' .cday span{display:inline-block;background:#e3e8ee;border-radius:10px;padding:3px 10px;font-size:12px;color:#4a5562}'+A+' .cm{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px}'+A+' .cm.me{justify-content:flex-end}'+A+' .cbb{background:#fff;border-radius:14px;padding:8px 12px;max-width:266px;box-shadow:0 1px 4px rgba(34,47,60,.06)}'+A+' .cm.me .cbb{background:#fdeee2}'+A+' .cbb p{margin:2px 0;font-size:15px;line-height:19px;color:#222f3c}'+A+' .cbb small{display:block;font-size:12px;color:#7a8592}'+A+' .cbb .cw{font-weight:700;color:#4a5562}'+A+' .spbar{border:0;background:none;margin:12px 0 0}'+A+' .tchh{font-size:15px;font-weight:700;color:#222f3c;margin:4px 0 0}'+A+' .tche{margin:0;font-size:13px;color:#7a8592}'+A+' .prc .pl.ok{background:#2a8a4a;color:#fff}'+A+' .oli:empty,'+A+' .oc:not(.open) .oli{display:none}',
 A+' .oc .odt{display:none;padding:0 16px 16px}'+A+' .oc.open .odt{display:block}'+A+' .oc.open .oli{display:none}',
 A+' .pvchips .cn{margin-left:6px;opacity:.75}'
+].join('')+'</style>');
+})();
+/* ---- Новый заказ по макету Figma 33-5: шаг 1 — выбор клиента (1С и задания); 41-2 — витрина с блоком «Заказ на» ---- */
+(function(){
+const M=window.__PM;if(!M)return;const $=id=>document.getElementById(id),B=document.body,V=()=>window.__PMvc;
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ini=n=>{const w=String(n||'').replace(/[«»"'.,()]/g,' ').split(/\s+/).filter(s=>s&&!/^(ООО|ИП|АО|ЗАО|ПАО|ОАО)$/i.test(s));return(((w[0]||'')[0]||'')+((w[1]||'')[0]||'')).toUpperCase()};
+const short=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>=3&&/^[А-ЯЁ]/.test(w[1])&&/^[А-ЯЁ]/.test(w[2])&&!/[«"]/.test(n)?w[0]+' '+w[1][0]+'. '+w[2][0]+'.':String(n||'')};
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const when=d=>{const k=String(d).slice(0,10),m=String(d).match(/T(\d\d):(\d\d)/),tm=m?(+m[1])+':'+m[2]:'',now=new Date(),td=iso(now),t1=iso(new Date(now.getTime()+864e5));
+  const day=k===td?'Сегодня':k===t1?'Завтра':new Date(k+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace(/\./g,'');return day+(tm?', '+tm:'')};
+let SEL=null,Q='',RES=null,tmr=0,late=false;
+const SRCH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+function up(){const tl=window.__PMtl;if(!tl)return null;const td=iso(new Date()),seen=new Set();
+  return tl.filter(t=>t.st==='Запланировано'&&String(t.d).slice(0,10)>=td&&t.cl).sort((a,b)=>a.d<b.d?-1:1).filter(t=>{if(seen.has(t.cl))return false;seen.add(t.cl);return true}).slice(0,8)}
+const row=(n,s,sub)=>{const on=SEL&&SEL.n===n;return '<button type="button" class="ncl'+(on?' on':'')+'" data-nn="'+esc(n)+'" data-ns="'+esc(s||'')+'"><span class="nav">'+esc(ini(n))+'</span><span class="ntx"><b>'+esc(short(n))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(on?'<span class="nbd">Выбран</span>':'')+'</button>'};
+function list(){const L=$('nlist');if(!L)return;let h='';
+  if(Q.length>=2){const q=Q.toLowerCase(),U=up()||[],T=U.filter(t=>String(t.cl).toLowerCase().indexOf(q)>=0),names=new Set(T.map(t=>t.cl));
+    h+=T.map(t=>row(t.cl,t.sp,when(t.d))).join('');
+    if(RES==null)h+='<p class="tnote">Ищу в 1С…</p>';else{const R=RES.filter(c=>!names.has(c[0]));h+=R.map(c=>row(c[0],c[1],c[1]?'Спецификация № '+c[1]:'')).join('');if(!T.length&&!R.length)h+='<p class="tnote">Не нашёл в 1С.</p>'}}
+  else{const U=up();if(U==null&&!late)h+='<p class="nh">По заданию на ближайшие дни</p><p class="tnote">Загружаю задания…</p>';else if(U&&U.length)h+='<p class="nh">По заданию на ближайшие дни</p>'+U.map(t=>row(t.cl,t.sp,when(t.d))).join('')}
+  L.innerHTML=h;const g=$('ngo');if(g)g.disabled=!SEL}
+function open(){const N=$('nbody');if(!N)return;SEL=(V()&&V().oc())||null;Q='';RES=null;
+  N.innerHTML='<label class="nsr">'+SRCH+'<input id="nq" type="search" placeholder="Поиск по всем клиентам" autocomplete="off" aria-label="Поиск по всем клиентам"></label><div id="nlist"></div><button class="go" id="ngo" type="button">Перейти в витрину</button>';
+  list();if(!window.__PMtl&&M.PU&&M.PU.c&&window.__PMtasks)window.__PMtasks();setTimeout(()=>{late=true;list()},15000)}
+window.__PMnew=open;
+document.addEventListener('pmtasks',()=>{if($('pv-new')&&$('pv-new').classList.contains('on'))list()});
+document.addEventListener('input',e=>{if(e.target.id!=='nq')return;Q=e.target.value.trim();RES=null;clearTimeout(tmr);list();if(Q.length<2)return;const q=Q;
+  tmr=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){RES=[];list();return}fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({})).then(r=>{if(q!==Q)return;RES=(r&&r.list)||[];list()})},350)});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#nlist .ncl');if(c){SEL={n:c.dataset.nn,s:c.dataset.ns||''};list();return}
+  if(e.target.closest&&e.target.closest('#ngo')){if(!SEL)return;V()&&V().set(SEL);window.__PMgo&&window.__PMgo(null);B.classList.add('pm-cat','pm-vit');window.scrollTo(0,0);return}
+  if(e.target.closest&&e.target.closest('#vfch')){window.__PMgo&&window.__PMgo('new')}});
+const bar=$('bar');if(bar)bar.insertAdjacentHTML('beforebegin','<div id="vfor"><div class="wrap"><div class="vfb"><span><small>Заказ на</small><b id="vforn"></b></span><button type="button" id="vfch">Сменить</button></div></div></div>');
+let was=B.classList.contains('pm-vit');
+new MutationObserver(()=>{if(B.classList.contains('pm-vit')&&B.classList.contains('pm-v'))B.classList.remove('pm-vit');const now=B.classList.contains('pm-vit');if(now===was)return;was=now;const oc=V()&&V().oc();if($('vforn'))$('vforn').textContent=oc?oc.n:'';V()&&V().render()}).observe(B,{attributes:true,attributeFilter:['class']});
+if($('pv-new')&&$('pv-new').classList.contains('on'))open();
+const A='.pm-cab:not(.pm-lock)',OR='#f5873e',NV='#222f3c';
+document.head.insertAdjacentHTML('beforeend','<style id="pmnew">'+[
+A+' #pv-new{padding-top:14px}',
+A+' .nsr{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;margin:0 0 16px;background:#fff;border:1px solid #e3e8ee;border-radius:12px;color:#4a5562}',
+A+' .nsr input{flex:1;min-width:0;border:0!important;background:none;font:500 16px "Exo 2",Arial,sans-serif;color:'+NV+';padding:12px 0;box-shadow:none!important}',
+A+' .nh{margin:0 2px 14px;font:700 14px/1.3 "Exo 2",Arial,sans-serif;color:#4a5562}',
+A+' .ncl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:16px;background:#fff;border:2px solid transparent;border-radius:16px;box-shadow:0 2px 10px rgba(34,47,60,.08);text-align:left;font:inherit;color:'+NV+';cursor:pointer}',
+A+' .ncl.on{border-color:'+OR+';background:#fff4ea}',
+A+' .ncl .nav{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#fdeee2;color:'+OR+';font:800 15px "Exo 2",Arial,sans-serif}',A+' .ncl.on .nav{background:'+OR+';color:#fff}',
+A+' .ncl .ntx{min-width:0}'+A+' .ncl .ntx b{display:block;font:700 16px/1.25 "Exo 2",Arial,sans-serif}'+A+' .ncl .ntx small{display:block;margin-top:3px;font:500 13px/1.25 "Exo 2",Arial,sans-serif;color:#6b7785}',
+A+' .ncl .nbd{padding:4px 10px;border-radius:8px;background:'+OR+';color:#fff;font:700 12px "Exo 2",Arial,sans-serif;white-space:nowrap}',
+A+' #ngo{display:block;width:100%;min-height:56px;margin:8px 0 0;border:0;border-radius:14px;background:'+OR+';color:#fff;font:800 18px "Exo 2",Arial,sans-serif;cursor:pointer}'+A+' #ngo:disabled{opacity:.45;cursor:default}',
+'#vfor{display:none}'+A+'.pm-vit #vfor{display:block}'+A+' #vfor .wrap{padding-top:14px}',
+A+' .vfb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff4ea;border:2px solid '+OR+';border-radius:14px}',
+A+' .vfb small{display:block;font:500 13px "Exo 2",Arial,sans-serif;color:#6b7785}'+A+' .vfb b{display:block;font:700 17px/1.3 "Exo 2",Arial,sans-serif;color:'+NV+'}',
+A+' #vfch{flex:0 0 auto;border:0;background:none;padding:8px 0;color:'+OR+';font:800 15px "Exo 2",Arial,sans-serif;cursor:pointer}',
+A+'.pm-vit .cartbar{display:none!important}',
+A+'.pm-vit #grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))!important;gap:12px!important}',
+A+'.pm-vit #grid .card{display:block;padding:12px;background:#fff;border:2px solid '+OR+';border-radius:16px;box-shadow:none}',
+A+'.pm-vit #grid .card .open{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;width:100%;padding:0;text-align:left}',
+A+'.pm-vit #grid .card .ph{width:96px;height:96px;aspect-ratio:auto;padding:4px;border:1px solid #e3e8ee;border-radius:10px;overflow:hidden;background:#fff}'+A+'.pm-vit #grid .card .ph img{width:100%;height:100%;object-fit:contain}',
+A+'.pm-vit #grid .card .body{padding:0}'+A+'.pm-vit #grid .card .meta{display:none}'+A+'.pm-vit #grid .card .nm{font:700 15px/1.3 "Exo 2",Arial,sans-serif;color:'+NV+'}',
+A+' .vpr{margin:6px 0 0;font:800 20px/1.2 "Exo 2",Arial,sans-serif;color:'+NV+'}',
+A+'.pm-vit #grid .card .buy{margin:10px 0 0 110px;padding:0}',
+A+' .vq{display:inline-flex!important;align-items:center;justify-content:space-between;width:132px;min-height:40px!important;padding:0 4px;background:#e9edf2!important;border-radius:10px!important}',
+A+' .vq button{width:36px;height:36px;border:0;background:none;color:'+OR+';font:800 20px "Exo 2",Arial,sans-serif;cursor:pointer}'+A+' .vq span{font:700 17px "Exo 2",Arial,sans-serif;color:'+NV+'}',
+A+' .vds{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}',
+A+' .vds label{display:flex;align-items:center;gap:8px;font:500 13px "Exo 2",Arial,sans-serif;color:#6b7785}',
+A+' .vdw{display:inline-flex;align-items:center;gap:2px;padding:2px 8px;border:2px solid '+OR+';border-radius:8px;background:#fff;font:700 15px "Exo 2",Arial,sans-serif;color:'+NV+'}',
+A+' .vdp{width:2.4em;border:0!important;padding:4px 0;background:none;text-align:right;font:700 16px "Exo 2",Arial,sans-serif;color:'+NV+';box-shadow:none!important}',
+A+' .vdf{font:800 16px "Exo 2",Arial,sans-serif;color:#2a8a4a;white-space:nowrap}',
+A+' .vadd{width:100%;min-height:44px;border:0;border-radius:10px!important;background:'+OR+';color:#fff;font:800 16px "Exo 2",Arial,sans-serif}',
+'#vcart{display:none}'+A+'.pm-vit #vcart:not([hidden]){display:block;position:fixed;z-index:30;left:max(12px,calc(50% - 320px));right:max(12px,calc(50% - 320px));bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:14px 16px;border-radius:16px;background:'+NV+';color:#fff;box-shadow:0 8px 24px rgba(12,33,57,.25);font-family:"Exo 2",Arial,sans-serif}',
+'#vcart .vr{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:14px;color:#c9d0d8}#vcart .vr b{color:#fff;font-size:16px;white-space:nowrap}#vcart .vgr{color:#5fd38a!important}#vcart .vms span{font-size:12px}',
+'#vcart .vt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}#vcart .vt small{display:block;font-size:13px;color:#c9d0d8}#vcart .vt b{display:block;font-size:24px;font-weight:800;white-space:nowrap}',
+'#vcart #vgo{min-height:50px;padding:0 24px;border:0;border-radius:12px;background:'+OR+';color:#fff;font:800 18px "Exo 2",Arial,sans-serif;cursor:pointer}',
+'body'+A+'.pm-vit.vc-on{padding-bottom:calc(270px + env(safe-area-inset-bottom,0px))!important}'
 ].join('')+'</style>');
 })();
