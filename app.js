@@ -91,7 +91,7 @@ const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
 const old=x=>!spec(x)&&x.pr==null&&x.np!=null?x.np:null;
 let RT={};
 // везде розница, без скидок; не ниже закупки (цена сайта pr)
-const price=x=>{const r=RT[x.id];if(r&&r.off)return null;let v=r&&r.r?r.r:spec(x)?x.rp:x.pr!=null?x.pr:old(x);if(v==null)return null;if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
+const price=x=>{const r=RT[x.id];if(!r||r.off||!r.r)return null;let v=r.r;if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
 function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
   return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';

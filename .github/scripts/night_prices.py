@@ -4,6 +4,8 @@ import json, time, urllib.request, urllib.parse, datetime, sys
 
 GAS = 'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'
 RETAIL = 'montazh/retail.json'
+# Постоянные данные позиции в реестре: ночная проверка их не трогает, меняет только цену.
+KEEP = ('name', 'art', 'ref', 'pr', 'q', 'qd', 'u', 'off', 'why')
 REPORT = 'montazh/price-night.json'
 
 
@@ -33,7 +35,8 @@ def main():
         for k, v in d['items'].items():
             rows[k] = v['row']
             if v.get('e'):
-                new[k] = v['e']
+                keep = {f: retail[k][f] for f in KEEP if f in retail.get(k, {})}
+                new[k] = dict(keep, **v['e'])
         frm = d['next']
         print('кусок готов, дальше', frm, flush=True)
     if total is None or len(rows) < total:

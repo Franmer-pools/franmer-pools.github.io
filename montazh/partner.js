@@ -94,8 +94,8 @@ document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pmbar
 document.body.insertAdjacentHTML('beforeend','<div id="plog"><div class="pbox"><img src="'+BASE+'logo.png" alt="FRANMER"><h1>Кабинет монтажника</h1><form id="pf" novalidate><label>Личный код<input id="pcode" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="go" type="submit">Войти</button><p class="err" id="perr" hidden></p></form><p class="pfoot">Код выдаёт FRANMER: <span >+7 (495) 545-49-60</span></p></div></div><dialog id="odlg" aria-labelledby="oh"><div class="dtop"><span id="oh">Заказы</span><button class="ib" id="oclose" aria-label="Закрыть">×</button></div><div class="dbody" id="obody"></div></dialog>');
 pmCls();
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
-const retail=x=>{const r=R[x.id];if(r&&r.r)return x.pr!=null&&r.r<x.pr?x.pr:r.r;return spec(x)?x.rp:old(x)!=null?old(x):null};
-const rcnt=x=>{const r=R[x.id];if(r&&r.r)return r.n||0;return spec(x)||old(x)!=null?3:0};
+const retail=x=>{const r=R[x.id];if(!r||r.off||!r.r)return null;return x.pr!=null&&r.r<x.pr?x.pr:r.r};
+const rcnt=x=>{const r=R[x.id];return r&&r.r?r.n||0:0};
 function pmPr(x,cls,big){
   const p=price(x),r=retail(x);
   if(PM==='site'){return r==null?'<p class="'+cls+' none">Цена по запросу</p>':'<p class="'+cls+'">'+rub(Math.round(r))+'</p>'}
