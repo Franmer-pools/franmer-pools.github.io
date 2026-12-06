@@ -13,8 +13,13 @@
   }
   window.fetch = function (u, o) {
     var s = typeof u === 'string' ? u : '';
-    if (/(^|\/)patch\.json$/.test(s)) return api('/patch.json', 6000).catch(function () { return of(u, o); });
-    if (/(^|\/)retail\.json$/.test(s)) return api('/retail.json', 6000).catch(function () { return of(u, o); });
+    if (/(^|\/)patch\.json$/.test(s)) return Promise.all([of(u, o).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      api('/q.json', 6000).then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (a) {
+      var d = a[0], q = a[1] && a[1].q;   /* цены и товары с сайта, количество живьём из 1С */
+      if (q) { d.set = d.set || {}; Object.keys(q).forEach(function (id) { if (typeof q[id] === 'number') (d.set[id] = d.set[id] || {}).q = q[id]; });
+        (d.add || []).forEach(function (x) { if (x && typeof q[x.id] === 'number') x.q = q[x.id]; }); }
+      return new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } });
+    });
     return of(u, o);
   };
   function msg(el, t) { var e = document.getElementById(el); if (e) { e.hidden = false; e.textContent = t; } }
@@ -392,7 +397,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=33;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=34;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
