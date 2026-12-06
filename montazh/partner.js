@@ -193,13 +193,13 @@ try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textCont
     shown=PAGE;render();$('catalog').scrollIntoView({block:'start'})});
   pmBadge();pmNav();
 }
-/* ---- Экран по макету: домик в шапке, нижняя панель «Заказы» / «Задачи» / «Поручения» ---- */
+/* ---- Экран по макету: домик в шапке, нижняя панель «Заказы» / «Задачи» ---- */
 let PV=null;const PVK='franmer-pview';
 const NI={ord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
   task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="m7 9 1.5 1.5L11 8M7 15l1.5 1.5L11 14M13.5 9.5H17M13.5 15.5H17"/></svg>',
   pr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.8" width="6" height="2.8" rx="1"/><path d="m9 13 2 2 4-4"/></svg>'};
 function pmNavBadge(){const b=$('pvn-ord');if(b)b.textContent=lines().length?lines().length:''}
-function pmGo(v){PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessionStorage.removeItem(PVK)}catch(e){}
+function pmGo(v){if(v==='pr')v=null;PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessionStorage.removeItem(PVK)}catch(e){}
   document.body.classList.toggle('pm-v',!!PV);
   document.querySelectorAll('#pmnav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===PV));
   document.querySelectorAll('#pmview>section').forEach(x=>x.classList.toggle('on',x.id==='pv-'+PV));
@@ -214,9 +214,9 @@ function pmNav(){
   $('pmbar').insertAdjacentHTML('afterend','<div id="pmview">'+
     '<section id="pv-ord" class="wrap"><div class="pvtop"><h2>Заказы</h2><button class="go" id="pvnew">+ Новый заказ</button></div><div class="pvchips">'+ch.map((c,i)=>'<button'+(i?' disabled':' class="on"')+'>'+c+'</button>').join('')+'</div></section>'+
     '<section id="pv-task" class="wrap"><div class="pvtop"><h2>Задачи</h2></div><div id="tbody"></div></section>'+
-    '<section id="pv-pr" class="wrap"><div class="pvtop"><h2>Поручения</h2></div><div class="seg"><button class="on" data-pr="o" type="button">Отправленные</button><button data-pr="i" type="button">Полученные</button></div><button class="bpw" id="prnew" type="button">+ Новое поручение</button><div id="prbody"></div></section></div>');
+    '</div>');
   $('pv-ord').appendChild($('obody'));
-  document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Задачи'],['pr','Поручения']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
+  document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Задачи']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
   $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
   $('pvnew').onclick=()=>{OALL=0;pmGo(null);$('catalog').scrollIntoView({block:'start'})};
   window.__PMgo=pmGo;
@@ -392,7 +392,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=27;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=28;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -448,7 +448,7 @@ async function load(){
   $('tbody').innerHTML='<p class="tnote">Загружаю из 1С…</p>';
   const E=await api({a:'emps'});if(!E.ok){if(/код/i.test(E.message||''))needCode('Для задач из 1С нужен личный код, который выдал FRANMER.');else $('tbody').innerHTML='<p class="tnote">'+esc(E.message)+'</p>';return}
   if(E.me===-2){$('tbody').innerHTML='<p class="tnote">Вас нет в списке специалистов 1С, поэтому выездов здесь нет.</p>';return}
-  if(E.me>=0){$('tbody').innerHTML='<div id="tlist"></div>';tasks(E.me);return}
+  M.EM=E.emps||[];if(E.me>=0){$('tbody').innerHTML='<div id="tlist"></div>';tasks(E.me);return}
   let e=-1;try{e=+(localStorage.getItem(EK)??-1)}catch(x){}
   const sel='<label class="tnote">Кто вы в 1С<select id="temp"><option value="-1">— выберите себя —</option>'+E.emps.map((n,i)=>'<option value="'+i+'"'+(i===e?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
   $('tbody').innerHTML=sel+'<div id="tlist"></div>';
@@ -474,11 +474,35 @@ async function tasks(e){
     '<div class="tchat">'+chat(t.sp)+'</div><div class="thumbs"></div><p class="terr" hidden></p>'+
     '<div class="mbar"><label class="ib" aria-label="Прикрепить фото">'+ICL+'<input type="file" accept="image/*" multiple hidden></label><input class="mtx" maxlength="600" placeholder="Комментарий или сообщение…" autocomplete="off"><button class="ib go" type="button" aria-label="Отправить">'+ISN+'</button></div></div></div>'};
   const grp=(A,ttl)=>{let h='',k0=null;A.forEach(t=>{const k=dk(t.d);if(!ttl&&k!==k0){k0=k;h+='<div class="tgrp">'+esc(dl(k))+'</div>'}h+=card(t)});return A.length?(ttl?'<div class="tgrp">'+ttl+': '+A.length+'</div>':'')+h:''};
-  L.innerHTML=grp(pl,null)+grp(dn,'Сделано');
+  const pad=x=>String(x||'').padStart(11,'0'),sur=n=>String(n||'').trim().split(/\s+/)[0],ini=n=>{const w=String(n||'').trim().split(/\s+/);return ((w[0]||'')[0]||'')+((w[1]||'')[0]||'')};
+  const me=(M.EM&&M.EM[e])||(M.PU&&M.PU.n)||'',dm=k=>new Date(k+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace(/\./g,''),tmOf=t=>(String(t.d).match(/T(\d\d:\d\d)/)||[])[1]||'';
+  const ICU='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',ICC='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',ICR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>',ICK='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+  const SP={};T.tasks.forEach(t=>{(SP[t.sp]=SP[t.sp]||{sp:t.sp,cl:t.cl,tel:t.tel,L:[]}).L.push(t)});
+  const SL=Object.values(SP).map(x=>{x.L.sort((a,b)=>a.d<b.d?-1:1);x.pl=x.L.filter(t=>t.st==='Запланировано');x.dn=x.L.length-x.pl.length;x.k=x.pl.length?dk(x.pl[0].d):'9'+dk(x.L[x.L.length-1].d);return x}).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+  const lab=x=>{const A=x.pl.length?x.pl:x.L,u=[...new Set(A.map(t=>dk(t.d)))];if(u.length===1){const t=x.pl.length?x.pl[0]:x.L[x.L.length-1],tm=tmOf(t);return dm(u[0])+(tm?', '+tm:'')}const a=u[0],b=u[u.length-1];return a.slice(0,7)===b.slice(0,7)?(+a.slice(8))+'–'+dm(b):dm(a)+' – '+dm(b)};
+  const ppl=t=>t.with.concat(me?[me]:[]),pnm=P=>P.length===1?short(P[0]):P.map(n=>{const w=String(n).trim().split(/\s+/);return w[0]+(w[1]?' '+w[1][0]+'.':'')}).join(', ');
+  const spCard=x=>{const nm=[...new Set(x.L.flatMap(ppl).map(sur))].join(', ');return '<button class="spc" type="button" data-spo="'+esc(x.sp)+'"><b class="spn">'+esc(x.cl||'Клиент не указан')+'</b><span class="spno">'+ICU+'Спецификация № '+esc(pad(x.sp))+'</span><span class="mk">'+ICC+esc(lab(x))+'</span><span class="pg"><i style="width:'+Math.round(100*x.dn/x.L.length)+'%"></i></span><span class="spf"><span>Выезды: отмечено '+x.dn+' из '+x.L.length+'</span><span>'+esc(nm)+'</span></span></button>'};
+  let OS=null,TAB='v',OPN=null;
+  const dayL=d=>{const m=String(d).match(/^(\d\d)\.(\d\d)/);if(!m)return '';const k=now.getFullYear()+'-'+m[2]+'-'+m[1];return k===td?'Сегодня':k===iso(new Date(now.getTime()-864e5))?'Вчера':dm(k)};
+  const ofT=(t,m)=>{const l=String(m[3]||''),d=dk(t.d);return l.indexOf(t.t)===0&&l.indexOf(d.slice(8,10)+'.'+d.slice(5,7))>0};
+  const bar=t=>'<div class="tk spbar" data-no="'+esc(t.no)+'" data-sp="'+esc(t.sp)+'"><div class="thumbs"></div><p class="terr" hidden></p><div class="mbar"><label class="ib" aria-label="Прикрепить фото">'+ICL+'<input type="file" accept="image/*" multiple hidden></label><input class="mtx" maxlength="600" placeholder="Сообщение по выезду" autocomplete="off"><button class="ib go" type="button" aria-label="Отправить">'+ISN+'</button></div></div>';
+  const chatV=(sp,t)=>{const A=(CH[sp]||[]).filter(m=>!t||ofT(t,m));if(!A.length)return '<p class="tche">Пока нет сообщений</p>';let h='',d0=null;A.forEach(m=>{const d=dayL(m[0]),tm=(String(m[0]).match(/\d\d:\d\d/)||[''])[0],lb=String(m[3]||'').replace(/, \d\d\.\d\d$/,''),mine=!!me&&(m[1]===me||m[1]===((M.PU&&M.PU.n)||'')||sur(m[1])===sur(me));if(d!==d0){d0=d;h+='<div class="cday"><span>'+esc(d)+'</span></div>'}
+    h+=mine?'<div class="cm me"><div class="cbb">'+(lb?'<small class="cw">'+esc(lb)+'</small>':'')+'<p>'+esc(m[2])+'</p><small>'+tm+'</small></div></div>':'<div class="cm"><span class="av">'+esc(ini(m[1]))+'</span><div class="cbb"><small class="cw">'+esc([m[1],lb].filter(Boolean).join(' · '))+'</small><p>'+esc(m[2])+'</p><small>'+tm+'</small></div></div>'});return h};
+  const vRow=t=>{const done=t.st!=='Запланировано',P=ppl(t),op=OPN===t.no,tel=t.tel?'<a href="tel:'+esc(String(t.tel).replace(/[^\d+]/g,''))+'">'+esc(t.tel)+'</a>':'',tm=tmOf(t);
+    return '<div class="spv'+(op?' open':'')+'"><div class="spvr"><span class="cb'+(done?' on':'')+'" role="checkbox" aria-checked="'+(done?'true':'false')+'" aria-disabled="true" aria-label="Отметка «выполнено»">'+(done?ICK:'')+'</span><div class="spvb"><button class="spvh" type="button" data-vo="'+esc(t.no)+'">'+esc(t.t)+'</button><div class="spvp"><span class="av">'+esc(ini(P[0]))+'</span><span>'+esc(pnm(P))+'</span><span class="mk">'+ICC+esc(dm(dk(t.d))+(tm?', '+tm:''))+'</span></div><button class="spmv" type="button" disabled>'+ICC+'Перенести</button></div></div>'+
+    (op?'<div class="tinf"><p>Клиент: '+esc(t.cl||'—')+'</p><p>Спецификация № '+esc(pad(t.sp))+'</p>'+(tel?'<p>Телефон: '+tel+'</p>':'')+(t.with.length?'<p>Вместе с: '+esc(t.with.join(', '))+'</p>':'')+'</div><div class="tchh">Переписка</div><div class="spch">'+chatV(t.sp,t)+'</div>'+bar(t):'')+'</div>'};
+  const draw=()=>{if(!OS||!SP[OS]){OS=null;L.innerHTML=SL.map(spCard).join('');window.__PMsync&&window.__PMsync();return}
+    const x=SP[OS],cn=(CH[x.sp]||[]).length,ct=x.pl[0]||x.L[x.L.length-1];
+    L.innerHTML='<div class="sps" data-h="отмечено '+x.dn+' из '+x.L.length+'"><h2 class="spt">'+esc(x.cl||'Клиент не указан')+'</h2><p class="sps2">Спецификация на бассейн № '+esc(pad(x.sp))+'</p><div class="spcl"><span class="ico">'+ICU+'</span><span><small>Клиент</small><b>'+esc(x.cl||'—')+'</b><small>Спецификация № '+esc(pad(x.sp))+'</small></span>'+ICR+'</div>'+
+      '<div class="seg spseg"><button type="button" data-tab="v"'+(TAB==='v'?' class="on"':'')+'>Выезды '+x.dn+'/'+x.L.length+'</button><button type="button" data-tab="c"'+(TAB==='c'?' class="on"':'')+'>Чат'+(cn?' '+cn:'')+'</button></div>'+
+      (TAB==='v'?x.L.map(vRow).join(''):'<div class="spch">'+chatV(x.sp)+'</div>'+bar(ct))+'</div>';
+    window.__PMsync&&window.__PMsync()};
+  window.__PMspBack=()=>{if(!OS||!document.contains(L))return false;OS=null;OPN=null;draw();window.scrollTo(0,0);return true};
+  draw();
   const sendMsg=async tk=>{const i=tk.querySelector('.mtx'),v=i.value.trim(),er=tk.querySelector('.terr');if(!v)return;const b=tk.querySelector('.go');b.disabled=true;
     const r=await api({a:'vnote',no:tk.dataset.no,t:v});b.disabled=false;if(!r.ok){er.hidden=false;er.textContent=r.message||'Не отправилось.';return}er.hidden=true;i.value='';CH[tk.dataset.sp]=r.n||[];
-    L.querySelectorAll('.tk[data-sp="'+tk.dataset.sp+'"] .tchat').forEach(x=>x.innerHTML=chat(tk.dataset.sp))};
-  L.onclick=ev=>{const b=ev.target.closest('.th');if(b){b.parentNode.classList.toggle('open');return}const g=ev.target.closest('.mbar .go');if(g)sendMsg(g.closest('.tk'))};
+    draw()};
+  L.onclick=ev=>{const o=ev.target.closest('[data-spo]');if(o){OS=o.dataset.spo;TAB='v';OPN=null;draw();window.scrollTo(0,0);return}const tb=ev.target.closest('[data-tab]');if(tb){TAB=tb.dataset.tab;draw();return}const vo=ev.target.closest('[data-vo]');if(vo){OPN=OPN===vo.dataset.vo?null:vo.dataset.vo;draw();return}const g=ev.target.closest('.mbar .go');if(g)sendMsg(g.closest('.tk'))};
   L.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.classList.contains('mtx')){ev.preventDefault();sendMsg(ev.target.closest('.tk'))}};
   L.onchange=ev=>{const f=ev.target;if(f.type!=='file')return;const th=f.closest('.tk').querySelector('.thumbs');[...f.files].slice(0,6).forEach(x=>{const u=URL.createObjectURL(x);th.insertAdjacentHTML('beforeend','<img src="'+u+'" alt="">')})}}
 /* Поручения: кому, клиент, что сделать, срок (только дата). Хранятся в сервисе FRANMER, в 1С не пишутся */
@@ -664,9 +688,10 @@ function sync(){
   const s=v?document.querySelector('#pmview>section.on'):null,id=s?s.id:'';
   let t='FRANMER',u='Кабинет монтажника';
   if(id==='pv-ord'){t='Заказы';u=''}else if(id==='pv-task'){t='Задачи';u='Мои выезды'}else if(id==='pv-pr'){t='Поручения';u='Отправленные и полученные'}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
+  const sq=id==='pv-task'?document.querySelector('#tlist .sps'):null;if(sq){t=sq.dataset.h;u='Спецификация'}$('pmhead').classList.toggle('rev',!!sq);
   if($('pmht').textContent!==t)$('pmht').textContent=t;if($('pmhs').textContent!==u)$('pmhs').textContent=u;
   const n=(M.PU&&M.PU.n)||'';if($('pmhin').textContent!==n)$('pmhin').textContent=n}
-$('pmhb').onclick=()=>{if(B.classList.contains('pm-v')&&window.__PMgo)window.__PMgo(null);B.classList.remove('pm-cat');sync();window.scrollTo(0,0)};
+window.__PMsync=()=>sync();$('pmhb').onclick=()=>{if(window.__PMspBack&&window.__PMspBack())return;if(B.classList.contains('pm-v')&&window.__PMgo)window.__PMgo(null);B.classList.remove('pm-cat');sync();window.scrollTo(0,0)};
 $('pmhio').onclick=()=>{B.classList.remove('pm-cat');window.__PMgo&&window.__PMgo('ord')};
 if($('tiles'))$('tiles').addEventListener('click',e=>{if(!e.target.closest('a.tile'))return;setTimeout(()=>{B.classList.add('pm-cat');sync();window.scrollTo(0,0)},0)});
 if($('q'))$('q').addEventListener('input',()=>{if(!B.classList.contains('pm-v')&&!B.classList.contains('pm-cat')){B.classList.add('pm-cat');sync()}});
@@ -710,7 +735,7 @@ A+' .ohd{display:block;width:100%;margin:0;padding:14px 16px;border:0;background
 A+' .oh1,'+A+' .oh2{display:flex;justify-content:space-between;align-items:center;gap:10px}'+A+' .oh2{margin-top:4px}',
 A+' .ocn{font-size:16px;font-weight:700}'+A+' .opl{flex:0 0 auto;padding:3px 10px;border-radius:8px;background:var(--or,#f5873e);color:#fff;font-size:12px;font-weight:700}'+A+' .opl.ok{background:#e4f4e8;color:#2a7a3e}',
 A+' .omt{font-size:13px;color:#6b7785}'+A+' .opr{font-size:17px;font-weight:800;white-space:nowrap}',
-A+' .oli{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid #edf0f4;font-size:13px;color:#4a5562}'+A+' .oli li{margin:2px 0}'+A+' .tchh{font-size:15px;font-weight:700;color:#222f3c;margin:4px 0 0}'+A+' .tche{margin:0;font-size:13px;color:#7a8592}'+A+' .prc .pl.ok{background:#2a8a4a;color:#fff}'+A+' .oli:empty,'+A+' .oc:not(.open) .oli{display:none}',
+A+' .oli{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid #edf0f4;font-size:13px;color:#4a5562}'+A+' .oli li{margin:2px 0}'+A+' #pmhead.rev .pht{display:flex;flex-direction:column-reverse}'+A+' #pmhead.rev #pmhs{margin:0 0 2px}'+A+' .spc{display:grid;gap:8px;width:100%;text-align:left;background:#fff;border:0;border-radius:16px;padding:19px;margin:0 0 12px;box-shadow:0 2px 10px rgba(34,47,60,.08);font:inherit;color:inherit;cursor:pointer}'+A+' .spn{font-size:20px;font-weight:800;line-height:25px;color:#222f3c}'+A+' .spno{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#222f3c}'+A+' .mk{display:inline-flex;align-items:center;gap:6px;justify-self:start;background:#fdeee2;color:#e0701f;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}'+A+' .pg{display:block;height:8px;border-radius:4px;background:#dfe5ec;overflow:hidden}'+A+' .pg i{display:block;height:100%;background:#f58a3c;border-radius:4px}'+A+' .spf{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#6b7785}'+A+' .spt{font-size:24px;font-weight:800;line-height:28px;margin:4px 0 8px;color:#222f3c}'+A+' .sps2{margin:0 0 10px;color:#6b7785;font-size:15px}'+A+' .spcl{display:flex;align-items:center;gap:12px;background:#f3f5f8;border:1px solid #e3e8ee;border-radius:14px;padding:11px 13px;margin:0 0 14px;color:#6b7785}'+A+' .spcl .ico{width:36px;height:36px;border-radius:50%;background:#e3f2ee;color:#1f8a6b;display:grid;place-items:center;flex:none}'+A+' .spcl>span:not(.ico){display:grid;flex:1;min-width:0}'+A+' .spcl small{font-size:12px;color:#6b7785}'+A+' .spcl b{font-size:15px;color:#222f3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+A+' .spseg{margin:0 0 12px}'+A+' .spv{background:#fff;border-radius:16px;margin:0 0 10px;padding:13px;box-shadow:0 2px 10px rgba(34,47,60,.08)}'+A+' .spvr{display:grid;grid-template-columns:44px 1fr;gap:12px}'+A+' .cb{width:44px;height:44px;border-radius:12px;background:#eef1f5;border:1.5px solid #dfe4ea;box-sizing:border-box;display:grid;place-items:center;color:#fff}'+A+' .cb.on{background:#f58a3c;border-color:#f58a3c}'+A+' .spvh{all:unset;display:block;cursor:pointer;font-size:17px;font-weight:800;line-height:22px;color:#222f3c}'+A+' .spvp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 8px;font-size:14px;color:#4a5562}'+A+' .av{width:26px;height:26px;border-radius:50%;background:#222f3c;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}'+A+' .spmv{width:100%;min-height:41px;border:0;border-radius:10px;background:#222f3c;color:#fff;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}'+A+' .spv .tinf{margin:12px 0 0}'+A+' .cday{text-align:center;margin:10px 0}'+A+' .cday span{display:inline-block;background:#e3e8ee;border-radius:10px;padding:3px 10px;font-size:12px;color:#4a5562}'+A+' .cm{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px}'+A+' .cm.me{justify-content:flex-end}'+A+' .cbb{background:#fff;border-radius:14px;padding:8px 12px;max-width:266px;box-shadow:0 1px 4px rgba(34,47,60,.06)}'+A+' .cm.me .cbb{background:#fdeee2}'+A+' .cbb p{margin:2px 0;font-size:15px;line-height:19px;color:#222f3c}'+A+' .cbb small{display:block;font-size:12px;color:#7a8592}'+A+' .cbb .cw{font-weight:700;color:#4a5562}'+A+' .spbar{border:0;background:none;margin:12px 0 0}'+A+' .tchh{font-size:15px;font-weight:700;color:#222f3c;margin:4px 0 0}'+A+' .tche{margin:0;font-size:13px;color:#7a8592}'+A+' .prc .pl.ok{background:#2a8a4a;color:#fff}'+A+' .oli:empty,'+A+' .oc:not(.open) .oli{display:none}',
 A+' .oc .odt{display:none;padding:0 16px 16px}'+A+' .oc.open .odt{display:block}'+A+' .oc.open .oli{display:none}',
 A+' .pvchips .cn{margin-left:6px;opacity:.75}'
 ].join('')+'</style>');
