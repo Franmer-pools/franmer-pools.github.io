@@ -128,11 +128,11 @@ body.pm-cab:not(.pm-lock){padding-bottom:calc(66px + env(safe-area-inset-bottom,
 <script>/* Демо кабинета: вымышленные данные, ничего не уходит на сервер и в 1С, реальный вход на этом устройстве не трогается */
 (function(){
 function Mem(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
-var LS=Mem(),SS=Mem();
+var LS=Mem(),SS=Mem();SS.setItem('franmer-pinst-x','1');
 try{Object.defineProperty(window,'localStorage',{value:LS,configurable:true})}catch(e){}
 try{Object.defineProperty(window,'sessionStorage',{value:SS,configurable:true})}catch(e){}
 var iso=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},D=function(n){return iso(new Date(Date.now()+n*864e5))};
-LS.setItem('franmer-partner',JSON.stringify({h:'demo',n:'Демо Монтажник',c:'000000',e:0,s:1,o:0,r:'u',b:0}));
+LS.setItem('franmer-partner',JSON.stringify({h:'demo',n:'Демо Монтажник',c:'000000',e:0,s:1,o:0,r:'u',b:1}));
 LS.setItem('franmer-pno','1');
 LS.setItem('franmer-porders',JSON.stringify([{no:1,u:'demo1',by:'demo',t:new Date(Date.now()-36e5).toISOString(),d:new Date().toLocaleDateString('ru-RU'),cl:'Иванов Пётр Сергеевич',sp:'1234',items:[{id:'d1',n:'Насос для бассейна 10 м³/ч',a:'NS-10',q:1,p:30000,r:38000,dp:5,dr:1900,f:36100},{id:'d2',n:'Фильтр песочный 500 мм',a:'FP-500',q:1,p:24000,r:31000,dp:0,dr:0,f:31000}],sent:null}]));
 var EMP=['Демо Монтажник','Петров Иван','Сидоров Алексей'],CH={'1234':[['05.12 10:20','Петров Иван','Клиент просит приехать после 12.','Монтаж оборудования, 05.12']]};
@@ -152,7 +152,7 @@ var dig=function(s){return String(s||'').replace(/\D/g,'')};
 function find(q){q=String(q||'').trim().toLowerCase();var d=dig(q);if(/^[\d\s+()\-.]+$/.test(q)){d=d.replace(/^[78](?=\d{10}$)/,'');return CL.filter(function(c){return d&&(c[2].indexOf(d)>=0||c[1]===d)}).map(function(c){return[c[0],c[1],c[2]]})}
  return CL.filter(function(c){return c[0].toLowerCase().split(/\s+/).some(function(w){return w.indexOf(q)===0})}).map(function(c){return[c[0],c[1],c[2]]})}
 function api(p){var a=p.get('a'),now=new Date(),hm=String(now.getDate()).padStart(2,'0')+'.'+String(now.getMonth()+1).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
- if(a==='who')return{ok:true,who:EMP[0],e:0,o:0,r:'u',b:0};
+ if(a==='who')return{ok:true,who:EMP[0],e:0,o:0,r:'u',b:1};
  if(a==='emps')return{ok:true,who:EMP[0],me:0,at:'Демо: вымышленные данные',emps:EMP};
  if(a==='tasks')return{ok:true,at:'',tasks:T.map(function(t){return Object.assign({n:CH[t.sp]||[]},t)})};
  if(a==='orders')return{ok:true,all:0,list:[]};
