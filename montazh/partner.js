@@ -121,7 +121,7 @@ function pmDpInput(i){const id=i.dataset.dp,v=i.value.replace(/[^\d.,]/g,'');if(
 const OOP=new Set();
 const oShort=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>=2&&/^[А-ЯЁ]/.test(w[1])?w[0]+' '+w[1][0]+'.'+(w[2]&&/^[А-ЯЁ]/.test(w[2])?' '+w[2][0]+'.':''):String(n||'')};
 const oWhen=(t,d)=>{const x=t?new Date(t):null;return x&&!isNaN(x)?String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+', '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'):d||''};
-function oHead(k,no,cl,t,d,sent,sum,items){return '<button class="ohd" type="button" data-oo="'+esc(k)+'"><span class="oh1"><b class="ocn">'+esc(oShort(cl)||'Без клиента')+'</b><span class="opl'+(sent?' ok':'')+'">'+(sent?'Отправлен':'Новый')+'</span></span><span class="oh2"><span class="omt">№ '+esc(no)+' · '+esc(oWhen(t,d))+'</span><b class="opr">'+rubk(sum)+'</b></span><ul class="oli">'+(items||[]).map(i=>'<li>'+esc(i.n)+' — '+i.q+' шт.</li>').join('')+'</ul></button>'}
+function oHead(k,no,cl,t,d,sent,sum,items){return '<button class="ohd" type="button" data-oo="'+esc(k)+'"><span class="oh1"><b class="ocn">'+esc(oShort(cl)||'Без клиента')+'</b><span class="opl'+(sent?' ok':'')+'">'+(sent?'Отправлен':'Новый')+'</span></span><span class="oh2"><span class="omt">№ '+esc(no)+' · '+esc(oWhen(t,d))+'</span><b class="opr">'+rubk(sum).replace('₽','руб.')+'</b></span><ul class="oli">'+(items||[]).map(i=>'<li>'+esc(i.n)+' — '+i.q+' шт.</li>').join('')+'</ul></button>'}
 function oCard(o){
   const k='l'+o.no,op=OOP.has(k)||FOC===o.u;
   let h='<div class="oc'+(op?' open':'')+'" data-no="'+o.no+'">'+oHead(k,o.no,o.cl,o.t,o.d,o.sent,oNew(o)?oTot(o).f:oSum(o),o.items)+'<div class="odt"><div class="oh"><b>Заказ №'+o.no+'</b><span>'+esc(o.d)+'</span></div><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+(oNew(o)?'<div class="otw">'+oTable(o,1)+'</div>':'<ol>'+o.items.map(i=>'<li>'+esc(i.n)+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p):'')+'</li>').join('')+'</ol><p class="ots">Итого: <b>'+rub(oSum(o))+'</b></p>')+'<p class="ost'+(o.sent?' ok':'')+'" id="ost'+o.no+'">'+(o.sent?'Отправлен '+esc(o.sent):'Ещё не отправлен')+'</p>';
@@ -389,7 +389,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=23;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=24;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -707,7 +707,7 @@ A+' .ohd{display:block;width:100%;margin:0;padding:14px 16px;border:0;background
 A+' .oh1,'+A+' .oh2{display:flex;justify-content:space-between;align-items:center;gap:10px}'+A+' .oh2{margin-top:4px}',
 A+' .ocn{font-size:16px;font-weight:700}'+A+' .opl{flex:0 0 auto;padding:3px 10px;border-radius:8px;background:var(--or,#f5873e);color:#fff;font-size:12px;font-weight:700}'+A+' .opl.ok{background:#e4f4e8;color:#2a7a3e}',
 A+' .omt{font-size:13px;color:#6b7785}'+A+' .opr{font-size:17px;font-weight:800;white-space:nowrap}',
-A+' .oli{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid #edf0f4;font-size:13px;color:#4a5562}'+A+' .oli li{margin:2px 0}'+A+' .oli:empty{display:none}',
+A+' .oli{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid #edf0f4;font-size:13px;color:#4a5562}'+A+' .oli li{margin:2px 0}'+A+' .oli:empty,'+A+' .oc:not(.open) .oli{display:none}',
 A+' .oc .odt{display:none;padding:0 16px 16px}'+A+' .oc.open .odt{display:block}'+A+' .oc.open .oli{display:none}',
 A+' .pvchips .cn{margin-left:6px;opacity:.75}'
 ].join('')+'</style>');
