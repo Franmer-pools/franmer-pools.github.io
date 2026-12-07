@@ -14,11 +14,13 @@ button{font:inherit;cursor:pointer}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 .top{margin-bottom:12px}
 /* кнопка меню 1С «Аналоги» (Figma 122:8) */
-.abtn{display:flex;align-items:center;gap:12px;background:#f3f3f4;color:#1b1f3b;border:0;border-radius:14px;height:58px;padding:0 16px;width:100%;max-width:415px}
+.abtn{display:flex;align-items:center;gap:12px;background:#eef3f8;color:#1b1f3b;border:0;border-radius:14px;height:58px;padding:0 16px;width:100%;max-width:415px}
 .abtn .coin{width:31px;height:31px}
 .abtn b{font-size:26px;font-weight:900;flex:1;text-align:left}
 .bsum{background:#ff9e1f;color:var(--navy);border-radius:18px;height:35px;padding:0 11px;display:grid;place-items:center;font-size:19px;font-weight:900;white-space:nowrap}
 .bsum:empty,.bsum[hidden]{display:none} /* монетка и сумма на кнопке «Аналоги» убраны (Артём 18:51) */
+.abtn .atx{flex:1;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.abtn .alost{font-size:12px;font-weight:700;color:#1b1f3b;margin-top:3px} /* Н14: подпись, когда есть аналоги */
 .coin{width:28px;height:28px;border-radius:50%;background:#ffd23f;flex:none}
 .status{font-size:12px;color:var(--muted);margin:6px 0 12px}
 .status .err{color:var(--red)}
@@ -110,10 +112,10 @@ button{font:inherit;cursor:pointer}
 /* диалог */
 /* окошко «Не подходит» в стиле виджета (Артём 18:52) */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.12);display:grid;place-items:center;z-index:9}
-.dlg{background:#f3f3f4;border:0;border-radius:15px;box-shadow:0 3px 8px rgba(0,0,0,.08);padding:14px 14px 12px;width:300px;max-width:calc(100vw - 32px)}
+.dlg{background:#fff;border:0;border-radius:15px;box-shadow:0 3px 8px rgba(0,0,0,.08);padding:14px 14px 12px;width:300px;max-width:calc(100vw - 32px)}
 .dlg p{margin:0 0 12px;font-size:15px;font-weight:600;line-height:19.3px;color:#1b1f3b;text-align:center}
 .dlg .bb{display:flex;gap:8px}
-.dlg .bb button{flex:1;height:36px;border:0;border-radius:10.7px;background:#fff;color:#1b1f3b;font:inherit;font-size:15px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent}
+.dlg .bb button{flex:1;height:36px;border:0;border-radius:10.7px;background:#eef3f8;color:#1b1f3b;font:inherit;font-size:15px;font-weight:700;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .dlg .bb button:focus{outline:none}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
 
@@ -175,7 +177,7 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 <div class="wrap">
   <div>
     <div class="top">
-      <button class="abtn" id="abtn"><b>Аналоги</b><span class="bsum" id="bsum" hidden></span></button>
+      <button class="abtn" id="abtn"><span class="atx"><b>Аналоги</b><span class="alost" id="alost" hidden>Упущенная выгода</span></span><span class="bsum" id="bsum" hidden></span></button>
     </div>
     <div class="status" id="status">Загружаю…</div>
     <div class="row">
@@ -447,7 +449,7 @@ function renderTop(){
   // «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций
   const cand=cards.map(c=>({c,u:c.M==null?0:Math.max(0,c.R-c.M)})).sort((a,b)=>b.u-a.u), done=new Set(), left={};
   earn=0;cand.forEach(({c,u})=>{const k=gk(c),sk=c.spec+'|'+c.ak;if(done.has(k))return;if(!(sk in left))left[sk]=c.aq;const n=Math.min(c.sq,left[sk]);if(n<=0)return;done.add(k);left[sk]-=n;earn+=u*n});
-  $('bsum').textContent=cards.length?fmt(earn)+' ₽':'';
+  $('bsum').textContent=cards.length?fmt(earn)+' ₽':'';$('alost').hidden=!cards.length;
   renderStack();
 }
 function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c}
