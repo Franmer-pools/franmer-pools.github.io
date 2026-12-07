@@ -1,9 +1,9 @@
 {
   "name": "FRANMER — кабинет монтажника",
   "short_name": "FRANMER",
-  "id": "/montazh/",
-  "start_url": "/montazh/",
-  "scope": "/montazh/",
+  "id": "/users/",
+  "start_url": "/users/",
+  "scope": "/users/",
   "display": "standalone",
   "lang": "ru",
   "background_color": "#222f3c",

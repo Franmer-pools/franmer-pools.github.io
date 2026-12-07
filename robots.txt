@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /montazh/
+Disallow: /users/
 Allow: /
 Disallow: /_t.html
 

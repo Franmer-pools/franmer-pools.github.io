@@ -41,7 +41,7 @@
   var pass = false, busy = false;
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f || f.id !== 'of' || location.pathname.indexOf('/montazh') >= 0) return;
+    if (!f || f.id !== 'of' || location.pathname.indexOf('/users') >= 0) return;
     if (pass) { pass = false; return; }
     e.preventDefault(); e.stopImmediatePropagation();
     if (busy) return; busy = true;
