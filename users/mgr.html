@@ -297,7 +297,6 @@ let feed=[];try{localStorage.removeItem('an_feed')}catch(e){} // ленту уб
 let shown=new Set();                    // id плашек на экране
 const errText=e=>'Ошибка: '+((e&&e.message)||'не получилось')+'.';
 let SNAP=null, SNAP_NUMS='', STK={}, ME='', LIVE=null;
-const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec';
 let snap=null, mcp=null, busy=false, lastPoll=null, watched=0, errMsg='';
 const save=()=>{ls.set('cards',cards);ls.set('rej',[...rejected])};
 
@@ -643,8 +642,10 @@ renderTop();
   ME=PU.n||'';
   const go=$('go');go.disabled=true;
   const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-  const [W,rt]=await Promise.all([J(GAS+'?p=cab&a=an&k='+encodeURIComponent(PU.c)).catch(()=>null),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
-  if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&!W.r)setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
+  /* v153: спецификации живьём из 1С через наш сервер (маршрут /an, код в X-Code), без Google */
+  const anGet=()=>{const ac=new AbortController();setTimeout(()=>ac.abort(),90000);return fetch('https:/'+'/vm2612045462.vds.ru:8443/an',{headers:{'X-Code':PU.c},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)};
+  const [W,rt]=await Promise.all([anGet(),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
+  if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&W.message==='Неверный код.')setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
   if(!rt){$('status').innerHTML='<span class="err">Не загрузился реестр цен сайта. Обновите страницу.</span>';return}
   LIVE=W;SNAP=W.specs||[];{const ns=SNAP.map(x=>+x.num).filter(Boolean);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';if(ns.length&&!ns.includes(+$('num').value)){$('num').value=Math.max(...ns);ls.set('num',$('num').value)}}RT=rt;
   SHOP=[];Object.keys(RT).forEach(id=>{const o=RT[id];if(!o||o.off||!(o.r>0)||!o.name)return;(o.ref||[]).forEach(k=>SHOP.push({k,id,n:o.name}))});

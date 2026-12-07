@@ -1121,6 +1121,10 @@ if($('pmview'))new MutationObserver(sync).observe($('pmview'),{attributes:true,s
 if($('ttl'))new MutationObserver(sync).observe($('ttl'),{childList:true,characterData:true,subtree:true});
 sync();
 setTimeout(()=>{if(M.PU&&M.PU.c&&$('tbody')&&!$('tlist')&&window.__PMtasks)window.__PMtasks()},1500);
+/* v153: место на сервере для фото. Только владельцу: при меньше 6 ГБ свободно красная плашка на главной (при 5 ГБ сервер перестаёт принимать фото). Без Google: число из /health сервера. */
+if(M.PU&&M.PU.r==='o'&&M.PU.c){const ac=new AbortController();setTimeout(()=>ac.abort(),9000);fetch('https:/'+'/vm2612045462.vds.ru:8443/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
+  $('pmhio').insertAdjacentHTML('beforebegin','<div id="pmdisk" role="alert">На сервере осталось '+String(g).replace('.',',')+' ГБ. При 5 ГБ фото из кабинета перестанут приниматься. Нужно докупить место на nic.ru или удалить старые фото.</div>');
+  document.head.insertAdjacentHTML('beforeend','<style>#pmdisk{margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:#d63b3b;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#fff}</style>')}).catch(()=>{})}
 const A='.pm-cab:not(.pm-lock)';
 document.head.insertAdjacentHTML('beforeend','<style id="pmshell">'+[
 '#pmhead,#pmhi{display:none}',
