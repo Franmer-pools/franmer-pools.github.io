@@ -1268,7 +1268,7 @@ let Q='',RES=null,tmr=0,CL=null,NEW=false;
 const plate=(n,s,btn)=>(btn?'<button type="button" class="fkcl" data-n="'+esc(n)+'" data-s="'+esc(s)+'">':'<div class="fkcl">')+'<b>'+esc(n)+'</b>'+(s?'<span>Спецификация № '+esc(String(s).padStart(11,'0'))+'</span>':'')+(btn?'</button>':'</div>');
 function list(){const L=$('fkl');if(!L)return;if(Q.length<2){L.innerHTML='';return}if(RES==null){L.innerHTML='<p class="fkn">Ищу…</p>';return}
   L.innerHTML='<p class="fkn">Найдено: '+RES.length+'</p>'+RES.map(c=>plate(c[0],c[1]||'',1)).join('')}
-function title(){if(!B.classList.contains('pm-cc')||!B.classList.contains('pm-home'))return;const t=$('pmht'),u=$('pmhs');if(B.classList.contains('pm-shp')){if(t&&t.textContent!=='Отгрузочные документы')t.textContent='Отгрузочные документы';if(u&&u.textContent!=='Отгрузки по спецификации')u.textContent='Отгрузки по спецификации';return}if(t&&t.textContent!=='Карточка клиента')t.textContent='Карточка клиента';if(u&&u.textContent)u.textContent=''}
+function title(){if(!B.classList.contains('pm-cc')||!B.classList.contains('pm-home'))return;const t=$('pmht'),u=$('pmhs');if(B.classList.contains('pm-shp')){/* v159: хлебные крошки по Фигме 353:37/353:43/353:49 — по тому, что открыто на экране */const so=typeof SHO!=='undefined'?SHO:new Set(),sa=typeof SHA!=='undefined'?[...SHA].some(k=>so.has(+String(k).split('|')[0])):false,sub=sa?'Аналоги позиции':so.size?'Позиции накладной':'Накладные';if(t&&t.textContent!=='Отгрузки')t.textContent='Отгрузки';if(u&&u.textContent!==sub)u.textContent=sub;return}if(t&&t.textContent!=='Карточка клиента')t.textContent='Карточка клиента';if(u&&u.textContent)u.textContent=''}
 function card(c){CL=c;$('fkc').innerHTML=(c.s?plate(c.n,c.s,1).replace('class="fkcl"','class="fkcl fksp"'):plate(c.n,c.s,0))+'<button type="button" class="fkgo" id="fkord">Новый заказ</button><button type="button" class="fkgo" id="fkshp">Отгрузочные документы</button>';B.classList.remove('pm-shp');B.classList.add('pm-cc');title();window.scrollTo(0,0)}
 function home(){G(null);B.classList.remove('pm-cat','pm-vit','pm-vc')}
 function vit(c){V()&&V().set(c);B.classList.remove('pm-cc');G(null);B.classList.add('pm-cat','pm-vit','pm-vc');window.scrollTo(0,0)}
@@ -1324,16 +1324,16 @@ const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<
 const CAL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 function shItem(i,ni,k){const key=k+'|'+ni,A=i.a||i.n?window.__PMan&&window.__PMan.get(i.a,i.n):null,L=A?A.L:[],op=SHA.has(key);
   /* v155: аналоги открывает нажатие на всю плашку позиции, повторное закрывает (Артём 07.12: «нажимать нужно на плашку») */
-  return '<div class="shi'+(L.length?' sho':'')+'"'+(L.length?' role="button" tabindex="0" aria-expanded="'+(op?'true':'false')+'" data-sha="'+esc(key)+'"':'')+'><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. '+esc(i.a):'')+'</span><span>Кол-во: '+esc(i.q==null?'':i.q)+'</span></p>'
-   +(L.length?'<span class="sha"><span>Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(A.mx>0?'<span class="vai">Ваш доход до <b>'+window.__PMan.P(A.mx)+'</b></span>':'')+'</span>':'')+'</div>'
+  return '<div class="shi'+(L.length?' sho':'')+'"'+(L.length?' role="button" tabindex="0" aria-expanded="'+(op?'true':'false')+'" data-sha="'+esc(key)+'"':'')+'><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. <i class="shl3">'+esc(i.a)+'</i>':'')+'</span><span>Кол-во: <i class="shl3">'+esc(i.q==null?'':i.q)+'</i></span></p>'
+   +(L.length?'<span class="sha"><span class="shah">Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(A.mx>0?'<span class="vai">Ваш доход до <b>'+window.__PMan.P(A.mx)+'</b></span>':'')+'</span>':'')+'</div>'
    +(op&&L.length?'<div class="shw">'+L.map(a=>window.__PMan.ap(A.x,a)).join('')+'</div>':'')}
 function shDraw(){const c=$('fkc');if(!c||!B.classList.contains('pm-shp')||!CL)return;
   let h=plate(CL.n,CL.s,0);
   if(SHD==null)h+='<p class="shno">Загружаю накладные из 1С…</p>';
   else if(!SHD.ok)h+='<p class="shno">'+esc(SHD.m||'Нет связи с 1С. Обновите страницу.')+'</p>';
   else if(!SHD.list.length)h+='<p class="shno">По этой спецификации отгрузок нет.</p>';
-  else h+='<p class="shc">Накладные: '+SHD.list.length+'</p>'+SHD.list.map((d,k)=>{const n=(d.items||[]).length,o=SHO.has(k);return '<div class="shd'+(o?' open':'')+'"><button type="button" class="sht" data-shd="'+k+'"><b>Накладная № '+esc(d.no)+'</b><span class="shp">'+CAL+'Отгружено '+esc(dTxt(d.d))+'</span><span class="shq">'+n+' '+pl(n,'позиция','позиции','позиций')+'</span></button>'+(o?'<div class="shl">'+(d.items||[]).map((i,ni)=>shItem(i,ni,k)).join('')+'</div>':'')+'</div>'}).join('');
-  c.innerHTML=h}
+  else h+='<p class="shc">Накладные: '+SHD.list.length+'</p>'+SHD.list.map((d,k)=>{const n=(d.items||[]).length,o=SHO.has(k);return '<div class="shd'+(o?' open':'')+'"><button type="button" class="sht" data-shd="'+k+'"><b>Накладная № <span class="shl3">'+esc(d.no)+'</span></b><span class="shp">'+CAL+'Отгружено '+esc(dTxt(d.d))+'</span><span class="shq"><i class="shl3">'+n+'</i> '+pl(n,'позиция','позиции','позиций')+'</span></button>'+(o?'<div class="shl">'+(d.items||[]).map((i,ni)=>shItem(i,ni,k)).join('')+'</div>':'')+'</div>'}).join('');
+  c.innerHTML=h;try{title()}catch(e){}}
 function shOpen(){if(!CL)return;SHD=null;SHO=new Set();SHA=new Set();B.classList.add('pm-shp');title();shDraw();window.scrollTo(0,0);const s=String(CL.s||'').replace(/^0+/,''),cl=CL.n;
   if(!s){SHD={ok:true,list:[]};shDraw();return}
   const ac=new AbortController();setTimeout(()=>ac.abort(),30000);
@@ -1758,4 +1758,29 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm151">'
 +'html body.pm-cab.pm-shp #fkc .shw .vcv b[data-f=b1]{color:#12a150!important}'
 +'html body.pm-cab.pm-shp #fkc .shw .vcv .vrb{display:inline-block;width:12px;margin:0 0 0 3px!important;text-align:left;font:400 12px "Exo 2",Arial,sans-serif!important;font-style:normal;color:#8a96a3!important}'
 +'html body.pm-cab.pm-shp #fkc .shw .vcv .vrb:not(:last-child){margin-right:8px!important;font-size:13px!important}'
++'</style>');
+/* ---- v159: «Отгрузочные документы» по Фигме 319:97, 319:175, 319:319 (Артём 07.12: «правильно сформированы все эти плашки») ---- */
+document.head.insertAdjacentHTML('beforeend','<style id="pm159">'
++'body.pm-cc.pm-shp #pmhead .pht small{flex:0 1 auto!important}'
++'html body.pm-cab.pm-shp #fkc .fkcl{padding:18px 10px!important}'
++'html body.pm-cab.pm-shp #fkc .fkcl span{color:#222f3c!important}'
++'html body.pm-cab #fkc .shc{margin:12px 0;font:400 16px "Exo 2",Arial,sans-serif;color:#222f3c}'
++'html body.pm-cab #fkc .shd{box-shadow:0 0 5px rgba(0,0,0,.05)}'
++'html body.pm-cab #fkc .sht{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px}'
++'html body.pm-cab #fkc .sht b{font:400 20px/1.2 "Exo 2",Arial,sans-serif;color:#0f1e2e}'
++'html body.pm-cab #fkc .shl3{font-style:normal;font-weight:300}'
++'html body.pm-cab #fkc .shp{gap:6px;margin:0;padding:2px 10px;font:300 15px/1.25 "Exo 2",Arial,sans-serif}'
++'html body.pm-cab #fkc .shq{margin:0;font:400 13px "Exo 2",Arial,sans-serif;color:#5b6b7c}'
++'html body.pm-cab #fkc .shl{gap:8px;padding:4px 10px 10px}'
++'html body.pm-cab #fkc .shi{display:flex;flex-direction:column;gap:4px}'
++'html body.pm-cab #fkc .shi.sho{padding-bottom:5px}'
++'html body.pm-cab #fkc .shn,html body.pm-cab #fkc .shr,html body.pm-cab #fkc .sha{margin:0}'
++'html body.pm-cab #fkc .sha{padding-top:2px;border-top:1px solid #e3e8ee}'
++'html body.pm-cab #fkc .sha .shah{display:inline-flex;align-items:center;gap:6px;font:400 13px "Exo 2",Arial,sans-serif;color:#6b7785}'
++'html body.pm-cab #fkc .sha .vcn{margin:0;border-radius:8px;font:700 10px "Exo 2",Arial,sans-serif;font-style:normal}'
++'html body.pm-cab #fkc .sha .vai{font:400 12px "Exo 2",Arial,sans-serif;color:#5b6b7c}'
++'html body.pm-cab #fkc .sha .vai b{margin-left:4px;font:600 13px "Exo 2",Arial,sans-serif;color:#2e8b57;border:0;text-decoration:none}'
++'html body.pm-cab #fkc .sha .vai b .vrb{margin-left:3px;font:400 11px "Exo 2",Arial,sans-serif;font-style:normal;color:#8a96a3}'
++'html body.pm-cab.pm-shp #fkc .shw .vci{font:600 14px "Exo 2",Arial,sans-serif!important}'
++'html body.pm-cab.pm-shp #fkc .shw .vcv b{font:600 14px/1.2 "Exo 2",Arial,sans-serif!important}'
 +'</style>');
