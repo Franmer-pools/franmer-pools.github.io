@@ -452,9 +452,9 @@ function anOf(x){if(ANC[x.id])return ANC[x.id];let out=[];const rx=R[x.id],cl=AC
   return ANC[x.id]=out}
 function aS(x,a){const key=x.id+'|'+a.k;let P=AP[key];if(P==null)P=a.R;const n=C[x.id]||1,c=lcalc(x,n),spd=c.f!=null&&n?c.f/n:null,D=a.R-P,B=a.M==null?null:P-a.M;
   return{key,P,D,Dp:a.R?D/a.R*100:0,B,Bp:B==null||!P?null:B/P*100,spd,ov:spd!=null&&P>spd?P-spd:0,eco:spd!=null&&P<spd?spd-P:0}}
-function vAnH(x){if(!C[x.id])return '';const L=anOf(x);if(!L.length)return '';const mx=Math.max(0,...L.map(a=>aS(x,a).B||0));
+function vAnH(x){return '';/* v142: аналоги только в «Отгрузочных документах» */ if(!C[x.id])return '';const L=anOf(x);if(!L.length)return '';const mx=Math.max(0,...L.map(a=>aS(x,a).B||0));
   return '<button type="button" class="vah" data-atg="'+esc(x.id)+'"><span>Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(mx>0?'<span class="vai">Ваш доход до <b>'+vP(mx)+'</b></span>':'')+'</button>'}
-function vAnW(x){if(!C[x.id]||!AOP.has(x.id))return '';return anOf(x).map(a=>vAp(x,a)).join('')}
+function vAnW(x){return '';if(!C[x.id]||!AOP.has(x.id))return '';return anOf(x).map(a=>vAp(x,a)).join('')}
 const ecoH=s=>s.ov>0?'<b class="vred">+'+vPc(s.ov/s.spd*100)+'</b><i class="vrb">%</i><b class="vred">+'+vR(s.ov)+'</b><i class="vrb">₽</i>':'<b class="vgn">'+vPc(s.spd?s.eco/s.spd*100:0)+'</b><i class="vrb">%</i><b class="vgn">'+vR(s.eco)+'</b><i class="vrb">₽</i>';
 function vAp(x,a){const s=aS(x,a),y=byId[a.k],op=ACL.has(s.key),ek=esc(s.key);
   return '<div class="vap" data-ak="'+ek+'"><button type="button" class="vat" data-acl="'+ek+'"><span class="vaph">'+(y&&y.img?pic(y):'')+'</span><span class="vabd"><b class="vatg">Аналог со склада</b><span class="vanm">'+esc(a.n)+'</span>'+(a.a?'<span class="vaa">арт. '+esc(a.a)+'</span>':'')+'<span class="var"><span class="vaq"><b>'+a.q+'</b> шт</span><span class="vad"><b data-f="dp">'+vPc(s.Dp)+'</b> %</span><b class="vapp" data-f="p">'+vP(s.P)+'</b></span>'+(s.B!=null?'<span class="vai">Ваш доход до <b data-f="b">'+vP(Math.max(0,s.B))+'</b></span>':'')+'</span></button>'+(op?vCalc(x,a,s):'')+'</div>'}
@@ -547,7 +547,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=141;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=142;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1608,3 +1608,5 @@ const trim=im=>{if(im.dataset.tr)return;im.dataset.tr='1';const go=()=>{try{cons
 const scan=()=>document.querySelectorAll('#tiles .ti img:not([data-tr])').forEach(trim);
 new MutationObserver(scan).observe(document.body||document.documentElement,{childList:true,subtree:true});scan();
 })();
+/* v142: верхняя полоса тегов (Весь каталог, фильтры) не закреплена, уезжает вверх со страницей */
+document.head.insertAdjacentHTML('beforeend','<style id="pm142">html body.pm-cab #bar{position:static!important;top:auto!important}</style>');
