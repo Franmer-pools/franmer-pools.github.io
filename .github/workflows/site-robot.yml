@@ -11,9 +11,9 @@ on:
       emp:
         description: 'Чьи выезды показать'
         default: 'Березинцев'
-  workflow_run:
-    workflows: ['pages build and deployment']
-    types: [completed]
+  push:
+    branches: [main]
+    paths: ['users/**', 'montazh/**', '*.html', 'app.js', 'app.css']
 permissions:
   contents: write
 concurrency:
@@ -21,7 +21,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   look:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -35,8 +34,15 @@ jobs:
           npx playwright install --with-deps chromium >/dev/null
           cp "$GITHUB_WORKSPACE/.github/scripts/site_robot.cjs" /tmp/r/
       - name: Дождаться новой версии сайта
-        if: github.event_name == 'workflow_run'
-        run: sleep 60
+        if: github.event_name == 'push'
+        run: |
+          W=$(cat users/ver.txt 2>/dev/null | head -c 20)
+          for i in $(seq 1 30); do
+            V=$(curl -s "https://franmer-shop.ru/users/ver.txt?x=$RANDOM" | head -c 20)
+            [ "$V" = "$W" ] && { echo "на сайте версия $V"; sleep 20; exit 0; }
+            sleep 10
+          done
+          echo "версия $W не появилась за 5 минут, проверяю то, что есть"
       - name: Пройти экраны
         env:
           CODE: ${{ secrets.CLAUDE_CODE }}
