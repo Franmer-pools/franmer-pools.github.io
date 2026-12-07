@@ -143,7 +143,7 @@ function goHash(){const m=/^#t=([0-9a-f]{6,20})$/.exec(location.hash);if(!m||!D)
   if(i>=0){if(i>=shown){shown=i+1;render()}open(i)}}
 window.addEventListener('hashchange',goHash);
 $('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');if(c)open(+c.dataset.i)};
-$('flags').onclick=e=>{const g=e.target.closest('[data-g]');if(g){location.href='./#catalog';return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(st.flags.has(f))st.flags.delete(f);else{st.flags.add(f);if(f==='u')st.flags.delete('s');if(f==='s')st.flags.delete('u')}shown=PAGE;render()};
+$('flags').onclick=e=>{const g=e.target.closest('[data-g]');if(g){location.href='./#catalog';return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(st.flags.has(f))st.flags.delete(f);else{['u','s','p'].forEach(k=>st.flags.delete(k));st.flags.add(f)}shown=PAGE;render()};
 let t;$('q').oninput=e=>{clearTimeout(t);$('qx').hidden=!e.target.value;t=setTimeout(()=>{st.q=e.target.value.trim();shown=PAGE;render()},150)};
 $('qx').onclick=e=>{e.preventDefault();$('q').value='';$('qx').hidden=true;st.q='';render();$('q').focus()};
 $('sort').onchange=e=>{st.sort=e.target.value;shown=PAGE;render()};
