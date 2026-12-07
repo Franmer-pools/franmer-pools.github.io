@@ -142,7 +142,7 @@ function pmDraw(){
   const L=lines(),t=totals(),O=pmOrdersList();let no=1;try{no=+(localStorage.getItem(ONK)||0)+1}catch(e){}
   let h=L.length?'<section class="onew"><h3>Новый заказ №'+no+'</h3>':'<section>';
   if(L.length)h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
-    (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':'<div class="odl"><span>Розница '+rub(c.r)+(n>1?' × '+n:'')+'</span><label>Скидка <input class="odp" data-dp="'+id+'" inputmode="decimal" maxlength="6" value="'+esc(DS[x.id]??'')+'" placeholder="0"> %</label><span class="odr">'+(c.dr?'−'+rubk(c.dr):'')+'</span><b class="odf">Клиенту '+rubk(c.f)+'</b></div>')+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия, телефон или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
+    (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':oTab(x)+oCalc(x))+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия, телефон или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
   const OL=O.filter(o=>o.by?o.by===PU.h:PU.r==='o'),U=new Set(OL.map(o=>o.u).filter(Boolean)),RL=REM?REM.list.filter(r=>!U.has(r.u)):[];
   const A0=OL.map(o=>({t:o.t||'',u:o.u,s:!!o.sent,c:oCard(o)})).concat(RL.map(r=>({t:r.t||'',u:r.u,s:!!r.sent,c:oCardR(r)})));A0.sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
   const A=OCH===1?A0.filter(a=>!a.s):A0;pmChips(A0.length,A0.filter(a=>!a.s).length);
@@ -493,6 +493,49 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#
 window.__PMvc={oc:vOC,set:vSetOC,render:()=>{if(D){shown=PAGE;render()}syncCart()}};
 function ctot(){let g=0,d=0,f=0,miss=0;lines().forEach(({x,n})=>{const c=lcalc(x,n);if(c.r==null)miss++;else{g+=c.r*n;d+=c.dr;f+=c.f}});return{g,d,f,miss}}
 const rubk=n=>n==null?'—':(Math.round(n*100)%100?(Math.round(n*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g,'\u00a0')+'\u00a0₽':rub(n));
+/* v147: «Новый заказ» — нажатие на позицию открывает под ней калькулятор «Сколько я заработаю» (как 7Г-2), без аналогов */
+const OWN=new Set();
+function oS(x){const c=lcalc(x,C[x.id]||1);if(c.r==null)return null;const R=c.r,M=anM(x.id,R),P=r2(R*(1-c.dp/100)),D=R-P,B=M==null?null:P-M;return{R,M,P,D,Dp:c.dp,B,Bp:B==null||!P?null:B/P*100}}
+function oTab(x){if(!C[x.id])return '';const s=oS(x);if(!s)return '';const on=OWN.has(x.id);
+  return '<button type="button" class="vah vot" data-otg="'+esc(x.id)+'" aria-expanded="'+on+'"><span>Сколько я заработаю <i class="vchv">'+(on?'▴':'▾')+'</i></span>'+(s.B!=null&&s.B>0?'<span class="vai">Ваш доход до <b>'+vP(s.B)+'</b></span>':'')+'</button>'}
+function oCalc(x){if(!C[x.id]||!OWN.has(x.id))return '';const s=oS(x);if(!s)return '';const id=esc(x.id),inp=(f,v,w)=>'<input class="vci" data-ok="'+id+'" data-cf="'+f+'" inputmode="decimal" value="'+v+'" aria-label="'+w+'">';
+  return '<div class="vap vown"><div class="vac"><p class="vcr"><span>Цена для клиента</span><span class="vcv">'+inp('p',vR(s.P),'Цена для клиента, ₽')+'<i class="vrb">₽</i></span></p>'
+   +'<p class="vcr"><span>Минимальная цена компании</span><span class="vcv"><b>'+(s.M==null?'—':vR(s.M))+'</b><i class="vrb">₽</i></span></p>'
+   +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i>'+inp('d',vR(s.D),'Скидка клиенту, ₽')+'<i class="vrb">₽</i></span></p>'
+   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i>'+inp('b',vR(s.B),'Ваш доход, ₽')+'<i class="vrb">₽</i></span></p>')
+   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 шт)</small></span><span class="vcv"><b class="vgn" data-f="b1">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')+'</div></div>'}
+function oUpd(x,act){const s=oS(x);if(!s)return;const val={p:vR(s.P),dp:vPc(s.Dp),d:vR(s.D),b:vR(s.B||0),bp:vPc(s.Bp)};
+  document.querySelectorAll('#obody [data-ok]').forEach(z=>{if(z.dataset.ok===x.id&&z!==act)z.value=val[z.dataset.cf]});
+  document.querySelectorAll('#obody li[data-li] .vown [data-f="b1"]').forEach(z=>{const li=z.closest('li[data-li]');if(li&&li.dataset.li===x.id)z.textContent=vR(s.B||0)});
+  const t=$('octc');if(t)t.outerHTML=ctotHtml();try{vCart()}catch(e){}}
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('#obody [data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(!x)return;const s=oS(x);if(!s)return;
+  const v=vNum(i.value);if(v==null)return;const f=i.dataset.cf;let P;
+  if(f==='p')P=v;else if(f==='dp')P=s.R*(1-v/100);else if(f==='d')P=s.R-v;else if(f==='b'){if(s.M==null)return;P=s.M+v}else if(f==='bp'){if(s.M==null||v>=100)return;P=s.M/(1-v/100)}else return;
+  P=Math.min(s.R,Math.max(s.M==null?0:Math.min(s.M,s.R),P));const dp=s.R?(1-P/s.R)*100:0;
+  if(dp<=0)delete DS[x.id];else DS[x.id]=String(Math.round(dp*1000)/1000).replace('.',',');dsSave();oUpd(x,i)});
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('#obody [data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(x)oUpd(x,null)});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('#obody [data-otg]');let id=b?b.dataset.otg:null;
+  if(!id){const li=t.closest('#obody li[data-li]');if(!li||t.closest('button,input,a,label,select,textarea,.vown'))return;id=li.dataset.li}
+  if(!C[id])return;if(OWN.has(id))OWN.delete(id);else OWN.add(id);pmDraw()});
+{const O='html body.pm-cab #obody ',E='"Exo 2",Arial,sans-serif';
+document.head.insertAdjacentHTML('beforeend','<style id="pm147">'+O+'li[data-li]{cursor:pointer}'
+ +O+'.vah{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:6px;padding:10px 12px;border:0;background:none;text-align:left;cursor:pointer}'
+ +O+'.vah>span:first-child{display:flex;align-items:center;gap:8px;font:400 15px/1.2 '+E+';color:#6b7785}'
+ +O+'.vchv{font-style:normal;font-size:12px;color:#8a96a3}'
+ +O+'.vai{font:400 13px/1.2 '+E+';color:#5b6b7c;white-space:nowrap}'+O+'.vai b{font:600 15px/1.2 '+E+';color:#2e8b57}'+O+'.vai b .vrb{margin-left:4px;font:400 12px '+E+';font-style:normal;color:#8a96a3}'
+ +O+'.vap{background:#fff;border:0;border-radius:14px;box-shadow:0 0 5px rgba(0,0,0,.05);overflow:hidden;cursor:default}'
+ +O+'.vac{display:grid;gap:5px;padding:8px 12px;background:#fff}'
+ +O+'.vcr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;margin:0}'
+ +O+'.vcr>span:first-child{font:400 15px/1.2 '+E+';color:#5b6b7c}'+O+'.vcr small{font:300 15px/1.2 '+E+';color:#5b6b7c}'
+ +O+'.vcv{display:flex;align-items:center;gap:0;justify-content:flex-end;white-space:nowrap}'
+ +O+'.vcv .vrb{display:inline-block;width:12px;margin:0 0 0 3px;text-align:left;font:400 12px '+E+';font-style:normal;color:#8a96a3}'+O+'.vcv .vrb:not(:last-child){margin-right:8px;font-size:13px}'
+ +O+'.vcv b{display:inline-block;width:90px;text-align:right;font:600 15px/1.2 '+E+';color:#0f1e2e}'+O+'.vcv b[data-f=b1]{color:#12a150}'
+ +O+'.vci{box-sizing:border-box;width:90px;height:26px;padding:0 10px;border:1px solid #dbe4ee;border-radius:12px;background:#fff;text-align:right;font:600 15px '+E+';color:#0f1e2e;box-shadow:none}'
+ +O+'.vci[data-cf=dp],'+O+'.vci[data-cf=bp]{width:72px}'
+ /* шаг 4: проценты двузначные и «+107,7» помещаются */
+ +'html body.pm-cab:not(.pm-lock).pm-vit #grid .vci[data-cf=dp],html body.pm-cab:not(.pm-lock).pm-vit #grid .vci[data-cf=bp]{width:72px!important;min-width:72px!important;padding:0 8px!important}'
+ +'html body.pm-cab .vdp,html body.pm-cab:not(.pm-lock).pm-vit #grid .vdp{width:66px!important;min-width:66px!important;padding:0 7px!important}'
+ +'html body.pm-cab .oinv .odpe,html body.pm-cab .odp{width:66px!important;min-width:66px!important}</style>')}
 const pct=v=>String(Math.round(v*100)/100).replace('.',',')+'%';
 function lines(){return Object.keys(C).filter(id=>byId[id]).map(id=>({x:byId[id],n:C[id]}))}
 function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
@@ -547,7 +590,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=146;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=147;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
