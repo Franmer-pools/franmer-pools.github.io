@@ -536,7 +536,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=43;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=44;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -594,7 +594,7 @@ const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+Stri
 const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 const mfix=s=>s.replace(/\./g,'').replace('нояб','ноя').replace('сент','сен').replace('февр','фев');
 const wd=k=>mfix(new Date(String(k).slice(0,10)+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}));
-const dmo=k=>mfix(new Date(String(k).slice(0,10)+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}));
+const dmo=k=>{const y=String(k).slice(0,4);return mfix(new Date(String(k).slice(0,10)+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))+(/^\d{4}$/.test(y)&&+y!==new Date().getFullYear()?' '+y:'')};
 const hm=d=>((String(d).match(/T(\d\d:\d\d)/)||[])[1]||'').replace(/^0/,'');
 const wdt=d=>wd(d)+(hm(d)?', '+hm(d):''),dmt=d=>dmo(d)+(hm(d)?', '+hm(d):'');
 const pad=x=>String(x||'').padStart(11,'0'),nsp=x=>String(x||'').replace(/\D/g,'').replace(/^0+/,'');
@@ -656,7 +656,7 @@ async function tasks(e,spq){
   const names=t=>(spq&&boss)||t.with.indexOf(meN)>=0||!meN?t.with.slice():t.with.concat([meN]);
   const pnm=P=>P.length===1?sh(P[0]):P.map(n=>{const w=String(n).trim().split(/\s+/);return w[0]+(w[1]?' '+w[1][0]+'.':'')}).join(', ');
   const SP={};T.tasks.forEach(t=>{(SP[t.sp]=SP[t.sp]||{sp:t.sp,cl:t.cl,tel:t.tel,L:[]}).L.push(t)});
-  if(spq&&!SP[spq.sp])SP[spq.sp]={sp:spq.sp,cl:spq.cl,tel:'',L:[],none:T.message||'По этой спецификации в 1С нет выездов.'};
+  if(spq&&!SP[spq.sp])SP[spq.sp]={sp:spq.sp,cl:spq.cl,tel:'',L:[],none:T.message||(boss?'По этой спецификации в 1С нет выездов.':'Ваших выездов по этой спецификации нет.')};
   const prep=()=>Object.values(SP).map(x=>{x.L.sort(byE);x.pl=x.L.filter(t=>!isDone(t));x.dn=x.L.length-x.pl.length;x.k=x.pl.length?eff(x.pl[0]).slice(0,10):'9'+(x.L.length?eff(x.L[x.L.length-1]).slice(0,10):'');return x}).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
   let SL=prep();
   let OS=spq?spq.sp:null,TAB='v',OPN=null,SCR=null;const DR={};let CDR='';
