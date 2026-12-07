@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=178;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=179;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1851,3 +1851,31 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm169">'+['.pm-vit','.p
 document.head.insertAdjacentHTML('beforeend','<style id="pm172">.spc [data-seg]{cursor:pointer}.spc [data-seg]:focus{outline:none}html body .pg i::after{top:24px!important;height:16px!important;border-radius:8px!important}html body .pg i.on::after{top:21px!important;height:22px!important;border-radius:11px!important}</style>');
 /* v178: шапка «Раздел | подраздел» всегда в одну строку — иначе длинный подраздел («Выполненный выезд») переносится на узком телефоне и экран прыгает вниз при нажатии на отрезок полоски (Артём, 7 дек) */
 document.head.insertAdjacentHTML('beforeend','<style id="pm178">html body.pm-cab:not(.pm-home):not(.pm-cc) #pmhead .pht{display:flex!important;align-items:baseline!important;white-space:nowrap!important;overflow:hidden!important}html body.pm-cab:not(.pm-home):not(.pm-cc) #pmhead .pht b{flex:none!important;white-space:nowrap!important}html body.pm-cab:not(.pm-home):not(.pm-cc) #pmhead .pht small{display:block!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}@media (max-width:430px){html body.pm-cab:not(.pm-home):not(.pm-cc) #pmhead .pht b,html body.pm-cab:not(.pm-home):not(.pm-cc) #pmhead .pht small{font-size:17px!important}}</style>');
+/* v179: знак FRANMER при загрузке (Артём, 7 дек; Фигма 39). Пустой экран — серый тусклый знак по центру над «Загружаю…».
+   Обновление уже загруженного — тянешь страницу вниз от верха, в разрыве сверху знак; отпустил — раздел обновляется заново. */
+(function(){
+const LD='p.tnote,p.tknt,p.knote,p.cempty,p.shno,#grid>.empty';
+const mark=()=>{document.querySelectorAll(LD).forEach(e=>{const on=/^Загружаю/.test((e.textContent||'').trim());if(on!==e.classList.contains('pm-ld'))e.classList.toggle('pm-ld',on)})};
+let mt=0;new MutationObserver(()=>{if(mt)return;mt=requestAnimationFrame(()=>{mt=0;mark()})}).observe(document.body,{childList:true,subtree:true,characterData:true});mark();
+document.head.insertAdjacentHTML('beforeend','<style id="pm179">'
++'@keyframes pmld{0%,100%{opacity:.32}50%{opacity:.6}}'
++'html body .pm-ld{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:46vh;margin:0!important;text-align:center!important;color:#8a94a0!important;font-size:14px!important}'
++'html body .pm-ld::before{content:"";flex:none;width:150px;height:68px;background:url(ldm.png) center/contain no-repeat;animation:pmld 1.6s ease-in-out infinite}'
++'html body.pm-ptr .pm-ld{min-height:0}html body.pm-ptr .pm-ld::before{display:none}'
++'#pmptr{position:fixed;left:0;right:0;z-index:40;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#e3e8ee}'
++'#pmptr i{display:block;width:110px;height:50px;background:url(ldm.png) center/contain no-repeat;opacity:.5}'
++'#pmptr.go i{animation:pmld 1.6s ease-in-out infinite}'
++'html{overscroll-behavior-y:none}'
++'</style>');
+const P=document.createElement('div');P.id='pmptr';P.innerHTML='<i></i>';document.body.appendChild(P);
+const top=()=>{const h=document.getElementById('pmhead');const r=h&&h.offsetHeight?h.getBoundingClientRect():null;return r?Math.max(0,r.bottom):0};
+let y0=null,x0=0,dy=0,busy=false;
+const set=h=>{P.style.top=top()+'px';P.style.height=h+'px';P.querySelector('i').style.opacity=busy?'':Math.min(.5,h/140)};
+document.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||window.scrollY>0)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,dialog,[contenteditable],.pg'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
+document.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],d=t.clientY-y0,dx=Math.abs(t.clientX-x0);if(window.scrollY>0||d<=0||dx>d){if(dy){dy=0;set(0)}if(d<0||dx>d)y0=null;return}dy=d;set(Math.min(90,d*.5))},{passive:true});
+document.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(dy<140){dy=0;P.style.transition='height .2s';set(0);setTimeout(()=>P.style.transition='',220);return}dy=0;refresh()});
+function refresh(){busy=true;document.body.classList.add('pm-ptr');P.classList.add('go');set(64);const pv=window.__PMpv&&window.__PMpv();
+  if(!pv){location.reload();return}
+  const y=window.scrollY;window.__PMgo&&window.__PMgo(pv);window.scrollTo(0,y);const t0=Date.now();
+  const chk=()=>{const left=document.querySelector('.pm-ld');if((!left&&Date.now()-t0>700)||Date.now()-t0>12000){busy=false;P.classList.remove('go');P.style.transition='height .2s';set(0);setTimeout(()=>{P.style.transition='';document.body.classList.remove('pm-ptr')},220);return}setTimeout(chk,250)};setTimeout(chk,300)}
+})();
