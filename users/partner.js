@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=169;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=170;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -954,7 +954,7 @@ function prDraw(){const B=$('prbody');if(!B)return;const fin=()=>{window.__PMsyn
   const G={late:[],act:[],done:[]};Z.forEach(z=>G[z.g].push(z));
   const k=z=>(z.due||'9999')+(z.tm||'99');G.late.sort((a,b)=>k(a)<k(b)?-1:1);G.act.sort((a,b)=>k(a)<k(b)?-1:1);G.done.sort((a,b)=>String(a.at)<String(b.at)?1:-1);
   if(PRG&&G[PRG]){B.innerHTML='<div class="zl">'+(G[PRG].length?G[PRG].map(zCard).join(''):'<p class="tnote">Здесь пусто.</p>')+'</div>';fin();return}
-  PRG=null;B.innerHTML=Z.length?'<div class="zl">'+['late','act','done'].filter(g=>G[g].length).map(g=>'<div class="zg '+g+'"><b>'+ZG[g]+' · '+G[g].length+'</b><button type="button" data-zg="'+g+'">Все</button></div>'+G[g].slice(0,3).map(zCard).join('')).join('')+'</div>':'<p class="tnote">Пока нет заданий.</p>';fin()}
+  PRG=null;B.innerHTML=Z.length?'<div class="zl">'+['late','act','done'].filter(g=>G[g].length).map(g=>'<div class="zg '+g+'"><b>'+ZG[g]+' · '+G[g].length+'</b><button type="button" data-zg="'+g+'">Все ›</button></div>'+G[g].slice(0,3).map(zCard).join('')).join('')+'</div>':'<p class="tnote">Пока нет заданий.</p>';fin()}
 async function prLoad(){PRL=null;TKL=null;PRO=null;PRG=null;prDraw();if(!M.PU||!M.PU.c){PRL={ok:false,message:'Для заданий нужен личный код.'};prDraw();return}
   if(!window.__PMtl&&window.__PMtasks)window.__PMtasks();
   const [a,b]=await Promise.all([api({a:'prlist'}),zTk()]);PRL=a||{ok:false,message:'Нет связи.'};TKL=b;prDraw()}
