@@ -155,6 +155,7 @@ var PR=[
  {id:'p2',t:D(-1)+'T09:00:00',by:'Демо Монтажник',byk:'demo',to:'Инженер',cl:'Смирнова Анна Олеговна',sp:'2345',tx:'Проверить схему подключения теплообменника.',due:D(2),st:'Висит',cm:''},
  {id:'p3',t:D(-6)+'T09:00:00',by:'Демо Монтажник',byk:'demo',to:'Офис',cl:'Орлов Денис Игоревич',sp:'3456',tx:'Выставить счёт на химию.',due:D(-4),st:'Выполнено',cm:'Счёт отправлен клиенту.'},
  {id:'p4',t:D(-2)+'T09:00:00',by:'Петров Иван',byk:'x2',to:'Сервисная служба',cl:'Кузнецова Ольга Петровна',sp:'4567',tx:'Забрать старый насос со склада.',due:D(1),st:'Висит',cm:''}];
+var TK=[];
 var dig=function(s){return String(s||'').replace(/\D/g,'')};
 function find(q){q=String(q||'').trim().toLowerCase();var d=dig(q);if(/^[\d\s+()\-.]+$/.test(q)){d=d.replace(/^[78](?=\d{10}$)/,'');return CL.filter(function(c){return d&&(c[2].indexOf(d)>=0||c[1]===d)}).map(function(c){return[c[0],c[1],c[2]]})}
  return CL.filter(function(c){return c[0].toLowerCase().split(/\s+/).some(function(w){return w.indexOf(q)===0})}).map(function(c){return[c[0],c[1],c[2]]})}
@@ -172,6 +173,9 @@ function api(p){var a=p.get('a'),now=new Date(),hm=String(now.getDate()).padStar
  if(a==='chat'){var o={};String(p.get('sp')||'').split(',').forEach(function(x){if(x)o[x]=CH[x]||[]});return{ok:true,n:o}}
  if(a==='prlist')return{ok:true,list:PR.slice().sort(function(x,y){return x.t<y.t?1:-1}),me:OWN?'own':'demo',meE:OWN?-1:0,all:OWN?1:0};
  if(a==='pradd'){if(!p.get('due'))return{ok:false,message:'Укажите срок.'};var TO={s:'Сервисная служба',i:'Инженер',o:'Офис'},x={id:'p'+Date.now(),t:new Date().toISOString(),by:EMP[0],byk:'demo',to:TO[p.get('to')]||'Сервисная служба',cl:p.get('cl'),sp:p.get('sp'),tx:p.get('t'),due:p.get('due'),st:'Висит',cm:''};PR.push(x);return{ok:true,item:x}}
+ if(a==='tklist'){var S=String(p.get('sp')||'').split(',');return{ok:true,list:TK.filter(function(x){return S.indexOf(x.sp)>=0})}}
+ if(a==='tkadd'){var to=String(p.get('to')||'').split(',').filter(Boolean);if(!to.length)return{ok:false,message:'Отметь, кому задание.'};var n2=new Date(),at=n2.getFullYear()+'-'+String(n2.getMonth()+1).padStart(2,'0')+'-'+String(n2.getDate()).padStart(2,'0')+' '+String(n2.getHours()).padStart(2,'0')+':'+String(n2.getMinutes()).padStart(2,'0');var it={id:hex().slice(0,16),at:at,by:OWN?'Артём (владелец)':EMP[0],to:to,sp:dig(p.get('sp')).replace(/^0+/,''),no:p.get('no')||'',vl:p.get('vl')||'',cl:p.get('cl')||'',tx:p.get('t')||'',f:(String(p.get('f')||'').match(/gf:[0-9a-f]{32}\.\w+/g)||[]),due:p.get('due')||'',ch:[]};TK.unshift(it);return{ok:true,item:it}}
+ if(a==='tkmsg'){var z=TK.filter(function(x){return x.id===p.get('id')})[0];if(!z)return{ok:false,message:'Задание не найдено.'};var n3=new Date();z.ch.push([n3.getFullYear()+'-'+String(n3.getMonth()+1).padStart(2,'0')+'-'+String(n3.getDate()).padStart(2,'0')+' '+String(n3.getHours()).padStart(2,'0')+':'+String(n3.getMinutes()).padStart(2,'0'),OWN?'Артём (владелец)':EMP[0],p.get('t'),'u']);return{ok:true,item:z}}
  if(a==='prdone'){var y=PR.filter(function(x){return x.id===p.get('id')})[0];if(y){y.st='Выполнено';y.cm=p.get('cm')||''}return{ok:true,item:y}}
  return{ok:true,list:[]}}
 var F=window.fetch.bind(window);
@@ -188,5 +192,5 @@ window.fetch=function(u,o){u=String(u&&u.url||u);var R=function(j){return new Pr
  return F(u,o)};
 try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.reject()},ready:new Promise(function(){}),getRegistration:function(){return Promise.resolve()}},configurable:true})}catch(e){}
 })();
-</script><script src="partner.js?v=54" defer></script>
+</script><script src="partner.js?v=55" defer></script>
 </body></html>
