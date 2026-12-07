@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=171;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=172;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -755,11 +755,11 @@ async function tasks(e,spq){
       +(OA.length||CA.length||TC.length||MC.length||OT.length?'':'<p>В 1С контакты не указаны.</p>')+'</div>'};
   const lop=(x,t)=>LSP===x.sp&&String(t.no)===String(LOP);
   const lpan=x=>{const t=LSP===x.sp&&x.L.find(v=>String(v.no)===String(LOP));return t?popH(t).replace(/<\/div>$/,pbody(x,t)+'</div>'):''};
-  const acts=t=>{const dn=isDone(t);return '<div class="vpl'+(dn?' one':'')+'">'+(dn?'':'<button type="button" class="pill" data-mv="'+esc(t.no)+'">Перенести</button>')+'<label class="pill">'+ICL+'Фото<input type="file" data-f="v" data-no="'+esc(t.no)+'" accept="image/*,application/pdf" multiple hidden></label></div>'+
+  const acts=t=>{const dn=isDone(t);return '<div class="vpl">'+/* v172: «Перенести» и у выполненного, Фигма 13г */'<button type="button" class="pill" data-mv="'+esc(t.no)+'">Перенести</button>'+'<label class="pill">'+ICL+'Фото<input type="file" data-f="v" data-no="'+esc(t.no)+'" accept="image/*,application/pdf" multiple hidden></label></div>'+
       '<button type="button" class="vtk" data-tk="'+esc(t.no)+'">'+ISN+'Задание</button>'+
       '<div class="vatt">'+vatt(t)+'</div><p class="terr" hidden></p><button type="button" class="vdo" data-dn="'+esc(t.no)+'"'+(dn?' disabled':'')+'>Выполнено</button>'};
   const pbody=(x,t)=>'<div class="vsh">'+acts(t)+'</div>';
-  const spCard=x=>'<div class="spc" role="button" tabindex="0" data-spo="'+esc(x.sp)+'"><b class="spn">'+esc(x.cl||'Клиент не указан')+'</b><span class="spno">Спецификация № '+esc(pad(x.sp))+'</span>'+(x.L.length?'<span class="mk">'+ICC+esc(spLab(x))+'</span><span class="pg'+(x.L.length>3?' many':'')+'">'+x.L.map(t=>'<i data-seg="'+esc(t.no)+'"'+((isDone(t)||lop(x,t))?' class="'+[isDone(t)?'ok':'',lop(x,t)?'on':''].join(' ').trim()+'"':'')+'></i>').join('')+'</span>'+lpan(x)+cpan(x)+'<span class="spf">Выезды: отмечено '+x.dn+' из '+x.L.length+'</span>':cpan(x))+'</div>';
+  const spCard=x=>'<div class="spc" role="button" tabindex="0" data-spo="'+esc(x.sp)+'"><b class="spn">'+esc(x.cl||'Клиент не указан')+'</b><span class="spno">Спецификация № '+esc(pad(x.sp))+'</span>'+(x.L.length?'<span class="mk">'+ICC+esc(spLab(x))+'</span><span class="pg'+(x.L.length>3?' many':'')+'">'+x.L.map((t,i)=>'<i role="button" tabindex="0" aria-label="Выезд '+(i+1)+'" data-seg="'+esc(t.no)+'"'+((isDone(t)||lop(x,t))?' class="'+[isDone(t)?'ok':'',lop(x,t)?'on':''].join(' ').trim()+'"':'')+'></i>').join('')+'</span>'+lpan(x)+cpan(x)+'<span class="spf">Выезды: отмечено '+x.dn+' из '+x.L.length+'</span>':cpan(x))+'</div>';
   const popH=t=>{const done=isDone(t),P=(t.ppl&&t.ppl.length)?t.ppl:names(t).map(n=>[n,'']);
     return '<div class="vpop'+(done?' ok':'')+'"><span class="vtail"></span><div class="vph"><b>'+esc(t.t)+'</b><span class="vbd">'+(done?'Выполнен':'Запланирован')+'</span></div><div class="vpd">'+ICC+esc(dmt(eff(t))+(t.e&&t.e!==hm(t.d)&&!MV[t.no]?'–'+t.e:''))+'</div>'+
       P.map(p=>'<div class="vpp">'+ICP+'<span><b>'+esc(String(p[0]||'').trim().split(/\s+/).slice(0,2).join(' '))+'</b>'+(p[1]?'<small>'+esc(p[1])+'</small>':'')+'</span></div>').join('')+'</div>'};
@@ -875,7 +875,7 @@ async function tasks(e,spq){
     const r=await note(t,v);b.disabled=false;if(!r.ok){err(bar,r.message||'Не отправилось.');return}CDR='';draw()};
   const done=async(no,btn)=>{const t=findT(no),c=(DR[no]||'').trim();btn.disabled=true;const r=await note(t,'Выполнено: '+lab(t)+(c?'. '+c:''));btn.disabled=false;
     if(!r.ok){err(btn.closest('.vsh'),r.message||'Не отправилось.');return}DN[no]=1;sv('franmer-done',DN);delete DR[no];if(MV[no]){delete MV[no];sv('franmer-mv',MV)}OPN=null;draw()};
-  L.onclick=async ev=>{const g=s=>ev.target.closest(s);let b;
+  L.onkeydown=ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.spc [data-seg]')){ev.preventDefault();segTap(ev.target)}};/* v172: отрезки полоски — кнопки, Enter/пробел */L.onclick=async ev=>{const g=s=>ev.target.closest(s);let b;
     if(b=g('.spc [data-seg]')){segTap(b);return}
     if(g('[data-lch]')){LCH=!LCH;const y=window.scrollY;draw();window.scrollTo(0,y);return}
     if(b=g('[data-tk]')){const t=findT(b.dataset.tk);if(!t)return;SCR={k:'tk',sp:t.sp,no:t.no,to:{},tx:'',files:[],due:tkD1,tm:'18',sub:null};draw();window.scrollTo(0,0);return}
@@ -1808,7 +1808,7 @@ if(h&&hb&&!document.getElementById('pmhome')){
   hb.insertAdjacentHTML('beforebegin','<button id="pmhome" type="button" aria-label="Домой: каталог"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Домой</span></button>');
   document.getElementById('pmhome').onclick=()=>{if(window.__PMhomeAll){window.__PMhomeAll();return}window.__PMgo&&window.__PMgo(null);B.classList.remove('pm-cat','pm-vit','pm-vc','pm-cc','pm-shp');window.scrollTo(0,0)}}
 /* v165: крошки «Выезды | …» по Фигме 13, 13г, 13д, 13е — по тому, что открыто на экране */
-function vsub(){const l=document.querySelector('#tlist [data-ht="Выезды"][data-hs]');if(!l||l.dataset.hs==='Спецификация')return;const p=l.querySelector('.vpop'),s=p?(p.classList.contains('ok')?'Выполненный выезд':'Запланированный'):l.querySelector('.vcon')?'Контакты клиента':'Мои выезды';if(l.dataset.hs!==s){l.dataset.hs=s;window.__PMsync&&window.__PMsync()}}
+function vsub(){const l=document.querySelector('#tlist .lst[data-ht="Выезды"][data-hs]');if(!l||l.dataset.hs==='Спецификация')return;const p=l.querySelector('.vpop'),s=p?(p.classList.contains('ok')?'Выполненный выезд':'Запланированный'):l.querySelector('.vcon')?'Контакты клиента':'Мои выезды';if(l.dataset.hs!==s){l.dataset.hs=s;window.__PMsync&&window.__PMsync()}}
 const pv=document.getElementById('pmview');if(pv)new MutationObserver(vsub).observe(pv,{childList:true,subtree:true});
 const w=document.querySelector('#pminst .wrap');
 if(w&&!w.querySelector('.pmicard')){const c=document.createElement('div');c.className='pmicard';while(w.firstChild)c.appendChild(w.firstChild);w.appendChild(c)}
@@ -1847,3 +1847,5 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm162">'
 
 /* v169: Фигма 6–8 и 10–12 — в отгрузочных документах и в каталоге заказа внизу горит «Заказы» */
 document.head.insertAdjacentHTML('beforeend','<style id="pm169">'+['.pm-vit','.pm-cc.pm-shp'].map(c=>'html body.pm-cab:not(.pm-lock):not(.pm-v)'+c+' #pmnav button[data-v="ord"]').join(',')+'{background:#e79c6a!important;color:#fff!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important}</style>');
+/* v172: отрезки полоски выездов — зона касания 28px по высоте, видимая полоска та же */
+document.head.insertAdjacentHTML('beforeend','<style id="pm172">.spc [data-seg]{position:relative;cursor:pointer}.spc [data-seg]::after{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}.spc [data-seg]:focus-visible{outline:2px solid #e79c6a;outline-offset:2px}</style>');
