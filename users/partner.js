@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=170;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=171;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -755,7 +755,7 @@ async function tasks(e,spq){
       +(OA.length||CA.length||TC.length||MC.length||OT.length?'':'<p>В 1С контакты не указаны.</p>')+'</div>'};
   const lop=(x,t)=>LSP===x.sp&&String(t.no)===String(LOP);
   const lpan=x=>{const t=LSP===x.sp&&x.L.find(v=>String(v.no)===String(LOP));return t?popH(t).replace(/<\/div>$/,pbody(x,t)+'</div>'):''};
-  const acts=t=>{const dn=isDone(t);return '<div class="vpl'+(dn?' one':'')+'">'+(dn?'':'<button type="button" class="pill" data-mv="'+esc(t.no)+'">Перенести</button>')+'<label class="pill">'+ICL+'Прикрепить фото<input type="file" data-f="v" data-no="'+esc(t.no)+'" accept="image/*,application/pdf" multiple hidden></label></div>'+
+  const acts=t=>{const dn=isDone(t);return '<div class="vpl'+(dn?' one':'')+'">'+(dn?'':'<button type="button" class="pill" data-mv="'+esc(t.no)+'">Перенести</button>')+'<label class="pill">'+ICL+'Фото<input type="file" data-f="v" data-no="'+esc(t.no)+'" accept="image/*,application/pdf" multiple hidden></label></div>'+
       '<button type="button" class="vtk" data-tk="'+esc(t.no)+'">'+ISN+'Задание</button>'+
       '<div class="vatt">'+vatt(t)+'</div><p class="terr" hidden></p><button type="button" class="vdo" data-dn="'+esc(t.no)+'"'+(dn?' disabled':'')+'>Выполнено</button>'};
   const pbody=(x,t)=>'<div class="vsh">'+acts(t)+'</div>';
@@ -807,16 +807,16 @@ async function tasks(e,spq){
     let h='';if(M.STAFF===undefined)h='<p class="tknt">Загружаю…</p>';
     else if(S)['o','i','m'].forEach(r=>{const A=S.filter(z=>z&&z[1]===r&&z[0]);if(A.length)h+='<b class="fh">'+TKN[r]+'</b><div class="tkto">'+A.map(z=>row(r+':'+z[0],z[0])).join('')+'</div>'});
     else h='<div class="tkto">'+['o','i','m'].map(r=>row(r,TKN[r])).join('')+'</div>';
-    return '<div class="scr tks tkpk" data-ht="Кому" data-hs="">'+tkHead(x)+'<div class="tkf">'+h+'</div><button type="button" class="bgo" data-tkok="to">Выбрать</button></div>'};
+    return '<div class="scr tks tkpk" data-ht="Задания" data-hs="Кому">'+tkHead(x)+'<div class="tkf">'+h+'</div><button type="button" class="bgo" data-tkok="to">Выбрать</button></div>'};
   const tkdV=x=>{const d=SCR.pd,t=SCR.pt,oth=!!d&&d!==td&&d!==tkD1&&d!==tkD2;
     const row=(on,a,txt)=>'<button type="button" '+a+(on?' class="on"':'')+'><i>'+CHK+'</i>'+esc(txt)+'</button>';
-    return '<div class="scr tks tkdd" data-ht="Срок" data-hs="">'+tkHead(x)+'<div class="tkf"><b class="fh">День</b><div class="tkto">'+
+    return '<div class="scr tks tkdd" data-ht="Задания" data-hs="Срок">'+tkHead(x)+'<div class="tkf"><b class="fh">День</b><div class="tkto">'+
       [td,tkD1,tkD2].map(k=>row(d===k,'data-tkdd="'+k+'"',dDay(k))).join('')+
       '<label class="tkoth'+(oth?' on':'')+'"><i>'+CHK+'</i><span>'+esc(oth?wd(d):'Другая дата…')+'</span><input type="date" id="tkdo" min="'+td+'" value="'+esc(oth?d:'')+'"></label></div>'+
       '<b class="fh">До скольки</b><div class="tkto">'+['12','18','e'].map(k=>row(t===k,'data-tktm="'+k+'"',TMS[k])).join('')+'</div>'+TKNOTE+'</div>'+
       '<button type="button" class="bgo" data-tkok="due">Выбрать</button></div>'};
   const tkV=()=>{const x=SP[SCR.sp];if(SCR.sub==='to')return tkpV(x);if(SCR.sub==='due')return tkdV(x);const to=tkSel();
-    return '<div class="scr tks" data-ht="Новое задание" data-hs="">'+tkHead(x)+
+    return '<div class="scr tks" data-ht="Задания" data-hs="Новое задание">'+tkHead(x)+
     '<div class="tkf"><b class="fh">Кому</b>'+tkRow(to.length?to.map(tkWho).join('; '):'Выбрать','to',!to.length)+
     '<b class="fh">Что случилось</b><textarea id="tktx" maxlength="600" placeholder="Например: приехал, а техпомещение не готово">'+esc(SCR.tx)+'</textarea>'+
     '<b class="fh">Фото</b><div class="tkph">'+(SCR.files.length?rt(SCR.files.join(' ')):'')+'<label class="tkad" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="tk" accept="image/*,application/pdf" multiple hidden></label></div>'+
@@ -825,7 +825,7 @@ async function tasks(e,spq){
   const tkoV=()=>{const y=tkFind(SCR.id),x=SP[y.sp]||{sp:y.sp,cl:y.cl};let h='',d0=null;
     y.ch.forEach(m=>{const d=tkDay(m[0]),tm=String(m[0]).slice(11,16);if(d!==d0){d0=d;h+='<div class="cday"><span>'+esc(d)+'</span></div>'}
       h+=mine(m[1])?'<div class="cm me"><div class="cbb">'+rt(m[2])+'<small>'+tm+'</small></div></div>':'<div class="cm"><span class="av'+(/владел/i.test(m[1])?' o':'')+'">'+esc(/владел/i.test(m[1])?'АР':ini(m[1]))+'</span><div class="cbb"><small class="cw">'+esc(who(m[1]))+'</small>'+rt(m[2])+'<small>'+tm+'</small></div></div>'});
-    return '<div class="scr tko" data-ht="Задание" data-hs="">'+tkHead(x)+
+    return '<div class="scr tko" data-ht="Задания" data-hs="Переписка">'+tkHead(x)+
       '<div class="tkb"><div class="tkcs"><small>Кому:</small>'+chips(y)+'</div><b class="tkbt">'+esc(y.tx)+'</b>'+(y.f&&y.f.length?rt(y.f.join(' ')):'')+
       '<small class="tkm">'+esc((mine(y.by)?'Отправлено ':'Отправил '+who(y.by)+', ')+tkTime(y.at)+(y.vl?' · '+y.vl:'')+(y.due?' · срок '+wd(y.due):''))+'</small></div>'+
       '<div class="chv">'+h+'</div><div class="cbar" data-tkid="'+esc(y.id)+'"><p class="terr" hidden></p><div class="cbr"><label class="cib" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="tkc" accept="image/*,application/pdf" multiple hidden></label><textarea class="ctx" rows="1" maxlength="500" placeholder="Сообщение по заданию">'+esc(SCR.dr||'')+'</textarea><button class="csn" type="button" aria-label="Отправить">'+ISN+'</button></div></div></div>'};
@@ -844,7 +844,7 @@ async function tasks(e,spq){
     const n0=new Date(),f1=new Date(n0.getFullYear(),n0.getMonth(),1),mx=new Date(MAXD+'T12:00:00'),lE=new Date(mx.getFullYear(),mx.getMonth()+1,0),D=[];for(let x=new Date(f1);x<=lE;x=new Date(x.getFullYear(),x.getMonth(),x.getDate()+1))D.push(x);const PADN=(f1.getDay()+6)%7;
     const m1=D[0],m2=D[D.length-1],ttl=m1.getMonth()===m2.getMonth()?MON[m1.getMonth()]+' '+m1.getFullYear():MON[m1.getMonth()]+(m1.getFullYear()!==m2.getFullYear()?' '+m1.getFullYear():'')+' – '+MON[m2.getMonth()]+' '+m2.getFullYear();
     const same=SCR.d===od&&SCR.h===oh,go=SCR.d&&!same;
-    return '<div class="scr" data-ht="Перенести выезд" data-hs="'+esc(sh(t.cl))+'"><div class="mvp"><b>'+esc(t.t)+'</b><span>Сейчас: '+esc(wdt(old))+'</span></div><p class="mvn">Договорись с клиентом и выбери новый день.</p>'+
+    return '<div class="scr" data-ht="Выезды" data-hs="Перенос выезда"><div class="mvp"><b>'+esc(t.t)+'</b><span>Сейчас: '+esc(wdt(old))+'</span></div><p class="mvn">Договорись с клиентом и выбери новый день.</p>'+
       '<div class="cal"><b class="calh">'+esc(ttl.charAt(0).toUpperCase()+ttl.slice(1))+'</b><div class="calg">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>'<span class="cw">'+d+'</span>').join('')+'<span class="cd cpad"></span>'.repeat(PADN)+
       D.map(x=>{const k=iso(x),ok=k>=td&&k<=MAXD,c=(k===od?' old':'')+(k===SCR.d?' sel':'')+(k===td?' tdy':'');return ok?'<button type="button" class="cd'+c+'" data-day="'+k+'">'+x.getDate()+'</button>':'<span class="cd off'+c+'">'+x.getDate()+'</span>'}).join('')+'</div><p class="caln">Пунктир: старая дата. Серые дни: только через офис.</p></div>'+
       '<b class="mvh">Время</b><div class="hrs">'+[8,9,10,11,12,13,14,15,16,17,18,19,20].map(h=>'<button type="button" data-hr="'+h+'"'+(h===SCR.h?' class="on"':'')+'>'+h+':00</button>').join('')+'</div>'+
@@ -892,7 +892,7 @@ async function tasks(e,spq){
       const x=SP[SCR.sp],t=findT(SCR.no);b.disabled=true;const r=await api({a:'tkadd',sp:x.sp,no:SCR.no,cl:x.cl||'',vl:t?lab(t):'',to:to.join(','),t:tx,f:SCR.files.join(' '),due:SCR.due||'',dt:TMV[SCR.tm]||''});b.disabled=false;
       if(!r||!r.ok||!r.item){err(sc,(r&&r.message)||'Не отправилось.');return}tkPut(r.item);
       const nm=to.map(tkNm),one=nm.length===1,sr=wd(SCR.due)+(TMS[SCR.tm]?', '+TMS[SCR.tm]:'');
-      SCR={k:'ok',stay:1,ht:'Задание',hs:sh(x.cl),h3:'Задание отправлено',p:to.map(tkWho).join('; ')+' · срок: '+sr,box:nm.join(', ')+(one?' получил':' получили')+' уведомление. Не сдела'+(one?'ет':'ют')+' к сроку — придёт уведомление руководителю.'};draw();window.scrollTo(0,0);return}
+      SCR={k:'ok',stay:1,ht:'Задания',hs:'Отправлено',h3:'Задание отправлено',p:to.map(tkWho).join('; ')+' · срок: '+sr,box:nm.join(', ')+(one?' получил':' получили')+' уведомление. Не сдела'+(one?'ет':'ют')+' к сроку — придёт уведомление руководителю.'};draw();window.scrollTo(0,0);return}
     if(!g('.spc .vpop')&&!g('.spc .vcon')&&(b=g('[data-spo]'))){const sp=b.dataset.spo;LCO=LCO===sp?null:sp;LSP=null;LOP=null;LCH=false;const y=window.scrollY;draw();window.scrollTo(0,y);return}
     if(b=g('[data-tab]')){if(SCR&&/^tk/.test(SCR.k)){OS=SCR.sp;SCR=null;window.scrollTo(0,0)}TAB=b.dataset.tab;draw();return}
     if(b=g('[data-vo]')){OPN=OPN===b.dataset.vo?null:b.dataset.vo;draw();return}
@@ -903,7 +903,7 @@ async function tasks(e,spq){
     if(b=g('[data-hr]')){SCR.h=+b.dataset.hr;const sx=L.querySelector('.hrs').scrollLeft,sy=window.scrollY;draw();L.querySelector('.hrs').scrollLeft=sx;window.scrollTo(0,sy);return}
     if(b=g('[data-mvgo]')){const t=findT(SCR.no),old=eff(t),nd=SCR.d+'T'+String(SCR.h).padStart(2,'0')+':00';b.disabled=true;
       const r=await note(t,'Перенос: '+lab(t)+' — с '+wdt(old)+' на '+wdt(nd)+'.');b.disabled=false;if(!r.ok){err(L,r.message||'Не отправилось.');return}
-      MV[t.no]={d:nd,was:old};sv('franmer-mv',MV);SCR={k:'ok',ht:'Выезд перенесён',hs:sh(t.cl),h3:'Перенесено на '+wdt(nd),p:'Было: '+wdt(old),box:'Новая дата ушла в офис. Офис видит перенос.'};OPN=null;draw();window.scrollTo(0,0);return}
+      MV[t.no]={d:nd,was:old};sv('franmer-mv',MV);SCR={k:'ok',ht:'Выезды',hs:'Выезд перенесён',h3:'Перенесено на '+wdt(nd),p:'Было: '+wdt(old),box:'Новая дата ушла в офис. Офис видит перенос.'};OPN=null;draw();window.scrollTo(0,0);return}
     if(g('[data-back]')){SCR=null;draw();window.scrollTo(0,0);return}
     if(g('[data-tolist]')){const st=SCR&&SCR.stay;SCR=null;if(!FROM&&!st)OS=null;TAB='v';draw();window.scrollTo(0,0);return}
     if(b=g('[data-to]')){SCR.to=b.dataset.to;SCR.tx=($('cctx')||{}).value||'';draw();return}
@@ -912,7 +912,7 @@ async function tasks(e,spq){
       const full=(tx||'Фото')+(SCR.files.length?' '+SCR.files.join(' '):'');if(full.length>600){err(sc,'Слишком длинно: убери часть текста или фото.');return}
       const x=SP[SCR.sp];b.disabled=true;const r=await api({a:'pradd',to:SCR.to,cl:x.cl||'',sp:x.sp,t:full,due:SCR.due});b.disabled=false;if(!r||!r.ok){err(sc,(r&&r.message)||'Не отправилось.');return}
       const c=await api({a:'chat',sp:x.sp});if(c&&c.ok&&c.n&&c.n[x.sp])CH[x.sp]=c.n[x.sp];
-      SCR={k:'ok',stay:1,ht:'Чат клиента',hs:sh(x.cl),h3:'Отправлено',p:'Ушло в чат клиента '+sh(x.cl),box:'Офис видит его в разделе «Задания». У тебя оно тоже там.'};draw();window.scrollTo(0,0);return}
+      SCR={k:'ok',stay:1,ht:'Чат клиента',hs:'Отправлено',h3:'Отправлено',p:'Ушло в чат клиента '+sh(x.cl),box:'Офис видит его в разделе «Задания». У тебя оно тоже там.'};draw();window.scrollTo(0,0);return}
     if(b=g('.cbar .csn')){sendChat(b.closest('.cbar'));return}};
   L.oninput=ev=>{const a=ev.target;if(a.classList.contains('ctx')){if(SCR&&SCR.k==='tko')SCR.dr=a.value;else CDR=a.value;grow(a)}else if(a.id==='tktx'&&SCR)SCR.tx=a.value;else if(a.dataset.dr)DR[a.dataset.dr]=a.value;else if(a.id==='cctx'&&SCR)SCR.tx=a.value};
   L.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.classList.contains('spc')){ev.target.click();return}if(ev.key==='Enter'&&!ev.shiftKey&&ev.target.classList.contains('ctx')&&!('ontouchstart' in window)){ev.preventDefault();sendChat(ev.target.closest('.cbar'))}};
