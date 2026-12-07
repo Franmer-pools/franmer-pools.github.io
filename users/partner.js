@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=167;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=168;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1132,6 +1132,7 @@ function sync(){
   let t='FRANMER',u='Кабинет монтажника';
   if(id==='pv-ord'){t='Заказы';u='Мои заказы'}else if(id==='pv-task'){t='Выезды';u='Мои выезды'}else if(id==='pv-pr'){t='Задания';u=(window.__PMprG&&window.__PMprG())||'Все'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Каталог';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
   const sq=id==='pv-task'?document.querySelector('#tlist [data-ht]'):null;if(sq){t=sq.dataset.ht;u=sq.dataset.hs||''}
+  /* v168: крошки каталога заказа по Фигме 10–12 */if(cat&&B.classList.contains('pm-vit')&&!B.classList.contains('pm-vc')){const vis=q=>[...document.querySelectorAll(q)].some(e=>e.offsetParent!==null);if(vis('.vap .vci'))u='Калькулятор аналога';else if(vis('.vap'))u='Аналоги открыты';else if(vis('.vah'))u='Аналоги товара'}
   if($('pmht').textContent!==t)$('pmht').textContent=t;if($('pmhs').textContent!==u)$('pmhs').textContent=u;
   const n=(M.PU&&M.PU.n)||'';if($('pmhin').textContent!==n)$('pmhin').textContent=n}
 window.__PMsync=()=>sync();$('pmhb').onclick=()=>{if(window.__PMprBack&&window.__PMprBack())return;if(window.__PMspBack&&window.__PMspBack())return;if(window.__PMordBack&&window.__PMordBack())return;if(B.classList.contains('pm-vit')&&!B.classList.contains('pm-vc')){B.classList.add('pm-vc');sync();window.scrollTo(0,0);return}if(B.classList.contains('pm-vit')&&window.__PMgo){window.__PMgo('new');return}if(document.querySelector('#pv-new.on')&&window.__PMgo){window.__PMgo('ord');return}if(B.classList.contains('pm-v')&&window.__PMgo)window.__PMgo(null);B.classList.remove('pm-cat');sync();window.scrollTo(0,0)};
@@ -1139,6 +1140,7 @@ $('pmhio').onclick=()=>{B.classList.remove('pm-cat');window.__PMgo&&window.__PMg
 if($('tiles'))$('tiles').addEventListener('click',e=>{if(!e.target.closest('a.tile'))return;setTimeout(()=>{B.classList.add('pm-cat');sync();window.scrollTo(0,0)},0)});
 if($('q'))$('q').addEventListener('input',()=>{if(!B.classList.contains('pm-v')&&!B.classList.contains('pm-cat')){B.classList.add('pm-cat');sync()}});
 new MutationObserver(sync).observe(B,{attributes:true,attributeFilter:['class']});
+document.addEventListener('click',()=>{if(B.classList.contains('pm-vit'))setTimeout(sync,0)});document.addEventListener('input',()=>{if(B.classList.contains('pm-vit'))setTimeout(sync,0)});
 if($('pmview'))new MutationObserver(sync).observe($('pmview'),{attributes:true,subtree:true,attributeFilter:['class']});
 if($('ttl'))new MutationObserver(sync).observe($('ttl'),{childList:true,characterData:true,subtree:true});
 sync();
