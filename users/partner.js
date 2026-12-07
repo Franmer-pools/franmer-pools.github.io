@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=179;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=180;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1879,3 +1879,5 @@ function refresh(){busy=true;document.body.classList.add('pm-ptr');P.classList.a
   const y=window.scrollY;window.__PMgo&&window.__PMgo(pv);window.scrollTo(0,y);const t0=Date.now();
   const chk=()=>{const left=document.querySelector('.pm-ld');if((!left&&Date.now()-t0>700)||Date.now()-t0>12000){busy=false;P.classList.remove('go');P.style.transition='height .2s';set(0);setTimeout(()=>{P.style.transition='';document.body.classList.remove('pm-ptr')},220);return}setTimeout(chk,250)};setTimeout(chk,300)}
 })();
+/* v180: счётчик «− В заказе: N +» на карточке — оранжевые кнопки с белыми знаками, без чёрных блоков, как счётчик в Фигме 10–12 (Артём: «дурацкие черные +-») */
+document.head.insertAdjacentHTML('beforeend','<style id="pm180">html body.pm-cab .qty{gap:8px!important;border:0!important;background:none!important;overflow:visible!important}html body.pm-cab .qty button{width:52px!important;border:0!important;border-radius:14px!important;background:#e79c6a!important;color:#fff!important;font-weight:600!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important}html body.pm-cab .qty span{color:#0f1e2e!important;font-weight:600!important}html body.pm-cab .cl .qty button{width:40px!important;border-radius:10px!important}</style>');
