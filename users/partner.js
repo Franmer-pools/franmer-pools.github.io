@@ -601,7 +601,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=192;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=193;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -959,8 +959,8 @@ function zCard(z){const op=(z.can||z.ed)&&PRO===z.id,g=z.g;
   const bd={late:'<span class="zb r">Просрочено</span>',act:'<span class="zb a">Активно</span>',done:'<span class="zb g">Выполнено</span>'}[g];
   return '<div class="zc '+g+(op?' open':'')+'"><div class="zi"'+(z.can||z.ed?' role="button" tabindex="0" data-pro="'+esc(z.id)+'"':'')+'><span class="zh">'+bd+(z.due?'<span class="zd">Срок: '+esc(wd(z.due)+(z.tm?', до '+z.tm:''))+'</span>':'')+'</span>'+
     '<b class="zn">'+esc(sh(z.cl)||'Без клиента')+'</b><span class="zs">Кому: '+esc(z.to||'—')+'</span>'+(z.tx?'<span class="zt">'+esc(z.tx)+'</span>':'')+(z.g==='done'&&z.dn?'<span class="zs">Выполнено: '+esc(dd(z.dn))+'</span>':'<span class="zs">Создано: '+esc(dd(z.at))+'</span>')+(z.cm?'<span class="zcm"><small>Комментарий</small>'+esc(z.cm)+'</span>':'')+'</div>'+
-    (op&&PRE===z.id?zEdit(z):op?'<div class="vsh">'+(z.can?'<label class="vcl">Комментарий (обязательно)<textarea class="vcm" rows="2" maxlength="300" data-prcm="'+esc(z.id)+'" placeholder="Что сделал…">'+esc(PRC[z.id]||'')+'</textarea></label><button class="vdo" type="button" data-prdone="'+esc(z.id)+'">Выполнено</button><p class="prn">Без комментария не отметится.</p>':'')+
-      (z.ed?'<div class="zed"><button type="button" data-zedit="'+esc(z.id)+'">Изменить</button><button type="button" class="zdl" data-zdel="'+esc(z.id)+'">'+(PRD===z.id?'Точно удалить?':'Удалить')+'</button></div>':'')+'<p class="terr" hidden></p></div>':'')+'</div>'}
+    (op&&PRE===z.id?zEdit(z):op?'<div class="vsh">'+(z.can?'<label class="vcl">Комментарий (обязательно)<textarea class="vcm" rows="2" maxlength="300" data-prcm="'+esc(z.id)+'" placeholder="Что сделал…">'+esc(PRC[z.id]||'')+'</textarea></label><button class="vdo" type="button" data-prdone="'+esc(z.id)+'">Выполнено</button><p class="prn">Без комментария не отметится.</p>':'')+'<p class="terr" hidden></p>'/* v192: ошибка сразу под «Выполнено», а не под «Изменить/Удалить» за нижним меню */+
+      (z.ed?'<div class="zed"><button type="button" data-zedit="'+esc(z.id)+'">Изменить</button><button type="button" class="zdl" data-zdel="'+esc(z.id)+'">'+(PRD===z.id?'Точно удалить?':'Удалить')+'</button></div>':'')+'</div>':'')+'</div>'}
 function prDraw(){const B=$('prbody');if(!B)return;const fin=()=>{window.__PMsync&&window.__PMsync()};
   if(!PRL){B.innerHTML='<p class="tnote">Загружаю…</p>';fin();return}
   const Z=zItems();if(!Z.length&&!PRL.ok){B.innerHTML='<p class="tnote">'+esc(PRL.message||'Нет связи.')+'</p>';fin();return}
@@ -978,7 +978,7 @@ document.addEventListener('click',async ev=>{const P=$('pv-pr');if(!P||!P.contai
   if(g){PRG=g.dataset.zg;PRO=null;prDraw();window.scrollTo(0,0);return}
   const dn=ev.target.closest('[data-prdone]');if(dn){const id=dn.dataset.prdone,cm=(PRC[id]||'').trim(),sh2=dn.closest('.vsh');if(!cm){const e=sh2.querySelector('.terr');e.hidden=false;e.textContent='Напиши, что сделал.';sh2.querySelector('textarea').focus();return}
     const zk=(zItems().find(z=>z.id===id)||{}).k;dn.disabled=true;const r=await api({a:zk==='t'?'tkdone':'prdone',id,cm});dn.disabled=false;if(!r.ok){const e=sh2.querySelector('.terr');e.hidden=false;e.textContent=r.message||'Не отметилось.';return}
-    const LL=zk==='t'?TKL.list:PRL.list,i=LL.findIndex(x=>x.id===r.item.id);if(i>=0)LL[i]=r.item;delete PRC[id];PRO=null;prDraw();return}
+    const LL=zk==='t'?TKL.list:PRL.list,i=LL.findIndex(x=>x.id===r.item.id);if(i>=0){if(r.item.ed==null)r.item.ed=LL[i].ed;/* v192: после «Выполнено» «Изменить/Удалить» не пропадают */LL[i]=r.item}delete PRC[id];PRO=null;prDraw();return}
   const zf=id=>zItems().find(z=>z.id===id),zer=(b,m)=>{const e=b.closest('.vsh').querySelector('.terr');e.hidden=false;e.textContent=m};
   const ze=ev.target.closest('[data-zedit]');if(ze){const z=zf(ze.dataset.zedit);if(!z)return;PRE=z.id;PRD=null;PREd={t:z.raw,due:z.due,to:z.tk.slice()};prDraw();return}
   if(ev.target.closest('[data-zcancel]')){PRE=null;PREd=null;prDraw();return}
