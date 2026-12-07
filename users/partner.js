@@ -1848,4 +1848,4 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm162">'
 /* v169: Фигма 6–8 и 10–12 — в отгрузочных документах и в каталоге заказа внизу горит «Заказы» */
 document.head.insertAdjacentHTML('beforeend','<style id="pm169">'+['.pm-vit','.pm-cc.pm-shp'].map(c=>'html body.pm-cab:not(.pm-lock):not(.pm-v)'+c+' #pmnav button[data-v="ord"]').join(',')+'{background:#e79c6a!important;color:#fff!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important}</style>');
 /* v172: отрезки полоски выездов — зона касания 28px по высоте, видимая полоска та же */
-document.head.insertAdjacentHTML('beforeend','<style id="pm172">.spc [data-seg]{position:relative;cursor:pointer}.spc [data-seg]::after{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}.spc [data-seg]:focus-visible{outline:2px solid #e79c6a;outline-offset:2px}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="pm172">.spc [data-seg]{position:relative;cursor:pointer}.spc [data-seg]::after{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}.spc [data-seg]:focus{outline:none}</style>');
