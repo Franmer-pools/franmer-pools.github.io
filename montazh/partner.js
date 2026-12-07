@@ -536,7 +536,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=53;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=54;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -668,8 +668,10 @@ async function tasks(e,spq){
   let OS=spq?spq.sp:null,TAB='v',OPN=null,SCR=null,LSP=null,LOP=null,LCH=false,LCO=null;const DR={};let CDR='';
   const spLab=x=>{const A=x.pl.length?x.pl:x.L;if(!A.length)return '';const u=[...new Set(A.map(t=>eff(t).slice(0,10)))];if(u.length===1){const t=x.pl.length?x.pl[0]:x.L[x.L.length-1];return dmt(eff(t))}const a=u[0],b=u[u.length-1];return a.slice(0,7)===b.slice(0,7)?(+a.slice(8))+'–'+dmo(b):dmo(a)+' – '+dmo(b)};
   const cbarH=x=>'<div class="cbar" data-sp="'+esc(x.sp)+'"><p class="terr" hidden></p><div class="cbr"><label class="cib" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="c" accept="image/*,application/pdf" multiple hidden></label><textarea class="ctx" rows="1" maxlength="500" placeholder="Сообщение по задаче">'+esc(CDR)+'</textarea><button class="csn" type="button" aria-label="Отправить">'+ISN+'</button></div></div>';
-  const cpan=x=>{if(LCO!==x.sp)return '';const a=(x.L.find(t=>t.adr)||{}).adr,tl=x.tel||(x.L.find(t=>t.tel)||{}).tel;
-    return '<div class="vcon"><b>Контакты клиента</b>'+(a?'<p><small>Адрес объекта</small>'+esc(a)+'</p>':'')+(tl?'<p><small>Телефон</small><a href="tel:'+esc(String(tl).replace(/[^\d+]/g,''))+'">'+esc(tl)+'</a></p>':'')+(a||tl?'':'<p>В 1С контакты не указаны.</p>')+'</div>'};
+  const cpan=x=>{if(LCO!==x.sp)return '';const f=x.L.find(t=>(t.adrs&&t.adrs.length)||(t.tels&&t.tels.length))||{},
+      A=f.adrs&&f.adrs.length?f.adrs:[(x.L.find(t=>t.adr)||{}).adr].filter(Boolean),
+      P=f.tels&&f.tels.length?f.tels:[x.tel||(x.L.find(t=>t.tel)||{}).tel].filter(Boolean);
+    return '<div class="vcon"><b>Контакты клиента</b>'+(A.length?'<p><small>'+(A.length>1?'Адреса':'Адрес')+'</small>'+A.map(esc).join('<br>')+'</p>':'')+(P.length?'<p><small>'+(P.length>1?'Телефоны':'Телефон')+'</small>'+P.map(tl=>'<a href="tel:'+esc(String(tl).replace(/[^\d+]/g,''))+'">'+esc(tl)+'</a>').join('<br>')+'</p>':'')+(A.length||P.length?'':'<p>В 1С контакты не указаны.</p>')+'</div>'};
   const lop=(x,t)=>LSP===x.sp&&String(t.no)===String(LOP);
   const lpan=x=>{const t=LSP===x.sp&&x.L.find(v=>String(v.no)===String(LOP));return t?popH(t).replace(/<\/div>$/,pbody(x,t)+'</div>'):''};
   const pbody=(x,t)=>{const dn=isDone(t);
