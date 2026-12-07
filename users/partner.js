@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=184;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=185;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1870,7 +1870,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm179">'
 const P=document.createElement('div');P.id='pmptr';P.innerHTML='<i></i>';document.body.appendChild(P);
 const top=()=>{const h=document.getElementById('pmhead');const r=h&&h.offsetHeight?h.getBoundingClientRect():null;return r?Math.max(0,r.bottom):0};
 let y0=null,x0=0,dy=0,busy=false;
-const set=h=>{P.style.top=top()+'px';P.style.height=h+'px';P.querySelector('i').style.opacity=busy?'':Math.min(.5,h/140)};
+const set=h=>{const hd=document.getElementById('pmhead');if(h>0){if(hd&&hd.offsetHeight){if(hd.nextElementSibling!==P)hd.after(P)}else if(document.body.firstElementChild!==P)document.body.prepend(P)}P.style.height=h+'px';P.querySelector('i').style.opacity=busy?'':Math.min(.5,h/140)};
 document.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||window.scrollY>0)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,dialog,[contenteditable],.pg'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
 document.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],d=t.clientY-y0,dx=Math.abs(t.clientX-x0);if(window.scrollY>0||d<=0||dx>d){if(dy){dy=0;set(0)}if(d<0||dx>d)y0=null;return}dy=d;set(Math.min(90,d*.5))},{passive:true});
 document.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(dy<140){dy=0;P.style.transition='height .2s';set(0);setTimeout(()=>P.style.transition='',220);return}dy=0;refresh()});
@@ -1892,3 +1892,5 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm182">html body.pm-cab
 document.head.insertAdjacentHTML('beforeend','<style id="pm182l">@keyframes pmhb{0%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.05)}50%,100%{transform:scale(1)}}@keyframes pmgl{0%,15%{background-position:100% 100%,center}75%,100%{background-position:0 0,center}}html body .pm-ld::before,#pmptr i{opacity:.55!important;background:linear-gradient(135deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 58%) 100% 100%/300% 300% no-repeat,url(ldm.png) center/contain no-repeat!important;-webkit-mask:url(ldm.png) center/contain no-repeat;mask:url(ldm.png) center/contain no-repeat;will-change:transform;animation:pmhb 1.4s ease-in-out infinite,pmgl 2.8s ease-in-out infinite!important}</style>');
 /* v183–184: «2 из 2» в одну строку (span был grid — части шли столбиком) */
 document.head.insertAdjacentHTML('beforeend','<style id="pm183">html body.pm-cab .qty span{display:flex!important;align-items:center!important;justify-content:center!important;gap:4px;white-space:nowrap!important;text-overflow:clip!important}html body.pm-cab .qty span i{font-size:13px;opacity:.6}</style>');
+/* v185: знак при стягивании вниз — отдельной полосой в потоке под шапкой, сдвигает кнопку «+ Новый заказ» и всё ниже, а не ложится поверх */
+document.head.insertAdjacentHTML('beforeend','<style id="pm185">#pmptr{position:relative!important;top:auto!important;left:auto;right:auto;z-index:auto!important;width:100%;flex:none}</style>');
