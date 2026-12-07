@@ -132,8 +132,8 @@ var LS=Mem(),SS=Mem();SS.setItem('franmer-pinst-x','1');
 try{Object.defineProperty(window,'localStorage',{value:LS,configurable:true})}catch(e){}
 try{Object.defineProperty(window,'sessionStorage',{value:SS,configurable:true})}catch(e){}
 var iso=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},D=function(n){return iso(new Date(Date.now()+n*864e5))};
-var OWN=/[?&]o=1\b/.test(location.search);
-LS.setItem('franmer-partner',JSON.stringify(OWN?{h:'demo',n:'Артём (владелец)',c:'000000',e:-1,s:1,o:1,r:'o',b:1}:{h:'demo',n:'Демо Монтажник',c:'000000',e:0,s:1,o:0,r:'u',b:1}));
+var OWN=/[?&]o=1\b/.test(location.search),WHO=/[?&]w=1\b/.test(location.search),LOGN=/[?&]l=1\b/.test(location.search);
+if(!LOGN)LS.setItem('franmer-partner',JSON.stringify(WHO?{h:'demo',n:'',c:'000000',e:-1,s:1,o:0,r:'u',b:0}:OWN?{h:'demo',n:'Артём (владелец)',c:'000000',e:-1,s:1,o:1,r:'o',b:1}:{h:'demo',n:'Демо Монтажник',c:'000000',e:0,s:1,o:0,r:'u',b:1}));
 LS.setItem('franmer-pno','1');
 LS.setItem('franmer-porders',JSON.stringify([{no:1,u:'demo1',by:'demo',t:new Date(Date.now()-36e5).toISOString(),d:new Date().toLocaleDateString('ru-RU'),cl:'Иванов Пётр Сергеевич',sp:'1234',items:[{id:'d1',n:'Насос для бассейна 10 м³/ч',a:'NS-10',q:1,p:30000,r:38000,dp:5,dr:1900,f:36100},{id:'d2',n:'Фильтр песочный 500 мм',a:'FP-500',q:1,p:24000,r:31000,dp:0,dr:0,f:31000}],sent:null},{no:2,u:'demo2',by:'demo',t:new Date(Date.now()-864e5).toISOString(),d:new Date(Date.now()-864e5).toLocaleDateString('ru-RU'),cl:'Смирнова Анна Олеговна',sp:'2345',items:[{id:'d3',n:'Лампа LED 25 Вт',a:'LED-25',q:2,p:9000,r:12000,dp:0,dr:0,f:24000}],sent:new Date(Date.now()-864e5).toLocaleString('ru-RU')}]));
 var EMP=['Демо Монтажник','Петров Иван','Сидоров Алексей'],CH={'1234':[['05.12 10:20','Петров Иван','Клиент просит приехать после 12.','Монтаж оборудования, 05.12']]};
@@ -164,7 +164,7 @@ function vis(q){var s=dig(q.get('s')).replace(/^0+/,''),L=T.filter(function(t){r
 var KC=[{id:'k1',r:'u',k:'2326',b:1,n:'Петров Иван',at:'06.12.2026'},{id:'k2',r:'m',k:'5180',b:0,n:'',at:'07.12.2026'}];var UPS={},GFS={},hex=function(){var h='';for(var i=0;i<32;i++)h+='0123456789abcdef'[Math.floor(Math.random()*16)];return h};
 new MutationObserver(function(){document.querySelectorAll('img[src*="vds.ru:8443/f/"],a[href*="vds.ru:8443/f/"]').forEach(function(n){var k=n.tagName==='IMG'?'src':'href',v=n.getAttribute(k),id=v.split('/f/')[1];if(UPS[id])n.setAttribute(k,UPS[id])})}).observe(document.documentElement,{childList:true,subtree:true});
 function api(p){var a=p.get('a'),now=new Date(),hm=String(now.getDate()).padStart(2,'0')+'.'+String(now.getMonth()+1).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
- if(a==='who')return OWN?{ok:true,who:'Артём (владелец)',e:-1,o:1,r:'o',b:1}:{ok:true,who:EMP[0],e:0,o:0,r:'u',b:1};
+ if(a==='who')return WHO?{ok:true,b:0,emps:EMP}:OWN?{ok:true,who:'Артём (владелец)',e:-1,o:1,r:'o',b:1}:{ok:true,who:EMP[0],e:0,o:0,r:'u',b:1};
  if(a==='emps')return{ok:true,who:EMP[0],me:OWN?-1:0,at:'Демо: вымышленные данные',emps:EMP};
  if(a==='tasks')return{ok:true,at:'',tasks:T.map(function(t){return Object.assign({n:CH[t.sp]||[]},t)})};
  if(a==='orders')return{ok:true,all:0,list:[]};
@@ -183,7 +183,8 @@ window.fetch=function(u,o){u=String(u&&u.url||u);var R=function(j){return new Pr
  if(/^ver\.txt/.test(u))return Promise.resolve(new Response('0'));
  if(u.indexOf('script.google.com')>=0){var q=u.indexOf('?')>=0?new URLSearchParams(u.split('?')[1]):new URLSearchParams();
   if(o&&o.method==='POST'){var j={};try{j=JSON.parse(o.body)}catch(e){}if(j.kind==='up'){var ex={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','application/pdf':'pdf'}[j.ct];if(!ex)return R({ok:false,message:'Можно фото или PDF.'});if(String(j.b64||'').length*3/4>15*1048576)return R({ok:false,message:'Файл больше 15 МБ.'});var gid=hex()+'.'+ex;GFS[gid]={ok:true,ct:j.ct,b64:j.b64};return R({ok:true,u:'gf:'+gid})}}
-  if(o&&o.method==='POST'&&/^(list|gen|reset|del)$/.test(j.a||'')){var r4=function(){return String(1000+Math.floor(Math.random()*9000))};
+  if(o&&o.method==='POST'&&j.a==='bind'){var be=+j.e;return R({ok:true,who:be<0?j.nm:EMP[be],e:be,r:'u'})}
+if(o&&o.method==='POST'&&/^(list|gen|reset|del)$/.test(j.a||'')){var r4=function(){return String(1000+Math.floor(Math.random()*9000))};
    if(j.a==='gen')KC.push({id:hex(),r:j.r,k:r4(),b:0,n:'',at:new Date().toLocaleDateString('ru-RU')});
    if(j.a==='reset')KC.forEach(function(u){if(u.id===j.id){u.k=r4();u.b=0;u.n=''}});
    if(j.a==='del')KC=KC.filter(function(u){return u.id!==j.id});
