@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=173;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=174;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1847,5 +1847,5 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm162">'
 
 /* v169: Фигма 6–8 и 10–12 — в отгрузочных документах и в каталоге заказа внизу горит «Заказы» */
 document.head.insertAdjacentHTML('beforeend','<style id="pm169">'+['.pm-vit','.pm-cc.pm-shp'].map(c=>'html body.pm-cab:not(.pm-lock):not(.pm-v)'+c+' #pmnav button[data-v="ord"]').join(',')+'{background:#e79c6a!important;color:#fff!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important}</style>');
-/* v172: отрезки полоски выездов — зона касания 28px по высоте, видимая полоска та же */
-document.head.insertAdjacentHTML('beforeend','<style id="pm172">.spc [data-seg]{position:relative;cursor:pointer}.spc [data-seg]::after{content:"";position:absolute;left:0;right:0;top:-11px;bottom:-11px}.spc [data-seg]:focus{outline:none}</style>');
+/* v174: полоска выездов толще — 16px (открытый 22px), зона касания 64px; Фигма 13, 13в–13е, 13н */
+document.head.insertAdjacentHTML('beforeend','<style id="pm172">.spc [data-seg]{cursor:pointer}.spc [data-seg]:focus{outline:none}html body .pg i::after{top:24px!important;height:16px!important;border-radius:8px!important}html body .pg i.on::after{top:21px!important;height:22px!important;border-radius:11px!important}</style>');
