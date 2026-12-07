@@ -601,7 +601,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=188;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=189;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -934,7 +934,8 @@ async function tasks(e,spq){
     const t=findT(f.dataset.no);for(const m of chunks('Фото:',U)){const r=await note(t,m);if(!r.ok){draw();err(L.querySelector('.vc.open .vsh'),r.message||'Фото загрузилось, но не отправилось.');return}}OPN=t.no;draw()}}
 /* Задания 27–30 (Фигма 426:565, 426:743, 426:847, 426:964; раньше «Поручения» 25–26): просроченные, активные, выполненные; «Все» — полный список группы.
    Источники: поручения (prlist) и задания с выездов (tklist). Отметить «Выполнено» с комментарием может только офис */
-let PRL=null,TKL=null,PRO=null,PRG=null;const PRC={};
+let PRL=null,TKL=null,PRO=null,PRG=null,PRE=null,PRD=null,PREd=null;const PRC={};
+const ZPK={'Сервисная служба':'s','Инженер':'i','Офис':'o'},ZPN={s:'Сервисная служба',i:'Инженер',o:'Офис'};
 const dd=x=>{const m=String(x||'').match(/(\d{4})-(\d\d)-(\d\d)/);return m?dmo(m[0]):''};
 const ZR={o:'оператор',i:'инженер',m:'менеджер'},ZN={o:'Оператор',i:'Инженер',m:'Менеджер'},ZG={late:'Просроченные',act:'Активные',done:'Выполненные'};
 const zWho=k=>{const m=String(k).match(/^([oim]):(.+)$/);return m?m[2]+', '+ZR[m[1]]:(ZN[k]||String(k))};
@@ -944,15 +945,22 @@ const zTk=()=>{const S=zSps();return S.length?api({a:'tklist',sp:S.join(',')}):P
 function zItems(){const Z=[],now=new Date(),td0=iso(now),hm0=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   const grp=(dn,due,tm)=>dn?'done':due&&(due<td0||(due===td0&&tm&&tm<=hm0))?'late':'act';
   if(PRL&&PRL.ok&&Array.isArray(PRL.list)){const my=x=>x.byk?x.byk===PRL.me:x.bye===PRL.meE;
-    PRL.list.filter(x=>my(x)||PRL.all).forEach(x=>{const dn=x.st==='Выполнено',due=String(x.due||'').slice(0,10);Z.push({id:x.id,cl:x.cl,to:x.to,tx:zTx(x.tx),due,tm:'',at:x.t,dn:dn?(x.dn||''):'',cm:dn?zTx(x.cm):'',g:grp(dn,due,''),can:!!PRL.all&&!my(x)&&!dn})})}
+    PRL.list.filter(x=>my(x)||PRL.all).forEach(x=>{const dn=x.st==='Выполнено',due=String(x.due||'').slice(0,10);Z.push({k:'p',id:x.id,cl:x.cl,to:x.to,tx:zTx(x.tx),raw:x.tx||'',tk:[ZPK[x.to]||'o'],due,tm:'',at:x.t,dn:dn?(x.dn||''):'',cm:dn?zTx(x.cm):'',g:grp(dn,due,''),ed:x.ed===1,can:!dn&&(!!PRL.all&&!my(x)||x.ed===1)})})}
   if(TKL&&TKL.ok&&Array.isArray(TKL.list)){const me=(M.PU&&M.PU.n)||'',boss=M.PU&&/^[oa]$/.test(M.PU.r||'');
-    TKL.list.filter(y=>boss||(me&&y.by===me)).forEach(y=>{const due=String(y.due||'').slice(0,10),tm=/^\d\d:\d\d$/.test(y.dt||'')?y.dt:'';Z.push({id:y.id,cl:y.cl,to:(y.to||[]).map(zWho).join('; '),tx:zTx(y.tx),due,tm,at:y.at,g:grp(false,due,tm),can:false})})}
+    TKL.list.filter(y=>boss||(me&&y.by===me)).forEach(y=>{const due=String(y.due||'').slice(0,10),tm=/^\d\d:\d\d$/.test(y.dt||'')?y.dt:'';Z.push({k:'t',id:y.id,cl:y.cl,to:(y.to||[]).map(zWho).join('; '),tx:zTx(y.tx),raw:y.tx||'',tk:[...new Set((y.to||[]).map(k=>String(k).charAt(0)).filter(k=>ZN[k]))],dt:y.dt||'',due,tm,at:y.at,g:grp(false,due,tm),ed:y.ed===1,can:false})})}
   return Z}
-function zCard(z){const op=z.can&&PRO===z.id,g=z.g;
+/* v189: «Изменить» и «Удалить» у создателя и владельца (слово Артёма 07.12 «Да, добавь»); флаг ed даёт сервер */
+function zEdit(z){const d=PREd||{},multi=z.k==='t',K=multi?ZN:ZPN;
+  return '<div class="vsh zef"><label class="vcl">Текст<textarea class="vcm" rows="3" maxlength="'+(multi?1000:600)+'" data-ze="t">'+esc(d.t||'')+'</textarea></label>'+
+    '<div class="vcl">Кому<div class="zto">'+Object.keys(K).map(k=>'<button type="button" class="'+(d.to&&d.to.includes(k)?'on':'')+'" data-zto="'+k+'">'+esc(K[k])+'</button>').join('')+'</div></div>'+
+    '<label class="vcl">Срок<input class="zin" type="date" data-ze="due" value="'+esc(d.due||'')+'"></label>'+
+    '<div class="zed"><button type="button" class="zsv" data-zsave="'+esc(z.id)+'">Сохранить</button><button type="button" data-zcancel="1">Отмена</button></div><p class="terr" hidden></p></div>'}
+function zCard(z){const op=(z.can||z.ed)&&PRO===z.id,g=z.g;
   const bd={late:'<span class="zb r">Просрочено</span>',act:'<span class="zb a">Активно</span>',done:'<span class="zb g">Выполнено</span>'}[g];
-  return '<div class="zc '+g+(op?' open':'')+'"><div class="zi"'+(z.can?' role="button" tabindex="0" data-pro="'+esc(z.id)+'"':'')+'><span class="zh">'+bd+(z.due?'<span class="zd">Срок: '+esc(wd(z.due)+(z.tm?', до '+z.tm:''))+'</span>':'')+'</span>'+
+  return '<div class="zc '+g+(op?' open':'')+'"><div class="zi"'+(z.can||z.ed?' role="button" tabindex="0" data-pro="'+esc(z.id)+'"':'')+'><span class="zh">'+bd+(z.due?'<span class="zd">Срок: '+esc(wd(z.due)+(z.tm?', до '+z.tm:''))+'</span>':'')+'</span>'+
     '<b class="zn">'+esc(sh(z.cl)||'Без клиента')+'</b><span class="zs">Кому: '+esc(z.to||'—')+'</span>'+(z.tx?'<span class="zt">'+esc(z.tx)+'</span>':'')+(z.g==='done'&&z.dn?'<span class="zs">Выполнено: '+esc(dd(z.dn))+'</span>':'<span class="zs">Создано: '+esc(dd(z.at))+'</span>')+(z.cm?'<span class="zcm"><small>Комментарий</small>'+esc(z.cm)+'</span>':'')+'</div>'+
-    (op?'<div class="vsh"><label class="vcl">Комментарий (обязательно)<textarea class="vcm" rows="2" maxlength="300" data-prcm="'+esc(z.id)+'" placeholder="Что сделал…">'+esc(PRC[z.id]||'')+'</textarea></label><button class="vdo" type="button" data-prdone="'+esc(z.id)+'">Выполнено</button><p class="prn">Без комментария не отметится.</p><p class="terr" hidden></p></div>':'')+'</div>'}
+    (op&&PRE===z.id?zEdit(z):op?'<div class="vsh">'+(z.can?'<label class="vcl">Комментарий (обязательно)<textarea class="vcm" rows="2" maxlength="300" data-prcm="'+esc(z.id)+'" placeholder="Что сделал…">'+esc(PRC[z.id]||'')+'</textarea></label><button class="vdo" type="button" data-prdone="'+esc(z.id)+'">Выполнено</button><p class="prn">Без комментария не отметится.</p>':'')+
+      (z.ed?'<div class="zed"><button type="button" data-zedit="'+esc(z.id)+'">Изменить</button><button type="button" class="zdl" data-zdel="'+esc(z.id)+'">'+(PRD===z.id?'Точно удалить?':'Удалить')+'</button></div>':'')+'<p class="terr" hidden></p></div>':'')+'</div>'}
 function prDraw(){const B=$('prbody');if(!B)return;const fin=()=>{window.__PMsync&&window.__PMsync()};
   if(!PRL){B.innerHTML='<p class="tnote">Загружаю…</p>';fin();return}
   const Z=zItems();if(!Z.length&&!PRL.ok){B.innerHTML='<p class="tnote">'+esc(PRL.message||'Нет связи.')+'</p>';fin();return}
@@ -960,7 +968,7 @@ function prDraw(){const B=$('prbody');if(!B)return;const fin=()=>{window.__PMsyn
   const k=z=>(z.due||'9999')+(z.tm||'99');G.late.sort((a,b)=>k(a)<k(b)?-1:1);G.act.sort((a,b)=>k(a)<k(b)?-1:1);G.done.sort((a,b)=>String(a.at)<String(b.at)?1:-1);
   if(PRG&&G[PRG]){B.innerHTML='<div class="zl">'+(G[PRG].length?G[PRG].map(zCard).join(''):'<p class="tnote">Здесь пусто.</p>')+'</div>';fin();return}
   PRG=null;B.innerHTML=Z.length?'<div class="zl">'+['late','act','done'].filter(g=>G[g].length).map(g=>'<div class="zg '+g+'"><b>'+ZG[g]+' · '+G[g].length+'</b><button type="button" data-zg="'+g+'">Все ›</button></div>'+G[g].slice(0,3).map(zCard).join('')).join('')+'</div>':'<p class="tnote">Пока нет заданий.</p>';fin()}
-async function prLoad(){PRL=null;TKL=null;PRO=null;PRG=null;prDraw();if(!M.PU||!M.PU.c){PRL={ok:false,message:'Для заданий нужен личный код.'};prDraw();return}
+async function prLoad(){PRL=null;TKL=null;PRO=null;PRG=null;PRE=null;PRD=null;prDraw();if(!M.PU||!M.PU.c){PRL={ok:false,message:'Для заданий нужен личный код.'};prDraw();return}
   if(!window.__PMtl&&window.__PMtasks)window.__PMtasks();
   const [a,b]=await Promise.all([api({a:'prlist'}),zTk()]);PRL=a||{ok:false,message:'Нет связи.'};TKL=b;prDraw()}
 window.__PMpr=prLoad;window.__PMprG=()=>PRG?ZG[PRG]:'';
@@ -971,8 +979,20 @@ document.addEventListener('click',async ev=>{const P=$('pv-pr');if(!P||!P.contai
   const dn=ev.target.closest('[data-prdone]');if(dn){const id=dn.dataset.prdone,cm=(PRC[id]||'').trim(),sh2=dn.closest('.vsh');if(!cm){const e=sh2.querySelector('.terr');e.hidden=false;e.textContent='Напиши, что сделал.';sh2.querySelector('textarea').focus();return}
     dn.disabled=true;const r=await api({a:'prdone',id,cm});dn.disabled=false;if(!r.ok){const e=sh2.querySelector('.terr');e.hidden=false;e.textContent=r.message||'Не отметилось.';return}
     const i=PRL.list.findIndex(x=>x.id===r.item.id);if(i>=0)PRL.list[i]=r.item;delete PRC[id];PRO=null;prDraw();return}
-  if(ev.target.closest('.vsh'))return;const o=ev.target.closest('[data-pro]');if(o){if(ev.target.closest('a'))return;PRO=PRO===o.dataset.pro?null:o.dataset.pro;prDraw()}});
-document.addEventListener('input',ev=>{const a=ev.target;if(a.dataset&&a.dataset.prcm)PRC[a.dataset.prcm]=a.value});
+  const zf=id=>zItems().find(z=>z.id===id),zer=(b,m)=>{const e=b.closest('.vsh').querySelector('.terr');e.hidden=false;e.textContent=m};
+  const ze=ev.target.closest('[data-zedit]');if(ze){const z=zf(ze.dataset.zedit);if(!z)return;PRE=z.id;PRD=null;PREd={t:z.raw,due:z.due,to:z.tk.slice()};prDraw();return}
+  if(ev.target.closest('[data-zcancel]')){PRE=null;PREd=null;prDraw();return}
+  const zt=ev.target.closest('[data-zto]');if(zt&&PREd){const k=zt.dataset.zto,z=zf(PRE);if(z&&z.k==='t'){const i=PREd.to.indexOf(k);if(i>=0)PREd.to.splice(i,1);else PREd.to.push(k)}else PREd.to=[k];prDraw();return}
+  const zs=ev.target.closest('[data-zsave]');if(zs&&PREd){const z=zf(zs.dataset.zsave);if(!z)return;const t=String(PREd.t||'').trim();
+    if(!t){zer(zs,'Напиши текст.');return}if(!PREd.to.length){zer(zs,'Отметь, кому.');return}if(z.k==='p'&&!PREd.due){zer(zs,'Поставь срок.');return}
+    zs.disabled=true;const r=await api(z.k==='p'?{a:'predit',id:z.id,t,due:PREd.due,to:PREd.to[0]}:{a:'tkedit',id:z.id,t,due:PREd.due||'',dt:z.dt||'',to:PREd.to.join(',')});zs.disabled=false;
+    if(!r||!r.ok){zer(zs,(r&&r.message)||'Не сохранилось.');return}
+    const L=z.k==='p'?PRL.list:TKL.list,i=L.findIndex(x=>x.id===r.item.id);if(i>=0)L[i]=r.item;PRE=null;PREd=null;prDraw();return}
+  const zd=ev.target.closest('[data-zdel]');if(zd){const z=zf(zd.dataset.zdel);if(!z)return;if(PRD!==z.id){PRD=z.id;prDraw();return}
+    zd.disabled=true;const r=await api({a:z.k==='p'?'prdel':'tkdel',id:z.id});zd.disabled=false;if(!r||!r.ok){zer(zd,(r&&r.message)||'Не удалилось.');return}
+    const L=z.k==='p'?PRL.list:TKL.list,i=L.findIndex(x=>x.id===z.id);if(i>=0)L.splice(i,1);PRD=null;PRO=null;prDraw();return}
+  if(ev.target.closest('.vsh'))return;const o=ev.target.closest('[data-pro]');if(o){if(ev.target.closest('a'))return;PRO=PRO===o.dataset.pro?null:o.dataset.pro;PRE=null;PREd=null;PRD=null;prDraw()}});
+document.addEventListener('input',ev=>{const a=ev.target;if(a.dataset&&a.dataset.prcm)PRC[a.dataset.prcm]=a.value;if(a.dataset&&a.dataset.ze&&PREd)PREd[a.dataset.ze]=a.value});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.pro){ev.preventDefault();ev.target.click()}});
 $('pmtask').onclick=()=>window.__PMgo&&window.__PMgo('task');window.__PMtasks=load;{const v=$('pv-task');if(v&&v.classList.contains('on'))load()}{const v=$('pv-pr');if(v&&v.classList.contains('on'))prLoad()}
 let tm=0;document.addEventListener('input',ev=>{if(ev.target.id!=='ocl')return;clearTimeout(tm);const q=ev.target.value.trim(),S=$('oclsug');if(!S)return;if(q.length<2||!M.PU||!M.PU.c){S.innerHTML='';return}
@@ -1904,4 +1924,5 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm185">#pmptr{position:
 document.head.insertAdjacentHTML('beforeend','<style id="pm186">#pmptr i{display:none!important}#pmptr .pmlt{font:600 14px/1 "Exo 2",Arial,sans-serif;color:#7d8794;letter-spacing:.2px;white-space:nowrap}#pmptr .pmlt b{display:inline-block;width:.4em;font-weight:700;opacity:.2}#pmptr.go .pmlt b{animation:pmdt 1.2s infinite}#pmptr.go .pmlt b:nth-child(2){animation-delay:.2s}#pmptr.go .pmlt b:nth-child(3){animation-delay:.4s}@keyframes pmdt{0%,60%,100%{opacity:.2}30%{opacity:1}}html body.pm-ptr .pm-ld{display:none!important}</style>');})();
 /* v187: Артём — при обновлении и слово «Загружается», и крутящиеся песочные часы рядом, одного размера */
 (function(){const P=document.getElementById('pmptr');if(!P)return;const t=P.querySelector('.pmlt');if(t&&!P.querySelector('.pmhg'))t.insertAdjacentHTML('beforebegin','<svg class="pmhg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12"/><path d="M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/><path d="M9.5 18.5 12 16l2.5 2.5z" fill="currentColor"/></svg>');
-document.head.insertAdjacentHTML('beforeend','<style id="pm187">#pmptr{gap:8px}#pmptr .pmhg{flex:none;color:#7d8794}#pmptr.go .pmhg{animation:pmhgr 1.6s ease-in-out infinite}@keyframes pmhgr{0%,35%{transform:rotate(0)}65%,100%{transform:rotate(180deg)}}</style>');})();
+document.head.insertAdjacentHTML('beforeend','<style id="pm187">#pmptr{gap:8px}#pmptr .pmhg{flex:none;color:#7d8794}#pmptr.go .pmhg{animation:pmhgr 1.6s ease-in-out infinite}@keyframes pmhgr{0%,35%{transform:rotate(0)}65%,100%{transform:rotate(180deg)}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="pm189">body.pm-cab #pv-pr .zed{display:grid;grid-template-columns:1fr 1fr;gap:8px}body.pm-cab #pv-pr .zed button{display:flex;align-items:center;justify-content:center;height:44px;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:12px;background:#e4e9f0;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/normal "Exo 2",Arial,sans-serif;color:#222f3c;white-space:nowrap;outline:0}body.pm-cab #pv-pr .zed .zdl{color:#d63b3b}body.pm-cab #pv-pr .zed .zsv{background:#e79c6a;color:#fff}body.pm-cab #pv-pr .zto{display:flex;flex-wrap:wrap;gap:8px}body.pm-cab #pv-pr .zto button{height:40px;min-height:40px;margin:0;padding:0 14px;border:0;border-radius:12px;background:#e4e9f0;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 14px/normal "Exo 2",Arial,sans-serif;color:#222f3c;outline:0}body.pm-cab #pv-pr .zto button.on{background:#e79c6a;color:#fff}body.pm-cab #pv-pr .zin{display:block;width:100%;height:44px;padding:0 12px;border:0!important;border-radius:10px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.05)!important;font:400 15px/normal "Exo 2",Arial,sans-serif;color:#222f3c;box-sizing:border-box;outline:0}body.pm-cab #pv-pr .zef .vcm{height:88px;min-height:88px}</style>');})();
