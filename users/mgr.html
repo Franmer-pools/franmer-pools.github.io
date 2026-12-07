@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Аналоги со склада · FRANMER</title>
+<style>
+:root{--navy:#0e1226;--bg:#eef0f4;--line:#d9dde5;--muted:#7a8191;--text:#1b1f3b;--red:#e5294b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 10px 60px;display:grid;grid-template-columns:1fr 415px;gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.top{margin-bottom:12px}
+/* кнопка меню 1С «Аналоги» (Figma 122:8) */
+.abtn{display:flex;align-items:center;gap:12px;background:#f3f3f4;color:#1b1f3b;border:0;border-radius:14px;height:58px;padding:0 16px;width:100%;max-width:415px}
+.abtn .coin{width:31px;height:31px}
+.abtn b{font-size:26px;font-weight:900;flex:1;text-align:left}
+.bsum{background:#ff9e1f;color:var(--navy);border-radius:18px;height:35px;padding:0 11px;display:grid;place-items:center;font-size:19px;font-weight:900;white-space:nowrap}
+.bsum:empty,.bsum[hidden]{display:none} /* монетка и сумма на кнопке «Аналоги» убраны (Артём 18:51) */
+.coin{width:28px;height:28px;border-radius:50%;background:#ffd23f;flex:none}
+.status{font-size:12px;color:var(--muted);margin:6px 0 12px}
+.status .err{color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.inp{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:#fff;width:190px}
+.pbtn{height:38px;border-radius:8px;border:0;background:#e6e8ec;color:#1b1f3b;padding:0 14px}
+.gbtn{height:38px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text);padding:0 14px}
+/* виджет (Figma 55:2, размеры ×1,3 для телефона) */
+.wg{width:100%;max-width:415px;background:#f3f3f4;border-radius:8px;padding-bottom:10px;overflow:hidden}
+.wh{display:flex;align-items:center;gap:11px;height:60px;padding:0 17px} /* тёмно-синего нет нигде, шапка светлая (Артём 18:41) */
+.wh .ttl{font-weight:900;font-size:19px;color:#1b1f3b;line-height:1.2}
+.wh .sub{font-size:12px;font-weight:700;color:#6b7280}
+.totw{padding:8px 11px 2px}
+.tot{display:flex;background:#fff;border-radius:13px;overflow:hidden;cursor:pointer}
+.tot>i{display:none} /* зелёная полоска у «Вы можете заработать» убрана (Артём 18:40) */
+.tot .tx{flex:1;padding:7.5px 12px 7px}
+.tot .tl{font-size:12.9px;font-weight:600;color:#6b7280;letter-spacing:.5px;text-transform:uppercase}
+.tot .tr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tot b{font-size:31px;font-weight:700;color:#0e9f4e;line-height:1.2;white-space:nowrap}
+.pill{border:1.3px solid #374151;border-radius:26px;padding:5px 13px;font-size:14px;font-weight:600;color:#374151;white-space:nowrap}
+.lb{display:flex;justify-content:space-between;align-items:center;padding:5.4px 12px}
+.no{background:#d6336c;color:#fff;border:0;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.coll{background:transparent;color:#6b7280;border:1.1px solid #6b7280;border-radius:13px;padding:2.1px 7.5px;font-size:12.9px;font-weight:600}
+.pf{padding:0 12px;margin-top:8px}
+.lb+.pf{margin-top:0}
+.pc{background:transparent;border:0;padding:0;box-shadow:none} /* розовой подложки вокруг плашек нет — устаревший дизайн (Артём 19:02); плашки отдельные на бледно-сером */
+.pc .cl.sp,.pc .blk{box-shadow:0 3px 8px rgba(0,0,0,.08)} /* тень светлее (Артём 18:43); белая рамка залита основным цветом плашки (Артём 18:39) */
+.pf button,.pf .cl{-webkit-tap-highlight-color:transparent}.pf button:focus,.pf .cl:focus{outline:none}
+.pc.an{animation:in .45s ease-out both}
+@keyframes in{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.pos{display:flex;flex-direction:column;align-items:center;gap:7.8px}
+.pos>*{flex-shrink:0}.cw{width:100%} /* открытие/закрытие выдвигается сверху вниз ~1 с (Артём 19:54) */
+.cl{width:100%;padding:3.75px 6px 4.3px 7.5px;display:flex;flex-direction:column;gap:2.1px;position:relative;overflow:hidden}
+.cl.sp{background:var(--sp);border-radius:10.7px}
+/* плашка спецификации светло-серая, текст обычный тёмный (Артём 20:55) */
+/* линия слева у спецификации убрана (Артём 18:39) */
+.cl.av{background:var(--av)} /* полоски слева у аналога нет (Артём 18:23) */
+.blk{width:100%;border:0;border-radius:10.7px;overflow:hidden;display:flex;flex-direction:column}
+.cl.c{background:var(--cv);padding:5.4px 7.5px;gap:3.75px}
+.c0{cursor:pointer}
+.ht{display:flex;align-items:center;gap:3.2px}
+.lbl{flex:1;font-size:9.65px;font-weight:700;color:#6b7280;text-transform:uppercase}
+.chv{width:15px;height:15px;border:0;background:transparent;padding:0;flex:none;display:grid;place-items:center;position:relative}
+.chv::after{content:"";position:absolute;inset:-8px}
+.chv svg{width:13px;height:13px;display:block}
+.sec{font-size:12.9px;font-weight:300;letter-spacing:.26px;text-transform:uppercase;color:#1b1f3b}
+.nr{display:flex;align-items:flex-start;gap:6px}
+.nm{flex:1;font-size:15px;font-weight:600;line-height:19.3px;color:#1b1f3b;overflow-wrap:anywhere}
+.bu{flex:none;color:#e31c29;border:1px solid #e31c29;border-radius:999px;padding:0 5px;font-size:12px;font-weight:700;line-height:16px;margin-top:2px}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.art{font-size:11.3px;font-weight:500;color:#8a90a2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs{display:flex;gap:3.2px;align-items:center}
+.fw{display:flex;align-items:center;gap:.5px}
+.fd{height:25.7px;display:flex;align-items:center;justify-content:flex-end;padding:0 2.3px 0 4.5px;font-size:14px;font-weight:700;color:#606060;font-variant-numeric:tabular-nums;white-space:nowrap}
+.w1{min-width:32px}.w2{min-width:41px}.w3{min-width:72px}
+.u{font-size:11.8px;color:#6b7380}
+.red{color:var(--red)}
+.bt{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:1px}
+.chv.pl{margin-left:6px;align-self:flex-end}
+.src{font-size:11.3px;font-weight:500;color:#8a90a2;text-align:right;line-height:1.3;margin-left:auto}
+.tks{display:flex;align-items:center;gap:3px;flex:none;padding-bottom:5px}
+.ln.l2{min-height:25.7px;margin-top:2px;flex-wrap:wrap;row-gap:2px}.ln.l2 .art{flex:none;overflow:visible;text-overflow:clip}.ln.l2 .tks{padding-bottom:0;margin-right:auto}.pmr b,.bt .pa b{font-weight:700}.pmr{display:flex;justify-content:flex-end;padding:0 2.3px 1px 0} /* бонус менеджера отдельной строкой под ценой (Артём 21:00) */ /* самый большой заработок менеджера по позиции (Артём 20:56) */
+.tk{position:relative;width:11px;height:11px;border:1px solid #9ea3ad;border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ul{text-decoration:underline dotted #4A9FE0;text-decoration-thickness:1.2px;text-underline-offset:3px;cursor:pointer}.hs{position:absolute;left:0;right:0;top:calc(100% - 4px);height:18px;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent} /* пунктир на 20 % толще; невидимая полоска под цифрой — палец ловит язычок, не трогая цифру (Артём 19:57) */.tw{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.tk::before{content:"";position:absolute;left:0;right:0;bottom:-4px;border-bottom:1px dotted #4A9FE0} /* галочки: голубой пунктир (Артём 19:25) */
+#tip{position:fixed;z-index:50;display:none;box-sizing:border-box;max-width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;padding:6px 8px;border-radius:5px;background:#e6e8ec;color:#1b1f3b;font-size:12px;line-height:1.35;font-weight:400;text-align:left;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.22)} /* подсказка целиком, сколько бы текста ни было; не обрезается, в пределах экрана (Артём 19:39–19:40) */
+.tk svg{width:9px;height:9px;display:block;shape-rendering:geometricPrecision}
+.cr{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.9px;font-weight:500;color:#4b5068}
+.cr .v{display:flex;align-items:center;gap:.5px}
+.fld{height:25.7px;border:1px solid transparent;border-radius:5.2px;background:transparent;text-align:right;font:inherit;font-size:14px;font-weight:400;color:#606060;padding:0 2.3px 0 4.5px;width:84px;font-variant-numeric:tabular-nums} /* «+1 234 567» влезает (Артём 19:52) */
+.fld:not([readonly]){background:#fff;border-color:var(--fb)}
+.fld[readonly]{outline:none}
+.fld.p,.fld.p.wd{width:64px} /* «+107,7» помещается целиком (Артём 19:52) */.fld.mk{color:#C46A72} /* алый приглушённый под серую схему (Артём 20:09) */.fld.p+.u{margin-right:6px} /* проценты отодвинуты от сумм вдвое (Артём 19:26) */
+.fld.grn{color:#15b95c}
+.pw{position:relative;display:flex}.fd.tw::after{content:"";position:absolute;inset:-8px -4px} /* по цифре легче попасть пальцем (Артём 20:06) */.fd.qh{position:relative}
+.rq{flex:none;margin-left:auto;background:transparent;color:#6b7280;border:1.1px solid #6b7280;border-radius:13px;padding:1px 7px;font-size:11px;font-weight:600;line-height:15px;white-space:nowrap} /* «Запросить скидку» только на б/у, пока без действия (Артём 21:11) */
+.rf{position:absolute;right:-8px;top:-8px;width:10px;height:10px;border-radius:50%;border:1px solid var(--fb);background:#fff;padding:0;color:#4b5068;font-size:7.4px;font-weight:700;line-height:1;display:grid;place-items:center;z-index:1}
+.rf::after{content:"";position:absolute;inset:-8px}
+.prof{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#4b5068}
+.prof b{color:#15b95c;font-size:19.3px;font-weight:700}.prof>span{font-weight:300} /* подпись тонкая, сумма жирная, как «до N ₽» (Артём 21:03) */
+.pu1{font-weight:300}
+.pa{margin-left:auto;color:#15b95c;font-size:11.3px;font-weight:300;white-space:nowrap}
+.arw{width:32px;height:13px;border:0;background:#fff;border-radius:6.5px;padding:0;display:grid;place-items:center;color:var(--navy);margin:1px 0 0}
+.arw svg{width:11px;height:8px}
+.c0,.cl.sp[data-a],.cl.av[data-a]{cursor:pointer;-webkit-user-select:none;user-select:none}
+.arws{display:flex;gap:8px;justify-content:center} /* две стрелки внизу: вверх — назад, вниз — дальше (Артём 18:32) */
+.empty{color:#6b7280;font-size:13px;padding:10px 17px 2px}
+/* диалог */
+/* окошко «Не подходит» в стиле виджета (Артём 18:52) */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.12);display:grid;place-items:center;z-index:9}
+.dlg{background:#f3f3f4;border:0;border-radius:15px;box-shadow:0 3px 8px rgba(0,0,0,.08);padding:14px 14px 12px;width:300px;max-width:calc(100vw - 32px)}
+.dlg p{margin:0 0 12px;font-size:15px;font-weight:600;line-height:19.3px;color:#1b1f3b;text-align:center}
+.dlg .bb{display:flex;gap:8px}
+.dlg .bb button{flex:1;height:36px;border:0;border-radius:10.7px;background:#fff;color:#1b1f3b;font:inherit;font-size:15px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent}
+.dlg .bb button:focus{outline:none}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="top">
+      <button class="abtn" id="abtn"><b>Аналоги</b><span class="bsum" id="bsum" hidden></span></button>
+    </div>
+    <div class="status" id="status">Загружаю…</div>
+    <div class="row">
+      <input class="inp" id="num" inputmode="numeric" placeholder="Номер спецификации">
+      <button class="pbtn" id="go">Проверить</button>
+      <button class="gbtn" id="snd">Включить звук</button>
+    </div>
+  </div>
+  <div id="stack"></div>
+</div>
+<script>
+// Тип и номинал по названию из 1С. Только точные аналоги: тип + атрибуты совпадают, номинал — соседний шаг.
+function num(s){return parseFloat(String(s).replace(',', '.'));}
+function phaseOf(n){
+  const a=/(220|230)\s*\/\s*(380|400)/.test(n);
+  if(a) return 'u'; // универсальный 220/380
+  if(/(380|400)\s*(в|b|v)(?![a-zа-я])/.test(n)) return 3;
+  if(/(220|230)\s*(в|b|v|vac)(?![a-zа-я])/.test(n)) return 1;
+  return null;
+}
+function flow(n){
+  let m=n.match(/(\d+(?:[,.]\d+)?)\s*(?:м3|м³|м\.?\s*куб|куб\.?\s*м|куб)/);
+  return m?num(m[1]):null;
+}
+function kw(n){let m=n.match(/(\d+(?:[,.]\d+)?)\s*-?\s*(?:квт|kw)/);return m?num(m[1]):null;}
+function classify(name){
+  const n=String(name||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+  const b=n.replace(/^б\/у\s*/,'');
+  // теплоизолирующее покрытие: аналог, если длина и ширина не меньше и не больше чем на 30 % (Артём 22:34), правило соседних номиналов не действует
+  if(/^теплоизол[а-я]*\.? покрыти/.test(b)){
+    const m=b.match(/размер:?\s*(\d+(?:[,.]\d+)?)\s*м\s*на\s*(\d+(?:[,.]\d+)?)\s*м/);
+    if(!m) return null;
+    const x=num(m[1]),y=num(m[2]);
+    return {t:'cover',v:Math.max(x,y),w:Math.min(x,y),u:'м'};
+  }
+  // 6-позиционный клапан
+  if(/(шестипозиц|6-ти\s*позиц|6\s*-?\s*поз)/.test(b) && /^(шестипозиц|клапан|вентиль)/.test(b) && !/(ротор|датчик|соединит|уплотн|крышк)/.test(b)){
+    let s=null;
+    if(/2\s*1\/2/.test(b)) s=2.5; else if(/1\s*1\/2|1[,.]5\s*"/.test(b)) s=1.5; else if(/\b2\s*"/.test(b)) s=2;
+    // клапан под конкретный фильтр (Saphir, боковой к SM) — аналог только такому же
+    const fit=/saphir/.test(b)?'saphir':(/(к фильтру sm|боков)/.test(b)?'sm':undefined);
+    return s?{t:'valve6',v:s,u:'"',fit}:null;
+  }
+  if(/^кран шаровый с электроприводом/.test(b)){
+    let s=null; if(/3\/4/.test(b)) s=0.75; else if(/1\s*1\/2/.test(b)) s=1.5; else if(/1\s*1\/4/.test(b)) s=1.25; else if(/\b1\s*"/.test(b)) s=1; else if(/\b2\s*"/.test(b)) s=2;
+    return s?{t:'ballvalve',v:s,u:'"'}:null;
+  }
+  if(/^фильтр картриджн/.test(b)){const f=flow(b);return f?{t:'cartfilter',v:f,u:'м³/ч'}:null;}
+  const valve = /без клапана|без бокового вентиля|без вентиля/.test(b)?'no':(/с клапаном|клапаном|6-ти поз|клапан 6|с вентилем/.test(b)?'yes':null);
+  if(/^фильтровальная (емкост|установк)/.test(b)){
+    let m=b.match(/диам\.?\s*(\d+)\s*мм/)||b.match(/d\s*=\s*(\d+)/)||b.match(/(\d{3})\s*мм/);
+    if(!m) return null;
+    const set=/^фильтровальная установк/.test(b);
+    return {t:set?'filterunit':'filtertank',v:+m[1],u:'мм',valve:valve||(set?'yes':'no')};
+  }
+  if(/^фильтр /.test(b)){
+    let m=b.match(/диам\.?\s*(\d+)\s*см/); let mm=m?(+m[1])*10:null;
+    if(!mm){m=b.match(/диам\.?\s*(\d+)\s*мм/); mm=m?+m[1]:null;}
+    return mm?{t:'filter',v:mm,u:'мм',valve:valve}:null;
+  }
+  if(/(гидро-аэро массаж|массажный душ|противоток)/.test(b)){const k=kw(b);if(!k)return null;
+    const t=/противоток/.test(b)?'counter':(/массажный душ/.test(b)?'mshower':'hydroaero');
+    return {t,v:k,u:'кВт',ph:phaseOf(b)};}
+  if(/^насос/.test(b) && !/(подключение|для насос)/.test(b)){const f=flow(b);if(!f)return null;
+    return {t:/(гидромассаж|hydromassage)/.test(b)?'pumpH':'pump',v:f,u:'м³/ч',ph:phaseOf(b)};}
+  if(/теплообменник/.test(b) && !/(вставка|переходник|для подключ)/.test(b)){const k=kw(b);return k?{t:'heatex',v:k,u:'кВт'}:null;}
+  if(/^(эл\.|электро)?\s*водонагреватель|^электронагреватель/.test(b)){const k=kw(b);return k?{t:'heater',v:k,u:'кВт',ph:phaseOf(b)}:null;}
+  if(/^ультрафиолетовая установка/.test(b)){let m=b.match(/(?:на|до)\s*(\d+(?:[,.]\d+)?)\s*м3/);const f=m?num(m[1]):flow(b);return f?{t:'uv',v:f,u:'м³/ч'}:null;}
+  if(/^трансформатор/.test(b)){let m=b.match(/(\d+)\s*(?:вт|w)(?![a-zа-я])/); return m?{t:/постоянного/.test(b)?'trdc':'tr',v:+m[1],u:'Вт'}:null;}
+  if(/^пневмовыключател/.test(b)){const k=kw(b);return k?{t:'pneumo',v:k,u:'кВт'}:null;}
+  return null;
+}
+// Строго: тип, клапан, посадка клапана и фаза совпадают (неизвестное ≠ известному).
+// Универсальный 220/380 подходит к любой сети.
+function compatible(a,c){
+  if(!a||!c||a.t!==c.t) return false;
+  if(a.t==='cover') return c.v>=a.v-1e-9&&c.v<=a.v*1.3+1e-9&&c.w>=a.w-1e-9&&c.w<=a.w*1.3+1e-9; // длина и ширина не меньше и не больше чем на 30 % (Артём 22:34): из большого вырезать можно, из маленького нельзя
+  if((a.valve||null)!==(c.valve||null)) return false;
+  if((a.fit||null)!==(c.fit||null)) return false;
+  if(a.ph!==undefined||c.ph!==undefined){
+    const p=a.ph||null,q=c.ph||null;
+    if(p!=='u'&&q!=='u'&&p!==q) return false;
+  }
+  return true;
+}
+if(typeof module!=='undefined') module.exports={classify,compatible};
+
+let SHOP = []; // из реестра сайта montazh/retail.json (поле ref = ключи 1С)
+let RT = {}; // цены с сайта franmer-shop.ru (montazh/retail.json): r, plan, tier, r1c, net, shops
+let lastRate=null;
+const WH='a1047654-5905-11e0-a2ef-005056ae635f', RETAIL='1891478c-28f7-11ed-8bd5-4ea14262873a', PURCH='760ab8dd-8770-11db-9a29-001558177c42';
+const ZERO='00000000-0000-0000-0000-000000000000', SPEC='Document_ЛФБ_СпецификацияНаБассейн';
+const POLL_MS=45000;
+SHOP.forEach(s=>s.c=classify(s.n));
+const $=id=>document.getElementById(id);
+const fmt=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('ru-RU').replace(/ /g,' ');
+const pct=n=>n==null||!isFinite(n)?'—':(Math.round(n*10)/10).toFixed(1).replace('.',',');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem('an_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('an_'+k,JSON.stringify(v))}catch(e){}}};
+const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- состояние ---------- */
+const CV=4; // версия плашек: старые плашки из кэша браузера (без галочек и источника цены) выбрасываем
+if(ls.get('cv',0)!==CV){ls.set('cards',[]);ls.set('cv',CV)}
+const keepP=fresh=>fresh.map(c=>{const o=cards.find(x=>x.id===c.id&&x.pm);if(o){c.P=c.M!=null?Math.max(o.P,c.M):o.P;c.pm=true}return c}); // ручная цена переживает перечитку 1С
+const dedupe=a=>{const s=new Set();return a.filter(c=>!s.has(c.id)&&s.add(c.id))};
+const PUNY={}; // старые плашки из памяти браузера: xn-- → русский адрес (Артём 19:04)
+let cards=dedupe(ls.get('cards',[]).map(c=>{if(c&&typeof c.src==='string')for(const k in PUNY)c.src=c.src.split(k).join(PUNY[k]);return c}));
+setTimeout(()=>{cards.forEach(fillM)},0); // старые плашки без минимальной цены — пробная (Артём 19:24)          // активные плашки
+let rejected=new Set(ls.get('rej',[])); // менеджер|номенклатура|аналог — «Не подходит» скрывает только у этого менеджера (Артём 18:55)
+const rk=(m,sk,ak)=>(m||'')+'|'+sk+'|'+ak;
+let feed=[];try{localStorage.removeItem('an_feed')}catch(e){} // ленту убрали по слову Артёма
+let shown=new Set();                    // id плашек на экране
+const errText=e=>'Ошибка: '+((e&&e.message)||'не получилось')+'.';
+let SNAP=null, SNAP_NUMS='', STK={}, ME='';
+const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec';
+let snap=null, mcp=null, busy=false, lastPoll=null, watched=0, errMsg='';
+const save=()=>{ls.set('cards',cards);ls.set('rej',[...rejected])};
+
+/* ---------- звук ---------- */
+let ac=null;
+function initAudio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)()} if(ac.state==='suspended')ac.resume(); $('snd').textContent='Звук включён'; $('snd').disabled=true}catch(e){}}
+function ding(){if(!ac||ac.state!=='running')return;const t=ac.currentTime;[[1318.5,0],[1975.5,.08]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.25,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.45);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.5)})}
+$('snd').onclick=initAudio;
+
+// галочки Ксении: 3 = приоритетная + сверхприоритетная, 2 = приоритетная, 1 = без приоритетной
+const tierOf=x=>x.ЛФБ_ПриоритетнаяПродажа&&x.ЛФБ_СверхПриоритетнаяПродажа?3:x.ЛФБ_ПриоритетнаяПродажа?2:1;
+const nmb=n=>fmt(n)+' ₽';
+/* цена аналога по «Своду правил»: 3 и 2 галочки — розница 1С (по курсу компании), интернет только повышает;
+   1 галочка — мониторинг: поставщик, иначе среднее первых 3 сайтов (как на сайте) */
+// источник цены — мелким шрифтом справа, как в Figma
+const NET_D='05.12'; // дата проверки цен в интернете (ночная проверка сайта)
+const dm=d=>{const m=String(d||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?` на ${m[3]}.${m[2]}`:''};
+function priceOf(id,r1,tier,rd){
+  const s=RT[id]||null, shops=(s&&s.shops)||[];
+  const net=s&&s.net?s.net:(shops.length?Math.round(shops.reduce((a,b)=>a+b.p,0)/shops.length):null);
+  const sites=esc(shops.map(z=>z.s).join(', ')), N=shops.length, avg=`Средняя по ${N} ${plural(N,'сайту','сайтам','сайтам')} на ${NET_D}:`;
+  if(tier>=2&&r1>0){
+    if(net&&net>r1)return {R:net,src:`${avg} ${nmb(net)}<br>${sites} (выше розницы 1С ${nmb(r1)})`,net,r1};
+    return {R:r1,src:`Розница из 1С${dm(rd)}`+(net?`<br>в интернете ниже: ${nmb(net)}`:''),net,r1};
+  }
+  if(s&&s.plan==='A'&&shops[0])return {R:s.r,src:`Цена поставщика: ${esc(shops[0].s)}, ${NET_D}`,net:s.r,r1:r1>0?r1:null};
+  if(s&&s.r&&N)return {R:s.r,src:`${avg}<br>${sites}`,net:s.r,r1:r1>0?r1:null};
+  if(r1>0)return {R:r1,src:`Розница из 1С${dm(rd)}`,net:null,r1};
+  return null;
+}
+const secName=s=>String(s||'').replace(/([а-яё])([А-ЯЁ])/g,'$1 $2');
+
+/* ---------- обработка спецификации ---------- */
+async function processSpec(num,src){
+  const s=(SNAP||[]).find(x=>x.num===num); if(!s)return null;
+  const lm={};s.lines.forEach(l=>{const o=lm[l.k];if(!o){lm[l.k]=Object.assign({},l);return}const q=o.q+l.q;o.p=Math.round((o.p*o.q+l.p*l.q)/q);o.d=(o.d*o.q+l.d*l.q)/q;o.q=q});
+  const lines=Object.values(lm), need={};lines.forEach(l=>need[l.k]=l.q);
+  const fresh=[];
+  lines.forEach(l=>{const cl=classify(l.n);if(!cl)return;
+    const fr=x=>Math.max(0,(STK[x.id]!=null?STK[x.id]:((RT[x.id]&&RT[x.id].q)||0))-(need[x.k]||0));
+    const av=SHOP.filter(x=>x.k!==l.k&&!(RT[x.id].ref||[]).includes(l.k)&&compatible(cl,x.c)&&fr(x)>0&&!rejected.has(rk(ME,l.k,x.k))&&(x.pz=priceOf(x.id,RT[x.id].r1c>0?RT[x.id].r1c:null,RT[x.id].tier||1,null)));
+    if(!av.length)return;
+    const v=cl.v, lower=Math.max(...av.map(x=>x.c.v).filter(z=>z<v),-Infinity), upper=Math.min(...av.map(x=>x.c.v).filter(z=>z>v),Infinity);
+    const seen=new Set();
+    av.filter(x=>cl.t==='cover'||x.c.v===v||x.c.v===lower||x.c.v===upper).forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);
+      const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], R=x.pz.R, tm=trialM(x.pz.r1,x.pz.net), pr=rt.pr>0?Math.round(rt.pr):null;
+      let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr<R&&(M==null||M<pr))M=pr;
+      fresh.push({id,spec:s.num,num:s.num,mgr:ME,off:s.off,at:Date.now(),
+        sec:secName(l.sec),sn:l.n,sa:l.a,sq:l.q,sp:l.p,sd:l.d,sk:l.k,
+        an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
+    });
+  });
+  cards=dedupe(keepP(fresh)); shown.clear(); save(); renderTop();
+  if(fresh.length)setFolded(false);
+  // монетка на каждое открытие спецификации: один звон на позицию (Артём, 7 декабря)
+  for(const g of [...new Set(fresh.map(gk))]){fresh.filter(c=>gk(c)===g).forEach(c=>shown.add(c.id));renderStack();ding();await sleep(700)}
+  renderStack();
+  return fresh.length;
+}
+
+const curNum=()=>String($('num').value||'').replace(/\D/g,'').padStart(11,'0');
+function renderStatus(){
+  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+`Это не живая 1С: снимок тестовой 1С от 24 ноября (спецификации №${esc(SNAP_NUMS)}). Цены и аналоги — из реестра сайта, остатки — со склада сейчас.`;
+}
+
+/* ---------- отрисовка ---------- */
+const ICOPY='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3 10.5V3.8C3 3.3 3.3 3 3.8 3h6.7"/></svg>';
+const CH_DN='<svg viewBox="0 0 10 8"><path d="M1.5 2.5 5 6l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const CH_UP='<svg viewBox="0 0 10 8"><path d="M1.5 5.5 5 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const TICK='<svg viewBox="0 0 9 9"><path d="M1.75 4.75 3.75 6.75 7.25 2.25" fill="none" stroke="#1b1f3b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TIPS=['1 галочка: цена из мониторинга (поставщик или среднее 3 сайтов)',
+  '2 галочки: розница 1С, интернет только повышает',
+  '3 галочки: розница 1С, интернет только повышает'];
+function meta(f){return f?`<div class="meta"><span class="fol">Раздел 1С: ${esc(f)}</span></div>`:''}
+// галочки — в самом нижнем левом углу плашки
+const unent=s=>String(s||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const plain=h=>unent(String(h||'').replace(/<br\s*\/?>/g,'; ').replace(/<[^>]+>/g,''));
+// минимальная цена по правилу для закупки 0 или 1 ₽ (дополнение к своду, Артём 19:25): интернет выше розницы → розница; розница выше → интернет; розницы нет → интернет
+function trialM(r1,net){r1=r1>0?r1:null;net=net>0?net:null;
+  if(r1&&net&&net>r1)return {M:r1,mt:'r',r1,net};
+  if(r1&&net)return {M:net,mt:'n',r1,net};
+  if(net)return {M:net,mt:'nn',r1:null,net};
+  return null}
+function netOf(ak){const s=SHOP.find(z=>z.k===ak), rt=s&&RT[s.id], sh=(rt&&rt.shops)||[];return rt&&rt.net?rt.net:(sh.length?Math.round(sh.reduce((a,b)=>a+b.p,0)/sh.length):null)}
+function fillM(c){if(!c||c.M!=null||c.ms0)return c; const r1=c.r1!=null?c.r1:(c.R1!=null?c.R1:(/^Розница/.test(plain(c.src))?c.R:null)), t=trialM(r1,c.pn!=null?c.pn:netOf(c.ak)); if(t){c.M=Math.round(t.M);c.mt=t.mt;c.r1=t.r1;c.pn=t.net} return c}
+const shopsTxt=x=>{const s=SHOP.find(z=>z.k===x.ak), rt=s&&RT[s.id], sh=(rt&&rt.shops)||[];return sh.map(z=>{let n=String(z.s);for(const k in PUNY)n=n.split(k).join(PUNY[k]);return n+' — '+fmt(z.p)+' ₽'}).join('; ')};
+const numIn=(t,re)=>{const m=t.match(re);return m?m[1].trim():''};
+const whyR=x=>{ // откуда цена аналога, простыми словами, с исходными цифрами
+  const t=plain(x.src), list=shopsTxt(x);
+  if(/^Розница из 1С/.test(t)){const lo=numIn(t,/в интернете ниже:\s*([\d\s  ]+)/);
+const d=numIn(t,/^Розница из 1С\s*(на\s*[\d.]+)/);
+    return 'Это розничная цена из 1С'+(d?' '+d:'')+'.'+(lo?' В интернете этот товар дешевле ('+lo+' ₽), но ниже розницы 1С цену не опускаем.':'')}
+  if(/^Средняя/.test(t)){const hi=numIn(t,/выше розницы 1С\s*([\d\s  ]+)/), head=t.split(':')[0].replace(/^Средняя/,'средняя цена в интернете');
+    return 'Это '+head+(list?': '+list:'')+'.'+(hi?' Она выше розницы 1С ('+hi+' ₽), поэтому берём её: в интернете дороже — поднимаем до рынка.':(x.r1?'':' Розницы в 1С нет, поэтому берём цену из интернета.'))}
+  if(/^Цена поставщика/.test(t))return 'Это цена с сайта поставщика, у которого мы покупали: '+t.replace(/^Цена поставщика:\s*/,'')+'.'+(x.r1?'':' Розницы в 1С нет.');
+  return t?t+'.':'Источник цены не записан.'};
+const rub=v=>{const n=Math.round(v);return fmt(n)+' '+plural(n,'рубль','рубля','рублей')};
+const has3=x=>x.M!=null&&!x.mt&&!x.r1&&!/^Розница из 1С/.test(plain(x.src||'')); // закупка в 1С есть, розницы в 1С нет — три тезиса (Артём 20:02)
+const tip3=x=>{ // ОДИН шаблон для всех сумм: 1 — закупка, 2 — откуда минимальная, 3 — откуда розничная; меняются только цифры и источники (Артём 20:03)
+  const t=plain(x.src||''), s=SHOP.find(z=>z.k===x.ak), N=((s&&RT[s.id]&&RT[s.id].shops)||[]).length, from=N===1?'одного сайта':N===2?'двух сайтов':'трёх сайтов';
+  const zero=!!x.mt||x.M==null, sl=shopsTxt(x), ss=sl?': '+sl:''; // список сайтов — в пункте про интернет, под суммой его больше нет (Артём 20:39)
+  if(zero&&x.M!=null&&(x.mt==='r'||x.mt==='n'||x.mt==='nn')){const r1=x.r1, net=x.pn; // текст Артёма (19:48)
+    return '1. В 1С закупочная цена установлена 1 или 0 рублей.\n'
+      +(x.mt==='r'?'2. Минимальная цена компании установлена по розничной цене в 1С ('+fmt(x.M)+' рублей), потому что в интернете дороже ('+fmt(net)+' рублей).\n'
+                  :'2. Минимальная цена компании установлена из '+from+' из интернета ('+fmt(x.M)+' рублей)'+ss+'.\n')
+      +(r1?'3. Розничная цена в 1С исторически установлена в размере '+fmt(r1)+' рублей (по курсу 1С).':'3. Розничной цены в 1С нет.')}
+  const p1=zero?'1. В 1С закупочная цена установлена 1 или 0 рублей.':'1. В 1С закупочная цена установлена '+rub(x.M)+' (определена как минимальная цена компании).';
+  const p2=x.M==null?'2. Минимальная цена компании не установлена.':'2. Минимальная цена компании установлена '+(zero?'из '+from+' из интернета':'из закупки 1С')+' ('+rub(x.M)+')'+(zero?ss:'')+'.';
+  const p3=/^Розница из 1С/.test(t)?'3. Розничная цена установлена по розничной цене в 1С ('+rub(x.R)+').'
+    :/^Цена поставщика/.test(t)?'3. Розничная цена установлена с сайта поставщика ('+rub(x.R)+')'+ss+'.'
+    :'3. Розничная цена установлена из '+from+' из интернета ('+rub(x.R)+')'+ss+'.';
+  if(!zero&&x.M!=null)return p1+'\n'+p3.replace(/^3\./,'2.'); // минимальная = закупка: пункт 2 лишний, убираем (Артём 20:41)
+  return p1+'\n'+p2+'\n'+p3};
+const tipR=x=>tip3(x);
+const tipP=x=>tip3(x), tipP0=x=>x.P===x.R?'Цена аналога для клиента '+fmt(x.P)+' ₽ — сейчас равна цене аналога. '+whyR(x)+' Её можно поменять вручную; ↻ вернёт '+fmt(x.R)+' ₽.'
+  :'Цена аналога для клиента '+fmt(x.P)+' ₽ — введена вручную. Цена аналога по расчёту '+fmt(x.R)+' ₽, '+(x.P>x.R?'это наценка '+fmt(x.P-x.R)+' ₽':'это скидка '+fmt(x.R-x.P)+' ₽')+'. ↻ вернёт '+fmt(x.R)+' ₽.';
+const tipM=x=>tip3(x), tipM0=x=>{const head=x.M==null?'':'Минимальная цена компании '+fmt(x.M)+' ₽ — стоп-цена, ниже продавать нельзя. ';
+  if(x.M==null)return 'Минимальной цены нет: закупка в 1С 0 или 1 ₽, а цены в интернете для этого товара тоже нет.';
+  const r1=x.r1, net=x.pn;
+  if(x.mt==='r'||x.mt==='n'||x.mt==='nn'){ // текст Артёма (19:48), со своими цифрами у каждой позиции
+    const s=SHOP.find(z=>z.k===x.ak), N=((s&&RT[s.id]&&RT[s.id].shops)||[]).length, from=N===1?'одного сайта':N===2?'двух сайтов':'трёх сайтов';
+    return '1. В 1С закупочная цена установлена 1 или 0 рублей.\n'
+      +(x.mt==='r'?'2. Минимальная цена компании установлена по розничной цене в 1С ('+fmt(x.M)+' рублей), потому что в интернете дороже ('+fmt(net)+' рублей).\n'
+                  :'2. Минимальная цена компании установлена из '+from+' из интернета ('+fmt(x.M)+' рублей).\n')
+      +(r1?'3. Розничная цена в 1С исторически установлена в размере '+fmt(r1)+' рублей (по курсу 1С).':'3. Розничной цены в 1С нет.')}
+  if(x.mt)return head+'Закупка в 1С 0 или 1 ₽: '+x.mt+'.';
+  return head+'Это '+(x.ms?x.ms.charAt(0).toLowerCase()+x.ms.slice(1):'себестоимость остатка на складе или закупочная цена из 1С')+' за 1 шт.'};
+const tipEl=Object.assign(document.createElement('div'),{id:'tip'});document.body.appendChild(tipEl);
+let tipHold=null;
+let tipY=0;
+function showTip(el){clearTimeout(tipHold);tipY=window.scrollY;tipEl.textContent=el.dataset.tip||'';tipEl.style.display='block';tipEl.style.left='0px';tipEl.style.top='0px';tipEl.scrollTop=0;
+  const r=el.getBoundingClientRect(), tw=tipEl.offsetWidth, th=tipEl.offsetHeight, vw=innerWidth, vh=innerHeight;
+  let x=Math.min(Math.max(8,r.right-tw), vw-tw-8), y=r.top-th-6; if(y<8)y=r.bottom+6; if(y+th>vh-8)y=Math.max(8,vh-th-8);
+  tipEl.style.left=x+'px';tipEl.style.top=y+'px'}
+function hideTip(){tipEl.style.display='none'}
+if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+  document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('.tw,.tk');if(el&&!e.target.closest('.rf'))showTip(el)});
+  document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('.tw,.tk');if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget)))tipHold=setTimeout(()=>{if(!document.querySelector('.tw.on,.tk.on'))hideTip()},250)});
+  tipEl.addEventListener('mouseenter',()=>clearTimeout(tipHold));tipEl.addEventListener('mouseleave',()=>{if(!document.querySelector('.tw.on,.tk.on'))hideTip()})}
+tipEl.addEventListener('click',e=>e.stopPropagation());
+addEventListener('scroll',e=>{if(e.target!==tipEl&&tipEl.style.display==='block'&&!tipEl.matches(':hover')&&!(e.target===document&&Math.abs(window.scrollY-tipY)<40)){hideTip();document.querySelectorAll('.tk.on,.tw.on').forEach(x=>x.classList.remove('on'))}},{capture:true,passive:true});
+function ticks(n){return n?`<div class="tks">${[0,1,2].map(i=>`<span class="tk" data-tip="${esc(TIPS[i])}">${i<n?TICK:''}</span>`).join('')}</div>`:''}
+// «Б/у» в начале названия — красными буквами в тонком кружке; цена спецификации со скидкой 1С
+const BU=/^\s*б\/у\s*/i;
+const isBU=n=>BU.test(n), bare=n=>String(n).replace(BU,'');
+const nameHTML=n=>isBU(n)?`<span class="bu">Б/у</span> ${esc(bare(n))}`:esc(n);
+const spd=c=>Math.round(c.sp*(1-(c.sd||0)/100));
+function calcOf(c){const P=c.P,R=c.R,M=c.M;const D=R-P,B=M==null?null:P-M,n=Math.min(c.aq,c.sq);return{D,Dp:R?D/R*100:null,B,Bp:B==null||!P?null:B/P*100,eco:Math.max(0,spd(c)-P),ov:P>spd(c)?P-spd(c):0,ovp:P>spd(c)&&spd(c)>0?(P-spd(c))/spd(c)*100:null,n,profit:B==null?null:B*n}}
+let earn=0, folded=ls.get('folded',false);
+function setFolded(v){folded=v;ls.set('folded',v)}
+function renderTop(){
+  // «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций
+  const cand=cards.map(c=>({c,u:c.M==null?0:Math.max(0,c.R-c.M)})).sort((a,b)=>b.u-a.u), done=new Set(), left={};
+  earn=0;cand.forEach(({c,u})=>{const k=gk(c),sk=c.spec+'|'+c.ak;if(done.has(k))return;if(!(sk in left))left[sk]=c.aq;const n=Math.min(c.sq,left[sk]);if(n<=0)return;done.add(k);left[sk]-=n;earn+=u*n});
+  $('bsum').textContent=cards.length?fmt(earn)+' ₽':'';
+  renderStack();
+}
+function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c}
+// одна плашка = одна позиция спецификации; внутри — все её аналоги (номинал ниже / такой же / выше)
+const gk=c=>c.spec+'|'+c.sk;
+const ORD={'ниже':0,'=':1,'выше':2};
+function groupsOf(only){const m=new Map();cards.filter(c=>!only||shown.has(c.id)).forEach(c=>{const k=gk(c);if(!m.has(k))m.set(k,[]);m.get(k).push(c)});
+  return [...m.entries()].map(([k,a])=>({k,a:a.sort(byNear),c:a[0]}))}
+// ПРАВИЛО ПОРЯДКА АНАЛОГОВ (везде, Артём Dec 7 01:28): сначала ближайший номинал к позиции спецификации; при равной близости — тот, что дешевле для клиента
+const nearOf=c=>c.dv!=null?c.dv:(c.step==='='?0:1e9);
+function byNear(x,y){return nearOf(x)-nearOf(y)||(x.R-y.R)||((ORD[x.step]??1)-(ORD[y.step]??1))}
+const drawn=new Set();
+// оттенки из Figma «Виджет 1С» (Solmar SP 45: розовый эталон, фиолетовый, жёлтый, голубой, зелёный)
+// sp — ячейка спецификации, ps — полоска родителя, bd — линии блоков, av — ячейка аналога, as — полоска аналога, cv — калькулятор, fb — рамка поля
+const COL=[{sp:'#c9cdd3',ps:'#c9cdd3',bd:'#d4d7dc',av:'#e6e8eb',as:'#e6e8eb',cv:'#fafafb',fb:'#d4d7dc'}]; // все плашки серые: спецификация тёмно-серая, аналоги светло-серые, калькулятор почти белый (Артём 19:55)
+// шеврон и кружок 0,75 px, серый как знак ₽ (#6b7380)
+const CHV_DN=`<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6.1" fill="none" stroke="#6b7380" stroke-width=".75"/><path d="M4 5.5 6.5 8 9 5.5" fill="none" stroke="#6b7280" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHV_UP=`<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6.1" fill="none" stroke="#6b7380" stroke-width=".75"/><path d="M4 7.5 6.5 5 9 7.5" fill="none" stroke="#6b7280" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PLS=`<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="none" stroke="#6b7380" stroke-width="1"/><path d="M5.3 3H7.7V5.3H10V7.7H7.7V10H5.3V7.7H3V5.3H5.3Z" fill="none" stroke="#6b7280" stroke-width="1" stroke-linejoin="round"/></svg>`; /* крест-обводка 1 px справа внизу: открыть калькулятор (Артём 18:30) */
+const MNS=`<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="none" stroke="#6b7380" stroke-width="1"/><path d="M3 5.3H10V7.7H3Z" fill="none" stroke="#6b7280" stroke-width="1" stroke-linejoin="round"/></svg>`;
+const ARW_DN=`<svg viewBox="0 0 10 8"><path d="M1.5 2.5 5 6l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+const ARW_UP=`<svg viewBox="0 0 10 8"><path d="M1.5 5.5 5 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+function fd(v,u,w,red,q){return `<span class="fw"><span class="fd ${w}${red?' red':''}${q?' tw':''}"${q?` data-tip="${esc(q)}"`:''}>${q?`<span class="ul">${esc(v)}</span><i class="hs"></i>`:esc(v)}</span><span class="u">${u}</span></span>`}
+function renderStack(){
+  const st=$('stack'), all=groupsOf(false), gs=groupsOf(true);
+  if(!cards.length){st.innerHTML='';return}
+  const n=all.length;
+  let h=`<div class="wg"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">FRANMER · виджет для 1С</div></div></div>
+  <div class="totw"><div class="tot" data-a="unfold"><i></i><div class="tx"><div class="tl">Вы можете заработать</div><div class="tr"><b>${fmt(earn)} ₽</b><span class="pill">${n} ${plural(n,'совпадение','совпадения','совпадений')}</span></div></div></div></div>`;
+  if(!folded)h+=gs.map((g,i)=>plateHTML(g,i)).join('');
+  st.innerHTML=h+'</div>';
+}
+function plateHTML(g,i){
+  const c=g.c, P0=COL[i%COL.length], lvl=c.lvl, al=c.al;
+  const an0=drawn.has(g.k)?'':' an'; drawn.add(g.k);
+  const vars=`style="--sp:${P0.sp};--ps:${P0.ps};--bd:${P0.bd};--av:${P0.av};--as:${P0.as};--cv:${P0.cv};--fb:${P0.fb}"`;
+  if(!lvl)return `<div class="pf" data-g="${esc(g.k)}"><div class="pc${an0}" ${vars}><div class="pos">
+    <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги">    <div class="sec">${esc(c.sec)}</div><div class="nm">${nameHTML(c.sn)}</div>
+    <div class="ln l2"><span class="art">арт. ${esc(c.sa||'—')}</span>${ticks(c.stk)}<span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(fmt(spd(c)),'₽','w3')}</span></div><div class="pmr"><span class="pa pmx">Бонус менеджера ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return 'до '+(v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—')})()}</span></div></div>
+    </div></div></div>`; /* закрытая плашка в 2 уровня: название, ниже артикул, галочки, шт и цена без обрезки (Артём 20:56) */ /* стрелки убраны: всё открывается нажатием на плашку (Артём 18:37) */
+  const spec=`<div class="cl sp" data-a="spec" title="Нажми — свернуть"><div class="ht"><span class="lbl">В спецификации</span></div>
+    <div class="sec">${esc(c.sec)}</div><div class="nm">${nameHTML(c.sn)}</div>
+    <div class="ln"><span class="art">арт. ${esc(c.sa||'—')}</span><span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(fmt(spd(c)),'₽','w3')}</span></div>
+    ${c.stk?`<div class="bt">${ticks(c.stk)}</div>`:''}</div>`;
+  const rows=!al?'':g.a.filter(x=>shown.has(x.id)).map(x=>{const k=calcOf(x), open=x.open;
+    const an=`<div class="cl av" data-id="${esc(x.id)}" data-a="acalc" title="${open?'Нажми — закрыть расчёт':'Нажми — расчёт'}"><div class="ht"><span class="lbl">Аналог со склада</span></div>
+      <div class="nr"><div class="nm">${esc(bare(x.an))}</div>${isBU(x.an)?'<span class="bu">Б/у</span>':''}</div>
+      <div class="ln"><span class="art">арт. ${esc(x.aa||'—')}</span><span class="fs">${fd(fmt(x.aq),'шт','w1',x.aq<x.sq)}${fd(pct(k.Dp).replace(/,0$/,''),'%','w2')}${fd(fmt(x.R),'₽','w3',false,tipR(x))}</span></div>
+      <div class="bt">${ticks(x.tk)}<span class="pa">Бонус менеджера ${k.profit==null?'—':'<b>'+fmt(k.profit)+' ₽</b>'}</span></div></div>`; /* бонус менеджера сразу на плашке, зелёным тонким (Артём 20:47) */
+    if(!open)return `<div class="blk">${an}</div>`;
+    const ro=x.M==null?' readonly':'', mk=k.D<0; // цена выше расчётной — наценка: «+», алым (Артём 19:32)
+    return `<div class="blk">${an}<div class="cw" data-cw="${esc(x.id)}"><div class="cl c" data-id="${esc(x.id)}">
+      <div class="cr"><span>Цена аналога для клиента</span><span class="v"><span class="pw"><input class="fld" data-f="P" value="${fmt(x.P)}" inputmode="numeric"><button class="rf" data-a="reset" title="Розничная цена">↻</button></span><span class="u">₽</span></span></div>
+      <div class="cr"><span>Минимальная цена компании</span>${isBU(x.an)?'<button class="rq" data-a="rq" title="Пока не работает">Запросить скидку</button>':''}<span class="v"><span class="pw"><input class="fld" value="${fmt(x.M)}" readonly tabindex="-1"></span><span class="u">₽</span></span></div>
+      <div class="cr"><span>Скидка клиенту</span><span class="v"><input class="fld p${mk?' mk':''}${(mk?'+':'').concat(pct(Math.abs(k.Dp))).length>4?' wd':''}" data-f="Dp" value="${k.Dp==null?'—':(mk?'+':'')+pct(Math.abs(k.Dp))}" inputmode="decimal"><span class="u">%</span><input class="fld${mk?' mk':''}" data-f="D" value="${(mk?'+':'')+fmt(Math.abs(k.D))}" inputmode="numeric"><span class="u">₽</span></span></div>
+      <div class="cr"><span>Бонус менеджера <span class="pu1">(за 1 ед.)</span></span><span class="v"><input class="fld p${pct(k.Bp).length>4?' wd':''}" data-f="Bp"${ro} value="${pct(k.Bp)}" inputmode="decimal"><span class="u">%</span><input class="fld" data-f="B"${ro} value="${fmt(k.B)}" inputmode="numeric"><span class="u">₽</span></span></div>
+      <div class="cr"><span>Экономия клиента</span><span class="v">${k.ov?`<input class="fld p mk" value="${k.ovp==null?'—':'+'+pct(k.ovp)}" readonly tabindex="-1"><span class="u">%</span><input class="fld mk" value="+${fmt(k.ov)}" readonly tabindex="-1">`:`<input class="fld grn" value="${fmt(k.eco)}" readonly tabindex="-1">`}<span class="u">₽</span></span></div>
+      <div class="prof"><span>Бонус менеджера за ${k.n} шт</span><b>${k.profit==null?'—':fmt(k.profit)} ₽</b></div></div></div></div>`;
+  }).join('');
+  return `<div class="lb" data-g="${esc(g.k)}"><button class="no" data-a="no">✕&nbsp; Не подходит</button><button class="coll" data-a="coll">Свернуть</button></div>
+  <div class="pf" data-g="${esc(g.k)}"><div class="pc${an0}" ${vars}><div class="pos">${spec}${rows}
+  </div></div></div>`;
+}
+function renderFeed(){return;
+  const f=$('feed');
+  if(!feed.length){f.innerHTML='<div class="empty">Пока пусто. Сохрани спецификацию в тестовой 1С, и она появится здесь.</div>';return}
+  f.innerHTML=feed.slice(0,100).map((x,i)=>{const t=new Date(x.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    const who=[x.mgr||'менеджер не указан',x.off].filter(Boolean).join(' · ');
+    return `<div class="fr" data-i="${i}"><span class="t">${esc(t)}</span><div><div class="m">${esc(who)}</div><div>Спецификация №${esc(+x.num||x.num)}</div><div class="a">${x.list.length?esc(x.list.length+' '+plural(x.list.length,'аналог','аналога','аналогов')+': '+x.list.join('; ')):'аналогов нет'}</div></div></div>`}).join('');
+}
+
+/* ---------- микро-анимация открытия/закрытия: выдвигается сверху вниз, ~1 с; закрытие — обратно вверх (Артём 19:54) ---------- */
+const ANI=330, EASE='cubic-bezier(.25,.8,.35,1)'; // в 3 раза быстрее и чётко (Артём 20:03)
+let aniEnd=[];
+function aniFinish(){const a=aniEnd;aniEnd=[];a.forEach(f=>f())}
+function hOf(el){return el?el.getBoundingClientRect().height:0}
+function pfOf(k){return [...document.querySelectorAll('#stack .pf[data-g]')].find(x=>x.dataset.g===k)}
+function lbOf(pf){const p=pf&&pf.previousElementSibling;return p&&p.classList.contains('lb')?p:null}
+function slide(el,from,to,done,box){ // box: обрезать по рамке (полоска кнопок); иначе обрезается только низ, тени по бокам остаются
+  if(Math.abs(from-to)<1){done&&done();return}
+  const s=el.style, fade=box;
+  s.transition='none';s.height=from+'px';if(box){s.overflow='hidden';s.alignItems='flex-start'}else s.clipPath='inset(-30px -30px 0 -30px)';if(fade)s.opacity=from<to?'0':'1';
+  el.getBoundingClientRect();
+  s.willChange='height';s.transition=`height ${ANI}ms ${EASE}, opacity ${ANI}ms ${EASE}`;s.height=to+'px';if(fade)s.opacity=from<to?'1':'0';
+  let t;const end=()=>{clearTimeout(t);aniEnd=aniEnd.filter(f=>f!==end);s.transition=s.height=s.overflow=s.alignItems=s.clipPath=s.opacity=s.willChange='';done&&done()};
+  t=setTimeout(end,ANI+40);aniEnd.push(end);
+}
+function animRender(pinOf,fn){
+  aniFinish();
+  const old=new Map(), oc=new Map();
+  document.querySelectorAll('#stack .pf[data-g]').forEach(pf=>{const pos=pf.querySelector('.pos');if(!pos)return;const lb=lbOf(pf);
+    old.set(pf.dataset.g,{h:hOf(pos),lv:!!pos.querySelector('[data-a="spec"]'),kids:[...pos.children].map(n=>n.cloneNode(true)),lb:lb&&lb.cloneNode(true),lbh:hOf(lb)})});
+  document.querySelectorAll('#stack .cw[data-cw]').forEach(w=>oc.set(w.dataset.cw,{h:hOf(w),n:w.cloneNode(true),g:(w.closest('.pf')||{dataset:{}}).dataset.g}));
+  fn();
+  document.querySelectorAll('#stack .pf[data-g]').forEach(pf=>{const k=pf.dataset.g,o=old.get(k),pos=pf.querySelector('.pos');if(!o||!pos)return;
+    const lv=!!pos.querySelector('[data-a="spec"]'), h1=hOf(pos);
+    if(lv&&!o.lv){slide(pos,o.h,h1);const lb=lbOf(pf);if(lb)slide(lb,0,hOf(lb),null,true);return} // плашка → двойная: аналоги выдвигаются вниз из-под нажатой плашки
+    if(!lv&&o.lv){const kids=[...pos.children];pos.replaceChildren(...o.kids);slide(pos,o.h,h1,()=>pos.replaceChildren(...kids)); // закрытие всего под плашкой: задвигается вверх
+      if(o.lb){const l=o.lb;pf.before(l);slide(l,o.lbh,0,()=>l.remove(),true)}return}
+    if(!lv)return;
+    const now=new Set();pos.querySelectorAll('.cw[data-cw]').forEach(w=>{now.add(w.dataset.cw);if(!oc.has(w.dataset.cw))slide(w,0,hOf(w))}); // калькулятор выдвигается вниз
+    oc.forEach((v,id)=>{if(v.g!==k||now.has(id))return;const av=[...pos.querySelectorAll('.cl.av[data-id]')].find(x=>x.dataset.id===id);if(!av)return; // прежний калькулятор задвигается вверх
+      const n=v.n;n.removeAttribute('data-cw');n.classList.add('cwx');av.after(n);slide(n,v.h,0,()=>n.remove())});
+  });
+  // без подкрутки страницы в каждом кадре: она давала дёрганье (Артём 20:03); только CSS-переход высоты
+}
+
+/* ---------- события ---------- */
+let pending=null;
+document.addEventListener('click',e=>{
+  initAudio();
+  // подсказка у галочки: открывается только нажатием, закрывается повторным нажатием или нажатием в любом месте
+  const cr=e.target.closest('.cl.c .cr'), tk=(e.target.closest('.rf')||e.target.matches('input:not([readonly])'))?null:(e.target.closest('.tk,.tw')||(cr&&cr.querySelector('.tw'))) /* нажатие на редактируемую цифру — только правка, язычок — по пунктиру (Артём 19:57) */, was=tk&&tk.classList.contains('on');
+  document.querySelectorAll('.tk.on,.tw.on').forEach(x=>x.classList.remove('on'));
+  hideTip(); if(tk){if(!was){tk.classList.add('on');showTip(tk)}return}
+  if(e.target.closest('input,textarea,select,a'))return; // поля ввода не раскрывают и не закрывают плашки
+  const b=e.target.closest('[data-a]'); if(!b)return; const a=b.dataset.a;
+  if(a==='unfold'){unfold();return}
+  const ge=b.closest('[data-g]'); if(!ge)return; const grp=cards.filter(x=>gk(x)===ge.dataset.g); if(!grp.length)return;
+  const ce=b.closest('[data-id]'), c=ce?cards.find(x=>x.id===ce.dataset.id):grp[0];
+  const set=(k,v)=>grp.forEach(x=>x[k]=v);
+  const shut=()=>cards.forEach(x=>{if(gk(x)!==ge.dataset.g){x.lvl=0;x.al=false;x.open=false}}); // гармошка по позициям: открыл одну — остальные закрылись, ручные цены остаются (Артём 20:46)
+  if(a==='exp'){shut();set('lvl',1);set('al',true);set('open',false)} /* стрелка вниз сразу открывает все аналоги (Артём 18:27) */
+  else if(a==='spec'){set('lvl',0);set('al',false);set('open',false)} /* нажатие на плашку: открыть/закрыть то, что под ней (Артём 18:36) */
+  else if(a==='tog'){set('lvl',0);set('al',false);set('open',false)}
+  else if(a==='up'){if(grp.some(x=>x.open))set('open',false);else{set('lvl',0);set('al',false)}} /* вверх: калькулятор → двойная → одинарная */
+  else if(a==='dn'){shut();set('open',true)} /* вниз ещё раз: открыть калькуляторы */
+  else if(a==='alist'){const v=!grp[0].al;if(v)shut();set('al',v);if(!v)set('open',false)}
+  else if(a==='acalc'&&ce&&c){const o=!c.open;if(o)shut();cards.forEach(x=>x.open=false);c.open=o} // открыт только один калькулятор: открыл следующий — предыдущий закрылся (Артём 19:52)
+  else if(a==='coll'){set('lvl',0);set('al',false);set('open',false);grp.forEach(x=>shown.delete(x.id));save();renderStack();renderTop();return} /* «Свернуть»: только этот товар прячется в полоску «Вы можете заработать», остальные на месте; нажатие на полоску возвращает (Артём 18:52) */
+  else if(a==='reset'&&c){c.P=c.R;c.pm=false}
+  else if(a==='no'){pending=grp[0];openDlg();return}
+  else if(a==='rq'){return} /* «Запросить скидку»: куда шлёт письмо — ещё не решено */
+  if(['exp','spec','tog','up','dn','alist','acalc'].includes(a)){const k=ge.dataset.g,id=ce&&ce.dataset.id;
+    const pinOf=a==='acalc'&&id?()=>[...document.querySelectorAll('#stack .cl.av[data-id]')].find(x=>x.dataset.id===id&&!x.closest('.cwx')):()=>{const pf=pfOf(k),pos=pf&&pf.querySelector('.pos');return pos&&pos.firstElementChild};
+    save();renderTop();return} /* без анимации: открывается/закрывается сразу, обычным HTML (Артём 20:05) */
+  save();renderTop();
+});
+function unfold(){setFolded(false);cards.forEach(c=>shown.add(c.id));renderStack()}
+$('abtn').onclick=()=>unfold(); // только показывает все плашки, случайным нажатием ничего не прячется
+document.addEventListener('change',e=>{
+  const f=e.target.dataset.f;const ce=e.target.closest('[data-id]');if(!f||!ce)return;
+  const c=cards.find(x=>x.id===ce.dataset.id);if(!c)return;
+  let v=parseFloat(String(e.target.value).replace(/\s/g,'').replace(',','.')); if((f==='D'||f==='Dp')&&!isNaN(v)&&/^\s*\+/.test(e.target.value))v=-Math.abs(v); /* «+» — наценка */ if(isNaN(v)){renderStack();return}
+  let P=c.P;
+  if(f==='P')P=v; else if(f==='D')P=c.R-v; else if(f==='Dp')P=c.R*(1-v/100);
+  else if(f==='B'&&c.M!=null)P=c.M+v; else if(f==='Bp'&&c.M!=null&&v<100)P=c.M/(1-v/100);
+  if(c.M!=null)P=Math.max(P,c.M); else P=Math.max(P,0); /* без минимальной цены скидку всё равно можно дать */ P=Math.round(P); c.P=P; c.pm=P!==Math.round(c.R); save(); /* цену можно и выше расчётной — ввод менеджера не затирается (Артём 19:26) */
+  // перерисовываем после того, как фокус перешёл в следующее поле, и возвращаем его туда
+  setTimeout(()=>{const a=document.activeElement, f2=a&&a.dataset&&a.dataset.f, ce2=a&&a.closest&&a.closest('[data-id]'), id2=ce2&&ce2.dataset.id;
+    renderTop();
+    if(f2&&id2){const el=[...document.querySelectorAll('[data-id]')].filter(x=>x.dataset.id===id2).map(x=>x.querySelector(`[data-f="${f2}"]`)).find(Boolean);if(el){el.focus();el.select()}}},0);
+});
+// нажал в поле — старое число выделяется и заменяется введённым, а не дописывается к нему
+document.addEventListener('focusin',e=>{const el=e.target;if(el.classList&&el.classList.contains('fld')&&!el.readOnly)setTimeout(()=>{try{el.select()}catch(_){}},0)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('fld'))e.target.blur()});
+function openDlg(){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dlg"><p>Аналог на это наименование больше показываться не будет. Уверены?</p><div class="bb"><button class="yes">Да</button><button class="nob">Нет</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('.yes').onclick=()=>{if(pending){const g=gk(pending);cards.filter(c=>gk(c)===g).forEach(c=>rejected.add(rk(c.mgr,c.sk,c.ak)));cards=cards.filter(c=>gk(c)!==g);save();renderStack();renderTop()}pending=null;o.remove()};
+  o.querySelector('.nob').onclick=()=>{pending=null;o.remove()};
+}
+async function manual(){
+  let n=$('num').value.replace(/\D/g,'');if(!n)return;ls.set('num',n);n=n.padStart(11,'0'); // последняя открытая спецификация открывается снова после перезагрузки (Артём 19:42)
+  $('go').disabled=true;$('go').textContent='Ищу…';
+  try{const k=await processSpec(n,'открытие');if(k===null){$('status').innerHTML=`<span class="err">Спецификации №${esc(+n)} нет в снимке тестовой 1С. Есть: №${esc(SNAP_NUMS)}.</span>`}else if(k===0){renderStatus();$('status').insertAdjacentHTML('beforeend',` <b>В №${esc(+n)} аналогов на складе нет.</b>`)}else renderStatus()}
+  catch(e){errMsg=errText(e);renderStatus()}
+  $('go').disabled=false;$('go').textContent='Проверить';
+}
+$('num').value=ls.get('num','24035'); // по умолчанию 24025 (Артём 19:42)
+$('num').addEventListener('input',()=>ls.set('num',$('num').value));
+$('go').onclick=manual;$('num').onkeydown=e=>{if(e.key==='Enter')manual()};
+
+async function pour(){}
+/* ---------- старт ---------- */
+// ночью всё обнуляется: утром чисто (Артём, 7 декабря)
+{const day=new Date().toLocaleDateString('ru-RU');if(ls.get('day','')!==day){cards=[];ls.set('cards',[]);ls.set('day',day)}}
+renderTop();
+{const sy=ls.get('sy',0);if(sy>0){requestAnimationFrame(()=>window.scrollTo(0,sy));setTimeout(()=>window.scrollTo(0,sy),300)}
+ let tm=0;window.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>ls.set('sy',Math.round(window.scrollY)),200)},{passive:true})}
+(async()=>{
+  let PU=null;try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
+  if(!PU||!PU.c){location.replace('./');return}
+  ME=PU.n||'';
+  const go=$('go');go.disabled=true;
+  const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const [W,rt]=await Promise.all([J(GAS+'?p=cab&a=an&k='+encodeURIComponent(PU.c)).catch(()=>null),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
+  if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&!W.r)setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
+  if(!rt){$('status').innerHTML='<span class="err">Не загрузился реестр цен сайта. Обновите страницу.</span>';return}
+  SNAP=W.specs||[];SNAP_NUMS=SNAP.map(x=>+x.num).join(', ');RT=rt;
+  SHOP=[];Object.keys(RT).forEach(id=>{const o=RT[id];if(!o||o.off||!(o.r>0)||!o.name)return;(o.ref||[]).forEach(k=>SHOP.push({k,id,n:o.name}))});
+  SHOP.forEach(s=>s.c=classify(s.n));SHOP=SHOP.filter(s=>s.c);
+  try{const q=await fetch('https://vm2612045462.vds.ru:8443/q.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json());if(q&&q.q)STK=q.q}catch(e){}
+  renderStatus();go.disabled=false;
+  if(cards.length&&cards[0].num===curNum()){cards.forEach(c=>shown.add(c.id));renderStack()}else{cards=[];save();manual()}
+})();
+</script>
+</body>
+</html>

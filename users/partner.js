@@ -84,6 +84,7 @@ const BASE='../';
 const PK='franmer-partner',PMK='franmer-pmode',OK2='franmer-porders',ONK='franmer-pno',SALT='franmer-p1:';
 const CODES={"f4715e294bd97a6613427707ad1e780cf6763ad991936a00fe4e9b38a46ac8f9": "Артём (проверка)", "1931767be3fb9aa9471fb07759040e160b112485100859c7dc0ee36a1d2c4cef": "Монтажник 1", "b0f70d3141190067ea4aec2067f55da07daded047f73302abb0062ec000b13b9": "Монтажник 2", "4e19677e0aca3caf61b7beafb8a54636bde94b76ec024b6428f839589b40fee6": "Монтажник 3", "397df0125c4776d3be8417b5cd63d9c3b84c361f56dadcb6f4facae7b86f024e": "Монтажник 4", "88b5607aa43d5d017f303ee47342ba01098ec80748d0e2249a9e3e1d3bac0475": "Монтажник 5"};
 let PU=null;try{PU=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+if(PU&&PU.r==='m')location.replace('mgr.html'); /* менеджер: кабинет = виджет аналогов */
 if(PU&&!CODES[PU.h]&&!PU.s)PU=null;
 let PM='cab';try{if(sessionStorage.getItem(PMK)==='site')PM='site'}catch(e){}
 let R={};
@@ -181,7 +182,7 @@ function pmInit(){
     if(W&&W.ok)PU={h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',b:W.b?1:0};
     else if(CODES[h])PU={h,n:CODES[h],c};
     else{$('perr').hidden=false;$('perr').textContent=W?(W.r==='m'&&W.message?W.message:'Код не подошёл. Проверьте цифры.'):'Нет связи. Проверьте интернет и попробуйте ещё раз.';return}
-try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}$('pmname').textContent=PU.n;if(window.__PMroles)window.__PMroles();pmMode('cab')});
+try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}if(PU.r==='m'){location.href='mgr.html';return}$('pmname').textContent=PU.n;if(window.__PMroles)window.__PMroles();pmMode('cab')});
   if(PU)$('pmname').textContent=PU.n;
   $('pmsite').onclick=()=>pmMode('site');$('pmback').onclick=()=>pmMode('cab');
   $('pmout').onclick=()=>{try{localStorage.removeItem(PK);sessionStorage.removeItem(PMK)}catch(e){}location.reload()};
@@ -536,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=58;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=59;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
