@@ -547,7 +547,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=127;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=128;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1213,7 +1213,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='fkq')return;let v=e.targ
   tmr=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){RES=[];list();return}(M.cli?M.cli(q):fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({}))).then(r=>{if(q!==Q)return;RES=(r&&r.list)||[];list()})},350)});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkl .fkcl,#fkord,#fkc .fksp');if(!t)return;
   if(t.classList.contains('fksp')){window.__PMspec&&window.__PMspec(t.dataset.s,t.dataset.n);return}
-  if(t.id==='fkord'){if(CL)vit(CL);return}const c={n:t.dataset.n,s:t.dataset.s||''};NEW=true;CL=c;vit(c)});
+  if(t.id==='fkord'){if(CL)vit(CL);return}const c={n:t.dataset.n,s:t.dataset.s||''};NEW=true;Q='';RES=null;const i=$('fkq');if(i)i.value='';list();card(c)}); /* Фигма 4→5: и с главной найденный клиент → карточка клиента */
 /* «Новый заказ» в «Заказах»: окошко поиска клиента прямо под кнопкой; подсказки ложатся поверх списка заказов */
 (function(){const btn=$('pvnew'),top=btn&&btn.closest('.pvtop');if(!top)return;
 top.insertAdjacentHTML('afterend','<div id="pvns" hidden><label class="pvnsr">'+SR+'<input id="pvnq" type="search" autocomplete="off" placeholder="Фамилия и имя или телефон" aria-label="Найди клиента"></label><div id="pvnl"></div></div>');
