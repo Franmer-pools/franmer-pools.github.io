@@ -12,7 +12,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 Inter,system
 button{font:inherit;cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:16px 10px 60px;display:grid;grid-template-columns:1fr 415px;gap:24px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.top{margin-bottom:12px}
+.top{margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.mout{flex:none;margin-left:auto;height:40px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#222f3c;box-shadow:0 0 8px rgba(15,30,46,.07);font:inherit;font-size:15px;font-weight:600;cursor:pointer} /* выход из профиля менеджера (Артём 18:44) */
 /* кнопка меню 1С «Аналоги» (Figma 122:8) */
 .abtn{display:flex;align-items:center;gap:12px;background:#eef3f8;color:#1b1f3b;border:0;border-radius:14px;height:58px;padding:0 16px;width:100%;max-width:415px}
 .abtn .coin{width:31px;height:31px}
@@ -178,6 +179,7 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
   <div>
     <div class="top">
       <button class="abtn" id="abtn"><span class="atx"><b>Аналоги</b><span class="alost" id="alost" hidden>Упущенная выгода</span></span><span class="bsum" id="bsum" hidden></span></button>
+      <button class="mout" id="mout" type="button">Выйти</button>
     </div>
     <div class="status" id="status">Загружаю…</div>
     <div class="row">
@@ -635,6 +637,7 @@ renderTop();
 (async()=>{
   let PU=null;try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
   if(!PU||!PU.c){location.replace('./');return}
+  $('mout').onclick=()=>{try{localStorage.removeItem('franmer-partner');sessionStorage.removeItem('franmer-pmode')}catch(e){}location.replace('./')};
   ME=PU.n||'';
   const go=$('go');go.disabled=true;
   const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
