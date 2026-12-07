@@ -543,7 +543,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=120;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=121;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1535,4 +1535,4 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.od
 })();
 document.head.insertAdjacentHTML('beforeend','<style id="pmodp">html body.pm-cab .oinv .odpe{box-sizing:border-box;width:46px;height:30px;padding:0 6px;border:1px solid #dbe4ee;border-radius:9px;background:#fff;text-align:right;font:600 16px "Exo 2",Arial,sans-serif;color:#222f3c;box-shadow:none}html body.pm-cab .oinv .odpc{font-style:normal;margin-left:4px;color:#8a96a3}</style>');
 document.head.insertAdjacentHTML('beforeend','<style id="pmvdp2">html body.pm-cab .vdp{width:40px!important;padding:0 5px!important;font-size:16px!important}</style>');
-document.head.insertAdjacentHTML('beforeend','<style id="pmtkrw">html body.pm-cab .tkrw{flex:0 0 auto!important;height:auto!important;min-height:48px!important;max-height:none}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="pmtkrw">html body.pm-cab .tkrw,html body.pm-cab .tkrw.ph{flex:0 0 auto!important;height:auto!important;min-height:48px!important;max-height:none!important;aspect-ratio:auto!important;display:flex!important;border-bottom:0!important}</style>');
