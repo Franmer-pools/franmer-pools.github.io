@@ -160,7 +160,7 @@ function find(q){q=String(q||'').trim().toLowerCase();var d=dig(q);if(/^[\d\s+()
  return CL.filter(function(c){return c[0].toLowerCase().split(/\s+/).some(function(w){return w.indexOf(q)===0})}).map(function(c){return[c[0],c[1],c[2]]})}
 function vis(q){var s=dig(q.get('s')).replace(/^0+/,''),L=T.filter(function(t){return s?t.sp===s:true});
  return{ok:true,tasks:L.map(function(t){var P=t.with.indexOf(EMP[0])<0?[EMP[0]].concat(t.with):t.with;return Object.assign({},t,{d:t.d.slice(0,16),e:String(+t.d.slice(11,13)+2).padStart(2,'0')+':00',with:t.with,ppl:P.map(function(n){return[n,JOB[n]||'']})})}).sort(function(a,b){return a.d<b.d?1:-1})}}
-var UPS={},hex=function(){var h='';for(var i=0;i<32;i++)h+='0123456789abcdef'[Math.floor(Math.random()*16)];return h};
+var UPS={},GFS={},hex=function(){var h='';for(var i=0;i<32;i++)h+='0123456789abcdef'[Math.floor(Math.random()*16)];return h};
 new MutationObserver(function(){document.querySelectorAll('img[src*="vds.ru:8443/f/"],a[href*="vds.ru:8443/f/"]').forEach(function(n){var k=n.tagName==='IMG'?'src':'href',v=n.getAttribute(k),id=v.split('/f/')[1];if(UPS[id])n.setAttribute(k,UPS[id])})}).observe(document.documentElement,{childList:true,subtree:true});
 function api(p){var a=p.get('a'),now=new Date(),hm=String(now.getDate()).padStart(2,'0')+'.'+String(now.getMonth()+1).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  if(a==='who')return OWN?{ok:true,who:'Артём (владелец)',e:-1,o:1,r:'o',b:1}:{ok:true,who:EMP[0],e:0,o:0,r:'u',b:1};
@@ -177,7 +177,11 @@ function api(p){var a=p.get('a'),now=new Date(),hm=String(now.getDate()).padStar
 var F=window.fetch.bind(window);
 window.fetch=function(u,o){u=String(u&&u.url||u);var R=function(j){return new Promise(function(res){setTimeout(function(){res(new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}))},150)})};
  if(/^ver\.txt/.test(u))return Promise.resolve(new Response('0'));
- if(u.indexOf('script.google.com')>=0){var q=u.indexOf('?')>=0?new URLSearchParams(u.split('?')[1]):new URLSearchParams();return R(api(q))}
+ if(u.indexOf('script.google.com')>=0){var q=u.indexOf('?')>=0?new URLSearchParams(u.split('?')[1]):new URLSearchParams();
+  if(o&&o.method==='POST'){var j={};try{j=JSON.parse(o.body)}catch(e){}if(j.kind==='up'){var ex={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','application/pdf':'pdf'}[j.ct];if(!ex)return R({ok:false,message:'Можно фото или PDF.'});if(String(j.b64||'').length*3/4>15*1048576)return R({ok:false,message:'Файл больше 15 МБ.'});var gid=hex()+'.'+ex;GFS[gid]={ok:true,ct:j.ct,b64:j.b64};return R({ok:true,u:'gf:'+gid})}}
+  if(q.get('a')==='visits')return R(vis(q));
+  if(q.get('a')==='f')return R(GFS[String(q.get('f')||'').replace(/^gf:/,'')]||{ok:false,message:'Файл не найден.'});
+  return R(api(q))}
  if(u.indexOf('formsubmit')>=0)return R({success:'true'});
  if(u.indexOf('vds.ru:8443/visits')>=0)return R(vis(new URLSearchParams(u.split('?')[1]||'')));
  if(u.indexOf('vds.ru:8443/upload')>=0){var b=o&&o.body,ct=(o&&o.headers&&o.headers['Content-Type'])||'',ext=/pdf/.test(ct)?'pdf':'jpg',id=hex()+'.'+ext;if(!b||b.size>15*1048576)return R({ok:false,message:'Файл больше 15 МБ.'});UPS[id]=URL.createObjectURL(b);return R({ok:true,u:'/f/'+id})}
