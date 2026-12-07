@@ -147,11 +147,11 @@ function pmDraw(){
   const A0=OL.map(o=>({t:o.t||'',u:o.u,s:!!o.sent,c:oCard(o)})).concat(RL.map(r=>({t:r.t||'',u:r.u,s:!!r.sent,c:oCardR(r)})));A0.sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
   const A=OCH===1?A0.filter(a=>!a.s):A0;pmChips(A0.length,A0.filter(a=>!a.s).length);
   if(FOC){const F=A.filter(a=>a.u===FOC);if(F.length||!REM){$('obody').innerHTML=h+'</section><section class="olist ofoc">'+(F.length?F.map(a=>a.c).join(''):'<p class="cempty">Загружаю заказ…</p>')+'<button class="b2 wide" id="ofall" type="button">Все заказы</button></section>';return}FOC=null}
-  if(L.length&&!OALL){$('obody').innerHTML=h+'</section>'+(A.length?'<button class="b2 wide" id="ofall2" type="button">Все заказы</button>':'');return}
+  /* v149: черновик «Новый заказ №…» в «Заказах» не показываем (Фигма 9): корзина живёт в витрине, «Оформить» в тёмной плашке */
   h+='</section><section class="olist">';
   if(GAS&&PU&&PU.s&&PU.c&&!REM){$('obody').innerHTML=h+'<p class="cempty">Загружаю заказы…</p></section>';return} /* все заказы появляются разом, когда пришли с сервера */
   if(!A.length)h+='<p class="cempty">'+(REM?'Пока нет заказов.':'Загружаю заказы…')+'</p>';
-  h+=A.map(a=>a.c).join('')+(GAS?pmMailBox():'');
+  h+=A.map(a=>a.c).join('')+(GAS?pmMailBox():''); /* v149: блок почты скрыт стилем (Фигма 9) */
   $('obody').innerHTML=h+'</section>';
 }
 function pmMake(){
@@ -590,7 +590,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=148;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=149;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1260,10 +1260,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.id==='fkord'){if(CL)vit(CL);return}const c={n:t.dataset.n,s:t.dataset.s||''};NEW=true;Q='';RES=null;const i=$('fkq');if(i)i.value='';list();card(c)}); /* Фигма 4→5: и с главной найденный клиент → карточка клиента */
 /* «Новый заказ» в «Заказах»: окошко поиска клиента прямо под кнопкой; подсказки ложатся поверх списка заказов */
 (function(){const btn=$('pvnew'),top=btn&&btn.closest('.pvtop');if(!top)return;
-top.insertAdjacentHTML('afterend','<div id="pvns" hidden><label class="pvnsr">'+SR+'<input id="pvnq" type="search" autocomplete="off" placeholder="Фамилия и имя или телефон" aria-label="Найди клиента"></label><div id="pvnl"></div></div>');
-let q2='',r2=null,t2=0;const L2=()=>{const l=$('pvnl');if(!l)return;if(q2.length<2){l.innerHTML='';l.hidden=true;return}l.hidden=false;l.innerHTML=r2==null?'<p class="fkn">Ищу…</p>':r2.length?r2.map(c=>plate(c[0],c[1]||'',1)).join(''):'<p class="fkn">Не нашла</p>'};
-const shut=()=>{const b=$('pvns');if(b)b.hidden=true;q2='';r2=null;clearTimeout(t2);const i=$('pvnq');if(i)i.value='';L2()};
-btn.onclick=()=>{const b=$('pvns');if(!b.hidden){shut();return}b.hidden=false;q2='';r2=null;L2();const i=$('pvnq');i.value='';i.focus()};
+top.insertAdjacentHTML('afterend','<div id="pvns" hidden><h2 class="fkh">Найди клиента</h2><p class="fkp">Фамилия и имя или телефон (10 цифр)</p><label class="pvnsr">'+SR+'<input id="pvnq" type="search" autocomplete="off" placeholder="Фамилия и имя или телефон" aria-label="Найди клиента"></label><div id="pvnl"></div></div>');
+let q2='',r2=null,t2=0;const L2=()=>{const l=$('pvnl');if(!l)return;if(q2.length<2){l.innerHTML='';l.hidden=true;return}l.hidden=false;l.innerHTML=r2==null?'<p class="fkn">Ищу…</p>':'<p class="fkn">Найдено: '+r2.length+'</p>'+r2.map(c=>plate(c[0],c[1]||'',1)).join('')};
+const shut=()=>{const b=$('pvns');if(b)b.hidden=true;B.classList.remove('pm-srch');q2='';r2=null;clearTimeout(t2);const i=$('pvnq');if(i)i.value='';L2()};
+btn.onclick=()=>{const b=$('pvns');if(!b.hidden){shut();return}b.hidden=false;B.classList.add('pm-srch');window.scrollTo(0,0);q2='';r2=null;L2();const i=$('pvnq');i.value='';i.focus()};
 document.addEventListener('input',e=>{if(e.target.id!=='pvnq')return;let v=e.target.value.trim();if(/^[\d\s()+-]+$/.test(v)&&/\d/.test(v)){let d=v.replace(/\D/g,'');if(/^\+7/.test(v)||/^[78]/.test(d))d=d.slice(1);v=d.slice(0,10)}
   q2=v;r2=null;clearTimeout(t2);L2();if(q2.length<2)return;const q=q2;
   t2=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){r2=[];L2();return}(M.cli?M.cli(q):fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({}))).then(r=>{if(q!==q2)return;r2=(r&&r.list)||[];L2()})},350)});
@@ -1640,7 +1640,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pmshp">'
 +'html body.pm-cab #fkc .shw{margin:10px -4px 0}'
 +'</style>');
 /* шапка «Отгрузочные документы | Отгрузки по спецификации»: раздел не наезжает на подраздел, хвост подраздела уходит в многоточие */
-document.head.insertAdjacentHTML('beforeend','<style id="pmhd-bc">body.pm-cc #pmhead .pht{display:flex!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden!important}body.pm-cc #pmhead .pht b{flex:none!important;overflow:visible!important}body.pm-cc #pmhead .pht small{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="pmhd-bc">body.pm-cc #pmhead .pht{display:flex!important;flex-wrap:wrap!important;white-space:normal!important;overflow:visible!important;row-gap:0!important}body.pm-cc #pmhead .pht b{flex:none!important;overflow:visible!important}body.pm-cc #pmhead .pht small{flex:1 1 100%!important;min-width:0!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important}</style>');
 
 /* «Кто ты?» (Фигма 2): под фамилией — должность из выездов рабочей 1С */
 document.head.insertAdjacentHTML('beforeend','<style id="kwr-st">#kemps .kwn{display:flex;flex-direction:column;gap:2px;min-width:0}#kemps .kwr{font-size:13px;font-weight:400;color:#5b6b7c;line-height:1.25}</style>');
@@ -1654,3 +1654,42 @@ new MutationObserver(scan).observe(document.body||document.documentElement,{chil
 })();
 /* v142: верхняя полоса тегов (Весь каталог, фильтры) не закреплена, уезжает вверх со страницей */
 document.head.insertAdjacentHTML('beforeend','<style id="pm142">html body.pm-cab #bar{position:static!important;top:auto!important}</style>');
+/* ---- v149: «Заказы» по Фигме 318:3 (кадр 9) и «Найди клиента» из «+ Новый заказ» по Фигме 319:6 (кадр 4) ----
+   черновик «Новый заказ №…» скрыт (корзина — в витрине, тёмная плашка «Оформить»), в раскрытом заказе — короткий список «• Товар — N шт.»,
+   без большой таблицы и без блока «Своя почта»; «Отправить» и «Удалить» остаются у неотправленного заказа (нужны для работы, просьба Артёма 07.12) */
+document.head.insertAdjacentHTML('beforeend','<style id="pm149">'
++'html body.pm-cab #obody .onew{display:none!important}'
++'html body.pm-cab #obody .omail,html body.pm-cab #obody #omailw{display:none!important}'
++'html body.pm-cab #obody .olist{display:flex!important;flex-direction:column!important;gap:10px!important;padding:12px 0!important;border:0!important}'
++'html body.pm-cab #obody .oc{margin:0!important;border:0!important;border-radius:14px!important;background:#fff!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important;overflow:hidden}'
++'html body.pm-cab #obody .oc .ohd{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px 12px!important;border:0!important;background:none!important}'
++'html body.pm-cab #obody .oc .oh1{display:flex!important;align-items:center!important;gap:8px!important;width:100%}'
++'html body.pm-cab #obody .oc .ocn{flex:1 1 auto;min-width:0;font:400 16px/1.25 "Exo 2",Arial,sans-serif!important;color:#222f3c!important;text-align:left}'
++'html body.pm-cab #obody .oc .opl{flex:none;padding:4px 10px!important;border:0!important;border-radius:8px!important;background:#e79c6a!important;color:#fff!important;font:700 13px/1.25 "Exo 2",Arial,sans-serif!important}'
++'html body.pm-cab #obody .oc .opl.ok{background:#eef1f4!important;color:#5b6b7c!important}'
++'html body.pm-cab #obody .oc .oh2{display:flex!important;align-items:baseline!important;gap:8px!important;width:100%}'
++'html body.pm-cab #obody .oc .omt{flex:1 1 auto;min-width:0;text-align:left;font:400 13px/1.25 "Exo 2",Arial,sans-serif!important;color:#5b6b7c!important}'
++'html body.pm-cab #obody .oc .opr{flex:none;font:600 15px/1.25 "Exo 2",Arial,sans-serif!important;color:#222f3c!important}'
++'html body.pm-cab #obody .oc .orb{font:400 12px "Exo 2",Arial,sans-serif!important;color:#99a6b2!important}'
++'html body.pm-cab #obody .oc.open .oli{display:flex!important;flex-direction:column!important;gap:4px!important;width:100%;margin:0!important;padding:10px 0 0!important;border-top:1px solid #e3e8ee!important;list-style:none!important;text-align:left;font:400 15px/1.25 "Exo 2",Arial,sans-serif!important;color:#222f3c!important}'
++'html body.pm-cab #obody .oc.open .oli li{margin:0!important}'
++'html body.pm-cab #obody .oc.open .oli li::before{content:"• "}'
++'html body.pm-cab #obody .oc.open .odt{display:block!important;padding:0 12px 10px!important;border:0!important;background:none!important}'
++'html body.pm-cab #obody .oc.open .odt>*:not(.oact){display:none!important}'
++'html body.pm-cab #obody .oc .oact{display:flex!important;gap:8px!important;margin:2px 0 0!important;padding:0!important;border:0!important}'
++'html body.pm-cab #obody .oc .oact button{flex:1 1 0;min-height:40px!important;height:40px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:12px!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important;font:500 15px "Exo 2",Arial,sans-serif!important}'
++'html body.pm-cab #obody .oc .oact .go{background:#e79c6a!important;color:#fff!important}'
++'html body.pm-cab #obody .oc .oact button[data-del]{background:#eef1f4!important;color:#5b6b7c!important}'
++'html body.pm-cab #obody .ofoc>.b2,html body.pm-cab #obody #ofall,html body.pm-cab #obody #ofall2{min-height:44px!important;border:0!important;border-radius:14px!important;background:#eef1f4!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important;color:#5b6b7c!important;font:600 16px "Exo 2",Arial,sans-serif!important}'
+/* «Найди клиента» из «+ Новый заказ»: отдельный экран, список заказов на это время скрыт */
++'html body.pm-cab.pm-srch #obody,html body.pm-cab.pm-srch #pv-ord .pvchips{display:none!important}'
++'html body.pm-cab #pvns{margin:4px 0 0!important}'
++'html body.pm-cab #pvns .fkh{margin:8px 0 6px!important;font:600 24px/1.2 "Exo 2",Arial,sans-serif!important;color:#0f1e2e!important}'
++'html body.pm-cab #pvns .fkp{margin:0 0 12px!important;font:400 14px/1.3 "Exo 2",Arial,sans-serif!important;color:#5b6b7c!important}'
++'html body.pm-cab #pvns .pvnsr{border:1px solid #dbe4ee!important;box-shadow:none!important}'
++'html body.pm-cab #pvnl{position:static!important;max-height:none!important;overflow:visible!important;margin:12px 0 0!important;padding:0!important;background:none!important;box-shadow:none!important}'
++'html body.pm-cab #pvnl .fkn{margin:0 0 12px!important;font:400 16px "Exo 2",Arial,sans-serif!important;color:#222f3c!important}'
++'html body.pm-cab #pvnl .fkcl{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:18px!important;margin:0 0 12px!important;border:0!important;border-radius:14px!important;background:#fff!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important;text-align:left}'
++'html body.pm-cab #pvnl .fkcl b{font:600 20px/1.2 "Exo 2",Arial,sans-serif!important;color:#0f1e2e!important}'
++'html body.pm-cab #pvnl .fkcl span{font:300 13px/1.25 "Exo 2",Arial,sans-serif!important;color:#222f3c!important}'
++'</style>');
