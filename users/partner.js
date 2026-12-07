@@ -117,8 +117,8 @@ function oCardR(r){const o=Object.assign({},r.order||{items:[]}),k='r'+r.u;retur
 function oSum(o){return o.items.reduce((a,i)=>a+(i.p||0)*i.q,0)}
 const oNew=o=>o.items.some(i=>i.r!=null);
 function oTot(o){let g=0,d=0,f=0;o.items.forEach(i=>{if(i.r!=null){g+=i.r*i.q;d+=i.dr||0;f+=i.f!=null?i.f:i.r*i.q}});return{g,d,f}}
-function oTable(o,m){const t=oTot(o);return '<table class="oinv'+(m?' omob':'')+'"><thead><tr><th>№</th><th>Артикул</th><th>Наименование</th><th>Цена</th><th>Кол-во</th><th>Скидка, %</th><th>Скидка, ₽</th><th>Сумма</th></tr></thead><tbody>'+
-  o.items.map((i,k)=>'<tr><td class="on">'+(k+1)+'</td><td data-l="Артикул">'+esc(i.a||'—')+'</td><td class="l onm">'+(m&&i.img?'<img class="oimg" src="'+esc(i.img)+'" alt="">':'')+'<span>'+(m?(k+1)+'. ':'')+(i.id&&/^[0-9a-f]{6,20}$/.test(i.id)?'<a class="onl" href="https://franmer-shop.ru/#t='+i.id+'" target="_blank" rel="noopener">'+esc(i.n)+'</a>':'<b class="onl">'+esc(i.n)+'</b>')+'</span></td><td data-l="Цена">'+(i.r!=null?rubk(i.r):'по запросу')+'</td><td data-l="Кол-во">'+i.q+' шт</td><td data-l="Скидка, %"'+(i.r!=null?'>'+pct(i.dp||0):' class="oe">—')+'</td><td data-l="Скидка, ₽"'+(i.r!=null?'>'+rubk(i.dr||0):' class="oe">—')+'</td><td data-l="Сумма" class="osum'+(i.r!=null?'">'+rubk(i.f!=null?i.f:i.r*i.q):' oe">—')+'</td></tr>').join('')+
+function oTable(o,m){const t=oTot(o),ED=o&&typeof o.no==='number'&&!o.sent&&pmOrdersList().some(v=>v.no===o.no);return '<table class="oinv'+(m?' omob':'')+'"><thead><tr><th>№</th><th>Артикул</th><th>Наименование</th><th>Цена</th><th>Кол-во</th><th>Скидка, %</th><th>Скидка, ₽</th><th>Сумма</th></tr></thead><tbody>'+
+  o.items.map((i,k)=>'<tr><td class="on">'+(k+1)+'</td><td data-l="Артикул">'+esc(i.a||'—')+'</td><td class="l onm">'+(m&&i.img?'<img class="oimg" src="'+esc(i.img)+'" alt="">':'')+'<span>'+(m?(k+1)+'. ':'')+(i.id&&/^[0-9a-f]{6,20}$/.test(i.id)?'<a class="onl" href="https://franmer-shop.ru/#t='+i.id+'" target="_blank" rel="noopener">'+esc(i.n)+'</a>':'<b class="onl">'+esc(i.n)+'</b>')+'</span></td><td data-l="Цена">'+(i.r!=null?rubk(i.r):'по запросу')+'</td><td data-l="Кол-во">'+i.q+' шт</td><td data-l="Скидка, %"'+(i.r!=null?'>'+(ED?'<input class="odpe" data-odp="'+o.no+'|'+k+'" inputmode="decimal" maxlength="5" value="'+(i.dp?String(i.dp).replace('.',','):'')+'" placeholder="0" aria-label="Скидка, %"><i class="odpc">%</i>':pct(i.dp||0)):' class="oe">—')+'</td><td data-l="Скидка, ₽"'+(i.r!=null?'>'+rubk(i.dr||0):' class="oe">—')+'</td><td data-l="Сумма" class="osum'+(i.r!=null?'">'+rubk(i.f!=null?i.f:i.r*i.q):' oe">—')+'</td></tr>').join('')+
   '</tbody>'+(o.items.some(i=>i.r!=null)?'<tfoot><tr><td colspan="7">Сумма по рознице</td><td>'+rubk(t.g)+'</td></tr><tr><td colspan="7">Скидка</td><td>'+rubk(t.d)+'</td></tr><tr class="ofin"><td colspan="7">Итого к оплате</td><td>'+rubk(t.f)+'</td></tr></tfoot>':'')+'</table>'}
 function ctotHtml(){const k=ctot();return '<div class="ctot ctotc" id="octc"><span>Клиенту со скидкой'+(k.d?' (скидка '+rubk(k.d)+')':'')+'</span><span>'+rubk(k.f)+'</span></div>'}
 function pmDpInput(i){const id=i.dataset.dp,v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;if(v==='')delete DS[id];else DS[id]=v;dsSave();
@@ -543,7 +543,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=117;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=118;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1522,3 +1522,14 @@ Z+' .zn{font:400 18px/normal '+F+';color:#222f3c}'+Z+' .zs{font:400 13px/normal 
 })();
 /* «Удалить» у заказов — оранжевая, как «Отправить» (просьба Артёма 07.12) */
 document.head.insertAdjacentHTML('beforeend','<style id="pmdel">html body.pm-cab .oact button[data-del]{background:var(--or,#f5873e)!important;color:#fff!important}</style>');
+
+/* скидка в ещё не отправленном заказе — поле, а не текст (Артём 07.12: «скидки нельзя проставить») */
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-odp]');if(!i)return;const v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;
+  const [no,k]=i.dataset.odp.split('|').map(Number),L=pmOrdersList(),o=L.find(x=>x.no===no);if(!o||o.sent)return;const it=o.items[k];if(!it||it.r==null)return;
+  let dp=parseFloat(v.replace(',','.'));dp=isFinite(dp)?Math.min(100,Math.max(0,dp)):0;const g=it.r*it.q;it.dp=dp;it.dr=r2(g*dp/100);it.f=r2(g-it.dr);pmSaveOrders(L);
+  const tr=i.closest('tr'),tb=i.closest('table'),oc=i.closest('.oc');if(tr){const c=tr.querySelector('[data-l="Скидка, ₽"]'),sm=tr.querySelector('.osum');if(c)c.textContent=rubk(it.dr);if(sm)sm.textContent=rubk(it.f)}
+  const t=oTot(o);if(tb){const f=tb.querySelectorAll('tfoot tr td:last-child');if(f[0])f[0].textContent=rubk(t.g);if(f[1])f[1].textContent=rubk(t.d);if(f[2])f[2].textContent=rubk(t.f)}
+  const h=oc&&oc.querySelector('.opr');if(h)h.innerHTML=rubk(t.f).replace(/\s?₽/,'')+'<i class="orb"> ₽</i>'});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.odpe'))e.stopPropagation()},true);
+document.head.insertAdjacentHTML('beforeend','<style id="pmodp">html body.pm-cab .oinv .odpe{box-sizing:border-box;width:46px;height:30px;padding:0 6px;border:1px solid #dbe4ee;border-radius:9px;background:#fff;text-align:right;font:600 16px "Exo 2",Arial,sans-serif;color:#222f3c;box-shadow:none}html body.pm-cab .oinv .odpc{font-style:normal;margin-left:4px;color:#8a96a3}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="pmvdp2">html body.pm-cab .vdp{width:40px!important;padding:0 5px!important;font-size:16px!important}</style>');
