@@ -112,7 +112,7 @@ function pmBadge(){const n=pmOrdersList().length;$('pmon').textContent=n?' ('+n+
 let pmDel=null,FOC=null;
 let REM=null;
 function pmOrders(){pmGo('ord')}
-function pmRemote(){if(!GAS||!PU||!PU.s||!PU.c)return;fetch(GAS+'?p=cab&a=orders&k='+encodeURIComponent(PU.c)).then(r=>r.json()).then(j=>{if(j&&j.ok){REM=j;if(PV==='ord')pmDraw()}}).catch(()=>{})}
+function pmRemote(){if(!GAS||!PU||!PU.s||!PU.c)return;const fb=()=>{if(!REM){REM={list:[],fail:1};if(PV==='ord')pmDraw()}};setTimeout(fb,12000);fetch(GAS+'?p=cab&a=orders&k='+encodeURIComponent(PU.c)).then(r=>r.json()).then(j=>{if(j&&j.ok){REM=j;if(PV==='ord')pmDraw()}else fb()}).catch(fb)}
 function oCardR(r){const o=Object.assign({},r.order||{items:[]}),k='r'+r.u;return '<div class="oc'+(OOP.has(k)||FOC===r.u?' open':'')+'">'+oHead(k,o.no||'?',o.cl,r.t,o.d,r.sent,(o.items||[]).some(i=>i.r!=null)?oTot({items:o.items||[]}).f:(o.items||[]).reduce((a,i)=>a+(i.p||0)*i.q,0),o.items)+'<div class="odt"><div class="oh"><b>Заказ №'+esc(o.no||'?')+'</b><span>'+esc(o.d||'')+'</span></div><p>Монтажник: <b>'+esc(r.who)+'</b></p><p>Клиент: <b>'+esc(o.cl)+'</b></p>'+(o.sp?'<p>Спецификация в 1С: <b>№'+esc(o.sp)+'</b></p>':'')+'<div class="otw">'+oTable({items:(o.items||[]).map(i=>Object.assign({},i,{img:i.img&&!/^https?:/.test(i.img)?BASE+i.img:i.img}))},1)+'</div><p class="ost'+(r.sent?' ok':'')+'">'+(r.sent?'Отправлен '+esc(r.sent)+(r.no?' · №'+esc(r.no):''):'Ещё не отправлен')+'</p></div></div>'}
 function oSum(o){return o.items.reduce((a,i)=>a+(i.p||0)*i.q,0)}
 const oNew=o=>o.items.some(i=>i.r!=null);
@@ -138,7 +138,7 @@ function pmChips(nAll,nNew){const w=document.querySelector('#pv-ord .pvchips');i
   w.innerHTML=N.map((c,i)=>{const n=K[i]||0;return '<button type="button" data-och="'+i+'"'+(i===OCH?' class="on"':'')+(i>1&&!n?' disabled':'')+'>'+c+(n?'<span class="cn">'+n+'</span>':'')+'</button>'}).join('');
   if(!w.dataset.b){w.dataset.b=1;w.addEventListener('click',e=>{const b=e.target.closest('[data-och]');if(!b||b.disabled)return;OCH=+b.dataset.och;OALL=1;FOC=null;pmDraw()})}}
 function pmDraw(){
-  queueMicrotask(vFill);
+  queueMicrotask(vFill);document.body.classList.toggle('pm-om',PV==='ord'&&!FOC);
   const L=lines(),t=totals(),O=pmOrdersList();let no=1;try{no=+(localStorage.getItem(ONK)||0)+1}catch(e){}
   let h=L.length?'<section class="onew"><h3>Новый заказ №'+no+'</h3>':'<section>';
   if(L.length)h+='<ul class="cl">'+L.map(({x,n})=>{const p=price(x),c=lcalc(x,n),id=esc(x.id);return '<li data-li="'+id+'"><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(ART[x.id]?'<span class="oart">Арт. '+esc(ART[x.id])+'</span>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+id+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'по запросу':'Твоя цена '+rub(p*n))+'</span><button class="rm" data-rm="'+id+'">Убрать</button></div>'+
@@ -149,6 +149,7 @@ function pmDraw(){
   if(FOC){const F=A.filter(a=>a.u===FOC);if(F.length||!REM){$('obody').innerHTML=h+'</section><section class="olist ofoc">'+(F.length?F.map(a=>a.c).join(''):'<p class="cempty">Загружаю заказ…</p>')+'<button class="b2 wide" id="ofall" type="button">Все заказы</button></section>';return}FOC=null}
   if(L.length&&!OALL){$('obody').innerHTML=h+'</section>'+(A.length?'<button class="b2 wide" id="ofall2" type="button">Все заказы</button>':'');return}
   h+='</section><section class="olist">';
+  if(GAS&&PU&&PU.s&&PU.c&&!REM){$('obody').innerHTML=h+'<p class="cempty">Загружаю заказы…</p></section>';return} /* все заказы появляются разом, когда пришли с сервера */
   if(!A.length)h+='<p class="cempty">'+(REM?'Пока нет заказов.':'Загружаю заказы…')+'</p>';
   h+=A.map(a=>a.c).join('')+(GAS?pmMailBox():'');
   $('obody').innerHTML=h+'</section>';
@@ -207,7 +208,7 @@ const NI={ord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   pr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.8" width="6" height="2.8" rx="1"/><path d="m9 13 2 2 4-4"/></svg>'};
 function pmNavBadge(){const b=$('pvn-ord');if(b)b.textContent=lines().length?lines().length:''}
 function pmGo(v){PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessionStorage.removeItem(PVK)}catch(e){}
-  document.body.classList.toggle('pm-v',!!PV);
+  document.body.classList.toggle('pm-v',!!PV);document.body.classList.toggle('pm-om',PV==='ord'&&!FOC);
   document.querySelectorAll('#pmnav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(PV==='new'?'ord':PV)));
   document.querySelectorAll('#pmview>section').forEach(x=>x.classList.toggle('on',x.id==='pv-'+PV));
   window.scrollTo(0,0);
@@ -541,7 +542,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=105;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=106;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1179,7 +1180,7 @@ const back=rs=>{try{
   else if(rs.s==='card'&&rs.c&&rs.c.n){NEW=!!rs.nw;card(rs.c)}
 }catch(e){}};let last=rs;if(rs&&!B.classList.contains('pm-v'))back(rs);
 /* «‹ Заказы» вверху: на шаг назад — из открытого заказа в список, из списка туда, откуда пришёл (витрина или карточка клиента) */
-window.__PMordBack=()=>{if(PV!=='ord')return false;if(FOC){FOC=null;OALL=1;pmDraw();window.scrollTo(0,0);return true}if(last){const r=last;G(null);B.classList.remove('pm-cat');back(r);return true}return false};
+window.__PMordBack=()=>{if(PV!=='ord')return false;if(FOC){FOC=null;OALL=1;pmDraw();window.scrollTo(0,0);return true}return true};
 const save=()=>{let v=null;if(B.classList.contains('pm-vit')&&V()&&V().oc())v={s:'vit',vc:B.classList.contains('pm-vc'),g:st.g,f:[...st.flags],q:st.q,nw:NEW};else if(B.classList.contains('pm-cc')&&!B.classList.contains('pm-v')&&CL)v={s:'card',c:CL,nw:NEW};if(v)last=v;else if(!B.classList.contains('pm-v'))last=null;try{if(v)sessionStorage.setItem(SK,JSON.stringify(v));else if(!B.classList.contains('pm-v'))sessionStorage.removeItem(SK)}catch(e){}};
 new MutationObserver(save).observe(B,{attributes:true,attributeFilter:['class']});document.addEventListener('click',()=>setTimeout(save,0));document.addEventListener('input',()=>setTimeout(save,300));})();
 const hb=$('pmhb'),ob=hb&&hb.onclick;if(hb)hb.onclick=function(e){
@@ -1408,7 +1409,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm74">'+"\n/* \u0428\u0
   'html body.pm-cab.pm-vit #vcart:not([hidden]){bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}'+
   'html body.pm-lock #pmnav{display:none!important}'+
      'html body.pm-cab .pmbtns{grid-auto-flow:row!important;grid-template-columns:1fr 1fr!important}'+
-     'html body.pm-cab .oc.open .oli{display:none!important}'+'html body.pm-cab .oc.open .odt{display:block!important}'+'html body.pm-cab .oinv.omob tbody tr{margin:0 0 14px!important}html body.pm-cab .oinv.omob td.oe{display:none!important}'+'html body.pm-cab .oc.open .odt>*:not(.oact):not(.otw):not(ol):not(.ots){display:none!important}'+'html body.pm-cab .odt ol .onl{font-weight:600;color:#1F2937;text-decoration:none}html body.pm-cab .odt ol a.onl{text-decoration:underline;text-decoration-color:rgba(31,41,55,.25);text-underline-offset:3px}'+'html body.pm-cab .oinv .onl{font-weight:600;color:#1F2937;text-decoration:none}'+'html body.pm-cab .oinv a.onl{text-decoration:underline;text-decoration-color:rgba(31,41,55,.25);text-underline-offset:3px}'+'html body.pm-cab .oc.open .odt>.otw,html body.pm-cab .oc.open .odt>ol,html body.pm-cab .oc.open .odt>.ots{display:block!important}'+
+     'html body.pm-cab .oc.open .oli{display:none!important}'+'html body.pm-cab .oc.open .odt{display:block!important}'+'html body.pm-om #pmhb{display:none!important}'+'html body.pm-cab .oinv.omob tbody tr{margin:0 0 14px!important}html body.pm-cab .oinv.omob td.oe{display:none!important}'+'html body.pm-cab .oc.open .odt>*:not(.oact):not(.otw):not(ol):not(.ots){display:none!important}'+'html body.pm-cab .odt ol .onl{font-weight:600;color:#1F2937;text-decoration:none}html body.pm-cab .odt ol a.onl{text-decoration:underline;text-decoration-color:rgba(31,41,55,.25);text-underline-offset:3px}'+'html body.pm-cab .oinv .onl{font-weight:600;color:#1F2937;text-decoration:none}'+'html body.pm-cab .oinv a.onl{text-decoration:underline;text-decoration-color:rgba(31,41,55,.25);text-underline-offset:3px}'+'html body.pm-cab .oc.open .odt>.otw,html body.pm-cab .oc.open .odt>ol,html body.pm-cab .oc.open .odt>.ots{display:block!important}'+
      '#kdlg #knmw[hidden],#kdlg #kbsave[hidden]{display:none!important}'+
      '#kdlg .kwhome{border-radius:50%!important;background:#e79c6a!important;color:#fff!important;box-shadow:none!important}'+
      '#kdlg .kwhd b{font-weight:400!important}'+
