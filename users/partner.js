@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=74;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=75;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -693,7 +693,7 @@ async function tasks(e,spq){
   const vcard=(t,mode)=>{const op=OPN===t.no,dn=isDone(t),k=eff(t),mv=!!MV[t.no]&&!dn;
     const head=mode==='l'?(mv?'<span class="bdg r">Перенесено</span><span class="whn r">на '+esc(wdt(k))+'</span>':'<span class="bdg t">Сегодня</span><span class="whn">'+esc(wdt(k))+'</span>'):
       '<span class="dpl'+(dn?' ok':mv?' r':'')+'">'+ICC+esc((dn?'Выполнен, ':mv?'Перенесено на ':'')+dmt(k))+'</span>';
-    return '<div class="vc'+(op?' open':'')+(dn?' dn':'')+'" data-no="'+esc(t.no)+'"><button class="vch" type="button" data-vo="'+esc(t.no)+'"><span class="vhr">'+head+'</span><b class="vtl">'+esc(mode==='l'?sh(t.cl)||'Клиент не указан':t.t)+'</b><span class="vsb">'+esc(mode==='l'?t.t:pnm(names(t)))+'</span>'+ICV+'</button>'+(op?sheet(t,mode):'')+'</div>'};
+    return '<div class="vc'+(op?' open':'')+(dn?' dn':'')+'" data-no="'+esc(t.no)+'"><button class="vch" type="button" data-vo="'+esc(t.no)+'"><span class="vhr">'+head+'</span><b class="vtl">'+esc(mode==='l'?sh(t.cl)||'Клиент не указан':t.t)+'</b><span class="vsb">'+esc(mode==='l'?[t.t,pnm(names(t))].filter(Boolean).join(' · '):pnm(names(t)))+'</span>'+ICV+'</button>'+(op?sheet(t,mode):'')+'</div>'};
   const dayL=d=>{const m=String(d).match(/^(\d\d)\.(\d\d)/);if(!m)return '';const y=new Date().getFullYear(),k=(+m[2]>new Date().getMonth()+2?y-1:y)+'-'+m[2]+'-'+m[1];return k===td?'Сегодня':k===iso(new Date(Date.now()-864e5))?'Вчера':dmo(k)};
   const who=n=>/владел/i.test(n)?'Артём, руководитель':String(n||'').trim().split(/\s+/).slice(0,2).join(' ');
   const mine=n=>{n=String(n||'');const a=(M.PU&&M.PU.n)||'';return !!n&&(n===a||n===meN||(!boss&&!!meN&&n.split(/\s+/)[0]===meN.split(/\s+/)[0]))};
