@@ -179,6 +179,7 @@ b,strong{font-weight:600} /* без слишком жирного (Артём 18
 <div class="wrap">
   <div>
     <div class="top">
+      <button class="mout" id="mcab" type="button" hidden style="margin-left:0">В кабинет</button>
       <button class="mout" id="mout" type="button">Выйти</button>
     </div>
     <div class="status" id="status">Загружаю…</div>
@@ -638,6 +639,7 @@ renderTop();
   let PU=null;try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
   if(!PU||!PU.c){location.replace('./');return}
   $('mout').onclick=()=>{try{localStorage.removeItem('franmer-partner');sessionStorage.removeItem('franmer-pmode')}catch(e){}location.replace('./')};
+  if(PU.cl){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}   /* код «Для Клода»: назад в кабинет */
   ME=PU.n||'';
   const go=$('go');go.disabled=true;
   const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
