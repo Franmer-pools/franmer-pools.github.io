@@ -547,7 +547,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=124;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=125;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1215,7 +1215,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='pvnq')return;let v=e.tar
   q2=v;r2=null;clearTimeout(t2);L2();if(q2.length<2)return;const q=q2;
   t2=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){r2=[];L2();return}(M.cli?M.cli(q):fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({}))).then(r=>{if(q!==q2)return;r2=(r&&r.list)||[];L2()})},350)});
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('#pmnav button')){shut();return}const t=e.target.closest('#pvnl .fkcl');if(!t)return;
-  const c={n:t.dataset.n,s:t.dataset.s||''};shut();fkReset();OALL=0;NEW=true;CL=c;vit(c)});
+  const c={n:t.dataset.n,s:t.dataset.s||''};shut();fkReset();OALL=0;NEW=true;home();card(c)}); /* Фигма 4→5: найденный клиент → карточка клиента: «Новый заказ» и «Отгрузочные документы» */
 document.head.insertAdjacentHTML('beforeend','<style id="pvns-st">#pvns{position:relative;margin:12px 0 4px}#pvns[hidden],#pvnl[hidden]{display:none}'+
  '.pvnsr{display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.05);color:#5b6b7c}.pvnsr svg{flex:none;width:20px;height:20px}'+
  '#pvnq{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;font:400 19px "Exo 2",Arial,sans-serif;color:#0f1e2e;-webkit-appearance:none;appearance:none}#pvnq::placeholder{color:#99a6b2}html body #pvnq,html body #pvnq:focus,html body #pvnq:focus-visible{outline:0!important;border:0!important;box-shadow:none!important;background:none!important}'+
