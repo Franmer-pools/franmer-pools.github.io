@@ -466,6 +466,32 @@ function vCalc(x,a,s){const ek=esc(s.key),inp=(f,v,w)=>'<input class="vci" data-
    +(s.spd==null?'':'<p class="vcr"><span>Экономия клиента</span><span class="vcv" data-f="eco">'+ecoH(s)+'</span></p>')
    +(a.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 шт)</small></span><span class="vcv"><b class="vgn" data-f="b1">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')+'</div>'}
 function vAnUpd(id){const x=byId[id];if(!x)return;document.querySelectorAll('.vanh').forEach(z=>{if(z.dataset.ah===id)z.innerHTML=vAnH(x)});document.querySelectorAll('.vanw').forEach(z=>{if(z.dataset.an===id)z.innerHTML=vAnW(x)})}
+/* v143: «Новый заказ» — нажатие на карточку добавленного товара открывает калькулятор «Сколько я могу заработать» по самому товару (тот же, что был у аналогов, без аналогов); повторное нажатие закрывает. Скидка из калькулятора = скидка позиции в заказе. */
+const OWN=new Set();
+function oS(x){const c=lcalc(x,C[x.id]||1);if(c.r==null)return null;const R=c.r,M=anM(x.id,R),P=r2(R*(1-c.dp/100)),D=R-P,B=M==null?null:P-M;return{R,M,P,D,Dp:c.dp,B,Bp:B==null||!P?null:B/P*100}}
+function vOwn(x){if(!C[x.id]||!OWN.has(x.id))return '';const s=oS(x);if(!s)return '';const id=esc(x.id),inp=(f,v,w)=>'<input class="vci" data-ok="'+id+'" data-cf="'+f+'" inputmode="decimal" value="'+v+'" aria-label="'+w+'">';
+  return '<div class="vap vown"><div class="vac"><p class="vcr"><span>Цена для клиента</span><span class="vcv">'+inp('p',vR(s.P),'Цена для клиента, ₽')+'<i class="vrb">₽</i></span></p>'
+   +'<p class="vcr"><span>Минимальная цена компании</span><span class="vcv"><b>'+(s.M==null?'—':vR(s.M))+'</b><i class="vrb">₽</i></span></p>'
+   +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i>'+inp('d',vR(s.D),'Скидка клиенту, ₽')+'<i class="vrb">₽</i></span></p>'
+   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i>'+inp('b',vR(s.B),'Ваш доход, ₽')+'<i class="vrb">₽</i></span></p>')
+   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 шт)</small></span><span class="vcv"><b class="vgn" data-f="b1">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')+'</div></div>'}
+function vOwnUpd(x,act){const s=oS(x);if(!s)return;const c=lcalc(x,C[x.id]||0),dv=DS[x.id]??'';
+  document.querySelectorAll('.vdp').forEach(j=>{if(j.dataset.vdp!==x.id)return;j.value=dv;const f=j.closest('.vrw')&&j.closest('.vrw').querySelector('.vdf');if(f)f.innerHTML=vP(c.f)});
+  const val={p:vR(s.P),dp:vPc(s.Dp),d:vR(s.D),b:vR(s.B||0),bp:vPc(s.Bp||0)};
+  document.querySelectorAll('[data-ok]').forEach(z=>{if(z.dataset.ok===x.id&&z!==act)z.value=val[z.dataset.cf]});
+  document.querySelectorAll('.vown [data-f="b1"]').forEach(z=>{const w=z.closest('.vanw');if(w&&w.dataset.an===x.id)z.textContent=vR(s.B||0)});vCart()}
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(!x)return;const s=oS(x);if(!s)return;const v=vNum(i.value),f=i.dataset.cf;if(v==null)return;let P;
+  if(f==='p')P=v;else if(f==='dp')P=s.R*(1-v/100);else if(f==='d')P=s.R-v;else if(f==='b'&&s.M!=null)P=s.M+v;else if(f==='bp'&&s.M!=null)P=v<100?s.M/(1-v/100):s.R;else return;
+  P=Math.min(s.R,Math.max(s.M==null?0:Math.min(s.M,s.R),P));const dp=s.R?Math.round((s.R-P)/s.R*100*1000)/1000:0;if(dp>0)DS[x.id]=String(dp).replace('.',',');else delete DS[x.id];dsSave();vOwnUpd(x,i)});
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(x)vOwnUpd(x,null)});
+document.addEventListener('click',e=>{if(!VIT()||!e.target.closest)return;const cd=e.target.closest('#grid .card.vc');if(!cd)return;if(e.target.closest('button,input,a,label,select,textarea,.vph,.vown'))return;
+  const w=cd.querySelector('.vanw[data-an]');if(!w)return;const id=w.dataset.an;if(!C[id])return;if(OWN.has(id))OWN.delete(id);else OWN.add(id);vAnUpd(id)});
+document.head.insertAdjacentHTML('beforeend','<style id="pm143">html body.pm-cab #grid .card.vc .vmain{cursor:pointer}</style>');
+/* v143: «язычок» под карточкой добавленного товара — выдвигает калькулятор */
+function vOwnH(x){if(!C[x.id])return '';const s=oS(x);if(!s)return '';const mx=s.M==null?0:Math.max(0,s.R-s.M);
+  return '<button type="button" class="vah vot" data-otg="'+esc(x.id)+'" aria-expanded="'+OWN.has(x.id)+'"><span>Сколько я заработаю <i class="vchv">'+(OWN.has(x.id)?'▴':'▾')+'</i></span>'+(mx>0?'<span class="vai">Ваш доход до <b>'+vP(mx)+'</b></span>':'')+'</button>'}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-otg]');if(!t)return;const id=t.dataset.otg;if(OWN.has(id))OWN.delete(id);else OWN.add(id);vAnUpd(id)});
+document.head.insertAdjacentHTML('beforeend','<style id="pm143b">html body.pm-cab #grid .vchv{font-style:normal;font-size:12px;color:#8a96a3}</style>');
 /* отгрузочные документы (экраны 6–8): аналоги к позиции накладной — те же карточки и калькулятор, что на витрине 7Г */
 window.__PMan={get:(art,name)=>{art=String(art||'').trim();let k=art&&Object.keys(R).find(z=>byId[z]&&(R[z].art||[]).some(v=>String(v).trim()===art));let x=k?byId[k]:null;
   if(!x){const id='shp:'+(art||name);x=byId[id]||(byId[id]={id,n:name||'',q:0})}let L=[];try{L=anOf(x)}catch(e){L=[]}let mx=0;try{mx=Math.max(0,...L.map(a=>aS(x,a).B||0))}catch(e){}return{x,L,mx}},
@@ -547,7 +573,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=144;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=145;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1611,31 +1637,3 @@ new MutationObserver(scan).observe(document.body||document.documentElement,{chil
 /* v142: верхняя полоса тегов (Весь каталог, фильтры) не закреплена, уезжает вверх со страницей */
 document.head.insertAdjacentHTML('beforeend','<style id="pm142">html body.pm-cab #bar{position:static!important;top:auto!important}</style>');
 
-/* v143: «Новый заказ» — нажатие на карточку добавленного товара открывает калькулятор «Сколько я могу заработать» по самому товару (тот же, что был у аналогов, без аналогов); повторное нажатие закрывает. Скидка из калькулятора = скидка позиции в заказе. */
-const OWN=new Set();
-function oS(x){const c=lcalc(x,C[x.id]||1);if(c.r==null)return null;const R=c.r,M=anM(x.id,R),P=r2(R*(1-c.dp/100)),D=R-P,B=M==null?null:P-M;return{R,M,P,D,Dp:c.dp,B,Bp:B==null||!P?null:B/P*100}}
-function vOwn(x){if(!C[x.id]||!OWN.has(x.id))return '';const s=oS(x);if(!s)return '';const id=esc(x.id),inp=(f,v,w)=>'<input class="vci" data-ok="'+id+'" data-cf="'+f+'" inputmode="decimal" value="'+v+'" aria-label="'+w+'">';
-  return '<div class="vap vown"><div class="vac"><p class="vcr"><span>Цена для клиента</span><span class="vcv">'+inp('p',vR(s.P),'Цена для клиента, ₽')+'<i class="vrb">₽</i></span></p>'
-   +'<p class="vcr"><span>Минимальная цена компании</span><span class="vcv"><b>'+(s.M==null?'—':vR(s.M))+'</b><i class="vrb">₽</i></span></p>'
-   +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i>'+inp('d',vR(s.D),'Скидка клиенту, ₽')+'<i class="vrb">₽</i></span></p>'
-   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i>'+inp('b',vR(s.B),'Ваш доход, ₽')+'<i class="vrb">₽</i></span></p>')
-   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 шт)</small></span><span class="vcv"><b class="vgn" data-f="b1">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')+'</div></div>'}
-function vOwnUpd(x,act){const s=oS(x);if(!s)return;const c=lcalc(x,C[x.id]||0),dv=DS[x.id]??'';
-  document.querySelectorAll('.vdp').forEach(j=>{if(j.dataset.vdp!==x.id)return;j.value=dv;const f=j.closest('.vrw')&&j.closest('.vrw').querySelector('.vdf');if(f)f.innerHTML=vP(c.f)});
-  const val={p:vR(s.P),dp:vPc(s.Dp),d:vR(s.D),b:vR(s.B||0),bp:vPc(s.Bp||0)};
-  document.querySelectorAll('[data-ok]').forEach(z=>{if(z.dataset.ok===x.id&&z!==act)z.value=val[z.dataset.cf]});
-  document.querySelectorAll('.vown [data-f="b1"]').forEach(z=>{const w=z.closest('.vanw');if(w&&w.dataset.an===x.id)z.textContent=vR(s.B||0)});vCart()}
-document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(!x)return;const s=oS(x);if(!s)return;const v=vNum(i.value),f=i.dataset.cf;if(v==null)return;let P;
-  if(f==='p')P=v;else if(f==='dp')P=s.R*(1-v/100);else if(f==='d')P=s.R-v;else if(f==='b'&&s.M!=null)P=s.M+v;else if(f==='bp'&&s.M!=null)P=v<100?s.M/(1-v/100):s.R;else return;
-  P=Math.min(s.R,Math.max(s.M==null?0:Math.min(s.M,s.R),P));const dp=s.R?Math.round((s.R-P)/s.R*100*1000)/1000:0;if(dp>0)DS[x.id]=String(dp).replace('.',',');else delete DS[x.id];dsSave();vOwnUpd(x,i)});
-document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(x)vOwnUpd(x,null)});
-document.addEventListener('click',e=>{if(!VIT()||!e.target.closest)return;const cd=e.target.closest('#grid .card.vc');if(!cd)return;if(e.target.closest('button,input,a,label,select,textarea,.vph,.vown'))return;
-  const w=cd.querySelector('.vanw[data-an]');if(!w)return;const id=w.dataset.an;if(!C[id])return;if(OWN.has(id))OWN.delete(id);else OWN.add(id);vAnUpd(id)});
-document.head.insertAdjacentHTML('beforeend','<style id="pm143">html body.pm-cab #grid .card.vc .vmain{cursor:pointer}</style>');
-/* v143: «язычок» под карточкой добавленного товара — выдвигает калькулятор */
-function vOwnH(x){if(!C[x.id])return '';const s=oS(x);if(!s)return '';const mx=s.M==null?0:Math.max(0,s.R-s.M);
-  return '<button type="button" class="vah vot" data-otg="'+esc(x.id)+'" aria-expanded="'+OWN.has(x.id)+'"><span>Сколько я заработаю <i class="vchv">'+(OWN.has(x.id)?'▴':'▾')+'</i></span>'+(mx>0?'<span class="vai">Ваш доход до <b>'+vP(mx)+'</b></span>':'')+'</button>'}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-otg]');if(!t)return;const id=t.dataset.otg;if(OWN.has(id))OWN.delete(id);else OWN.add(id);vAnUpd(id)});
-document.head.insertAdjacentHTML('beforeend','<style id="pm143b">html body.pm-cab #grid .vchv{font-style:normal;font-size:12px;color:#8a96a3}</style>');
-/* v144: поля процентов вмещают «+107,7» целиком */
-document.head.insertAdjacentHTML('beforeend','<style id="pm144">html body.pm-cab .vdp,html body.pm-cab:not(.pm-lock).pm-vit #grid .vdp{width:66px!important;min-width:66px!important;padding:0 7px!important}html body.pm-cab .oinv .odpe,html body.pm-cab .odp{width:66px!important;min-width:66px!important}html body.pm-cab:not(.pm-lock).pm-vit #grid .vci[data-cf=dp],html body.pm-cab:not(.pm-lock).pm-vit #grid .vci[data-cf=bp]{width:72px!important;min-width:72px!important;padding:0 8px!important}html body.pm-cab #grid .vcr>span:first-child{min-width:0}</style>');
