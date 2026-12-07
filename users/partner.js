@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=172;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=173;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -769,7 +769,7 @@ async function tasks(e,spq){
   const ofT=(t,m)=>{const l=String(m[3]||'');return l===lab(t)};
   const vatt=t=>{const F=[];(CH[t.sp]||[]).filter(m=>ofT(t,m)).forEach(m=>{(String(m[2]).match(FRE)||[]).forEach(u=>F.push(u))});return F.length?rt(F.join(' ')):''};
   const tel=t=>t.tel?'<p>Телефон: <a href="tel:'+esc(String(t.tel).replace(/[^\d+]/g,''))+'">'+esc(t.tel)+'</a></p>':'';
-  const sheet=(t,mode)=>'<div class="vsh">'+(mode==='l'?'<p>Клиент: '+esc(t.cl||'—')+'</p><p>Спецификация № '+esc(pad(t.sp))+'</p>':'')+(t.adr?'<p>Адрес: '+esc(t.adr)+'</p>':'')+tel(t)+(mode==='l'&&!isDone(t)?'<label class="vcl">Комментарий<textarea class="vcm" rows="2" maxlength="300" data-dr="'+esc(t.no)+'" placeholder="Напиши комментарий…">'+esc(DR[t.no]||'')+'</textarea></label>':'')+acts(t)+'</div>';
+  const sheet=(t,mode)=>'<div class="vsh">'+(mode==='l'?'<p>Клиент: '+esc(t.cl||'—')+'</p><p>Спецификация № '+esc(pad(t.sp))+'</p>':'')+/* v173: адрес и телефон из карточки клиента, если у выезда их нет (Фигма 21) */(()=>{const x=SP[t.sp],ci=x&&(x.L.find(v=>v.ci)||{}).ci,a=t.adr||(ci&&ci.oa&&ci.oa[0])||(x&&(x.L.find(v=>v.adr)||{}).adr)||'',tp=t.tel||(ci&&ci.tc&&ci.tc[0]&&ci.tc[0][1])||(x&&x.tel)||'';return (a?'<p>Адрес: '+esc(a)+'</p>':'')+tel({tel:tp})})()+(mode==='l'&&!isDone(t)?'<label class="vcl">Комментарий<textarea class="vcm" rows="2" maxlength="300" data-dr="'+esc(t.no)+'" placeholder="Напиши комментарий…">'+esc(DR[t.no]||'')+'</textarea></label>':'')+acts(t)+'</div>';
   const vcard=(t,mode)=>{const op=OPN===t.no,dn=isDone(t),k=eff(t),mv=!!MV[t.no]&&!dn;
     const head=mode==='l'?(mv?'<span class="bdg r">Перенесено</span><span class="whn r">на '+esc(wdt(k))+'</span>':'<span class="bdg t">Сегодня</span><span class="whn">'+esc(wdt(k))+'</span>'):
       '<span class="dpl'+(dn?' ok':mv?' r':'')+'">'+ICC+esc((dn?'Выполнен, ':mv?'Перенесено на ':'')+dmt(k))+'</span>';
