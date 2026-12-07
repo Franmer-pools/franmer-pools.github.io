@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=86;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=87;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1379,11 +1379,11 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm74">'+"\n/* \u0428\u0
      '#kdlg .kwhome{border-radius:50%!important;background:#e79c6a!important;color:#fff!important;box-shadow:none!important}'+
      '#kdlg .kwhd b{font-weight:400!important}'+
      '#kdlg #knm{border:0!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important}'+
-     'html body.pm-cab.pm-vit.vc-hide #vcart:not([hidden]){transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}'+
+     'html body.pm-cab.pm-vit.vc-hide #vcart:not([hidden]){transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none;transition:transform .2s ease-in,opacity .2s ease-in!important}'+
   '</style>');
   /* v86: плашка скрыта всегда; видна во время прокрутки и ~1 с после остановки */
   const B=document.body;let ht=0;B.classList.add('vc-hide');
-  const hide=()=>{clearTimeout(ht);ht=setTimeout(()=>B.classList.add('vc-hide'),1000)};
+  const hide=()=>{clearTimeout(ht);ht=setTimeout(()=>B.classList.add('vc-hide'),800)};
   const show=()=>{B.classList.remove('vc-hide');hide()};
   window.addEventListener('scroll',show,{passive:true});
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#vcart'))clearTimeout(ht)},true);
