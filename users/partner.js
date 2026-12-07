@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=80;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=81;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1354,3 +1354,21 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm71b">'+'\n/* v71: н�
 document.head.insertAdjacentHTML('beforeend','<style id="pm72">'+"\n/* \u0417\u0430\u043a\u0430\u0437 \u043d\u0430: \u0434\u0432\u0435 \u0441\u0442\u0440\u043e\u043a\u0438 */\n#vfor .vfb span{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0}\n#vfor #vforn{font:600 16px \"Exo 2\",sans-serif!important;color:#222f3c!important;line-height:1.25!important}\n#vfors{font:300 13px \"Exo 2\",sans-serif!important;font-style:normal!important;color:#3b4652!important;line-height:1.3!important;display:block}\n#vfors[hidden]{display:none!important}\n"+'</style>');
 document.head.insertAdjacentHTML('beforeend','<style id="pm73">'+"\n/* \u041a\u0430\u043b\u0435\u043d\u0434\u0430\u0440\u044c \u043f\u0435\u0440\u0435\u043d\u043e\u0441\u0430: \u0432\u0435\u0441\u044c \u043c\u0435\u0441\u044f\u0446 */\nbody.pm-cab #tlist .calg .cpad{visibility:hidden}\n"+'</style>');
 document.head.insertAdjacentHTML('beforeend','<style id="pm74">'+"\n/* \u0428\u0430\u043f\u043a\u0430: \u0434\u043b\u0438\u043d\u043d\u044b\u0439 \u0440\u0430\u0437\u0434\u0435\u043b \u043f\u0435\u0440\u0435\u043d\u043e\u0441\u0438\u0442\u0441\u044f */\nbody.pm-cab:not(.pm-home) #pmhead .pht{display:block!important;white-space:normal!important;overflow:visible!important}\nbody.pm-cab:not(.pm-home) #pmhead .pht b,body.pm-cab:not(.pm-home) #pmhead .pht small{display:inline!important;white-space:normal!important;overflow:visible!important}\nbody.pm-cab #pmhead .pht small:empty{display:none!important}\nbody.pm-cab #tktx{resize:none}\n"+'</style>');
+
+/* v81: нижняя плашка «Нового заказа» — серое матовое стекло, прячется при прокрутке вниз и выезжает при прокрутке вверх */
+(function(){
+  const S='html body.pm-cab:not(.pm-lock).pm-vit #vcart';
+  document.head.insertAdjacentHTML('beforeend','<style id="pm81">'+
+  S+':not([hidden]){background:rgba(214,219,225,.62)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);color:#222f3c!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important;border:0!important;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .32s ease;will-change:transform}'+
+  S+' .vr{color:#4f5b68!important}'+S+' .vr b{color:#222f3c!important}'+S+' .vt{border-top:1px solid rgba(34,47,60,.12)!important}'+
+  S+' .vt small{color:#4f5b68!important}'+S+' .vt b{color:#222f3c!important}'+S+' .vgr{color:#1f8a4c!important}'+
+  'html body.pm-cab.pm-vit.vc-hide #vcart:not([hidden]){transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}'+
+  '</style>');
+  let last=window.scrollY||0,tk=0;
+  const B=document.body;
+  const upd=()=>{tk=0;const y=window.scrollY||0,d=y-last,end=window.innerHeight+y>=document.documentElement.scrollHeight-40;
+    if(y<40||end||d<-6)B.classList.remove('vc-hide');else if(d>6)B.classList.add('vc-hide');
+    if(Math.abs(d)>6||y<40)last=y};
+  window.addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(upd)}},{passive:true});
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-inc],[data-dec],.vbt,[data-add]'))B.classList.remove('vc-hide')},true);
+})();
