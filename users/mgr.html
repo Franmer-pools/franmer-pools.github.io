@@ -116,7 +116,60 @@ button{font:inherit;cursor:pointer}
 .dlg .bb button{flex:1;height:36px;border:0;border-radius:10.7px;background:#fff;color:#1b1f3b;font:inherit;font-size:15px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent}
 .dlg .bb button:focus{outline:none}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ===== Фигма Н1–Н14 (страница «Виджет 1С — аналоги со склада», Exo 2, как в 1С), ×1,3 для экрана ===== */
+body{font-family:"Exo 2",Inter,system-ui,sans-serif}
+.wg{background:#eef3f8;border-radius:17px;padding-bottom:10px;position:relative}
+.wh{height:60px;padding:0 14px 0 17px;justify-content:space-between}
+.wh .ttl{font-weight:800;font-size:19.3px;color:#0f1e2e}
+.wh .sub{font-size:11.8px;font-weight:700;color:#5b6b7c}
+.hid{width:28px;height:28px;border:0;background:transparent;padding:0;display:grid;place-items:center;color:#0f1e2e;-webkit-tap-highlight-color:transparent}
+.hid svg{width:9px;height:14px}
+.totw{padding:7.8px 11px 2px}
+.tot{border-radius:12.9px;box-shadow:0 0 6.5px rgba(0,0,0,.05)}
+.tot .tx{padding:7.5px 10.5px 7.5px 12px}
+.tot .tl{font-size:12.9px;font-weight:600;color:#5b6b7c;letter-spacing:.5px}
+.tot b{font-size:31px;font-weight:700;color:#2e8b57}
+.pill{border:1px solid #374151;border-radius:26px;padding:5.2px 13px;font-size:14px;font-weight:600;color:#222f3c}
+.lb{padding:5.4px 12px}
+.no{background:#d6336c;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:700;box-shadow:0 2.1px 6.4px rgba(0,0,0,.25)}
+.coll{color:#0f1e2e;border:1.1px solid #1b1f3b;border-radius:12.9px;padding:2.1px 7.5px;font-size:12.9px;font-weight:600}
+.pf{padding:0 17px}
+.pos{gap:6.2px}
+.pc .cl.sp,.pc .blk{box-shadow:0 0 4px rgba(0,0,0,.04),0 2.6px 13px rgba(15,31,46,.09)}
+.cl{padding:3.75px 6px 4.3px 7.5px;gap:2.1px}
+.cl.sp{background:linear-gradient(164deg,#d6dfea 0%,#ccd5e0 100%);border-radius:18.2px}
+.blk{border:1px solid #e1e6ec;border-radius:18.2px}
+.cl.av{background:linear-gradient(165deg,#fff9ef 0%,#faefe5 100%)}
+.cl.c{background:linear-gradient(156deg,#fff 0%,#f5f5f5 100%);padding:11.3px 7.5px 5.4px;gap:3.75px}
+.lbl{font-size:9.65px;font-weight:700;color:#5b6b7c}
+.cl.sp .lbl{flex:none;color:#222f3c}
+.cl.sp .ht{gap:7.8px;align-items:baseline}
+.sec{font-size:12.9px;font-weight:300;letter-spacing:.26px;color:#0f1e2e}
+.nm{font-size:15px;font-weight:600;line-height:19.3px;color:#0f1e2e}
+.art{font-size:11.3px;font-weight:500;color:#8a96a3}
+.cl.sp .art{color:#5b6b7c}
+.fd{font-size:14px;font-weight:700;color:#222f3c}
+.u{font-size:11.8px;font-weight:400;color:#5b6b7c}
+.cr{font-size:12.9px;font-weight:500;color:#222f3c}
+.fld{font-size:14px;font-weight:400;color:#222f3c;border-radius:5.2px}
+.fld:not([readonly]){background:#fff;border-color:#dbe4ee}
+.fld.mk{color:#c0606a}.fld.mk+.u,.mk~.u{color:#c0606a}
+.fld.grn{color:#2e8b57}
+.rf{border-color:#dbe4ee;color:#222f3c}
+.prof{font-size:14px;font-weight:300;color:#222f3c}
+.prof b{color:#2e8b57;font-size:14px;font-weight:700}
+.pa{color:#2e8b57;font-size:11.3px;font-weight:300}
+.pa b{font-weight:700}
+.bt{align-items:center}
+.dlg{background:#eef3f8}
+/* Н4: виджет спрятан — язычок у правого края */
+.wg.gone{display:none}
+.tab{position:fixed;right:0;top:40%;width:22px;height:64px;border:0;border-radius:10px 0 0 10px;background:#eef3f8;box-shadow:0 0 4px rgba(0,0,0,.04),0 2.6px 13px rgba(15,31,46,.12);display:none;place-items:center;color:#0f1e2e;padding:0;z-index:8}
+.tab.on{display:grid}
+.tab svg{width:8px;height:13px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
@@ -388,7 +441,7 @@ const isBU=n=>BU.test(n), bare=n=>String(n).replace(BU,'');
 const nameHTML=n=>isBU(n)?`<span class="bu">Б/у</span> ${esc(bare(n))}`:esc(n);
 const spd=c=>Math.round(c.sp*(1-(c.sd||0)/100));
 function calcOf(c){const P=c.P,R=c.R,M=c.M;const D=R-P,B=M==null?null:P-M,n=Math.min(c.aq,c.sq);return{D,Dp:R?D/R*100:null,B,Bp:B==null||!P?null:B/P*100,eco:Math.max(0,spd(c)-P),ov:P>spd(c)?P-spd(c):0,ovp:P>spd(c)&&spd(c)>0?(P-spd(c))/spd(c)*100:null,n,profit:B==null?null:B*n}}
-let earn=0, folded=ls.get('folded',false);
+let earn=0, folded=ls.get('folded',false); let hidden=ls.get('hidden',false);
 function setFolded(v){folded=v;ls.set('folded',v)}
 function renderTop(){
   // «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций
@@ -422,10 +475,11 @@ function renderStack(){
   const st=$('stack'), all=groupsOf(false), gs=groupsOf(true);
   if(!cards.length){st.innerHTML='';return}
   const n=all.length;
-  let h=`<div class="wg"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">FRANMER · виджет для 1С</div></div></div>
+  let h=`<div class="wg${hidden?' gone':''}"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">FRANMER · виджет для 1С</div></div><button class="hid" data-a="hide" title="Спрятать виджет"><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="totw"><div class="tot" data-a="unfold"><i></i><div class="tx"><div class="tl">Вы можете заработать</div><div class="tr"><b>${fmt(earn)} ₽</b><span class="pill">${n} ${plural(n,'совпадение','совпадения','совпадений')}</span></div></div></div></div>`;
   if(!folded)h+=gs.map((g,i)=>plateHTML(g,i)).join('');
   st.innerHTML=h+'</div>';
+  let tb=document.getElementById('wtab');if(!tb){tb=document.createElement('button');tb.id='wtab';tb.className='tab';tb.dataset.a='show';tb.title='Показать виджет';tb.innerHTML='<svg viewBox="0 0 8 13"><path d="M6.5 1.5 1.5 6.5l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(tb)}tb.classList.toggle('on',hidden);
 }
 function plateHTML(g,i){
   const c=g.c, P0=COL[i%COL.length], lvl=c.lvl, al=c.al;
@@ -435,10 +489,10 @@ function plateHTML(g,i){
     <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги">    <div class="sec">${esc(c.sec)}</div><div class="nm">${nameHTML(c.sn)}</div>
     <div class="ln l2"><span class="art">арт. ${esc(c.sa||'—')}</span>${ticks(c.stk)}<span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(fmt(spd(c)),'₽','w3')}</span></div><div class="pmr"><span class="pa pmx">Бонус менеджера ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return 'до '+(v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—')})()}</span></div></div>
     </div></div></div>`; /* закрытая плашка в 2 уровня: название, ниже артикул, галочки, шт и цена без обрезки (Артём 20:56) */ /* стрелки убраны: всё открывается нажатием на плашку (Артём 18:37) */
-  const spec=`<div class="cl sp" data-a="spec" title="Нажми — свернуть"><div class="ht"><span class="lbl">В спецификации</span></div>
-    <div class="sec">${esc(c.sec)}</div><div class="nm">${nameHTML(c.sn)}</div>
+  const spec=`<div class="cl sp" data-a="spec" title="Нажми — свернуть"><div class="ht"><span class="lbl">В спецификации</span><span class="sec">${esc(c.sec)}</span></div>
+    <div class="nm">${nameHTML(c.sn)}</div>
     <div class="ln"><span class="art">арт. ${esc(c.sa||'—')}</span><span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(fmt(spd(c)),'₽','w3')}</span></div>
-    ${c.stk?`<div class="bt">${ticks(c.stk)}</div>`:''}</div>`;
+    <div class="bt">${ticks(c.stk)}<span class="pa">Бонус менеджера до ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—'})()}</span></div></div>`;
   const rows=!al?'':g.a.filter(x=>shown.has(x.id)).map(x=>{const k=calcOf(x), open=x.open;
     const an=`<div class="cl av" data-id="${esc(x.id)}" data-a="acalc" title="${open?'Нажми — закрыть расчёт':'Нажми — расчёт'}"><div class="ht"><span class="lbl">Аналог со склада</span></div>
       <div class="nr"><div class="nm">${esc(bare(x.an))}</div>${isBU(x.an)?'<span class="bu">Б/у</span>':''}</div>
@@ -513,6 +567,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('input,textarea,select,a'))return; // поля ввода не раскрывают и не закрывают плашки
   const b=e.target.closest('[data-a]'); if(!b)return; const a=b.dataset.a;
   if(a==='unfold'){unfold();return}
+  if(a==='hide'){hidden=true;ls.set('hidden',true);renderStack();return}
+  if(a==='show'){hidden=false;ls.set('hidden',false);renderStack();return}
   const ge=b.closest('[data-g]'); if(!ge)return; const grp=cards.filter(x=>gk(x)===ge.dataset.g); if(!grp.length)return;
   const ce=b.closest('[data-id]'), c=ce?cards.find(x=>x.id===ce.dataset.id):grp[0];
   const set=(k,v)=>grp.forEach(x=>x[k]=v);
@@ -583,7 +639,7 @@ renderTop();
   const [W,rt]=await Promise.all([J(GAS+'?p=cab&a=an&k='+encodeURIComponent(PU.c)).catch(()=>null),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
   if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&!W.r)setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
   if(!rt){$('status').innerHTML='<span class="err">Не загрузился реестр цен сайта. Обновите страницу.</span>';return}
-  LIVE=W;SNAP=W.specs||[];SNAP_NUMS=SNAP.map(x=>+x.num).join(', ');RT=rt;
+  LIVE=W;SNAP=W.specs||[];{const ns=SNAP.map(x=>+x.num).filter(Boolean);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';if(ns.length&&!ns.includes(+$('num').value)){$('num').value=Math.max(...ns);ls.set('num',$('num').value)}}RT=rt;
   SHOP=[];Object.keys(RT).forEach(id=>{const o=RT[id];if(!o||o.off||!(o.r>0)||!o.name)return;(o.ref||[]).forEach(k=>SHOP.push({k,id,n:o.name}))});
   SHOP.forEach(s=>s.c=classify(s.n));SHOP=SHOP.filter(s=>s.c);
   try{const q=await fetch('https://vm2612045462.vds.ru:8443/q.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json());if(q&&q.q)STK=q.q}catch(e){}
