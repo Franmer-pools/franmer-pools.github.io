@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=59;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=60;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -856,7 +856,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#kdlg{border:0;padding:0;wi
 document.body.insertAdjacentHTML('beforeend','<dialog id="kdlg"><div class="tt"><span id="kh">Коды для входа</span><button class="ib" id="kclose" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div><div class="tb" id="kbody"></div></dialog>');
 const bt=$('pmtask');if(bt)bt.insertAdjacentHTML('beforebegin','<button id="pmcodes" hidden>Коды</button><button id="pmmgr" hidden>Коды для менеджеров</button><button id="pmpush" hidden>Уведомления</button>');
 const save=()=>{try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}};
-function roles(){const P=M.PU,b=$('pmcodes');if(b)b.hidden=!(P&&P.o);const bm=$('pmmgr');if(bm)bm.hidden=!(P&&P.o);const bp=$('pmpush');if(bp){bp.hidden=!(P&&P.o);pushLbl()}const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+(P.r==='a'?' · администратор':'');if(P&&P.s&&!P.b)bind()}
+function roles(){const P=M.PU,b=$('pmcodes');if(b)b.hidden=!(P&&P.o);const bm=$('pmmgr');if(bm)bm.hidden=true;const bp=$('pmpush');if(bp){bp.hidden=!(P&&P.o);pushLbl()}const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+(P.r==='a'?' · администратор':'');if(P&&P.s&&!P.b)bind()}
 window.__PMroles=roles;
 /* Первый вход сотрудника: выбрать себя и сохранить. Потом кнопка неактивна, сменить может только владелец */
 async function bind(){const P=M.PU;$('kh').textContent='Кто ты?';$('kbody').innerHTML='<p class="knote">Загружаю список сотрудников…</p>';if(!$('kdlg').open)$('kdlg').showModal();
@@ -888,9 +888,9 @@ let L=null,fresh=null,KM='';
 function draw(){if(!L)return;const row=u=>'<div class="kr kreg"><div class="kl"><b>'+(u.b?esc(u.n):u.r==='m'?'Код выдан':'ещё не выбрал себя')+'</b> — <span class="kc">'+esc(u.k)+'</span><div class="ks'+(u.b?' y':'')+'">'+RN[u.r]+(u.at?', с '+esc(u.at):'')+'</div></div>'
     +'<div class="kbtn"><button data-k="reset" data-id="'+esc(u.id)+'">Сбросить</button><button class="g" data-k="del" data-id="'+esc(u.id)+'">Отключить</button></div><p class="kmsg"></p></div>';
   if(KM==='m'){const G=L.codes.filter(u=>u.r==='m');$('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="m">+ Код менеджеру</button></div><p class="kmsg" id="kgm"></p><h3>Менеджеры</h3>'+(G.length?G.map(row).join(''):'<p class="knote">Пока нет.</p>');return}
-  const A=L.codes.filter(u=>u.r==='a'),U=L.codes.filter(u=>u.r==='u');
-  $('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="a">+ Код администратору</button><button data-k="gen" data-r="u">+ Код выездному сотруднику</button></div><p class="kmsg" id="kgm"></p>'
-    +'<h3>Администраторы</h3>'+(A.length?A.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Выездные сотрудники</h3>'+(U.length?U.map(row).join(''):'<p class="knote">Пока нет.</p>')}
+  const A=L.codes.filter(u=>u.r==='a'),U=L.codes.filter(u=>u.r==='u'),G=L.codes.filter(u=>u.r==='m');
+  $('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="a">+ Код администратору</button><button data-k="gen" data-r="u">+ Код выездному сотруднику</button><button data-k="gen" data-r="m">+ Код менеджеру</button></div><p class="kmsg" id="kgm"></p>'
+    +'<h3>Администраторы</h3>'+(A.length?A.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Выездные сотрудники</h3>'+(U.length?U.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Менеджеры</h3>'+(G.length?G.map(row).join(''):'<p class="knote">Пока нет.</p>')}
 async function open(md){KM=md==='m'?'m':'';$('kh').textContent=KM?'Коды для менеджеров':'Коды для входа';$('kbody').innerHTML='<p class="knote">Загружаю…</p>';$('kdlg').showModal();fresh=null;
   const r=await post({a:'list',k:M.PU.c});if(!r.ok){$('kbody').innerHTML='<p class="kmsg">'+esc(r.message)+'</p>';return}L=r;draw()}
 
