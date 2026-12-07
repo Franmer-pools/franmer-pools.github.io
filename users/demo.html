@@ -167,7 +167,7 @@ function api(p){var a=p.get('a'),now=new Date(),hm=String(now.getDate()).padStar
  if(a==='who')return WHO?{ok:true,b:0,emps:EMP}:OWN?{ok:true,who:'Артём (владелец)',e:-1,o:1,r:'o',b:1}:{ok:true,who:EMP[0],e:0,o:0,r:'u',b:1};
  if(a==='emps')return{ok:true,who:EMP[0],me:OWN?-1:0,at:'Демо: вымышленные данные',emps:EMP};
  if(a==='tasks')return{ok:true,at:'',tasks:T.map(function(t){return Object.assign({n:CH[t.sp]||[]},t)})};
- if(a==='orders')return{ok:true,all:0,list:[]};
+ if(a==='orders')return{ok:true,all:0,list:[{u:'demosrv1',who:'Демо Монтажник',mine:1,t:new Date(Date.now()-72e5).toISOString(),sent:'07.12.2026, 10:00',no:'1042',order:{no:'1042',cl:'Петров Иван Сергеевич',d:'07.12.2026',items:[{n:'Тестовый товар',q:1,p:1000}]}}]};
  if(a==='clients')return{ok:true,list:find(p.get('q'))};
  if(a==='vnote'){var t=T.filter(function(x){return x.no===p.get('no')})[0],sp=t?t.sp:dig(p.get('sp')).replace(/^0+/,'');if(!sp)return{ok:false,message:'Нет такого выезда.'};var L=CH[sp]=CH[sp]||[];L.push([hm,OWN?'Артём (владелец)':EMP[0],p.get('t'),t?t.t+', '+t.d.slice(8,10)+'.'+t.d.slice(5,7):String(p.get('l')||'')]);return{ok:true,n:L}}
  if(a==='chat'){var o={};String(p.get('sp')||'').split(',').forEach(function(x){if(x)o[x]=CH[x]||[]});return{ok:true,n:o}}
@@ -198,5 +198,5 @@ if(o&&o.method==='POST'&&/^(list|gen|reset|del)$/.test(j.a||'')){var r4=function
  return F(u,o)};
 try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.reject()},ready:new Promise(function(){}),getRegistration:function(){return Promise.resolve()}},configurable:true})}catch(e){}
 })();
-</script><script src="partner.js?v=110" defer></script>
+</script><script src="partner.js?v=111" defer></script>
 </body></html>
