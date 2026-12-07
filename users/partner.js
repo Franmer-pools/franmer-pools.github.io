@@ -547,7 +547,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=132;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=133;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -873,14 +873,14 @@ const zTk=()=>{const S=zSps();return S.length?api({a:'tklist',sp:S.join(',')}):P
 function zItems(){const Z=[],now=new Date(),td0=iso(now),hm0=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   const grp=(dn,due,tm)=>dn?'done':due&&(due<td0||(due===td0&&tm&&tm<=hm0))?'late':'act';
   if(PRL&&PRL.ok&&Array.isArray(PRL.list)){const my=x=>x.byk?x.byk===PRL.me:x.bye===PRL.meE;
-    PRL.list.filter(x=>my(x)||PRL.all).forEach(x=>{const dn=x.st==='Выполнено',due=String(x.due||'').slice(0,10);Z.push({id:x.id,cl:x.cl,to:x.to,tx:zTx(x.tx),due,tm:'',at:x.t,g:grp(dn,due,''),can:!!PRL.all&&!my(x)&&!dn})})}
+    PRL.list.filter(x=>my(x)||PRL.all).forEach(x=>{const dn=x.st==='Выполнено',due=String(x.due||'').slice(0,10);Z.push({id:x.id,cl:x.cl,to:x.to,tx:zTx(x.tx),due,tm:'',at:x.t,dn:dn?(x.dn||''):'',cm:dn?zTx(x.cm):'',g:grp(dn,due,''),can:!!PRL.all&&!my(x)&&!dn})})}
   if(TKL&&TKL.ok&&Array.isArray(TKL.list)){const me=(M.PU&&M.PU.n)||'',boss=M.PU&&/^[oa]$/.test(M.PU.r||'');
     TKL.list.filter(y=>boss||(me&&y.by===me)).forEach(y=>{const due=String(y.due||'').slice(0,10),tm=/^\d\d:\d\d$/.test(y.dt||'')?y.dt:'';Z.push({id:y.id,cl:y.cl,to:(y.to||[]).map(zWho).join('; '),tx:zTx(y.tx),due,tm,at:y.at,g:grp(false,due,tm),can:false})})}
   return Z}
 function zCard(z){const op=z.can&&PRO===z.id,g=z.g;
   const bd={late:'<span class="zb r">Просрочено</span>',act:'<span class="zb a">Активно</span>',done:'<span class="zb g">Выполнено</span>'}[g];
   return '<div class="zc '+g+(op?' open':'')+'"><div class="zi"'+(z.can?' role="button" tabindex="0" data-pro="'+esc(z.id)+'"':'')+'><span class="zh">'+bd+(z.due?'<span class="zd">Срок: '+esc(wd(z.due)+(z.tm?', до '+z.tm:''))+'</span>':'')+'</span>'+
-    '<b class="zn">'+esc(sh(z.cl)||'Без клиента')+'</b><span class="zs">Кому: '+esc(z.to||'—')+'</span>'+(z.tx?'<span class="zt">'+esc(z.tx)+'</span>':'')+'<span class="zs">Создано: '+esc(dd(z.at))+'</span></div>'+
+    '<b class="zn">'+esc(sh(z.cl)||'Без клиента')+'</b><span class="zs">Кому: '+esc(z.to||'—')+'</span>'+(z.tx?'<span class="zt">'+esc(z.tx)+'</span>':'')+(z.g==='done'&&z.dn?'<span class="zs">Выполнено: '+esc(dd(z.dn))+'</span>':'<span class="zs">Создано: '+esc(dd(z.at))+'</span>')+(z.cm?'<span class="zcm"><small>Комментарий</small>'+esc(z.cm)+'</span>':'')+'</div>'+
     (op?'<div class="vsh"><label class="vcl">Комментарий (обязательно)<textarea class="vcm" rows="2" maxlength="300" data-prcm="'+esc(z.id)+'" placeholder="Что сделал…">'+esc(PRC[z.id]||'')+'</textarea></label><button class="vdo" type="button" data-prdone="'+esc(z.id)+'">Выполнено</button><p class="prn">Без комментария не отметится.</p><p class="terr" hidden></p></div>':'')+'</div>'}
 function prDraw(){const B=$('prbody');if(!B)return;const fin=()=>{window.__PMsync&&window.__PMsync()};
   if(!PRL){B.innerHTML='<p class="tnote">Загружаю…</p>';fin();return}
@@ -1599,3 +1599,4 @@ document.head.insertAdjacentHTML('beforeend','<style id="pmhd-bc">body.pm-cc #pm
 
 /* «Кто ты?» (Фигма 2): под фамилией — должность из выездов рабочей 1С */
 document.head.insertAdjacentHTML('beforeend','<style id="kwr-st">#kemps .kwn{display:flex;flex-direction:column;gap:2px;min-width:0}#kemps .kwr{font-size:13px;font-weight:400;color:#5b6b7c;line-height:1.25}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="zcm-st">.zcm{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:#eaf6ef;color:#1f6b43;font-size:14px;line-height:1.35}.zcm small{display:block;font-size:12px;color:#3dab6b;margin-bottom:2px}</style>'); /* Фигма 26/30: комментарий к выполненному поручению */
