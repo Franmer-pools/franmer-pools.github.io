@@ -536,7 +536,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=47;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=48;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -723,6 +723,7 @@ async function tasks(e,spq){
     L.innerHTML=h;const hr=L.querySelector('.hrs .on');if(hr)L.querySelector('.hrs').scrollLeft=Math.max(0,hr.offsetLeft-L.querySelector('.hrs').offsetLeft-16);
     const tx=L.querySelector('.ctx');if(tx)grow(tx);if(TAB==='c'&&OS&&!SCR){const cv=L.querySelector('.chv');if(cv)requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))}
     window.__PMsync&&window.__PMsync()};
+  const toOpen=()=>{window.scrollTo(0,0);requestAnimationFrame(()=>{const o=L.querySelector('.vc.open');if(o){const y=o.getBoundingClientRect().top+window.scrollY-84;if(y>0)window.scrollTo(0,y)}})};
   const grow=a=>{a.style.height='auto';const lh=parseFloat(getComputedStyle(a).lineHeight)||22;a.style.height=Math.min(a.scrollHeight,lh*5+16)+'px';a.style.overflowY=a.scrollHeight>lh*5+16?'auto':'hidden'};
   const err=(el,m)=>{const e=el&&el.querySelector('.terr');if(e){e.hidden=!m;e.textContent=m||''}};
   const note=async(t,text)=>{const r=await api({a:'vnote',no:t.no,t:text,sp:t.sp,l:lab(t)});if(r&&r.ok&&r.n)CH[t.sp]=r.n;return r||{ok:false,message:'Нет связи.'}};
@@ -736,8 +737,9 @@ async function tasks(e,spq){
   const done=async(no,btn)=>{const t=findT(no),c=(DR[no]||'').trim();btn.disabled=true;const r=await note(t,'Выполнено: '+lab(t)+(c?'. '+c:''));btn.disabled=false;
     if(!r.ok){err(btn.closest('.vsh'),r.message||'Не отправилось.');return}DN[no]=1;sv('franmer-done',DN);delete DR[no];if(MV[no]){delete MV[no];sv('franmer-mv',MV)}OPN=null;draw()};
   L.onclick=async ev=>{const g=s=>ev.target.closest(s);let b;
-    if(b=g('.spc [data-seg]')){segTap(b);return}if(g('.vpop'))return;
-    if(b=g('[data-spo]')){OS=b.dataset.spo;TAB='v';OPN=null;draw();window.scrollTo(0,0);return}
+    if(b=g('.spc [data-seg]')){segTap(b);return}
+    if(b=g('[data-spo]')){const x=SP[b.dataset.spo],sg=g('.vpop')&&b.querySelector('.pg i.on'),t=x&&(sg?x.L.find(v=>String(v.no)===sg.dataset.seg):(x.L.length?nearest(x):null));
+      OS=b.dataset.spo;TAB='v';OPN=t?t.no:null;draw();toOpen();return}
     if(b=g('[data-tab]')){TAB=b.dataset.tab;draw();return}
     if(b=g('[data-vo]')){OPN=OPN===b.dataset.vo?null:b.dataset.vo;draw();return}
     if(b=g('[data-mv]')){SCR={k:'mv',no:b.dataset.mv,d:null,h:null};draw();window.scrollTo(0,0);return}
