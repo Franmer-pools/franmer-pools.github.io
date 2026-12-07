@@ -440,7 +440,7 @@ function anM(k,Rr){const o=R[k];if(!o)return null;const sh=o.shops||[],net=o.net
 function anOf(x){if(ANC[x.id])return ANC[x.id];let out=[];const rx=R[x.id],cl=AC.classify((rx&&rx.name)||x.n);
   if(cl){const av=Object.keys(R).filter(k=>k!==x.id&&R[k]&&!R[k].off&&R[k].r>0&&R[k].q>0).map(k=>({k,c:AC.classify(R[k].name)})).filter(o=>o.c&&AC.compatible(cl,o.c));
     const v=cl.v,lo=Math.max(-Infinity,...av.map(o=>o.c.v).filter(z=>z<v)),hi=Math.min(Infinity,...av.map(o=>o.c.v).filter(z=>z>v));
-    out=av.filter(o=>cl.t==='cover'||o.c.v===v||o.c.v===lo||o.c.v===hi).map(o=>{const r=R[o.k],y=byId[o.k],Rr=Math.round((y&&retail(y))||r.r);return{k:o.k,v:o.c.v,n:r.name||(y&&y.n)||'',a:(r.art||[])[0]||'',q:r.q,R:Rr,M:anM(o.k,Rr)}}).sort((a,b)=>a.v-b.v)}
+    out=av.filter(o=>cl.t==='cover'||o.c.v===v||o.c.v===lo||o.c.v===hi).map(o=>{const r=R[o.k],y=byId[o.k],Rr=Math.round((y&&retail(y))||r.r);return{k:o.k,v:o.c.v,n:r.name||(y&&y.n)||'',a:(r.art||[])[0]||'',q:r.q,R:Rr,M:anM(o.k,Rr)}}).sort((a,b)=>Math.abs(a.v-v)-Math.abs(b.v-v)||a.R-b.R||a.v-b.v)}
   return ANC[x.id]=out}
 function aS(x,a){const key=x.id+'|'+a.k;let P=AP[key];if(P==null)P=a.R;const n=C[x.id]||1,c=lcalc(x,n),spd=c.f!=null&&n?c.f/n:null,D=a.R-P,B=a.M==null?null:P-a.M;
   return{key,P,D,Dp:a.R?D/a.R*100:0,B,Bp:B==null||!P?null:B/P*100,spd,ov:spd!=null&&P>spd?P-spd:0,eco:spd!=null&&P<spd?spd-P:0}}
@@ -535,7 +535,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=39;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=40;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
