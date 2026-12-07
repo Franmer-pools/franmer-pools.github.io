@@ -729,16 +729,19 @@ async function tasks(e,spq){
   const cbarH=x=>'<div class="cbar" data-sp="'+esc(x.sp)+'"><p class="terr" hidden></p><div class="cbr"><label class="cib" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="c" accept="image/*,application/pdf" multiple hidden></label><textarea class="ctx" rows="1" maxlength="500" placeholder="Сообщение по задаче">'+esc(CDR)+'</textarea><button class="csn" type="button" aria-label="Отправить">'+ISN+'</button></div></div>';
   /* v156: контакты из 1С приходят с сервера в t.ci: oa — адрес объекта, ca — адреса клиента, tc — [кто, телефон], mc — [кто, почта].
      Артём 07.12: «указывать все номера телефонов с контактными лицами, к которым привязаны»; одинаковый номер один раз (сервер). */
-  const cpan=x=>{if(LCO!==x.sp)return '';const ci=(x.L.find(t=>t.ci&&((t.ci.tc||[]).length||(t.ci.oa||[]).length||(t.ci.ca||[]).length||(t.ci.mc||[]).length))||{}).ci||null,
-      OA=ci?ci.oa||[]:[(x.L.find(t=>t.adr)||{}).adr].filter(Boolean),CA=ci?ci.ca||[]:[],
+  const cpan=x=>{if(LCO!==x.sp)return '';const ci=(x.L.find(t=>t.ci&&['tc','oa','ca','mc','ot'].some(k=>(t.ci[k]||[]).length))||{}).ci||null,
+      OA=ci?ci.oa||[]:[(x.L.find(t=>t.adr)||{}).adr].filter(Boolean),CA=(ci?ci.ca||[]:[]).map(c=>Array.isArray(c)?c:['',c]),
       TC=ci?ci.tc||[]:[x.tel||(x.L.find(t=>t.tel)||{}).tel].filter(Boolean).map(tl=>['',tl]),
       MC=(ci?ci.mc||[]:[]).filter(m=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m[1]||'')),
+      OT=ci?ci.ot||[]:[],
       who=n=>n?'<i class="vcw">'+esc(n)+'</i>':'',
       blk=(L,a,b)=>L.length?'<p><small>'+(L.length>1?b:a)+'</small>'+L.map(esc).join('<br>')+'</p>':'';
-    return '<div class="vcon"><b>Контакты клиента</b>'+blk(OA,'Адрес объекта','Адреса объектов')+blk(CA,'Адрес клиента','Адреса клиента')
+    return '<div class="vcon"><b>Контакты клиента</b>'+blk(OA,'Адрес объекта','Адреса объектов')
+      +(CA.length?'<p><small>'+(CA.length>1?'Адреса клиента':'Адрес клиента')+'</small>'+CA.map(c=>'<span class="vct">'+esc(c[1])+who(c[0])+'</span>').join('')+'</p>':'')
       +(TC.length?'<p><small>'+(TC.length>1?'Телефоны':'Телефон')+'</small>'+TC.map(c=>'<span class="vct"><a href="tel:'+esc(String(c[1]).replace(/[^\d+]/g,''))+'">'+esc(c[1])+'</a>'+who(c[0])+'</span>').join('')+'</p>':'')
       +(MC.length?'<p><small>Почта</small>'+MC.map(c=>'<span class="vct"><a href="mailto:'+esc(c[1])+'">'+esc(c[1])+'</a>'+who(c[0])+'</span>').join('')+'</p>':'')
-      +(OA.length||CA.length||TC.length||MC.length?'':'<p>В 1С контакты не указаны.</p>')+'</div>'};
+      +(OT.length?'<p><small>Другие контакты</small>'+OT.map(c=>'<span class="vct">'+esc(c[1])+': '+esc(c[2])+who(c[0])+'</span>').join('')+'</p>':'')
+      +(OA.length||CA.length||TC.length||MC.length||OT.length?'':'<p>В 1С контакты не указаны.</p>')+'</div>'};
   const lop=(x,t)=>LSP===x.sp&&String(t.no)===String(LOP);
   const lpan=x=>{const t=LSP===x.sp&&x.L.find(v=>String(v.no)===String(LOP));return t?popH(t).replace(/<\/div>$/,pbody(x,t)+'</div>'):''};
   const acts=t=>{const dn=isDone(t);return '<div class="vpl'+(dn?' one':'')+'">'+(dn?'':'<button type="button" class="pill" data-mv="'+esc(t.no)+'">Перенести</button>')+'<label class="pill">'+ICL+'Прикрепить фото<input type="file" data-f="v" data-no="'+esc(t.no)+'" accept="image/*,application/pdf" multiple hidden></label></div>'+
