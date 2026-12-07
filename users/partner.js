@@ -541,7 +541,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=98;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=99;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{R=rt||{};SRT=srt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1144,6 +1144,24 @@ document.addEventListener('input',e=>{if(e.target.id!=='fkq')return;let v=e.targ
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkl .fkcl,#fkord,#fkc .fksp');if(!t)return;
   if(t.classList.contains('fksp')){window.__PMspec&&window.__PMspec(t.dataset.s,t.dataset.n);return}
   if(t.id==='fkord'){if(CL)vit(CL);return}const c={n:t.dataset.n,s:t.dataset.s||''};NEW=true;CL=c;vit(c)});
+/* «Новый заказ» в «Заказах»: окошко поиска клиента прямо под кнопкой; подсказки ложатся поверх списка заказов */
+(function(){const btn=$('pvnew'),top=btn&&btn.closest('.pvtop');if(!top)return;
+top.insertAdjacentHTML('afterend','<div id="pvns" hidden><label class="pvnsr">'+SR+'<input id="pvnq" type="search" autocomplete="off" placeholder="Фамилия и имя или телефон" aria-label="Найди клиента"></label><div id="pvnl"></div></div>');
+let q2='',r2=null,t2=0;const L2=()=>{const l=$('pvnl');if(!l)return;if(q2.length<2){l.innerHTML='';l.hidden=true;return}l.hidden=false;l.innerHTML=r2==null?'<p class="fkn">Ищу…</p>':r2.length?r2.map(c=>plate(c[0],c[1]||'',1)).join(''):'<p class="fkn">Не нашла</p>'};
+const shut=()=>{const b=$('pvns');if(b)b.hidden=true;q2='';r2=null;clearTimeout(t2);const i=$('pvnq');if(i)i.value='';L2()};
+btn.onclick=()=>{const b=$('pvns');if(!b.hidden){shut();return}b.hidden=false;q2='';r2=null;L2();const i=$('pvnq');i.value='';i.focus()};
+document.addEventListener('input',e=>{if(e.target.id!=='pvnq')return;let v=e.target.value.trim();if(/^[\d\s()+-]+$/.test(v)&&/\d/.test(v)){let d=v.replace(/\D/g,'');if(/^\+7/.test(v)||/^[78]/.test(d))d=d.slice(1);v=d.slice(0,10)}
+  q2=v;r2=null;clearTimeout(t2);L2();if(q2.length<2)return;const q=q2;
+  t2=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){r2=[];L2();return}fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({})).then(r=>{if(q!==q2)return;r2=(r&&r.list)||[];L2()})},350)});
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('#pmnav button')){shut();return}const t=e.target.closest('#pvnl .fkcl');if(!t)return;
+  const c={n:t.dataset.n,s:t.dataset.s||''};shut();fkReset();OALL=0;NEW=true;CL=c;vit(c)});
+document.head.insertAdjacentHTML('beforeend','<style id="pvns-st">#pvns{position:relative;margin:12px 0 4px}#pvns[hidden],#pvnl[hidden]{display:none}'+
+ '.pvnsr{display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.05);color:#5b6b7c}.pvnsr svg{flex:none;width:20px;height:20px}'+
+ '#pvnq{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;font:400 19px "Exo 2",Arial,sans-serif;color:#0f1e2e;-webkit-appearance:none;appearance:none}#pvnq::placeholder{color:#99a6b2}'+
+ '#pvnl{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:62vh;overflow:auto;padding:8px;border-radius:14px;background:#eef2f6;box-shadow:0 0 5px rgba(0,0,0,.05)}'+
+ '#pvnl .fkn{margin:6px 8px 10px;font:400 15px "Exo 2",Arial,sans-serif;color:#5b6b7c}#pvnl .fkcl{gap:6px;padding:14px 16px;margin:0 0 8px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.05)}#pvnl .fkcl:last-child{margin:0}'+
+ '#pvnl .fkcl b{font:600 18px/1.2 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pvnl .fkcl span{font:300 13px/1.2 "Exo 2",Arial,sans-serif;color:#0f1e2e}</style>');
+})();
 window.__PMcardBack=()=>{home();if(CL)card(CL)};
 function fkReset(){const i=$('fkq');if(i)i.value='';Q='';RES=null;clearTimeout(tmr);list();CL=null;const c=$('fkc');if(c)c.innerHTML='';B.classList.remove('pm-cc')}
 window.__PMfkReset=fkReset;
