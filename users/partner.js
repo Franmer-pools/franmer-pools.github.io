@@ -1784,3 +1784,9 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm159">'
 +'html body.pm-cab.pm-shp #fkc .shw .vci{font:600 14px "Exo 2",Arial,sans-serif!important}'
 +'html body.pm-cab.pm-shp #fkc .shw .vcv b{font:600 14px/1.2 "Exo 2",Arial,sans-serif!important}'
 +'</style>');
+/* v160: главная кабинета = каталог (Артём 07.12 19:40 и 21:50: «главной странице должна быть каталог, а щас главная страница- поиск клиента»). Клиента ищем только через «Новый заказ»; карточка клиента после выбора — как была. */
+document.head.insertAdjacentHTML('beforeend','<style id="pm160">'
++'html body.pm-cab:not(.pm-lock).pm-home:not(.pm-cc) #fks{display:none!important}'
++'html body.pm-cab:not(.pm-lock).pm-home:not(.pm-cc) #fk .wrap{padding-block:0!important}'
++'html body.pm-cab:not(.pm-lock).pm-home:not(.pm-cc) #cats{display:block!important}'
++'</style>');
