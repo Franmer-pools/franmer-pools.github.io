@@ -1,0 +1,63 @@
+name: Робот проверки кабинета
+# Заходит на живой franmer-shop.ru/users под кодом «Для Клода», проходит экраны и снимает их.
+# Снимки шифруются ключом Клода и кладутся в ветку robot-shots: без ключа их никто не откроет.
+# Код только из секрета CLAUDE_CODE, в журнал не выводится. Лимиты Claude не тратит.
+on:
+  workflow_dispatch:
+    inputs:
+      client:
+        description: 'Кого искать в «Найди клиента»'
+        default: 'Иванов'
+      emp:
+        description: 'Чьи выезды показать'
+        default: 'Березинцев'
+  workflow_run:
+    workflows: ['pages build and deployment']
+    types: [completed]
+permissions:
+  contents: write
+concurrency:
+  group: site-robot
+  cancel-in-progress: true
+jobs:
+  look:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Поставить браузер
+        run: |
+          mkdir -p /tmp/r && cd /tmp/r && npm init -y >/dev/null
+          npm i --no-audit --no-fund playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/.github/scripts/site_robot.cjs" /tmp/r/
+      - name: Дождаться новой версии сайта
+        if: github.event_name == 'workflow_run'
+        run: sleep 60
+      - name: Пройти экраны
+        env:
+          CODE: ${{ secrets.CLAUDE_CODE }}
+          CLIENT: ${{ inputs.client || 'Иванов' }}
+          EMP: ${{ inputs.emp || 'Березинцев' }}
+        run: cd /tmp/r && node site_robot.cjs /tmp/out || echo "робот завершился с ошибкой"
+      - name: Зашифровать и сохранить снимки
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd /tmp
+          tar czf shots.tgz -C /tmp out
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in shots.tgz -out shots.tgz.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/.github/robot_pub.pem" -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.bin.enc
+          rm -f k.bin shots.tgz
+          mkdir -p /tmp/b && cd /tmp/b && git init -q
+          cp /tmp/shots.tgz.enc /tmp/k.bin.enc .
+          V=$(curl -s "https://franmer-shop.ru/users/ver.txt?x=$RANDOM" | head -c 20)
+          printf 'время %s\nверсия сайта %s\nзапуск %s\nкоммит %s\n' "$(TZ=Europe/Moscow date '+%d.%m.%Y %H:%M МСК')" "$V" "$GITHUB_RUN_ID" "$GITHUB_SHA" > info.txt
+          git add -A
+          git -c user.name=franmer-robot -c user.email=franmer-robot@users.noreply.github.com commit -qm "Снимки кабинета: запуск $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:robot-shots
