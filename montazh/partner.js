@@ -535,7 +535,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=37;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=38;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -965,7 +965,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const SR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 const US='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
 const hi=$('pmhi');if(!hi)return;
-hi.insertAdjacentHTML('afterend','<section id="fk"><div class="wrap"><div id="fks"><h2 class="fkh">Найди клиента</h2><p class="fkp">Фамилия и имя или телефон (10 цифр)</p><label class="fksr">'+SR+'<input id="fkq" type="search" autocomplete="off" aria-label="Найди клиента"></label><div id="fkl"></div><button type="button" class="fkno" id="fkno">Клиента нет в 1С</button></div><div id="fkc"></div></div></section>');
+hi.insertAdjacentHTML('afterend','<section id="fk"><div class="wrap"><div id="fks"><h2 class="fkh">Найди клиента</h2><p class="fkp">Фамилия и имя или телефон (10 цифр)</p><label class="fksr">'+SR+'<input id="fkq" type="search" autocomplete="off" aria-label="Найди клиента"></label><div id="fkl"></div></div><div id="fkc"></div></div></section>');
 let Q='',RES=null,tmr=0,CL=null;
 const plate=(n,s,btn)=>(btn?'<button type="button" class="fkcl" data-n="'+esc(n)+'" data-s="'+esc(s)+'">':'<div class="fkcl">')+'<b>'+esc(n)+'</b>'+(s?'<span>'+US+'Спецификация № '+esc(s)+'</span>':'')+(btn?'</button>':'</div>');
 function list(){const L=$('fkl');if(!L)return;if(Q.length<2){L.innerHTML='';return}if(RES==null){L.innerHTML='<p class="fkn">Ищу…</p>';return}
@@ -977,8 +977,8 @@ function vit(c){V()&&V().set(c);B.classList.remove('pm-cc');G(null);B.classList.
 function vfor(){const f=$('vforn');if(!f||!B.classList.contains('pm-vit'))return;const oc=V()&&V().oc(),t=oc?(oc.n?oc.n+(oc.s?', спецификация № '+oc.s:''):'Клиента нет в 1С'):'';if(f.textContent!==t)f.textContent=t}
 document.addEventListener('input',e=>{if(e.target.id!=='fkq')return;Q=e.target.value.trim();RES=null;clearTimeout(tmr);list();if(Q.length<2)return;const q=Q;
   tmr=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){RES=[];list();return}fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({})).then(r=>{if(q!==Q)return;RES=(r&&r.list)||[];list()})},350)});
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkl .fkcl,#fkord,#fkno');if(!t)return;
-  if(t.id==='fkord'){if(CL)vit(CL);return}if(t.id==='fkno'){CL=null;vit({n:'',s:''});return}card({n:t.dataset.n,s:t.dataset.s||''})});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkl .fkcl,#fkord');if(!t)return;
+  if(t.id==='fkord'){if(CL)vit(CL);return}card({n:t.dataset.n,s:t.dataset.s||''})});
 window.__PMnew=()=>setTimeout(()=>{home();B.classList.remove('pm-cc');const i=$('fkq');if(i)i.focus()},0);
 if($('pv-new')&&$('pv-new').classList.contains('on'))window.__PMnew();
 const hb=$('pmhb'),ob=hb&&hb.onclick;if(hb)hb.onclick=function(e){
