@@ -536,7 +536,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=55;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=56;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1240,7 +1240,7 @@ A+' .vc.dn .vtl{color:'+GR+'}',
 A+' .vsh{display:grid;gap:8px;padding:0 16px 16px}'+A+' .vsh p{margin:0;font:400 14px/1.35 '+F+';color:'+NV+'}'+A+' .vsh a{color:'+NV+'}',
 A+' .vcl{display:grid;gap:6px;font:400 14px '+F+';color:'+NV+'}',
 A+' .vcm{width:100%;min-height:58px;padding:10px 12px;border:1px solid #dfe5ec!important;border-radius:12px;background:#fff;font:400 15px/1.35 '+F+';color:'+NV+';resize:vertical;box-sizing:border-box}',
-A+' .vpl{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+A+' .vpl.one{grid-template-columns:1fr}'+A+' .vsh .pill{background:rgba(255,255,255,.85);color:'+NV+'}',
+A+' .vpl{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+A+' .vpl.one{grid-template-columns:1fr}'+A+' .vsh .pill{background:'+BG+';color:'+NV+'}'+A+' .vpop .pill{background:rgba(255,255,255,.85)}',
 A+' .vtk{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:12px;background:'+GN+';color:#fff;font:600 17px '+F+';cursor:pointer}',
 A+' .pill{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:'+PO+';color:'+PT+';font:600 15px '+F+';cursor:pointer}',
 A+' .vdo{min-height:50px;border:0;border-radius:12px;background:'+OR+';color:#fff;font:600 17px '+F+';cursor:pointer}'+A+' .vdo:disabled,'+A+' .bgo:disabled,'+A+' .csn:disabled{opacity:.55}',
