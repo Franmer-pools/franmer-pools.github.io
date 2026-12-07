@@ -1307,8 +1307,9 @@ const dTxt=d=>{d=String(d||'');let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d),y,mo,dd;
 const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const CAL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 function shItem(i,ni,k){const key=k+'|'+ni,A=i.a||i.n?window.__PMan&&window.__PMan.get(i.a,i.n):null,L=A?A.L:[],op=SHA.has(key);
-  return '<div class="shi"><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. '+esc(i.a):'')+'</span><span>Кол-во: '+esc(i.q==null?'':i.q)+'</span></p>'
-   +(L.length?'<button type="button" class="sha" data-sha="'+esc(key)+'"><span>Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(A.mx>0?'<span class="vai">Ваш доход до <b>'+window.__PMan.P(A.mx)+'</b></span>':'')+'</button>':'')+'</div>'
+  /* v155: аналоги открывает нажатие на всю плашку позиции, повторное закрывает (Артём 07.12: «нажимать нужно на плашку») */
+  return '<div class="shi'+(L.length?' sho':'')+'"'+(L.length?' role="button" tabindex="0" aria-expanded="'+(op?'true':'false')+'" data-sha="'+esc(key)+'"':'')+'><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. '+esc(i.a):'')+'</span><span>Кол-во: '+esc(i.q==null?'':i.q)+'</span></p>'
+   +(L.length?'<span class="sha"><span>Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(A.mx>0?'<span class="vai">Ваш доход до <b>'+window.__PMan.P(A.mx)+'</b></span>':'')+'</span>':'')+'</div>'
    +(op&&L.length?'<div class="shw">'+L.map(a=>window.__PMan.ap(A.x,a)).join('')+'</div>':'')}
 function shDraw(){const c=$('fkc');if(!c||!B.classList.contains('pm-shp')||!CL)return;
   let h=plate(CL.n,CL.s,0);
@@ -1325,6 +1326,7 @@ function shOpen(){if(!CL)return;SHD=null;SHO=new Set();SHA=new Set();B.classList
    .then(j=>{if(!CL||CL.n!==cl||!B.classList.contains('pm-shp'))return;SHD=j&&j.ok&&Array.isArray(j.list)?{ok:true,list:j.list.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)))}:{ok:false,m:j&&j.message};shDraw()})}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkshp,[data-shd],[data-sha]');if(t){if(t.id==='fkshp')shOpen();else if(t.dataset.shd!=null){const k=+t.dataset.shd;SHO.has(k)?SHO.delete(k):SHO.add(k);shDraw()}else{const k=t.dataset.sha;SHA.has(k)?SHA.delete(k):SHA.add(k);shDraw()}return}
   if(B.classList.contains('pm-shp')&&e.target.closest&&e.target.closest('#fkc [data-acl]'))setTimeout(shDraw,0)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#fkc .shi[data-sha]')){e.preventDefault();e.target.click()}});
 const hb=$('pmhb'),ob=hb&&hb.onclick;if(hb)hb.onclick=function(e){
   if(B.classList.contains('pm-shp')){B.classList.remove('pm-shp');if(CL)card(CL);window.scrollTo(0,0);return}
   if(B.classList.contains('pm-cc')&&B.classList.contains('pm-home')){fkReset();window.scrollTo(0,0);return}
@@ -1641,6 +1643,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pmshp">'
 +'html body.pm-cab #fkc .sha{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0 0;padding:0;border:0;background:none;cursor:pointer;font:400 12px "Exo 2",Arial,sans-serif;color:#5b6b7c}'
 +'html body.pm-cab #fkc .sha .vcn{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border:1px solid #2e8b57;border-radius:50%;color:#2e8b57;font:600 10px "Exo 2",Arial,sans-serif;font-style:normal}'
 +'html body.pm-cab #fkc .sha .vai b{color:#2e8b57;font-weight:700}'
++'html body.pm-cab #fkc .shi.sho{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}'
 +'html body.pm-cab #fkc .shw{margin:10px -4px 0}'
 +'</style>');
 /* шапка «Отгрузочные документы | Отгрузки по спецификации»: раздел не наезжает на подраздел, хвост подраздела уходит в многоточие */
