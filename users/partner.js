@@ -220,14 +220,14 @@ function pmNav(){
   document.querySelector('.mast .wrap').insertAdjacentHTML('afterbegin','<a class="pmhome" href="https://franmer-shop.ru/" aria-label="Сайт FRANMER"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a>');
   const ch=['Все','Новые','Счёт выставлен','Оплачен','Отгружен','Не продан','Долго ждать','Архив'];
   $('pmbar').insertAdjacentHTML('afterend','<div id="pmview">'+
-    '<section id="pv-ord" class="wrap"><div class="pvbar"><button class="pvbk" id="pvbkord" type="button" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><span>Заказы</span></div><div class="pvtop"><h2>Заказы</h2><button class="go" id="pvnew">+ Новый заказ</button></div><div class="pvchips">'+ch.map((c,i)=>'<button'+(i?' disabled':' class="on"')+'>'+c+'</button>').join('')+'</div></section>'+
+    '<section id="pv-ord" class="wrap"><div class="pvtop"><h2>Заказы</h2><button class="go" id="pvnew">+ Новый заказ</button></div><div class="pvchips">'+ch.map((c,i)=>'<button'+(i?' disabled':' class="on"')+'>'+c+'</button>').join('')+'</div></section>'+
     '<section id="pv-task" class="wrap"><div class="pvtop"><h2>Задачи</h2></div><div id="tbody"></div></section>'+
     '<section id="pv-pr" class="wrap"><div class="vtabs prtabs"><button type="button" data-pr="o" class="on">Отправленные</button><button type="button" data-pr="i">Полученные</button></div><div id="prbody"></div></section>'+
     '<section id="pv-new" class="wrap"><div id="nbody"></div></section>'+
     '</div>');
   $('pv-ord').appendChild($('obody'));
   document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Задачи'],['pr','Поручения']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
-  $('pvbkord').onclick=()=>{FOC=null;pmGo(null)};$('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
+  $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
   $('pvnew').onclick=()=>{OALL=0;pmGo('new')};
   window.__PMgo=pmGo;
   let v=null;try{v=sessionStorage.getItem(PVK)}catch(e){}if(/^#ord(=|$)/.test(location.hash)){v='ord';const m=location.hash.match(/^#ord=([0-9a-zA-Z]{1,32})$/);if(m)FOC=m[1];history.replaceState(null,'',location.pathname+location.search)}
@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=62;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=63;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
