@@ -555,7 +555,7 @@ function syncCart(){
   document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(!x)return;const h=buyHtml(x);if(el.__pmh===h)return;const t=document.createElement('div');t.innerHTML=h;mk(el,t);el.__pmh=h});
   const t=totals();$('cartn').hidden=!t.q;$('cartn').textContent=t.q;
   $('cartbar').hidden=!t.q;document.body.classList.toggle('hc',!!t.q);
-  $('cartbt').textContent='Новый заказ · '+t.q+' шт'+(t.s?' · '+rub(t.s):'');
+  /* v192: на плашке та же сумма, что «Итого» в самом заказе (раньше — другая цена, суммы не сходились) */let cs=t.s;try{const k=ctot();if(!k.miss&&k.f)cs=k.f}catch(e){}$('cartbt').textContent='Новый заказ · '+t.q+' шт'+(cs?' · '+rub(cs):'');
   if($('cdlg').open)drawCart();
   document.querySelectorAll('.vanh[data-ah]').forEach(z=>vAnUpd(z.dataset.ah));
   vCart();
@@ -601,7 +601,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=191;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=192;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -769,7 +769,7 @@ async function tasks(e,spq){
     return '<div class="vpop'+(done?' ok':'')+'"><span class="vtail"></span><div class="vph"><b>'+esc(t.t)+'</b><span class="vbd">'+(done?'Выполнен':'Запланирован')+'</span></div><div class="vpd">'+ICC+esc(dmt(eff(t))+(t.e&&t.e!==hm(t.d)&&!MV[t.no]?'–'+t.e:''))+'</div>'+
       P.map(p=>'<div class="vpp">'+ICP+'<span><b>'+esc(String(p[0]||'').trim().split(/\s+/).slice(0,2).join(' '))+'</b>'+(p[1]?'<small>'+esc(p[1])+'</small>':'')+'</span></div>').join('')+'</div>'};
   const tail=()=>{const sg=L.querySelector('.spc .pg i.on'),pp=sg&&sg.closest('.spc').querySelector('.vpop');if(!pp)return;const r=sg.getBoundingClientRect(),q=pp.getBoundingClientRect();pp.querySelector('.vtail').style.left=Math.max(14,Math.min(q.width-30,r.left+r.width/2-q.left-8))+'px'};
-  const lset=(sp,no)=>{LCH=false;LCO=null;if(LSP===sp&&String(LOP)===String(no)){LSP=null;LOP=null}else{LSP=sp;LOP=no}const y=window.scrollY;draw();window.scrollTo(0,y)};
+  const lset=(sp,no)=>{LCH=false;LCO=null;if(LSP===sp&&String(LOP)===String(no)){LSP=null;LOP=null}else{LSP=sp;LOP=no}const y=window.scrollY;draw();window.scrollTo(0,y);/* v192: выбранный выезд виден в полоске (раньше полоска после перерисовки уезжала в начало и 5-й выезд был скрыт) */const o=document.querySelector('#tlist .spc .pg i.on');if(o){const g=o.parentElement,c=o.closest('.spc').getBoundingClientRect(),r=o.getBoundingClientRect();if(r.right>c.right-18)g.scrollLeft+=r.right-c.right+18;else if(r.left<c.left+18)g.scrollLeft-=c.left+18-r.left}};
   const segTap=sg=>lset(sg.closest('.spc').dataset.spo,sg.dataset.seg);
   const ofT=(t,m)=>{const l=String(m[3]||'');return l===lab(t)};
   const vatt=t=>{const F=[];(CH[t.sp]||[]).filter(m=>ofT(t,m)).forEach(m=>{(String(m[2]).match(FRE)||[]).forEach(u=>F.push(u))});return F.length?rt(F.join(' ')):''};
@@ -851,7 +851,7 @@ async function tasks(e,spq){
     const same=SCR.d===od&&SCR.h===oh,go=SCR.d&&!same;
     return '<div class="scr" data-ht="Выезды" data-hs="Перенос выезда"><div class="mvp"><b>'+esc(t.t)+'</b><span>Сейчас: '+esc(wdt(old))+'</span></div><p class="mvn">Договорись с клиентом и выбери новый день.</p>'+
       '<div class="cal"><b class="calh">'+esc(ttl.charAt(0).toUpperCase()+ttl.slice(1))+'</b><div class="calg">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>'<span class="cw">'+d+'</span>').join('')+'<span class="cd cpad"></span>'.repeat(PADN)+
-      D.map(x=>{const k=iso(x),ok=k>=td&&k<=MAXD,c=(k===od?' old':'')+(k===SCR.d?' sel':'')+(k===td?' tdy':'');return ok?'<button type="button" class="cd'+c+'" data-day="'+k+'">'+x.getDate()+'</button>':'<span class="cd off'+c+'">'+x.getDate()+'</span>'}).join('')+'</div><p class="caln">Пунктир: старая дата. Серые дни: только через офис.</p></div>'+
+      D.map(x=>{const k=iso(x),ok=k>=td&&k<=MAXD,c=(k===od?' old':'')+(k===SCR.d?' sel':'')+(k===td?' tdy':'');return ok?'<button type="button" class="cd'+c+'" data-day="'+k+'">'+x.getDate()+'</button>':'<span class="cd off'+c+'">'+x.getDate()+'</span>'}).join('')+'</div><p class="caln">Кружок: старая дата. Серые дни: только через офис.</p></div>'+
       '<b class="mvh">Время</b><div class="hrs">'+[8,9,10,11,12,13,14,15,16,17,18,19,20].map(h=>'<button type="button" data-hr="'+h+'"'+(h===SCR.h?' class="on"':'')+'>'+h+':00</button>').join('')+'</div>'+
       '<div class="mvbox">Сам переносишь не дальше чем на 2 недели. Дальше только через офис.</div><p class="terr" hidden></p><button type="button" class="bgo" data-mvgo="1"'+(go?'':' disabled')+'>'+(go?'Перенести на '+esc(wd(SCR.d))+', '+SCR.h+':00':'Перенести')+'</button><button type="button" class="bno" data-back="1">Отмена</button></div>'};
   const okV=(ht,hs,h3,p,box)=>'<div class="scr okv" data-ht="'+esc(ht)+'" data-hs="'+esc(hs)+'"><span class="okc">'+ICK+'</span><h3>'+esc(h3)+'</h3>'+(p?'<p class="okw">'+esc(p)+'</p>':'')+'<div class="okb">'+esc(box)+'</div><button type="button" class="bgo" data-tolist="1">К выездам</button></div>';
@@ -947,7 +947,7 @@ function zItems(){const Z=[],now=new Date(),td0=iso(now),hm0=String(now.getHours
   if(PRL&&PRL.ok&&Array.isArray(PRL.list)){const my=x=>x.byk?x.byk===PRL.me:x.bye===PRL.meE;
     PRL.list.filter(x=>my(x)||PRL.all).forEach(x=>{const dn=x.st==='Выполнено',due=String(x.due||'').slice(0,10);Z.push({k:'p',id:x.id,cl:x.cl,to:x.to,tx:zTx(x.tx),raw:x.tx||'',tk:[ZPK[x.to]||'o'],due,tm:'',at:x.t,dn:dn?(x.dn||''):'',cm:dn?zTx(x.cm):'',g:grp(dn,due,''),ed:x.ed===1,can:!dn&&(!!PRL.all&&!my(x)||x.ed===1)})})}
   if(TKL&&TKL.ok&&Array.isArray(TKL.list)){const me=(M.PU&&M.PU.n)||'',boss=M.PU&&/^[oa]$/.test(M.PU.r||'');
-    TKL.list.filter(y=>boss||(me&&y.by===me)).forEach(y=>{const due=String(y.due||'').slice(0,10),tm=/^\d\d:\d\d$/.test(y.dt||'')?y.dt:'';Z.push({k:'t',id:y.id,cl:y.cl,to:(y.to||[]).map(zWho).join('; '),tx:zTx(y.tx),raw:y.tx||'',tk:[...new Set((y.to||[]).map(k=>String(k).charAt(0)).filter(k=>ZN[k]))],dt:y.dt||'',due,tm,at:y.at,g:grp(false,due,tm),ed:y.ed===1,can:false})})}
+    TKL.list.filter(y=>boss||(me&&y.by===me)).forEach(y=>{const due=String(y.due||'').slice(0,10),tm=/^\d\d:\d\d$/.test(y.dt||'')?y.dt:'';const dn=y.st==='Выполнено';/* v192: «Выполнено» и у заданий с выезда — создатель и владелец */Z.push({k:'t',id:y.id,cl:y.cl,to:(y.to||[]).map(zWho).join('; '),tx:zTx(y.tx),raw:y.tx||'',tk:[...new Set((y.to||[]).map(k=>String(k).charAt(0)).filter(k=>ZN[k]))],dt:y.dt||'',due,tm,at:y.at,dn:dn?(y.dn||''):'',cm:dn?zTx(y.cm):'',g:grp(dn,due,tm),ed:y.ed===1,can:!dn&&y.ed===1})})}
   return Z}
 /* v189: «Изменить» и «Удалить» у создателя и владельца (слово Артёма 07.12 «Да, добавь»); флаг ed даёт сервер */
 function zEdit(z){const d=PREd||{},multi=z.k==='t',K=multi?ZN:ZPN;
@@ -977,8 +977,8 @@ document.addEventListener('pmtasks',()=>{const P=$('pv-pr');if(!P||!P.classList.
 document.addEventListener('click',async ev=>{const P=$('pv-pr');if(!P||!P.contains(ev.target))return;const g=ev.target.closest('[data-zg]');
   if(g){PRG=g.dataset.zg;PRO=null;prDraw();window.scrollTo(0,0);return}
   const dn=ev.target.closest('[data-prdone]');if(dn){const id=dn.dataset.prdone,cm=(PRC[id]||'').trim(),sh2=dn.closest('.vsh');if(!cm){const e=sh2.querySelector('.terr');e.hidden=false;e.textContent='Напиши, что сделал.';sh2.querySelector('textarea').focus();return}
-    dn.disabled=true;const r=await api({a:'prdone',id,cm});dn.disabled=false;if(!r.ok){const e=sh2.querySelector('.terr');e.hidden=false;e.textContent=r.message||'Не отметилось.';return}
-    const i=PRL.list.findIndex(x=>x.id===r.item.id);if(i>=0)PRL.list[i]=r.item;delete PRC[id];PRO=null;prDraw();return}
+    const zk=(zItems().find(z=>z.id===id)||{}).k;dn.disabled=true;const r=await api({a:zk==='t'?'tkdone':'prdone',id,cm});dn.disabled=false;if(!r.ok){const e=sh2.querySelector('.terr');e.hidden=false;e.textContent=r.message||'Не отметилось.';return}
+    const LL=zk==='t'?TKL.list:PRL.list,i=LL.findIndex(x=>x.id===r.item.id);if(i>=0)LL[i]=r.item;delete PRC[id];PRO=null;prDraw();return}
   const zf=id=>zItems().find(z=>z.id===id),zer=(b,m)=>{const e=b.closest('.vsh').querySelector('.terr');e.hidden=false;e.textContent=m};
   const ze=ev.target.closest('[data-zedit]');if(ze){const z=zf(ze.dataset.zedit);if(!z)return;PRE=z.id;PRD=null;PREd={t:z.raw,due:z.due,to:z.tk.slice()};prDraw();return}
   if(ev.target.closest('[data-zcancel]')){PRE=null;PREd=null;prDraw();return}
