@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=174;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=175;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1130,7 +1130,7 @@ function sync(){
   if(B.classList.contains('pm-home')!==home)B.classList.toggle('pm-home',home);
   const s=v?document.querySelector('#pmview>section.on'):null,id=s?s.id:'';
   let t='FRANMER',u='Кабинет монтажника';
-  if(id==='pv-ord'){t='Заказы';u='Мои заказы'}else if(id==='pv-task'){t='Выезды';u='Мои выезды'}else if(id==='pv-pr'){t='Задания';u=(window.__PMprG&&window.__PMprG())||'Все'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Каталог';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
+  if(id==='pv-ord'){t='Заказы';u='Мои заказы';/* v175: поиск клиента по Фигме 4/4а */if(B.classList.contains('pm-srch')){t='Клиенты';u=/^\+7 \(\d/.test((($('pvnq')||{}).value||''))?'Найти по телефону':'Найти клиента'}}else if(id==='pv-task'){t='Выезды';u='Мои выезды'}else if(id==='pv-pr'){t='Задания';u=(window.__PMprG&&window.__PMprG())||'Все'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Каталог';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
   const sq=id==='pv-task'?document.querySelector('#tlist [data-ht]'):null;if(sq){t=sq.dataset.ht;u=sq.dataset.hs||''}
   /* v168: крошки каталога заказа по Фигме 10–12 */if(cat&&B.classList.contains('pm-vit')&&!B.classList.contains('pm-vc')){const vis=q=>[...document.querySelectorAll(q)].some(e=>e.offsetParent!==null);if(vis('.vap .vci'))u='Калькулятор аналога';else if(vis('.vap'))u='Аналоги открыты';else if(vis('.vah'))u='Аналоги товара'}
   if($('pmht').textContent!==t)$('pmht').textContent=t;if($('pmhs').textContent!==u)$('pmhs').textContent=u;
@@ -1290,10 +1290,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 (function(){const btn=$('pvnew'),top=btn&&btn.closest('.pvtop');if(!top)return;
 top.insertAdjacentHTML('afterend','<div id="pvns" hidden><h2 class="fkh">Найди клиента</h2><p class="fkp">Фамилия и имя или телефон (10 цифр)</p><label class="pvnsr">'+SR+'<input id="pvnq" type="search" autocomplete="off" placeholder="Фамилия и имя или телефон" aria-label="Найди клиента"></label><div id="pvnl"></div></div>');
 let q2='',r2=null,t2=0;const L2=()=>{const l=$('pvnl');if(!l)return;if(q2.length<2){l.innerHTML='';l.hidden=true;return}l.hidden=false;l.innerHTML=r2==null?'<p class="fkn">Ищу…</p>':'<p class="fkn">Найдено: '+r2.length+'</p>'+r2.map(c=>plate(c[0],c[1]||'',1)).join('')};
-const shut=()=>{const b=$('pvns');if(b)b.hidden=true;B.classList.remove('pm-srch');q2='';r2=null;clearTimeout(t2);const i=$('pvnq');if(i)i.value='';L2()};
-btn.onclick=()=>{const b=$('pvns');if(!b.hidden){shut();return}b.hidden=false;B.classList.add('pm-srch');window.scrollTo(0,0);q2='';r2=null;L2();const i=$('pvnq');i.value='';i.focus()};
+const shut=()=>{const b=$('pvns');if(b)b.hidden=true;B.classList.remove('pm-srch');q2='';r2=null;clearTimeout(t2);const i=$('pvnq');if(i)i.value='';L2();window.__PMsync&&window.__PMsync()};
+btn.onclick=()=>{const b=$('pvns');if(!b.hidden){shut();return}b.hidden=false;B.classList.add('pm-srch');window.__PMsync&&window.__PMsync();window.scrollTo(0,0);q2='';r2=null;L2();const i=$('pvnq');i.value='';i.focus()};
 document.addEventListener('input',e=>{if(e.target.id!=='pvnq')return;let v=e.target.value.trim();if(/^[\d\s()+-]+$/.test(v)&&/\d/.test(v)){let d=v.replace(/\D/g,'');if(/^\+7/.test(v)||/^[78]/.test(d))d=d.slice(1);v=d.slice(0,10)}
-  q2=v;r2=null;clearTimeout(t2);L2();if(q2.length<2)return;const q=q2;
+  if(/^\d{10}$/.test(v)){e.target.value='+7 ('+v.slice(0,3)+') '+v.slice(3,6)+'-'+v.slice(6,8)+'-'+v.slice(8)}/* v175: телефон как в Фигме 4а */window.__PMsync&&window.__PMsync();q2=v;r2=null;clearTimeout(t2);L2();if(q2.length<2)return;const q=q2;
   t2=setTimeout(()=>{if(!M.GAS||!M.PU||!M.PU.c){r2=[];L2();return}(M.cli?M.cli(q):fetch(M.GAS+'?p=cab&'+new URLSearchParams({k:M.PU.c,a:'clients',q})).then(r=>r.json()).catch(()=>({}))).then(r=>{if(q!==q2)return;r2=(r&&r.list)||[];L2()})},350)});
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('#pmnav button')){shut();return}const t=e.target.closest('#pvnl .fkcl');if(!t)return;
   const c={n:t.dataset.n,s:t.dataset.s||''};shut();fkReset();OALL=0;NEW=true;home();card(c)}); /* Фигма 4→5: найденный клиент → карточка клиента: «Новый заказ» и «Отгрузочные документы» */
@@ -1718,7 +1718,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm149">'
 +'html body.pm-cab #pvns{margin:4px 0 0!important}'
 +'html body.pm-cab #pvns .fkh{margin:8px 0 6px!important;font:600 24px/1.2 "Exo 2",Arial,sans-serif!important;color:#0f1e2e!important}'
 +'html body.pm-cab #pvns .fkp{margin:0 0 12px!important;font:400 14px/1.3 "Exo 2",Arial,sans-serif!important;color:#5b6b7c!important}'
-+'html body.pm-cab #pvns .pvnsr{border:1px solid #dbe4ee!important;box-shadow:none!important}'
++'html body.pm-cab #pvns .pvnsr{border:0!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important}'/* v175: без обводки */
 +'html body.pm-cab #pvnl{position:static!important;max-height:none!important;overflow:visible!important;margin:12px 0 0!important;padding:0!important;background:none!important;box-shadow:none!important}'
 +'html body.pm-cab #pvnl .fkn{margin:0 0 12px!important;font:400 16px "Exo 2",Arial,sans-serif!important;color:#222f3c!important}'
 +'html body.pm-cab #pvnl .fkcl{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:18px!important;margin:0 0 12px!important;border:0!important;border-radius:14px!important;background:#fff!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important;text-align:left}'
