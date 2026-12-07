@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=82;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=83;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -889,7 +889,7 @@ function draw(){if(!L)return;const row=u=>'<div class="kr kreg"><div class="kl">
     +'<div class="kbtn"><button data-k="reset" data-id="'+esc(u.id)+'">Сбросить</button><button class="g" data-k="del" data-id="'+esc(u.id)+'">Отключить</button></div><p class="kmsg"></p></div>';
   if(KM==='m'){const G=L.codes.filter(u=>u.r==='m');$('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="m">+ Код менеджеру</button></div><p class="kmsg" id="kgm"></p><h3>Менеджеры</h3>'+(G.length?G.map(row).join(''):'<p class="knote">Пока нет.</p>');return}
   const A=L.codes.filter(u=>u.r==='a'),U=L.codes.filter(u=>u.r==='u'),G=L.codes.filter(u=>u.r==='m');
-  $('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="a">+ Код администратору</button><button data-k="gen" data-r="u">+ Код выездному сотруднику</button><button data-k="gen" data-r="m">+ Код менеджеру</button></div><p class="kmsg" id="kgm"></p>'
+  $('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="a">+ Код администратору</button><button data-k="gen" data-r="u">+ Код выездному сотруднику</button><button data-k="gen" data-r="m">+ Код менеджерам</button></div><p class="kmsg" id="kgm"></p>'
     +'<h3>Администраторы</h3>'+(A.length?A.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Выездные сотрудники</h3>'+(U.length?U.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Менеджеры</h3>'+(G.length?G.map(row).join(''):'<p class="knote">Пока нет.</p>')}
 async function open(md){KM=md==='m'?'m':'';$('kdlg').classList.remove('kwho');$('kh').textContent=KM?'Коды для менеджеров':'Коды для входа';$('kbody').innerHTML='<p class="knote">Загружаю…</p>';$('kdlg').showModal();fresh=null;
   const r=await post({a:'list',k:M.PU.c});if(!r.ok){$('kbody').innerHTML='<p class="kmsg">'+esc(r.message)+'</p>';return}L=r;draw()}
@@ -1368,7 +1368,13 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm74">'+"\n/* \u0428\u0
   'html body.pm-cab #pmnav .nic svg{width:22px!important;height:22px!important}'+
   'html body.pm-cab #pmnav .pvn{top:-5px!important;right:-18px!important;min-width:20px!important;height:20px!important;font-size:11px!important;line-height:17px!important}'+
   'html body.pm-cab.pm-vit #vcart:not([hidden]){bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}'+
-  'html body.pm-cab.pm-vit.vc-hide #vcart:not([hidden]){transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}'+
+  'html body.pm-lock #pmnav{display:none!important}'+
+     'html body.pm-cab .pmbtns{grid-auto-flow:row!important;grid-template-columns:1fr 1fr!important}'+
+     '#kdlg #knmw[hidden],#kdlg #kbsave[hidden]{display:none!important}'+
+     '#kdlg .kwhome{border-radius:50%!important;background:#e79c6a!important;color:#fff!important;box-shadow:none!important}'+
+     '#kdlg .kwhd b{font-weight:400!important}'+
+     '#kdlg #knm{border:0!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important}'+
+     'html body.pm-cab.pm-vit.vc-hide #vcart:not([hidden]){transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}'+
   '</style>');
   let last=window.scrollY||0,tk=0;
   const B=document.body;
