@@ -353,8 +353,8 @@ const stk=(x,cls)=>x.q?'<p class="'+cls+'">В наличии: '+x.q+' шт</p>':
 function buyHtml(x){if(VIT())return vBuy(x);const n=C[x.id]||0;const mx=n>=(x.q||99);return n?'<div class="qty'+(mx?' mx':'')+'"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span><em>В заказе: </em>'+n+(mx&&x.q?'<i> из '+x.q+'</i>':'')+'</span><button data-inc="'+esc(x.id)+'" aria-label="'+(mx?'Больше нет в наличии':'Больше')+'">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В заказ</button>'}
 function setQ(id,n){if(!byId[id])return;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];save();syncCart()}
 function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;
-  const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm;
-  if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);return true}
+  const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm,sy0=window.scrollY,sk=()=>{if(Math.abs(window.scrollY-sy0)>1)window.scrollTo({top:sy0,behavior:'instant'})};
+  if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);sk();requestAnimationFrame(()=>{sk();requestAnimationFrame(sk)});return true}
 const DK='franmer-pdisc';let DS={},ART={};try{DS=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){DS={}}
 function dsSave(){try{localStorage.setItem(DK,JSON.stringify(DS))}catch(e){}}
 fetch('art.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{ART=j||{}}).catch(()=>{});
@@ -547,7 +547,12 @@ function lines(){return Object.keys(C).filter(id=>byId[id]).map(id=>({x:byId[id]
 function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
 function syncCart(){
   if(typeof pmNavBadge==='function')pmNavBadge();
-  document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(x)el.innerHTML=buyHtml(x)});
+  /* v188: счётчик обновляется на месте (кнопки под пальцем не пересоздаются) и прокрутка держится — на iPhone экран дёргался после «+» */
+  const mf=(a,b)=>{if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName)return false;if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return true}if(a.nodeType!==1)return true;
+    [...a.attributes].forEach(t=>{if(!b.hasAttribute(t.name))a.removeAttribute(t.name)});[...b.attributes].forEach(t=>{if(a.getAttribute(t.name)!==t.value)a.setAttribute(t.name,t.value)});
+    if(a.tagName==='INPUT'){if(document.activeElement!==a&&a.value!==b.value)a.value=b.value;return true}return mk(a,b)},
+    mk=(a,b)=>{const A=[...a.childNodes],Bn=[...b.childNodes];if(A.length!==Bn.length){a.innerHTML=b.innerHTML;return true}for(let i=0;i<A.length;i++)if(!mf(A[i],Bn[i]))a.replaceChild(Bn[i].cloneNode(true),A[i]);return true};
+  document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(!x)return;const h=buyHtml(x);if(el.__pmh===h)return;const t=document.createElement('div');t.innerHTML=h;mk(el,t);el.__pmh=h});
   const t=totals();$('cartn').hidden=!t.q;$('cartn').textContent=t.q;
   $('cartbar').hidden=!t.q;document.body.classList.toggle('hc',!!t.q);
   $('cartbt').textContent='Новый заказ · '+t.q+' шт'+(t.s?' · '+rub(t.s):'');
@@ -596,7 +601,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=187;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=188;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
