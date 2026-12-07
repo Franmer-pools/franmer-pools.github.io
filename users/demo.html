@@ -170,7 +170,7 @@ function vis(q){var s=dig(q.get('s')).replace(/^0+/,''),L=T.filter(function(t){r
 var KC=[{id:'k1',r:'u',k:'2326',b:1,n:'Петров Иван',at:'06.12.2026'},{id:'k2',r:'m',k:'5180',b:0,n:'',at:'07.12.2026'}];var UPS={},GFS={},hex=function(){var h='';for(var i=0;i<32;i++)h+='0123456789abcdef'[Math.floor(Math.random()*16)];return h};
 new MutationObserver(function(){document.querySelectorAll('img[src*="vds.ru:8443/f/"],a[href*="vds.ru:8443/f/"]').forEach(function(n){var k=n.tagName==='IMG'?'src':'href',v=n.getAttribute(k),id=v.split('/f/')[1];if(UPS[id])n.setAttribute(k,UPS[id])})}).observe(document.documentElement,{childList:true,subtree:true});
 function api(p){var a=p.get('a'),now=new Date(),hm=String(now.getDate()).padStart(2,'0')+'.'+String(now.getMonth()+1).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
- if(a==='who')return WHO?{ok:true,b:0,emps:EMP}:OWN?{ok:true,who:'Артём (владелец)',e:-1,o:1,r:'o',b:1}:{ok:true,who:EMP[0],e:0,o:0,r:'u',b:1};
+ if(a==='who')return WHO?{ok:true,b:0,emps:EMP,roles:EMP.map((n,i)=>['Инженер по оборудованию для бассейнов','Бригадир монтажной бригады','Специалист по установке бассейнов'][i%3])}:OWN?{ok:true,who:'Артём (владелец)',e:-1,o:1,r:'o',b:1}:{ok:true,who:EMP[0],e:0,o:0,r:'u',b:1};
  if(a==='emps')return{ok:true,who:EMP[0],me:OWN?-1:0,at:'Демо: вымышленные данные',emps:EMP,staff:STF};
  if(a==='tasks')return{ok:true,at:'',tasks:T.map(function(t){return Object.assign({n:CH[t.sp]||[]},t)})};
  if(a==='orders')return{ok:true,all:0,list:[{u:'demosrv1',who:'Демо Монтажник',mine:1,t:new Date(Date.now()-72e5).toISOString(),sent:'07.12.2026, 10:00',no:'1042',order:{no:'1042',cl:'Петров Иван Сергеевич',d:'07.12.2026',items:[{n:'Тестовый товар',q:1,p:1000}]}}]};
@@ -208,5 +208,5 @@ if(o&&o.method==='POST'&&/^(list|gen|reset|del)$/.test(j.a||'')){var r4=function
  return F(u,o)};
 try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.reject()},ready:new Promise(function(){}),getRegistration:function(){return Promise.resolve()}},configurable:true})}catch(e){}
 })();
-</script><script src="partner.js?v=130" defer></script>
+</script><script src="partner.js?v=131" defer></script>
 </body></html>
