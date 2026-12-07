@@ -302,6 +302,8 @@ function open(i){
   const d=$('dlg');if(!d.open)d.showModal();
 }
 $('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');if(c)open(+c.dataset.i)};
+/* название товара в заказе: карточка товара открывается сразу здесь, без перехода на сайт */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.onl');if(!a)return;const id=(a.getAttribute('href')||'').split('#t=')[1],x=id&&byId[id];if(!x)return;e.preventDefault();const L0=list,d=$('dlg');list=[x];open(0);d.addEventListener('close',()=>{list=L0},{once:true})},true);
 $('tiles').onclick=e=>{const a=e.target.closest('[data-t]');if(!a)return;const t=a.dataset.t;st.flags.delete('u');st.flags.delete('s');st.flags.delete('p');st.g='all';if(t==='u'||t==='s')st.flags.add(t);else if(t==='g:spare')st.flags.add('p');else if(t.startsWith('g:'))st.g=t.slice(2);shown=PAGE;render()};
 $('flags').onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.g='all';shown=PAGE;render();return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(st.flags.has(f))st.flags.delete(f);else{st.flags.add(f);if(f==='u')st.flags.delete('s');if(f==='s')st.flags.delete('u')}shown=PAGE;render()};
 let t;$('q').oninput=e=>{clearTimeout(t);$('qx').hidden=!e.target.value;t=setTimeout(()=>{st.q=e.target.value.trim();shown=PAGE;render()},150)};
@@ -539,7 +541,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=94;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=95;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{R=rt||{};SRT=srt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
