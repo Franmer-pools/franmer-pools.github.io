@@ -640,6 +640,10 @@ renderTop();
   $('mout').onclick=()=>{try{localStorage.removeItem('franmer-partner');sessionStorage.removeItem('franmer-pmode')}catch(e){}location.replace('./')};
   if(PU.cl){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}   /* код «Для Клода»: назад в кабинет */
   ME=PU.n||'';
+  /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
+  {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);fetch('https:/'+'/vm2612045462.vds.ru:8443/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
+   $('status').insertAdjacentHTML('beforebegin','<div id="pmdisk" role="alert">На сервере осталось '+String(g).replace('.',',')+' ГБ. При 5 ГБ фото из кабинета перестанут приниматься. Нужно докупить место на nic.ru или удалить старые фото.</div>');
+   document.head.insertAdjacentHTML('beforeend','<style>#pmdisk{margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:#d63b3b;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#fff}</style>')}).catch(()=>{})}
   const go=$('go');go.disabled=true;
   const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   /* v153: спецификации живьём из 1С через наш сервер (маршрут /an, код в X-Code), без Google */
