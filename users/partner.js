@@ -601,7 +601,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=195;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=196;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -812,16 +812,16 @@ async function tasks(e,spq){
     let h='';if(M.STAFF===undefined)h='<p class="tknt">Загружаю…</p>';
     else if(S)['o','i','m'].forEach(r=>{const A=S.filter(z=>z&&z[1]===r&&z[0]);if(A.length)h+='<b class="fh">'+TKN[r]+'</b><div class="tkto">'+A.map(z=>row(r+':'+z[0],z[0])).join('')+'</div>'});
     else h='<div class="tkto">'+['o','i','m'].map(r=>row(r,TKN[r])).join('')+'</div>';
-    return '<div class="scr tks tkpk" data-ht="Задания" data-hs="Кому">'+tkHead(x)+'<div class="tkf">'+h+'</div><button type="button" class="bgo" data-tkok="to">Выбрать</button></div>'};
+    return '<div class="scr tks tkpk" data-ht="Выезды" data-hs="Кому">'+tkHead(x)+'<div class="tkf">'+h+'</div><button type="button" class="bgo" data-tkok="to">Выбрать</button></div>'};
   const tkdV=x=>{const d=SCR.pd,t=SCR.pt,oth=!!d&&d!==td&&d!==tkD1&&d!==tkD2;
     const row=(on,a,txt)=>'<button type="button" '+a+(on?' class="on"':'')+'><i>'+CHK+'</i>'+esc(txt)+'</button>';
-    return '<div class="scr tks tkdd" data-ht="Задания" data-hs="Срок">'+tkHead(x)+'<div class="tkf"><b class="fh">День</b><div class="tkto">'+
+    return '<div class="scr tks tkdd" data-ht="Выезды" data-hs="Срок">'+tkHead(x)+'<div class="tkf"><b class="fh">День</b><div class="tkto">'+
       [td,tkD1,tkD2].map(k=>row(d===k,'data-tkdd="'+k+'"',dDay(k))).join('')+
       '<label class="tkoth'+(oth?' on':'')+'"><i>'+CHK+'</i><span>'+esc(oth?wd(d):'Другая дата…')+'</span><input type="date" id="tkdo" min="'+td+'" value="'+esc(oth?d:'')+'"></label></div>'+
       '<b class="fh">До скольки</b><div class="tkto">'+['12','18','e'].map(k=>row(t===k,'data-tktm="'+k+'"',TMS[k])).join('')+'</div>'+TKNOTE+'</div>'+
       '<button type="button" class="bgo" data-tkok="due">Выбрать</button></div>'};
   const tkV=()=>{const x=SP[SCR.sp];if(SCR.sub==='to')return tkpV(x);if(SCR.sub==='due')return tkdV(x);const to=tkSel();
-    return '<div class="scr tks" data-ht="Задания" data-hs="Новое задание">'+tkHead(x)+
+    return '<div class="scr tks" data-ht="Выезды" data-hs="Новое задание">'+tkHead(x)+
     '<div class="tkf"><b class="fh">Кому</b>'+tkRow(to.length?to.map(tkWho).join('; '):'Выбрать','to',!to.length)+
     '<b class="fh">Что случилось</b><textarea id="tktx" maxlength="600" placeholder="Например: приехал, а техпомещение не готово">'+esc(SCR.tx)+'</textarea>'+
     '<b class="fh">Фото</b><div class="tkph">'+(SCR.files.length?rt(SCR.files.join(' ')):'')+'<label class="tkad" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="tk" accept="image/*,application/pdf" multiple hidden></label></div>'+
@@ -830,13 +830,13 @@ async function tasks(e,spq){
   const tkoV=()=>{const y=tkFind(SCR.id),x=SP[y.sp]||{sp:y.sp,cl:y.cl};let h='',d0=null;
     y.ch.forEach(m=>{const d=tkDay(m[0]),tm=String(m[0]).slice(11,16);if(d!==d0){d0=d;h+='<div class="cday"><span>'+esc(d)+'</span></div>'}
       h+=mine(m[1])?'<div class="cm me"><div class="cbb">'+rt(m[2])+'<small>'+tm+'</small></div></div>':'<div class="cm"><span class="av'+(/владел/i.test(m[1])?' o':'')+'">'+esc(/владел/i.test(m[1])?'АР':ini(m[1]))+'</span><div class="cbb"><small class="cw">'+esc(who(m[1]))+'</small>'+rt(m[2])+'<small>'+tm+'</small></div></div>'});
-    return '<div class="scr tko" data-ht="Задания" data-hs="Переписка">'+tkHead(x)+
+    return '<div class="scr tko" data-ht="Выезды" data-hs="Переписка">'+tkHead(x)+
       '<div class="tkb"><div class="tkcs"><small>Кому:</small>'+chips(y)+'</div><b class="tkbt">'+esc(y.tx)+'</b>'+(y.f&&y.f.length?rt(y.f.join(' ')):'')+
       '<small class="tkm">'+esc((mine(y.by)?'Отправлено ':'Отправил '+who(y.by)+', ')+tkTime(y.at)+(y.vl?' · '+y.vl:'')+(y.due?' · срок '+wd(y.due):''))+'</small></div>'+
       '<div class="chv">'+h+'</div><div class="cbar" data-tkid="'+esc(y.id)+'"><p class="terr" hidden></p><div class="cbr"><label class="cib" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="tkc" accept="image/*,application/pdf" multiple hidden></label><textarea class="ctx" rows="1" maxlength="500" placeholder="Сообщение по заданию">'+esc(SCR.dr||'')+'</textarea><button class="csn" type="button" aria-label="Отправить">'+ISN+'</button></div></div></div>'};
   const tkOpen=id=>{const y=tkFind(id);if(!y)return;SCR={k:'tko',id,sp:y.sp,dr:''};draw();window.scrollTo(0,0);
     api({a:'tklist',sp:y.sp}).then(r=>{if(!r||!r.ok||!r.list||!document.contains(L))return;const a=document.activeElement;if(tkSet([y.sp],r.list)&&!(a&&L.contains(a)&&/TEXTAREA|INPUT/.test(a.tagName)))draw()})};
-  const specV=x=>'<div class="sps" '+(TAB==='v'?'data-ht="Выезды" data-hs="Спецификация"':'data-ht="Задания" data-hs="Переписка"')+'>'/* v176: вкладка «Чат» — крошки по Фигме 13з */+'<button class="cpl" type="button" data-cc="1"><b>'+esc(x.cl||'Клиент не указан')+'</b><span>Спецификация № '+esc(pad(x.sp))+'</span></button>'+
+  const specV=x=>'<div class="sps" '+(TAB==='v'?'data-ht="Выезды" data-hs="Спецификация"':'data-ht="Выезды" data-hs="Переписка"')+'>'/* v196: экран внутри вкладки «Выезды» — крошка «Выезды | …», чтобы совпадала с подсвеченной вкладкой */+'<button class="cpl" type="button" data-cc="1"><b>'+esc(x.cl||'Клиент не указан')+'</b><span>Спецификация № '+esc(pad(x.sp))+'</span></button>'+
     tabsH(TAB)+
     (TAB==='v'?(x.L.length?x.L.map(t=>vcard(t,'s')).join(''):'<p class="tnote">'+esc(x.none||'Выездов нет.')+'</p>'):
      '<div class="tkl">'+(TK[x.sp]||[]).map(tkCard).join('')+'</div><div class="chv">'+chatV(x.sp)+'</div>'+(x.L.length?cbarH(x):''))+'</div>';
@@ -897,7 +897,7 @@ async function tasks(e,spq){
       const x=SP[SCR.sp],t=findT(SCR.no);b.disabled=true;const r=await api({a:'tkadd',sp:x.sp,no:SCR.no,cl:x.cl||'',vl:t?lab(t):'',to:to.join(','),t:tx,f:SCR.files.join(' '),due:SCR.due||'',dt:TMV[SCR.tm]||''});b.disabled=false;
       if(!r||!r.ok||!r.item){err(sc,(r&&r.message)||'Не отправилось.');return}tkPut(r.item);
       const nm=to.map(tkNm),one=nm.length===1,sr=wd(SCR.due)+(TMS[SCR.tm]?', '+TMS[SCR.tm]:'');
-      SCR={k:'ok',stay:1,ht:'Задания',hs:'Отправлено',h3:'Задание отправлено',p:to.map(tkWho).join('; ')+' · срок: '+sr,box:nm.join(', ')+(one?' получил':' получили')+' уведомление. Не сдела'+(one?'ет':'ют')+' к сроку — придёт уведомление руководителю.'};draw();window.scrollTo(0,0);return}
+      SCR={k:'ok',stay:1,ht:'Выезды',hs:'Отправлено',h3:'Задание отправлено',p:to.map(tkWho).join('; ')+' · срок: '+sr,box:nm.join(', ')+(one?' получил':' получили')+' уведомление. Не сдела'+(one?'ет':'ют')+' к сроку — придёт уведомление руководителю.'};draw();window.scrollTo(0,0);return}
     if(!g('.spc .vpop')&&!g('.spc .vcon')&&(b=g('[data-spo]'))){const sp=b.dataset.spo;LCO=LCO===sp?null:sp;LSP=null;LOP=null;LCH=false;const y=window.scrollY;draw();window.scrollTo(0,y);return}
     if(b=g('[data-tab]')){if(SCR&&/^tk/.test(SCR.k)){OS=SCR.sp;SCR=null;window.scrollTo(0,0)}TAB=b.dataset.tab;draw();return}
     if(b=g('[data-vo]')){OPN=OPN===b.dataset.vo?null:b.dataset.vo;draw();return}
