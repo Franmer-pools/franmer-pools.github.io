@@ -20,7 +20,27 @@ const VIEWS = [
 ];
 
 async function run(view, browser) {
-  const ctx = await browser.newContext({ ...view.opts, locale: 'ru-RU', timezoneId: 'Europe/Moscow' });
+  // Вход в отдельном окне без видео: код набирается в открытое поле, поэтому его не снимаем.
+  const lctx = await browser.newContext({ ...view.opts, locale: 'ru-RU', timezoneId: 'Europe/Moscow' });
+  const lp = await lctx.newPage();
+  await lp.goto(BASE + '?r=' + Date.now(), { waitUntil: 'domcontentloaded' });
+  await lp.locator('#pcode').fill(CODE);
+  await lp.locator('#pf button.go').click();
+  try {
+    await lp.getByText('Здравствуй', { exact: false }).first().waitFor({ timeout: 40000 });
+  } catch (e) {
+    note(view.name + ' ВХОД НЕ ПРОШЁЛ: ' + ((await lp.locator('#perr').innerText().catch(() => '')) || 'нет приветствия'));
+    await lctx.close();
+    return;
+  }
+  const state = await lctx.storageState();
+  await lctx.close();
+  note(view.name + ' вход прошёл');
+
+  // Дальше всё пишется на видео: нажатия, раскрытия, движение.
+  const vdir = path.join(OUT, 'v-' + view.name);
+  const ctx = await browser.newContext({ ...view.opts, locale: 'ru-RU', timezoneId: 'Europe/Moscow', storageState: state,
+    recordVideo: { dir: vdir, size: view.opts.viewport } });
   const page = await ctx.newPage();
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
@@ -41,19 +61,8 @@ async function run(view, browser) {
   const step = async (name, fn) => {
     try { await fn(); } catch (e) { note(view.name + ' НЕ ВЫШЛО: ' + name + ' — ' + String(e.message || e).split('\n')[0].slice(0, 200)); }
   };
-
-  // Вход. До входа снимков нет.
   await page.goto(BASE + '?r=' + Date.now(), { waitUntil: 'domcontentloaded' });
-  await page.locator('#pcode').fill(CODE);
-  await page.locator('#pf button.go').click();
-  try {
-    await page.getByText('Здравствуй', { exact: false }).first().waitFor({ timeout: 40000 });
-  } catch (e) {
-    note(view.name + ' ВХОД НЕ ПРОШЁЛ: ' + ((await page.locator('#perr').innerText().catch(() => '')) || 'нет приветствия'));
-    await ctx.close();
-    return;
-  }
-  note(view.name + ' вход прошёл');
+  await page.getByText('Здравствуй', { exact: false }).first().waitFor({ timeout: 40000 }).catch(() => note(view.name + ' после входа нет приветствия'));
   await shot('glavnaya');
 
   // Поиск клиента и карточка, отгрузочные, накладная, аналоги
@@ -157,7 +166,12 @@ async function run(view, browser) {
   });
 
   if (errs.length) note(view.name + ' ошибки в консоли (' + errs.length + '): ' + [...new Set(errs)].slice(0, 8).join(' || '));
+  const vid = page.video();
   await ctx.close();
+  if (vid) {
+    try { fs.renameSync(await vid.path(), path.join(OUT, view.name + '-video.webm')); fs.rmSync(vdir, { recursive: true, force: true }); note(view.name + ' видео: ' + view.name + '-video.webm'); }
+    catch (e) { note(view.name + ' видео не сохранилось'); }
+  }
 }
 
 (async () => {
@@ -166,7 +180,7 @@ async function run(view, browser) {
     fs.writeFileSync(path.join(OUT, 'otchet.txt'), log.join('\n') + '\n');
     process.exit(2);
   }
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ slowMo: 250 });   // медленнее, чтобы на видео было видно движение
   for (const v of VIEWS) {
     try { await run(v, browser); } catch (e) { note(v.name + ' сбой: ' + String(e.message || e).split('\n')[0].slice(0, 200)); }
   }
