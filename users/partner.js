@@ -1,5 +1,11 @@
 /* FRANMER sha256 for http */
 (function(){var C=window.crypto;if(!C||C.subtle)return;function h(b){var K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],i,j,n=2,c=0;while(c<64){for(j=2;j*j<=n;j++)if(n%j==0)break;if(j*j>n){K[c++]=(Math.pow(n,1/3)%1)*4294967296|0}n++}b=Array.prototype.slice.call(b);var l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);for(i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);function r(x,y){return(x>>>y)|(x<<(32-y))}for(i=0;i<b.length;i+=64){var w=[],a=H.slice(0);for(j=0;j<64;j++){if(j<16)w[j]=(b[i+j*4]<<24)|(b[i+j*4+1]<<16)|(b[i+j*4+2]<<8)|b[i+j*4+3];else{var s0=r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3),s1=r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)|0}var t1=(a[7]+(r(a[4],6)^r(a[4],11)^r(a[4],25))+((a[4]&a[5])^(~a[4]&a[6]))+K[j]+w[j])|0,t2=((r(a[0],2)^r(a[0],13)^r(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0].concat(a.slice(0,7));a[4]=(a[4]+t1)|0}for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}var o=new Uint8Array(32);for(j=0;j<32;j++)o[j]=(H[j>>2]>>>(24-8*(j&3)))&255;return o.buffer}try{Object.defineProperty(C,'subtle',{value:{digest:function(x,d){return Promise.resolve(h(new Uint8Array(d.buffer||d)))}},configurable:true})}catch(e){}})();
+/* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
+(function(){if(window.__FRF)return;var H='https:/'+'/vm2612045462.vds.ru',B8=H+':8443',K='fr-b8',of=window.fetch.bind(window),BAD={401:1,404:1,405:1,421:1,502:1,504:1};
+function p8(){try{return Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){return false}}
+function k8(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}}
+window.__FRF=function(p,o){o=o||{};if(p8())return of(B8+p,o);
+return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(function(e){if(o.signal&&o.signal.aborted)throw e;return of(B8+p,o).then(function(r){k8();return r})})};})();
 /* FRANMER live stock */
 (function () {
   if (window.__frLive) return; window.__frLive = 1;
@@ -7,7 +13,7 @@
   var of = window.fetch.bind(window);
   function tm(ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; }
   function api(path, ms) {
-    return of(API + path, { cache: 'no-store', signal: tm(ms) }).then(function (r) {
+    return window.__FRF(path, { cache: 'no-store', signal: tm(ms) }).then(function (r) {
       if (!r.ok) throw new Error(r.status); return r;
     });
   }
@@ -639,7 +645,7 @@ const EK='franmer-pemp',esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'
 document.head.insertAdjacentHTML('beforeend','<style>#tbody select,#tbody input{width:100%;font-size:16px;padding:8px;margin:4px 0 10px;box-sizing:border-box}.tnote{font-size:13px;color:#6b7785;margin:0 0 10px}.tgrp{font-size:13px;font-weight:700;color:#6b7785;text-transform:uppercase;margin:16px 0 6px}.tk{border:1px solid #dfe4ea;border-radius:12px;background:#fff;margin:0 0 8px;overflow:hidden}.tk .th{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;text-align:left;border:0;background:none;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.tk .tt1{font-weight:700;font-size:17px;color:#222f3c}.tk .tw{font-weight:700;color:#222f3c}.tk .tc{grid-column:2;color:#4a5562;font-size:14px}.tk .st{grid-row:1/3;grid-column:3;font-size:12px;padding:3px 9px;border-radius:10px;background:#eef6ee;color:#2a7a2a;white-space:nowrap}.tk .st.p{background:#fff1e6;color:#c25a12}.tk .tsh{display:none;border-top:1px solid #dfe4ea;padding:12px 14px;background:#f6f8fa}.tk.open .tsh{display:block}.tk.open{border-color:#f5873e}.tsh dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px;font-size:15px}.tsh dt{color:#6b7785}.tsh dd{margin:0;font-weight:600}.tsh dd a{color:inherit}.tsh textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;font:inherit;font-size:16px;line-height:1.4;padding:8px 10px;border:1px solid #cfd6de;border-radius:8px;margin:0 0 10px;background:#fff}.tsh .tb3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 6px}.tsh .tb3 button{min-height:46px;border:0;border-radius:8px;background:#222f3c;color:#fff;font-weight:700;font-size:14px;padding:4px}.tsh .tb3 button:first-child{background:#f5873e}.tsh .tmsg{display:block;width:100%;min-height:46px;border:2px solid #222f3c;border-radius:8px;background:#fff;color:#222f3c;font-weight:700;font-size:15px}.tsh button:disabled,.tsh textarea:disabled{opacity:.5;cursor:default}.csug{margin:-4px 0 8px}.csug button{display:block;width:100%;text-align:left;padding:8px 10px;border:1px solid #ddd;border-top:0;background:#fff;font-size:14px}.csug button:first-child{border-top:1px solid #ddd}.csug small{color:#777}</style>');
 const api=(q)=>fetch(GAS+'?p=cab&'+new URLSearchParams(Object.assign({k:(M.PU&&M.PU.c)||''},q))).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи с 1С. Проверьте интернет.'}));
 /* сервер FRANMER (живая рабочая 1С): клиенты и выезды; если не ответил — снимок в сервисе кабинета */
-const BR='https:/'+'/vm2612045462.vds.ru:8443',br=(p,q,ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms||9000);return fetch(BR+p+'?'+new URLSearchParams(q),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null)};
+const BR='https:/'+'/vm2612045462.vds.ru:8443',br=(p,q,ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms||9000);return window.__FRF(p+'?'+new URLSearchParams(q),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null)};
 const cnm=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
 M.cli=q=>Promise.all([br('/clients',{q}),api({a:'clients',q})]).then(([b,g])=>{const G=(g&&g.list)||[];if(!b||!b.ok||!Array.isArray(b.list))return{ok:!!(g&&g.ok),list:G};const sp={};G.forEach(c=>{if(c[1]&&!sp[cnm(c[0])])sp[cnm(c[0])]=c[1]});return{ok:true,list:b.list.map(c=>[c.n,c.s||sp[cnm(c.n)]||'',String((c.p||[])[0]||'').replace(/\D/g,'').slice(-10)])}});
 const fmt=d=>{const m=String(d).match(/(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+', '+m[4]:d};
@@ -1138,7 +1144,7 @@ if($('ttl'))new MutationObserver(sync).observe($('ttl'),{childList:true,characte
 sync();
 setTimeout(()=>{if(M.PU&&M.PU.c&&$('tbody')&&!$('tlist')&&window.__PMtasks)window.__PMtasks()},1500);
 /* v154: место на сервере для фото. Всем, кто вошёл по коду (Артём 07.12: «на сайте всем»): при меньше 6 ГБ свободно красная плашка на главной (при 5 ГБ сервер перестаёт принимать фото). Без Google: число из /health сервера. */
-if(M.PU&&M.PU.c){const ac=new AbortController();setTimeout(()=>ac.abort(),9000);fetch('https:/'+'/vm2612045462.vds.ru:8443/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
+if(M.PU&&M.PU.c){const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
   $('pmhio').insertAdjacentHTML('beforebegin','<div id="pmdisk" role="alert">На сервере осталось '+String(g).replace('.',',')+' ГБ. При 5 ГБ фото из кабинета перестанут приниматься. Нужно докупить место на nic.ru или удалить старые фото.</div>');
   document.head.insertAdjacentHTML('beforeend','<style>#pmdisk{margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:#d63b3b;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#fff}</style>')}).catch(()=>{})}
 const A='.pm-cab:not(.pm-lock)';
@@ -1338,7 +1344,7 @@ function shOpen(){if(!CL)return;SHD=null;SHO=new Set();SHA=new Set();B.classList
   if(!s){SHD={ok:true,list:[]};shDraw();return}
   const ac=new AbortController();setTimeout(()=>ac.abort(),30000);
   /* v148: только сервер (маршрут /shipments, код монтажника в X-Code); путь через Google для отгрузочных отключён */
-  fetch('https:/'+'/vm2612045462.vds.ru:8443/shipments?'+new URLSearchParams({s}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)
+  window.__FRF('/shipments?'+new URLSearchParams({s}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)
    .then(j=>{if(!CL||CL.n!==cl||!B.classList.contains('pm-shp'))return;SHD=j&&j.ok&&Array.isArray(j.list)?{ok:true,list:j.list.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)))}:{ok:false,m:j&&j.message};shDraw()})}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkshp,[data-shd],[data-sha]');if(t){if(t.id==='fkshp')shOpen();else if(t.dataset.shd!=null){const k=+t.dataset.shd;SHO.has(k)?SHO.delete(k):SHO.add(k);shDraw()}else{const k=t.dataset.sha;SHA.has(k)?SHA.delete(k):SHA.add(k);shDraw()}return}
   if(B.classList.contains('pm-shp')&&e.target.closest&&e.target.closest('#fkc [data-acl]'))setTimeout(shDraw,0)});

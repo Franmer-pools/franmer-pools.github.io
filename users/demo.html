@@ -202,11 +202,11 @@ if(o&&o.method==='POST'&&/^(list|gen|reset|del)$/.test(j.a||'')){var r4=function
   if(q.get('a')==='f')return R(GFS[String(q.get('f')||'').replace(/^gf:/,'')]||{ok:false,message:'Файл не найден.'});
   return R(api(q))}
  if(u.indexOf('formsubmit')>=0)return R({success:'true'});
- if(u.indexOf('vds.ru:8443/shipments')>=0)return R({ok:true,list:SHP});
- if(u.indexOf('vds.ru:8443/visits')>=0)return R(vis(new URLSearchParams(u.split('?')[1]||'')));
- if(u.indexOf('vds.ru:8443/upload')>=0){var b=o&&o.body,ct=(o&&o.headers&&o.headers['Content-Type'])||'',ext=/pdf/.test(ct)?'pdf':'jpg',id=hex()+'.'+ext;if(!b||b.size>15*1048576)return R({ok:false,message:'Файл больше 15 МБ.'});UPS[id]=URL.createObjectURL(b);return R({ok:true,u:'/f/'+id})}
+ if(/vds\.ru(:8443)?\/shipments/.test(u))return R({ok:true,list:SHP});
+ if(/vds\.ru(:8443)?\/visits/.test(u))return R(vis(new URLSearchParams(u.split('?')[1]||'')));
+ if(/vds\.ru(:8443)?\/upload/.test(u)){var b=o&&o.body,ct=(o&&o.headers&&o.headers['Content-Type'])||'',ext=/pdf/.test(ct)?'pdf':'jpg',id=hex()+'.'+ext;if(!b||b.size>15*1048576)return R({ok:false,message:'Файл больше 15 МБ.'});UPS[id]=URL.createObjectURL(b);return R({ok:true,u:'/f/'+id})}
  return F(u,o)};
 try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.reject()},ready:new Promise(function(){}),getRegistration:function(){return Promise.resolve()}},configurable:true})}catch(e){}
 })();
-</script><script src="partner.js?v=160" defer></script>
+</script><script src="partner.js?v=161" defer></script>
 </body></html>

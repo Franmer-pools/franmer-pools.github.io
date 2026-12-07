@@ -1,3 +1,9 @@
+/* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
+(function(){if(window.__FRF)return;var H='https:/'+'/vm2612045462.vds.ru',B8=H+':8443',K='fr-b8',of=window.fetch.bind(window),BAD={401:1,404:1,405:1,421:1,502:1,504:1};
+function p8(){try{return Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){return false}}
+function k8(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}}
+window.__FRF=function(p,o){o=o||{};if(p8())return of(B8+p,o);
+return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(function(e){if(o.signal&&o.signal.aborted)throw e;return of(B8+p,o).then(function(r){k8();return r})})};})();
 /* FRANMER live stock */
 (function () {
   if (window.__frLive) return; window.__frLive = 1;
@@ -5,7 +11,7 @@
   var of = window.fetch.bind(window);
   function tm(ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; }
   function api(path, ms) {
-    return of(API + path, { cache: 'no-store', signal: tm(ms) }).then(function (r) {
+    return window.__FRF(path, { cache: 'no-store', signal: tm(ms) }).then(function (r) {
       if (!r.ok) throw new Error(r.status); return r;
     });
   }

@@ -192,6 +192,13 @@ b,strong{font-weight:600} /* без слишком жирного (Артём 18
   <div id="stack"></div>
 </div>
 <script>
+/* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
+(function(){if(window.__FRF)return;var H='https:/'+'/vm2612045462.vds.ru',B8=H+':8443',K='fr-b8',of=window.fetch.bind(window),BAD={401:1,404:1,405:1,421:1,502:1,504:1};
+function p8(){try{return Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){return false}}
+function k8(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}}
+window.__FRF=function(p,o){o=o||{};if(p8())return of(B8+p,o);
+return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(function(e){if(o.signal&&o.signal.aborted)throw e;return of(B8+p,o).then(function(r){k8();return r})})};})();
+
 // Тип и номинал по названию из 1С. Только точные аналоги: тип + атрибуты совпадают, номинал — соседний шаг.
 function num(s){return parseFloat(String(s).replace(',', '.'));}
 function phaseOf(n){
@@ -641,20 +648,20 @@ renderTop();
   if(PU.cl){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}   /* код «Для Клода»: назад в кабинет */
   ME=PU.n||'';
   /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
-  {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);fetch('https:/'+'/vm2612045462.vds.ru:8443/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
+  {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
    $('status').insertAdjacentHTML('beforebegin','<div id="pmdisk" role="alert">На сервере осталось '+String(g).replace('.',',')+' ГБ. При 5 ГБ фото из кабинета перестанут приниматься. Нужно докупить место на nic.ru или удалить старые фото.</div>');
    document.head.insertAdjacentHTML('beforeend','<style>#pmdisk{margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:#d63b3b;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#fff}</style>')}).catch(()=>{})}
   const go=$('go');go.disabled=true;
   const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   /* v153: спецификации живьём из 1С через наш сервер (маршрут /an, код в X-Code), без Google */
-  const anGet=()=>{const ac=new AbortController();setTimeout(()=>ac.abort(),90000);return fetch('https:/'+'/vm2612045462.vds.ru:8443/an',{headers:{'X-Code':PU.c},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)};
+  const anGet=()=>{const ac=new AbortController();setTimeout(()=>ac.abort(),90000);return window.__FRF('/an',{headers:{'X-Code':PU.c},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)};
   const [W,rt]=await Promise.all([anGet(),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
   if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&W.message==='Неверный код.')setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
   if(!rt){$('status').innerHTML='<span class="err">Не загрузился реестр цен сайта. Обновите страницу.</span>';return}
   LIVE=W;SNAP=W.specs||[];{const ns=SNAP.map(x=>+x.num).filter(Boolean);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';if(ns.length&&!ns.includes(+$('num').value)){$('num').value=Math.max(...ns);ls.set('num',$('num').value)}}RT=rt;
   SHOP=[];Object.keys(RT).forEach(id=>{const o=RT[id];if(!o||o.off||!(o.r>0)||!o.name)return;(o.ref||[]).forEach(k=>SHOP.push({k,id,n:o.name}))});
   SHOP.forEach(s=>s.c=classify(s.n));SHOP=SHOP.filter(s=>s.c);
-  try{const q=await fetch('https://vm2612045462.vds.ru:8443/q.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json());if(q&&q.q)STK=q.q}catch(e){}
+  try{const q=await window.__FRF('/q.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json());if(q&&q.q)STK=q.q}catch(e){}
   renderStatus();go.disabled=false;
   if(cards.length&&cards[0].num===curNum()){cards.forEach(c=>shown.add(c.id));renderStack()}else{cards=[];save();manual()}
 })();
