@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=176;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=177;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1340,7 +1340,7 @@ function shDraw(){const c=$('fkc');if(!c||!B.classList.contains('pm-shp')||!CL)r
   if(SHD==null)h+='<p class="shno">Загружаю накладные из 1С…</p>';
   else if(!SHD.ok)h+='<p class="shno">'+esc(SHD.m||'Нет связи с 1С. Обновите страницу.')+'</p>';
   else if(!SHD.list.length)h+='<p class="shno">По этой спецификации отгрузок нет.</p>';
-  else h+='<p class="shc">Накладные: '+SHD.list.length+'</p>'+SHD.list.map((d,k)=>{const n=(d.items||[]).length,o=SHO.has(k);return '<div class="shd'+(o?' open':'')+'"><button type="button" class="sht" data-shd="'+k+'"><b>Накладная № <span class="shl3">'+esc(d.no)+'</span></b><span class="shp">'+CAL+'Отгружено '+esc(dTxt(d.d))+'</span><span class="shq"><i class="shl3">'+n+'</i> '+pl(n,'позиция','позиции','позиций')+'</span></button>'+(o?'<div class="shl">'+(d.items||[]).map((i,ni)=>shItem(i,ni,k)).join('')+'</div>':'')+'</div>'}).join('');
+  else h+='<p class="shc">Накладные: '+SHD.list.length+'</p>'+SHD.list.map((d,k)=>{const n=(d.items||[]).length,o=SHO.has(k);return '<div class="shd'+(o?' open':'')+'"><button type="button" class="sht" data-shd="'+k+'"><b>Накладная № <span class="shl3">'+esc(String(d.no||'').replace(/^(\D+)(\d{1,7})$/,(m,p,x)=>p+x.padStart(8,'0')))/* v177: полный номер, как в 1С и Фигме 6–8 */+'</span></b><span class="shp">'+CAL+'Отгружено '+esc(dTxt(d.d))+'</span><span class="shq"><i class="shl3">'+n+'</i> '+pl(n,'позиция','позиции','позиций')+'</span></button>'+(o?'<div class="shl">'+(d.items||[]).map((i,ni)=>shItem(i,ni,k)).join('')+'</div>':'')+'</div>'}).join('');
   c.innerHTML=h;try{title()}catch(e){}}
 function shOpen(){if(!CL)return;SHD=null;SHO=new Set();SHA=new Set();B.classList.add('pm-shp');title();shDraw();window.scrollTo(0,0);const s=String(CL.s||'').replace(/^0+/,''),cl=CL.n;
   if(!s){SHD={ok:true,list:[]};shDraw();return}
