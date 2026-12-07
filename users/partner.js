@@ -231,7 +231,7 @@ function pmNav(){
   document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Выезды'],['pr','Задания']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
   $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
   $('pvnew').onclick=()=>{OALL=0;pmGo('new')};
-  window.__PMgo=pmGo;
+  window.__PMgo=pmGo;window.__PMpv=()=>PV;window.__PMordFoc=()=>{if(!FOC)return false;FOC=null;OALL=1;pmDraw();return true}; /* v158: для кнопки «Назад» (PV/FOC видны только здесь) */
   let v=null;try{v=sessionStorage.getItem(PVK)}catch(e){}if(/^#ord(=|$)/.test(location.hash)){v='ord';const m=location.hash.match(/^#ord=([0-9a-zA-Z]{1,32})$/);if(m)FOC=m[1];history.replaceState(null,'',location.pathname+location.search)}
   if(PU&&v&&$('pv-'+v))pmGo(v);else pmNavBadge();
 }
@@ -700,7 +700,7 @@ window.__PMspec=(sp,cl)=>{if(!nsp(sp))return;PEND={sp:nsp(sp),cl:cl||''};window.
 async function tasks(e,spq){
   const L=$('tlist');if(!L)return;if(e<0&&!spq){L.innerHTML='';return}
   L.innerHTML='<p class="tnote">'+(spq?'Загружаю выезды по спецификации № '+esc(pad(spq.sp))+'…':'Загружаю задачи…')+'</p>';
-  const VQ=spq?{s:spq.sp}:{e:(M.EM&&M.EM[e])||''},LV=br('/visits',VQ,12000).then(r=>r&&r.ok!==undefined?r:api(Object.assign({a:'visits'},VQ))).then(r=>r&&r.ok!==undefined?r:null);
+  const VQ=spq?{s:spq.sp}:{e:(M.EM&&M.EM[e])||''};let GV=null;const gv=()=>GV||(GV=api(Object.assign({a:'visits'},VQ)).catch(()=>null)),LV=br('/visits',VQ,12000).then(r=>r&&r.ok!==undefined?r:gv()).then(r=>r&&r.ok!==undefined?r:null);
   const [T0,V]=await Promise.all([spq?null:api({a:'tasks',e}),LV]);if(!document.contains(L))return;
   let T;
   if(V&&V.ok&&Array.isArray(V.tasks))T={ok:true,tasks:V.tasks,message:V.message};
@@ -709,6 +709,9 @@ async function tasks(e,spq){
   else T=V&&V.message?{ok:false,message:V.message}:{ok:false,message:'Нет связи с 1С. Обновите страницу.'}; /* только рабочая 1С: тестовый снимок не показываем */
   if(!T.ok){L.innerHTML=T.message?'<p class="tnote">'+esc(T.message)+'</p>':'';return}
   T.tasks.forEach(t=>{t.sp=nsp(t.sp);t.with=t.with||[]});
+  /* v158: сервер пока не отдаёт контакты карточки клиента — берём их, как до 21:00, из прежнего источника (Google), только телефоны/адреса/почту */
+  if(T.tasks.some(t=>!t.ci&&!(t.tels&&t.tels.length)))gv().then(g=>{if(!g||!g.ok||!Array.isArray(g.tasks)||!document.contains(L))return;const m={};g.tasks.forEach(t=>{const k=nsp(t.sp);if(k&&!m[k]&&((t.tels&&t.tels.length)||(t.adrs&&t.adrs.length)||(t.mails&&t.mails.length)))m[k]=t});
+    let ch=0;T.tasks.forEach(t=>{const c=m[t.sp];if(c&&!t.ci&&!(t.tels&&t.tels.length)){t.tels=c.tels||[];t.adrs=c.adrs||[];t.mails=c.mails||[];ch=1}});if(ch)try{draw()}catch(x){}});
   if(!spq){window.__PMtl=T.tasks;document.dispatchEvent(new Event('pmtasks'))}
   const CH={};((T0&&T0.tasks)||[]).forEach(t=>{if(t.n&&t.n.length)CH[nsp(t.sp)]=t.n});T.tasks.forEach(t=>{if(t.n&&t.n.length&&!CH[t.sp])CH[t.sp]=t.n});
   const td=iso(new Date()),MAXD=iso(new Date(Date.now()+14*864e5));
@@ -730,9 +733,11 @@ async function tasks(e,spq){
   /* v156: контакты из 1С приходят с сервера в t.ci: oa — адрес объекта, ca — адреса клиента, tc — [кто, телефон], mc — [кто, почта].
      Артём 07.12: «указывать все номера телефонов с контактными лицами, к которым привязаны»; одинаковый номер один раз (сервер). */
   const cpan=x=>{if(LCO!==x.sp)return '';const ci=(x.L.find(t=>t.ci&&['tc','oa','ca','mc','ot'].some(k=>(t.ci[k]||[]).length))||{}).ci||null,
-      OA=ci?ci.oa||[]:[(x.L.find(t=>t.adr)||{}).adr].filter(Boolean),CA=(ci?ci.ca||[]:[]).map(c=>Array.isArray(c)?c:['',c]),
-      TC=ci?ci.tc||[]:[x.tel||(x.L.find(t=>t.tel)||{}).tel].filter(Boolean).map(tl=>['',tl]),
-      MC=(ci?ci.mc||[]:[]).filter(m=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m[1]||'')),
+      f=ci?{}:x.L.find(t=>(t.adrs&&t.adrs.length)||(t.tels&&t.tels.length)||(t.mails&&t.mails.length))||{}, /* v158: как до v156 — контакты из прежнего источника (adrs/tels/mails), если сервер их не дал */
+      uq=a=>a.filter((v,i)=>v&&a.indexOf(v)===i),
+      OA=ci?ci.oa||[]:uq((f.adrs&&f.adrs.length)?f.adrs:[(x.L.find(t=>t.adr)||{}).adr]),CA=(ci?ci.ca||[]:[]).map(c=>Array.isArray(c)?c:['',c]),
+      TC=ci?ci.tc||[]:uq((f.tels&&f.tels.length)?f.tels:[x.tel||(x.L.find(t=>t.tel)||{}).tel]).map(tl=>['',tl]),
+      MC=(ci?ci.mc||[]:uq(f.mails||[]).map(m=>['',m])).filter(m=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m[1]||'')),
       OT=ci?ci.ot||[]:[],
       who=n=>n?'<i class="vcw">'+esc(n)+'</i>':'',
       blk=(L,a,b)=>L.length?'<p><small>'+(L.length>1?b:a)+'</small>'+L.map(esc).join('<br>')+'</p>':'';
@@ -1308,7 +1313,7 @@ const back=rs=>{try{
   else if(rs.s==='card'&&rs.c&&rs.c.n){NEW=!!rs.nw;card(rs.c)}
 }catch(e){}};let last=rs;if(rs&&!B.classList.contains('pm-v'))back(rs);
 /* «‹ Заказы» вверху: на шаг назад — из открытого заказа в список, из списка туда, откуда пришёл (витрина или карточка клиента) */
-window.__PMordBack=()=>{if(PV!=='ord')return false;if(FOC){FOC=null;OALL=1;pmDraw();window.scrollTo(0,0);return true}return true};
+window.__PMordBack=()=>{if(!window.__PMpv||window.__PMpv()!=='ord')return false;if(window.__PMordFoc&&window.__PMordFoc()){window.scrollTo(0,0);return true}return true}; /* v158: раньше здесь была ошибка (PV не видна) — «Назад» не выходил из «Выездов» и «Заданий» */
 const save=()=>{let v=null;if(B.classList.contains('pm-vit')&&V()&&V().oc())v={s:'vit',vc:B.classList.contains('pm-vc'),g:st.g,f:[...st.flags],q:st.q,nw:NEW};else if(B.classList.contains('pm-cc')&&!B.classList.contains('pm-v')&&CL)v={s:'card',c:CL,nw:NEW};if(v)last=v;else if(!B.classList.contains('pm-v'))last=null;try{if(v)sessionStorage.setItem(SK,JSON.stringify(v));else if(!B.classList.contains('pm-v'))sessionStorage.removeItem(SK)}catch(e){}};
 new MutationObserver(save).observe(B,{attributes:true,attributeFilter:['class']});document.addEventListener('click',()=>setTimeout(save,0));document.addEventListener('input',()=>setTimeout(save,300));})();
 /* экраны 6–8 «Отгрузочные документы»: накладные клиента из рабочей 1С (маршрут /shipments на сервере), позиции, аналоги под позицией */
