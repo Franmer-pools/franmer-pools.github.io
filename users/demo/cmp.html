@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Сверка</title>
+<style>body{margin:0;background:#e9edf1;font:600 13px/1.3 system-ui,sans-serif;color:#222f3c}
+.w{display:flex;gap:14px;padding:8px 10px}.c{width:390px}.l{height:20px}
+.f{width:390px;height:var(--h);overflow:hidden;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.15)}.f img{display:block;width:390px;margin-top:calc(-1*var(--y))}
+iframe{display:block;width:390px;height:var(--h);border:0;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.15)}</style></head><body>
+<div class="w"><div class="c"><div class="l" id="a"></div><div class="f"><img id="f" alt=""></div></div><div class="c"><div class="l">Сайт</div><iframe id="s"></iframe></div></div>
+<script>var p=new URLSearchParams(location.hash.slice(1)),H=(p.get('h')||940)+'px',Y=(p.get('y')||0)+'px';
+document.documentElement.style.setProperty('--h',H);document.documentElement.style.setProperty('--y',Y);
+document.getElementById('a').textContent='Фигма'+(p.get('t')?' · '+p.get('t'):'');
+document.getElementById('f').src=p.get('f')||'';var s=document.getElementById('s');if(p.get('s'))s.src=p.get('s');
+window.sy=function(y){try{s.contentWindow.scrollTo(0,y)}catch(e){}};</script></body></html>
