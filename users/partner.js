@@ -547,7 +547,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=143;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=144;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1637,3 +1637,5 @@ function vOwnH(x){if(!C[x.id])return '';const s=oS(x);if(!s)return '';const mx=s
   return '<button type="button" class="vah vot" data-otg="'+esc(x.id)+'" aria-expanded="'+OWN.has(x.id)+'"><span>Сколько я заработаю <i class="vchv">'+(OWN.has(x.id)?'▴':'▾')+'</i></span>'+(mx>0?'<span class="vai">Ваш доход до <b>'+vP(mx)+'</b></span>':'')+'</button>'}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-otg]');if(!t)return;const id=t.dataset.otg;if(OWN.has(id))OWN.delete(id);else OWN.add(id);vAnUpd(id)});
 document.head.insertAdjacentHTML('beforeend','<style id="pm143b">html body.pm-cab #grid .vchv{font-style:normal;font-size:12px;color:#8a96a3}</style>');
+/* v144: поля процентов вмещают «+107,7» целиком */
+document.head.insertAdjacentHTML('beforeend','<style id="pm144">html body.pm-cab .vdp,html body.pm-cab:not(.pm-lock).pm-vit #grid .vdp{width:66px!important;min-width:66px!important;padding:0 7px!important}html body.pm-cab .oinv .odpe,html body.pm-cab .odp{width:66px!important;min-width:66px!important}html body.pm-cab:not(.pm-lock).pm-vit #grid .vci[data-cf=dp],html body.pm-cab:not(.pm-lock).pm-vit #grid .vci[data-cf=bp]{width:72px!important;min-width:72px!important;padding:0 8px!important}html body.pm-cab #grid .vcr>span:first-child{min-width:0}</style>');
