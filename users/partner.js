@@ -221,12 +221,12 @@ function pmNav(){
   const ch=['Все','Новые','Счёт выставлен','Оплачен','Отгружен','Не продан','Долго ждать','Архив'];
   $('pmbar').insertAdjacentHTML('afterend','<div id="pmview">'+
     '<section id="pv-ord" class="wrap"><div class="pvtop"><h2>Заказы</h2><button class="go" id="pvnew">+ Новый заказ</button></div><div class="pvchips">'+ch.map((c,i)=>'<button'+(i?' disabled':' class="on"')+'>'+c+'</button>').join('')+'</div></section>'+
-    '<section id="pv-task" class="wrap"><div class="pvtop"><h2>Задачи</h2></div><div id="tbody"></div></section>'+
+    '<section id="pv-task" class="wrap"><div class="pvtop"><h2>Выезды</h2></div><div id="tbody"></div></section>'+
     '<section id="pv-pr" class="wrap"><div class="vtabs prtabs"><button type="button" data-pr="o" class="on">Отправленные</button><button type="button" data-pr="i">Полученные</button></div><div id="prbody"></div></section>'+
     '<section id="pv-new" class="wrap"><div id="nbody"></div></section>'+
     '</div>');
   $('pv-ord').appendChild($('obody'));
-  document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Задачи'],['pr','Поручения']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
+  document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Выезды'],['pr','Поручения']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
   $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
   $('pvnew').onclick=()=>{OALL=0;pmGo('new')};
   window.__PMgo=pmGo;
@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=89;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=90;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -727,13 +727,13 @@ async function tasks(e,spq){
       '<div class="chv">'+h+'</div><div class="cbar" data-tkid="'+esc(y.id)+'"><p class="terr" hidden></p><div class="cbr"><label class="cib" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="tkc" accept="image/*,application/pdf" multiple hidden></label><textarea class="ctx" rows="1" maxlength="500" placeholder="Сообщение по заданию">'+esc(SCR.dr||'')+'</textarea><button class="csn" type="button" aria-label="Отправить">'+ISN+'</button></div></div></div>'};
   const tkOpen=id=>{const y=tkFind(id);if(!y)return;SCR={k:'tko',id,sp:y.sp,dr:''};draw();window.scrollTo(0,0);
     api({a:'tklist',sp:y.sp}).then(r=>{if(!r||!r.ok||!r.list||!document.contains(L))return;const a=document.activeElement;if(tkSet([y.sp],r.list)&&!(a&&L.contains(a)&&/TEXTAREA|INPUT/.test(a.tagName)))draw()})};
-  const specV=x=>'<div class="sps" data-ht="Задачи" data-hs="Спецификация"><button class="cpl" type="button" data-cc="1"><b>'+esc(x.cl||'Клиент не указан')+'</b><span>Спецификация № '+esc(pad(x.sp))+'</span></button>'+
+  const specV=x=>'<div class="sps" data-ht="Выезды" data-hs="Спецификация"><button class="cpl" type="button" data-cc="1"><b>'+esc(x.cl||'Клиент не указан')+'</b><span>Спецификация № '+esc(pad(x.sp))+'</span></button>'+
     tabsH(TAB)+
     (TAB==='v'?(x.L.length?x.L.map(t=>vcard(t,'s')).join(''):'<p class="tnote">'+esc(x.none||'Выездов нет.')+'</p>'):
      '<div class="tkl">'+(TK[x.sp]||[]).map(tkCard).join('')+'</div><div class="chv">'+chatV(x.sp)+'</div>'+(x.L.length?cbarH(x):''))+'</div>';
   const listV=()=>{const A=T.tasks.filter(t=>!isDone(t)),MVL=A.filter(t=>MV[t.no]).sort(byE),TDL=A.filter(t=>!MV[t.no]&&eff(t).slice(0,10)===td).sort(byE);
     {const b=document.getElementById('pvn-task');if(b)b.textContent=(MVL.length+TDL.length)||''}
-    return '<div class="lst" data-ht="Задачи" data-hs="Мои выезды">'+(MVL.length?'<div class="tg r">Перенесено: '+MVL.length+'</div>'+MVL.map(t=>vcard(t,'l')).join(''):'')+(TDL.length?'<div class="tg">Сегодня, '+esc(wd(td))+'</div>'+TDL.map(t=>vcard(t,'l')).join(''):'')+
+    return '<div class="lst" data-ht="Выезды" data-hs="">'+(MVL.length?'<div class="tg r">Перенесено: '+MVL.length+'</div>'+MVL.map(t=>vcard(t,'l')).join(''):'')+(TDL.length?'<div class="tg">Сегодня, '+esc(wd(td))+'</div>'+TDL.map(t=>vcard(t,'l')).join(''):'')+
       (SL.length?SL.map(spCard).join(''):'<p class="tnote">'+esc(T.message||'В 1С нет выездов на вас.')+'</p>')+'</div>'};
   const findT=no=>T.tasks.find(t=>t.no===no);
   const mvV=()=>{const t=findT(SCR.no),old=eff(t),od=old.slice(0,10),oh=+((hm(old).split(':')[0])||10);if(SCR.h==null)SCR.h=Math.min(20,Math.max(8,oh));
@@ -990,7 +990,7 @@ function sync(){
   if(B.classList.contains('pm-home')!==home)B.classList.toggle('pm-home',home);
   const s=v?document.querySelector('#pmview>section.on'):null,id=s?s.id:'';
   let t='FRANMER',u='Кабинет монтажника';
-  if(id==='pv-ord'){t='Заказы';u=''}else if(id==='pv-task'){t='Задачи';u='Мои выезды'}else if(id==='pv-pr'){t='Поручения';u='Отправленные и полученные'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Витрина';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
+  if(id==='pv-ord'){t='Заказы';u=''}else if(id==='pv-task'){t='Выезды';u=''}else if(id==='pv-pr'){t='Поручения';u='Отправленные и полученные'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Витрина';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
   const sq=id==='pv-task'?document.querySelector('#tlist [data-ht]'):null;if(sq){t=sq.dataset.ht;u=sq.dataset.hs||''}
   if($('pmht').textContent!==t)$('pmht').textContent=t;if($('pmhs').textContent!==u)$('pmhs').textContent=u;
   const n=(M.PU&&M.PU.n)||'';if($('pmhin').textContent!==n)$('pmhin').textContent=n}
