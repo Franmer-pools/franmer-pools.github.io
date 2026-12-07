@@ -196,6 +196,8 @@ if(o&&o.method==='POST'&&/^(list|gen|reset|del)$/.test(j.a||'')){var r4=function
    if(j.a==='reset')KC.forEach(function(u){if(u.id===j.id){u.k=r4();u.b=0;u.n=''}});
    if(j.a==='del')KC=KC.filter(function(u){return u.id!==j.id});
    return R({ok:true,codes:KC})}
+  if(q.get('a')==='shipments')return R({ok:true,live:1,list:SHP});
+  if(q.get('a')==='onec')return R({ok:true,set:false});
   if(q.get('a')==='visits')return R(vis(q));
   if(q.get('a')==='f')return R(GFS[String(q.get('f')||'').replace(/^gf:/,'')]||{ok:false,message:'Файл не найден.'});
   return R(api(q))}
@@ -206,5 +208,5 @@ if(o&&o.method==='POST'&&/^(list|gen|reset|del)$/.test(j.a||'')){var r4=function
  return F(u,o)};
 try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.reject()},ready:new Promise(function(){}),getRegistration:function(){return Promise.resolve()}},configurable:true})}catch(e){}
 })();
-</script><script src="partner.js?v=125" defer></script>
+</script><script src="partner.js?v=126" defer></script>
 </body></html>

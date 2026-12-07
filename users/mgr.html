@@ -238,7 +238,7 @@ const rk=(m,sk,ak)=>(m||'')+'|'+sk+'|'+ak;
 let feed=[];try{localStorage.removeItem('an_feed')}catch(e){} // ленту убрали по слову Артёма
 let shown=new Set();                    // id плашек на экране
 const errText=e=>'Ошибка: '+((e&&e.message)||'не получилось')+'.';
-let SNAP=null, SNAP_NUMS='', STK={}, ME='';
+let SNAP=null, SNAP_NUMS='', STK={}, ME='', LIVE=null;
 const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec';
 let snap=null, mcp=null, busy=false, lastPoll=null, watched=0, errMsg='';
 const save=()=>{ls.set('cards',cards);ls.set('rej',[...rejected])};
@@ -302,7 +302,7 @@ async function processSpec(num,src){
 
 const curNum=()=>String($('num').value||'').replace(/\D/g,'').padStart(11,'0');
 function renderStatus(){
-  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+`Это не живая 1С: снимок тестовой 1С от 24 ноября (спецификации №${esc(SNAP_NUMS)}). Цены и аналоги — из реестра сайта, остатки — со склада сейчас.`;
+  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+(LIVE&&LIVE.live?`Рабочая 1С, ${esc(LIVE.at||'')}: последние спецификации №${esc(SNAP_NUMS)}. Аналоги — с сайта, остатки — со склада сейчас.`:`<span class="err">${esc((LIVE&&LIVE.message)||'Рабочая 1С не отвечает.')}</span>`);
 }
 
 /* ---------- отрисовка ---------- */
@@ -460,7 +460,7 @@ function plateHTML(g,i){
 }
 function renderFeed(){return;
   const f=$('feed');
-  if(!feed.length){f.innerHTML='<div class="empty">Пока пусто. Сохрани спецификацию в тестовой 1С, и она появится здесь.</div>';return}
+  if(!feed.length){f.innerHTML='<div class="empty">Пока пусто. Сохрани спецификацию в 1С, и она появится здесь.</div>';return}
   f.innerHTML=feed.slice(0,100).map((x,i)=>{const t=new Date(x.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
     const who=[x.mgr||'менеджер не указан',x.off].filter(Boolean).join(' · ');
     return `<div class="fr" data-i="${i}"><span class="t">${esc(t)}</span><div><div class="m">${esc(who)}</div><div>Спецификация №${esc(+x.num||x.num)}</div><div class="a">${x.list.length?esc(x.list.length+' '+plural(x.list.length,'аналог','аналога','аналогов')+': '+x.list.join('; ')):'аналогов нет'}</div></div></div>`}).join('');
@@ -559,7 +559,7 @@ function openDlg(){const o=document.createElement('div');o.className='ov';o.inne
 async function manual(){
   let n=$('num').value.replace(/\D/g,'');if(!n)return;ls.set('num',n);n=n.padStart(11,'0'); // последняя открытая спецификация открывается снова после перезагрузки (Артём 19:42)
   $('go').disabled=true;$('go').textContent='Ищу…';
-  try{const k=await processSpec(n,'открытие');if(k===null){$('status').innerHTML=`<span class="err">Спецификации №${esc(+n)} нет в снимке тестовой 1С. Есть: №${esc(SNAP_NUMS)}.</span>`}else if(k===0){renderStatus();$('status').insertAdjacentHTML('beforeend',` <b>В №${esc(+n)} аналогов на складе нет.</b>`)}else renderStatus()}
+  try{const k=await processSpec(n,'открытие');if(k===null){$('status').innerHTML=`<span class="err">Спецификации №${esc(+n)} нет среди последних спецификаций рабочей 1С. Есть: №${esc(SNAP_NUMS)}.</span>`}else if(k===0){renderStatus();$('status').insertAdjacentHTML('beforeend',` <b>В №${esc(+n)} аналогов на складе нет.</b>`)}else renderStatus()}
   catch(e){errMsg=errText(e);renderStatus()}
   $('go').disabled=false;$('go').textContent='Проверить';
 }
@@ -583,7 +583,7 @@ renderTop();
   const [W,rt]=await Promise.all([J(GAS+'?p=cab&a=an&k='+encodeURIComponent(PU.c)).catch(()=>null),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
   if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&!W.r)setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
   if(!rt){$('status').innerHTML='<span class="err">Не загрузился реестр цен сайта. Обновите страницу.</span>';return}
-  SNAP=W.specs||[];SNAP_NUMS=SNAP.map(x=>+x.num).join(', ');RT=rt;
+  LIVE=W;SNAP=W.specs||[];SNAP_NUMS=SNAP.map(x=>+x.num).join(', ');RT=rt;
   SHOP=[];Object.keys(RT).forEach(id=>{const o=RT[id];if(!o||o.off||!(o.r>0)||!o.name)return;(o.ref||[]).forEach(k=>SHOP.push({k,id,n:o.name}))});
   SHOP.forEach(s=>s.c=classify(s.n));SHOP=SHOP.filter(s=>s.c);
   try{const q=await fetch('https://vm2612045462.vds.ru:8443/q.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json());if(q&&q.q)STK=q.q}catch(e){}
