@@ -536,7 +536,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=42;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=43;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1161,6 +1161,7 @@ A+' #pmhead .pht{display:flex;align-items:baseline;gap:0;min-width:0;white-space
 A+' #pmhead .pht b{display:inline;font:600 20px/1.2 '+F+';color:'+NV+';overflow:visible}',
 A+' #pmhead .pht small{display:inline;margin:0;font:300 20px/1.2 '+F+';color:'+NV+';overflow:hidden;text-overflow:ellipsis}',
 A+' #pmhead .pht small::before{content:"|";margin:0 6px;font-weight:200;color:'+LG+'}',
+A+' #pmhead .pht small:empty{display:none}',
 A+'.pm-home:not(.pm-cc) #pmhead{background:#fff;box-shadow:'+SH+'}',
 A+'.pm-home:not(.pm-cc) #pmhead .phh{flex:0 0 40px;width:40px;height:40px;background:'+OR+'}'+A+'.pm-home:not(.pm-cc) #pmhead .phh svg{width:22px;height:22px}',
 A+'.pm-home:not(.pm-cc) #pmhead .pht{display:block}'+A+'.pm-home:not(.pm-cc) #pmhead .pht b{display:block;font:400 18px/1.2 '+F+'}'+A+'.pm-home:not(.pm-cc) #pmhead .pht small{display:block;font:400 13px/1.2 '+F+';color:'+GR+'}'+A+'.pm-home:not(.pm-cc) #pmhead .pht small::before{content:none}',
