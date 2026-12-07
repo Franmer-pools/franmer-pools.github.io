@@ -17,11 +17,11 @@ button{font:inherit;cursor:pointer}
 /* кнопка меню 1С «Аналоги» (Figma 122:8) */
 .abtn{display:flex;align-items:center;gap:12px;background:#eef3f8;color:#1b1f3b;border:0;border-radius:14px;height:58px;padding:0 16px;width:100%;max-width:415px}
 .abtn .coin{width:31px;height:31px}
-.abtn b{font-size:26px;font-weight:900;flex:1;text-align:left}
-.bsum{background:#ff9e1f;color:var(--navy);border-radius:18px;height:35px;padding:0 11px;display:grid;place-items:center;font-size:19px;font-weight:900;white-space:nowrap}
+.abtn b{font-size:26px;font-weight:600;flex:1;text-align:left}
+.bsum{background:#ff9e1f;color:var(--navy);border-radius:18px;height:35px;padding:0 11px;display:grid;place-items:center;font-size:19px;font-weight:600;white-space:nowrap}
 .bsum:empty,.bsum[hidden]{display:none} /* монетка и сумма на кнопке «Аналоги» убраны (Артём 18:51) */
 .abtn .atx{flex:1;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
-.abtn .alost{font-size:12px;font-weight:700;color:#1b1f3b;margin-top:3px} /* Н14: подпись, когда есть аналоги */
+.abtn .alost{font-size:12px;font-weight:600;color:#1b1f3b;margin-top:3px} /* Н14: подпись, когда есть аналоги */
 .coin{width:28px;height:28px;border-radius:50%;background:#ffd23f;flex:none}
 .status{font-size:12px;color:var(--muted);margin:6px 0 12px}
 .status .err{color:var(--red)}
@@ -32,18 +32,18 @@ button{font:inherit;cursor:pointer}
 /* виджет (Figma 55:2, размеры ×1,3 для телефона) */
 .wg{width:100%;max-width:415px;background:#f3f3f4;border-radius:8px;padding-bottom:10px;overflow:hidden}
 .wh{display:flex;align-items:center;gap:11px;height:60px;padding:0 17px} /* тёмно-синего нет нигде, шапка светлая (Артём 18:41) */
-.wh .ttl{font-weight:900;font-size:19px;color:#1b1f3b;line-height:1.2}
-.wh .sub{font-size:12px;font-weight:700;color:#6b7280}
+.wh .ttl{font-weight:600;font-size:19px;color:#1b1f3b;line-height:1.2}
+.wh .sub{font-size:12px;font-weight:600;color:#6b7280}
 .totw{padding:8px 11px 2px}
 .tot{display:flex;background:#fff;border-radius:13px;overflow:hidden;cursor:pointer}
 .tot>i{display:none} /* зелёная полоска у «Вы можете заработать» убрана (Артём 18:40) */
 .tot .tx{flex:1;padding:7.5px 12px 7px}
 .tot .tl{font-size:12.9px;font-weight:600;color:#6b7280;letter-spacing:.5px;text-transform:uppercase}
 .tot .tr{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tot b{font-size:31px;font-weight:700;color:#0e9f4e;line-height:1.2;white-space:nowrap}
+.tot b{font-size:31px;font-weight:600;color:#0e9f4e;line-height:1.2;white-space:nowrap}
 .pill{border:1.3px solid #374151;border-radius:26px;padding:5px 13px;font-size:14px;font-weight:600;color:#374151;white-space:nowrap}
 .lb{display:flex;justify-content:space-between;align-items:center;padding:5.4px 12px}
-.no{background:#d6336c;color:#fff;border:0;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.no{background:#d6336c;color:#fff;border:0;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .coll{background:transparent;color:#6b7280;border:1.1px solid #6b7280;border-radius:13px;padding:2.1px 7.5px;font-size:12.9px;font-weight:600}
 .pf{padding:0 12px;margin-top:8px}
 .lb+.pf{margin-top:0}
@@ -63,19 +63,19 @@ button{font:inherit;cursor:pointer}
 .cl.c{background:var(--cv);padding:5.4px 7.5px;gap:3.75px}
 .c0{cursor:pointer}
 .ht{display:flex;align-items:center;gap:3.2px}
-.lbl{flex:1;font-size:9.65px;font-weight:700;color:#6b7280;text-transform:uppercase}
+.lbl{flex:1;font-size:9.65px;font-weight:600;color:#6b7280;text-transform:uppercase}
 .chv{width:15px;height:15px;border:0;background:transparent;padding:0;flex:none;display:grid;place-items:center;position:relative}
 .chv::after{content:"";position:absolute;inset:-8px}
 .chv svg{width:13px;height:13px;display:block}
 .sec{font-size:12.9px;font-weight:300;letter-spacing:.26px;text-transform:uppercase;color:#1b1f3b}
 .nr{display:flex;align-items:flex-start;gap:6px}
 .nm{flex:1;font-size:15px;font-weight:600;line-height:19.3px;color:#1b1f3b;overflow-wrap:anywhere}
-.bu{flex:none;color:#e31c29;border:1px solid #e31c29;border-radius:999px;padding:0 5px;font-size:12px;font-weight:700;line-height:16px;margin-top:2px}
+.bu{flex:none;color:#e31c29;border:1px solid #e31c29;border-radius:999px;padding:0 5px;font-size:12px;font-weight:600;line-height:16px;margin-top:2px}
 .ln{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .art{font-size:11.3px;font-weight:500;color:#8a90a2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fs{display:flex;gap:3.2px;align-items:center}
 .fw{display:flex;align-items:center;gap:.5px}
-.fd{height:25.7px;display:flex;align-items:center;justify-content:flex-end;padding:0 2.3px 0 4.5px;font-size:14px;font-weight:700;color:#606060;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fd{height:25.7px;display:flex;align-items:center;justify-content:flex-end;padding:0 2.3px 0 4.5px;font-size:14px;font-weight:600;color:#606060;font-variant-numeric:tabular-nums;white-space:nowrap}
 .w1{min-width:32px}.w2{min-width:41px}.w3{min-width:72px}
 .u{font-size:11.8px;color:#6b7380}
 .red{color:var(--red)}
@@ -83,7 +83,7 @@ button{font:inherit;cursor:pointer}
 .chv.pl{margin-left:6px;align-self:flex-end}
 .src{font-size:11.3px;font-weight:500;color:#8a90a2;text-align:right;line-height:1.3;margin-left:auto}
 .tks{display:flex;align-items:center;gap:3px;flex:none;padding-bottom:5px}
-.ln.l2{min-height:25.7px;margin-top:2px;flex-wrap:wrap;row-gap:2px}.ln.l2 .art{flex:none;overflow:visible;text-overflow:clip}.ln.l2 .tks{padding-bottom:0;margin-right:auto}.pmr b,.bt .pa b{font-weight:700}.pmr{display:flex;justify-content:flex-end;padding:0 2.3px 1px 0} /* бонус менеджера отдельной строкой под ценой (Артём 21:00) */ /* самый большой заработок менеджера по позиции (Артём 20:56) */
+.ln.l2{min-height:25.7px;margin-top:2px;flex-wrap:wrap;row-gap:2px}.ln.l2 .art{flex:none;overflow:visible;text-overflow:clip}.ln.l2 .tks{padding-bottom:0;margin-right:auto}.pmr b,.bt .pa b{font-weight:600}.pmr{display:flex;justify-content:flex-end;padding:0 2.3px 1px 0} /* бонус менеджера отдельной строкой под ценой (Артём 21:00) */ /* самый большой заработок менеджера по позиции (Артём 20:56) */
 .tk{position:relative;width:11px;height:11px;border:1px solid #9ea3ad;border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .ul{text-decoration:underline dotted #4A9FE0;text-decoration-thickness:1.2px;text-underline-offset:3px;cursor:pointer}.hs{position:absolute;left:0;right:0;top:calc(100% - 4px);height:18px;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent} /* пунктир на 20 % толще; невидимая полоска под цифрой — палец ловит язычок, не трогая цифру (Артём 19:57) */.tw{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
@@ -99,10 +99,10 @@ button{font:inherit;cursor:pointer}
 .fld.grn{color:#15b95c}
 .pw{position:relative;display:flex}.fd.tw::after{content:"";position:absolute;inset:-8px -4px} /* по цифре легче попасть пальцем (Артём 20:06) */.fd.qh{position:relative}
 .rq{flex:none;margin-left:auto;background:transparent;color:#6b7280;border:1.1px solid #6b7280;border-radius:13px;padding:1px 7px;font-size:11px;font-weight:600;line-height:15px;white-space:nowrap} /* «Запросить скидку» только на б/у, пока без действия (Артём 21:11) */
-.rf{position:absolute;right:-8px;top:-8px;width:10px;height:10px;border-radius:50%;border:1px solid var(--fb);background:#fff;padding:0;color:#4b5068;font-size:7.4px;font-weight:700;line-height:1;display:grid;place-items:center;z-index:1}
+.rf{position:absolute;right:-8px;top:-8px;width:10px;height:10px;border-radius:50%;border:1px solid var(--fb);background:#fff;padding:0;color:#4b5068;font-size:7.4px;font-weight:600;line-height:1;display:grid;place-items:center;z-index:1}
 .rf::after{content:"";position:absolute;inset:-8px}
 .prof{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#4b5068}
-.prof b{color:#15b95c;font-size:19.3px;font-weight:700}.prof>span{font-weight:300} /* подпись тонкая, сумма жирная, как «до N ₽» (Артём 21:03) */
+.prof b{color:#15b95c;font-size:19.3px;font-weight:600}.prof>span{font-weight:300} /* подпись тонкая, сумма жирная, как «до N ₽» (Артём 21:03) */
 .pu1{font-weight:300}
 .pa{margin-left:auto;color:#15b95c;font-size:11.3px;font-weight:300;white-space:nowrap}
 .arw{width:32px;height:13px;border:0;background:#fff;border-radius:6.5px;padding:0;display:grid;place-items:center;color:var(--navy);margin:1px 0 0}
@@ -116,7 +116,7 @@ button{font:inherit;cursor:pointer}
 .dlg{background:#fff;border:0;border-radius:15px;box-shadow:0 3px 8px rgba(0,0,0,.08);padding:14px 14px 12px;width:300px;max-width:calc(100vw - 32px)}
 .dlg p{margin:0 0 12px;font-size:15px;font-weight:600;line-height:19.3px;color:#1b1f3b;text-align:center}
 .dlg .bb{display:flex;gap:8px}
-.dlg .bb button{flex:1;height:36px;border:0;border-radius:10.7px;background:#eef3f8;color:#1b1f3b;font:inherit;font-size:15px;font-weight:700;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.dlg .bb button{flex:1;height:36px;border:0;border-radius:10.7px;background:#eef3f8;color:#1b1f3b;font:inherit;font-size:15px;font-weight:600;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .dlg .bb button:focus{outline:none}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
 
@@ -124,18 +124,18 @@ button{font:inherit;cursor:pointer}
 body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 .wg{background:#eef3f8;border-radius:17px;padding-bottom:10px;position:relative}
 .wh{height:60px;padding:0 14px 0 17px;justify-content:space-between}
-.wh .ttl{font-weight:800;font-size:19.3px;color:#0f1e2e}
-.wh .sub{font-size:11.8px;font-weight:700;color:#5b6b7c}
+.wh .ttl{font-weight:600;font-size:19.3px;color:#0f1e2e}
+.wh .sub{font-size:11.8px;font-weight:600;color:#5b6b7c}
 .hid{width:28px;height:28px;border:0;background:transparent;padding:0;display:grid;place-items:center;color:#0f1e2e;-webkit-tap-highlight-color:transparent}
 .hid svg{width:9px;height:14px}
 .totw{padding:7.8px 11px 2px}
 .tot{border-radius:12.9px;box-shadow:0 0 6.5px rgba(0,0,0,.05)}
 .tot .tx{padding:7.5px 10.5px 7.5px 12px}
 .tot .tl{font-size:12.9px;font-weight:600;color:#5b6b7c;letter-spacing:.5px}
-.tot b{font-size:31px;font-weight:700;color:#2e8b57}
+.tot b{font-size:31px;font-weight:600;color:#2e8b57}
 .pill{border:1px solid #374151;border-radius:26px;padding:5.2px 13px;font-size:14px;font-weight:600;color:#222f3c}
 .lb{padding:5.4px 12px}
-.no{background:#d6336c;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:700;box-shadow:0 2.1px 6.4px rgba(0,0,0,.25)}
+.no{background:#d6336c;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:600;box-shadow:0 2.1px 6.4px rgba(0,0,0,.25)}
 .coll{color:#0f1e2e;border:1.1px solid #1b1f3b;border-radius:12.9px;padding:2.1px 7.5px;font-size:12.9px;font-weight:600}
 .pf{padding:0 17px}
 .pos{gap:6.2px}
@@ -145,14 +145,14 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 .blk{border:1px solid #e1e6ec;border-radius:18.2px}
 .cl.av{background:linear-gradient(165deg,#fff9ef 0%,#faefe5 100%)}
 .cl.c{background:linear-gradient(156deg,#fff 0%,#f5f5f5 100%);padding:11.3px 7.5px 5.4px;gap:3.75px}
-.lbl{font-size:9.65px;font-weight:700;color:#5b6b7c}
+.lbl{font-size:9.65px;font-weight:600;color:#5b6b7c}
 .cl.sp .lbl{flex:none;color:#222f3c}
 .cl.sp .ht{gap:7.8px;align-items:baseline}
 .sec{font-size:12.9px;font-weight:300;letter-spacing:.26px;color:#0f1e2e}
 .nm{font-size:15px;font-weight:600;line-height:19.3px;color:#0f1e2e}
 .art{font-size:11.3px;font-weight:500;color:#8a96a3}
 .cl.sp .art{color:#5b6b7c}
-.fd{font-size:14px;font-weight:700;color:#222f3c}
+.fd{font-size:14px;font-weight:600;color:#222f3c}
 .u{font-size:11.8px;font-weight:400;color:#5b6b7c}
 .cr{font-size:12.9px;font-weight:500;color:#222f3c}
 .fld{font-size:14px;font-weight:400;color:#222f3c;border-radius:5.2px}
@@ -161,9 +161,9 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 .fld.grn{color:#2e8b57}
 .rf{border-color:#dbe4ee;color:#222f3c}
 .prof{font-size:14px;font-weight:300;color:#222f3c}
-.prof b{color:#2e8b57;font-size:14px;font-weight:700}
+.prof b{color:#2e8b57;font-size:14px;font-weight:600}
 .pa{color:#2e8b57;font-size:11.3px;font-weight:300}
-.pa b{font-weight:700}
+.pa b{font-weight:600}
 .bt{align-items:center}
 .dlg{background:#eef3f8}
 /* Н4: виджет спрятан — язычок у правого края */
@@ -171,6 +171,7 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 .tab{position:fixed;right:0;top:40%;width:22px;height:64px;border:0;border-radius:10px 0 0 10px;background:#eef3f8;box-shadow:0 0 4px rgba(0,0,0,.04),0 2.6px 13px rgba(15,31,46,.12);display:none;place-items:center;color:#0f1e2e;padding:0;z-index:8}
 .tab.on{display:grid}
 .tab svg{width:8px;height:13px}
+b,strong{font-weight:600} /* без слишком жирного (Артём 18:46) */
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -178,7 +179,6 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 <div class="wrap">
   <div>
     <div class="top">
-      <button class="abtn" id="abtn"><span class="atx"><b>Аналоги</b><span class="alost" id="alost" hidden>Упущенная выгода</span></span><span class="bsum" id="bsum" hidden></span></button>
       <button class="mout" id="mout" type="button">Выйти</button>
     </div>
     <div class="status" id="status">Загружаю…</div>
@@ -451,7 +451,7 @@ function renderTop(){
   // «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций
   const cand=cards.map(c=>({c,u:c.M==null?0:Math.max(0,c.R-c.M)})).sort((a,b)=>b.u-a.u), done=new Set(), left={};
   earn=0;cand.forEach(({c,u})=>{const k=gk(c),sk=c.spec+'|'+c.ak;if(done.has(k))return;if(!(sk in left))left[sk]=c.aq;const n=Math.min(c.sq,left[sk]);if(n<=0)return;done.add(k);left[sk]-=n;earn+=u*n});
-  $('bsum').textContent=cards.length?fmt(earn)+' ₽':'';$('alost').hidden=!cards.length;
+  if($('bsum')){$('bsum').textContent=cards.length?fmt(earn)+' ₽':'';$('alost').hidden=!cards.length}
   renderStack();
 }
 function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m===1)return a;return c}
@@ -594,7 +594,7 @@ document.addEventListener('click',e=>{
   save();renderTop();
 });
 function unfold(){setFolded(false);cards.forEach(c=>shown.add(c.id));renderStack()}
-$('abtn').onclick=()=>unfold(); // только показывает все плашки, случайным нажатием ничего не прячется
+if($('abtn'))$('abtn').onclick=()=>unfold(); // только показывает все плашки, случайным нажатием ничего не прячется
 document.addEventListener('change',e=>{
   const f=e.target.dataset.f;const ce=e.target.closest('[data-id]');if(!f||!ce)return;
   const c=cards.find(x=>x.id===ce.dataset.id);if(!c)return;
