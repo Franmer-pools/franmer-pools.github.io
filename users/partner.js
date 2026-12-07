@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=164;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=165;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -837,7 +837,7 @@ async function tasks(e,spq){
      '<div class="tkl">'+(TK[x.sp]||[]).map(tkCard).join('')+'</div><div class="chv">'+chatV(x.sp)+'</div>'+(x.L.length?cbarH(x):''))+'</div>';
   const listV=()=>{const A=T.tasks.filter(t=>!isDone(t)),MVL=A.filter(t=>MV[t.no]).sort(byE),TDL=A.filter(t=>!MV[t.no]&&eff(t).slice(0,10)===td).sort(byE);
     {const b=document.getElementById('pvn-task');if(b)b.textContent=(MVL.length+TDL.length)||''}
-    return '<div class="lst" data-ht="Выезды" data-hs="">'+(MVL.length?'<div class="tg r">Перенесено: '+MVL.length+'</div>'+MVL.map(t=>vcard(t,'l')).join(''):'')+(TDL.length?'<div class="tg">Сегодня, '+esc(wd(td))+'</div>'+TDL.map(t=>vcard(t,'l')).join(''):'')+
+    return '<div class="lst" data-ht="Выезды" data-hs="Мои выезды">'+(MVL.length?'<div class="tg r">Перенесено: '+MVL.length+'</div>'+MVL.map(t=>vcard(t,'l')).join(''):'')+(TDL.length?'<div class="tg">Сегодня, '+esc(wd(td))+'</div>'+TDL.map(t=>vcard(t,'l')).join(''):'')+
       (SL.length?SL.map(spCard).join(''):'<p class="tnote">'+esc(T.message||'В 1С нет выездов на вас.')+'</p>')+'</div>'};
   const findT=no=>T.tasks.find(t=>t.no===no);
   const mvV=()=>{const t=findT(SCR.no),old=eff(t),od=old.slice(0,10),oh=+((hm(old).split(':')[0])||10);if(SCR.h==null)SCR.h=Math.min(20,Math.max(8,oh));
@@ -1805,6 +1805,9 @@ const B=document.body,h=document.querySelector('#pmhead .wrap'),hb=document.getE
 if(h&&hb&&!document.getElementById('pmhome')){
   hb.insertAdjacentHTML('beforebegin','<button id="pmhome" type="button" aria-label="Домой: каталог"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Домой</span></button>');
   document.getElementById('pmhome').onclick=()=>{if(window.__PMhomeAll){window.__PMhomeAll();return}window.__PMgo&&window.__PMgo(null);B.classList.remove('pm-cat','pm-vit','pm-vc','pm-cc','pm-shp');window.scrollTo(0,0)}}
+/* v165: крошки «Выезды | …» по Фигме 13, 13г, 13д, 13е — по тому, что открыто на экране */
+function vsub(){const l=document.querySelector('#tlist [data-ht="Выезды"][data-hs]');if(!l||l.dataset.hs==='Спецификация')return;const p=l.querySelector('.vpop'),s=p?(p.classList.contains('ok')?'Выполненный выезд':'Запланированный'):l.querySelector('.vcon')?'Контакты клиента':'Мои выезды';if(l.dataset.hs!==s){l.dataset.hs=s;window.__PMsync&&window.__PMsync()}}
+const pv=document.getElementById('pmview');if(pv)new MutationObserver(vsub).observe(pv,{childList:true,subtree:true});
 const w=document.querySelector('#pminst .wrap');
 if(w&&!w.querySelector('.pmicard')){const c=document.createElement('div');c.className='pmicard';while(w.firstChild)c.appendChild(w.firstChild);w.appendChild(c)}
 const A='html body.pm-cab:not(.pm-lock)',IN=A+':not(.pm-home) ',CC=A+'.pm-cc ',F='"Exo 2",Arial,sans-serif',SH='0 2px 10px rgba(15,31,46,.06),0 0 3px rgba(0,0,0,.03)',T='#0f1e2e',G='#5b6b7c';
