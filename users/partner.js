@@ -202,7 +202,7 @@ try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}if(PU.r==='m'){locat
     const s=e.target.closest('[data-send]');if(s){pmSend(+s.dataset.send);return}
     if(e.target.closest('#pmmsave')){pmMailSave();return}if(e.target.closest('#pmmedit')){e.preventDefault();pmMailEd=true;$('omailw').outerHTML=pmMailBox();const i=$('pmmail');if(i)i.focus();return}
     const dr=e.target.closest('[data-delr]');if(dr){const u=dr.dataset.delr,k='r'+u;if(pmDel===k){const r=REM&&REM.list.find(x=>x.u===u);if(REM)REM.list=REM.list.filter(x=>x.u!==u);pmSaveOrders(pmOrdersList().filter(o=>o.u!==u));pmDel=null;if(r)pmEv('del',Object.assign({},r.order||{},{u}))}else pmDel=k;pmDraw();return}
-    const d=e.target.closest('[data-del]');if(d){const no=+d.dataset.del;if(pmDel===no){const L0=pmOrdersList(),gone=L0.find(o=>o.no===no);pmSaveOrders(L0.filter(o=>o.no!==no));pmDel=null;if(gone)pmEv('del',gone)}else pmDel=no;pmDraw()}};
+    const d=e.target.closest('[data-del]');if(d){const no=+d.dataset.del;if(pmDel===no){const L0=pmOrdersList(),gone=L0.find(o=>o.no===no);pmSaveOrders(L0.filter(o=>o.no!==no));pmDel=null;if(gone){/* v195: убрать и серверную копию, иначе карточка остаётся до перезагрузки */if(REM&&gone.u)REM.list=REM.list.filter(x=>x.u!==gone.u);pmEv('del',gone)}}else pmDel=no;pmDraw()}};
   $('tiles').addEventListener('click',e=>{const a=e.target.closest('a.tile');if(!a||a.dataset.t)return;e.preventDefault();const h=a.getAttribute('href');st.flags.clear();st.g='all';
     if(h===SL.p)st.flags.add('p');else if(h===SL.u)st.flags.add('u');else if(h===SL.s)st.flags.add('s');else{const k=Object.keys(SL).find(k=>SL[k]===h);if(k)st.g=k}
     shown=PAGE;render();$('catalog').scrollIntoView({block:'start'})});
@@ -601,7 +601,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=194;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=195;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
