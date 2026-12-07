@@ -536,7 +536,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=44;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=45;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -588,7 +588,6 @@ const fmt=d=>{const m=String(d).match(/(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);retur
 function needCode(msg){$('tbody').innerHTML='<p class="tnote">'+(msg||'Для данных из 1С введите личный код ещё раз.')+'</p><input id="tcode" inputmode="numeric" maxlength="12" placeholder="Личный код"><button class="go" id="tcgo" style="width:100%">Показать задачи</button>';
   $('tcgo').onclick=async()=>{const c=$('tcode').value.replace(/\D/g,'');const W=await api({a:'who',k:c});if(!W.ok){needCode(W.message==='Неверный код.'?'Код не подошёл.':W.message);return}const h=await sha(SALT+c);Object.assign(M.PU,{h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',b:W.b?1:0});try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}if(window.__PMroles)window.__PMroles();load()}}
 let PEND=null,FROM=null;
-const VDS='https:/'+'/vm2612045462'+'.vds'+'.ru:8443';
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(x){return{}}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
 const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
@@ -600,9 +599,16 @@ const wdt=d=>wd(d)+(hm(d)?', '+hm(d):''),dmt=d=>dmo(d)+(hm(d)?', '+hm(d):'');
 const pad=x=>String(x||'').padStart(11,'0'),nsp=x=>String(x||'').replace(/\D/g,'').replace(/^0+/,'');
 const sh=n=>{n=String(n||'').trim();const w=n.split(/\s+/);if(/[«"]/.test(n)||!/^[А-ЯЁ]/.test(w[1]||''))return n;return w.length>=3&&/^[А-ЯЁ]/.test(w[2])?w[0]+' '+w[1][0]+'. '+w[2][0]+'.':w[0]+' '+w[1][0]+'.'};
 const ini=n=>{const w=String(n||'').replace(/[«»"()]/g,' ').trim().split(/\s+/);return(((w[0]||'')[0]||'')+((w[1]||'')[0]||'')).toUpperCase()};
-const FRE=/https:\/\/vm2612045462\.vds\.ru:8443\/f\/[0-9a-f]{32}\.(jpg|png|webp|gif|heic|heif|pdf)/g;
+const FRE=/https:\/\/vm2612045462\.vds\.ru:8443\/f\/[0-9a-f]{32}\.(jpg|png|webp|gif|heic|heif|pdf)|gf:[0-9a-f]{32}\.(jpg|png|webp|gif|heic|heif|pdf)/g;
+/* фото и PDF из кабинета хранятся в сервисе FRANMER (Google): ключ gf:… открывается только с личным кодом */
+const GF={};const gfLoad=k=>GF[k]||(GF[k]=api({a:'f',f:k}).then(r=>{if(!r||!r.ok||!r.b64)throw 0;const b=atob(r.b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:r.ct||''}))}).catch(()=>{delete GF[k];return ''}));
+const gfFill=root=>{(root||document).querySelectorAll('[data-gf]:not([data-gl])').forEach(n=>{n.setAttribute('data-gl','1');gfLoad(n.dataset.gf).then(u=>{if(!u){n.classList.add('gfx');return}if(n.tagName==='IMG')n.src=u;else n.href=u})})};
+new MutationObserver(()=>gfFill()).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[data-gf]');if(a&&/#$/.test(a.href))ev.preventDefault()},true);
+document.head.insertAdjacentHTML('beforeend','<style>img[data-gf]:not([src]){min-width:72px;min-height:72px;background:#eef1f4}a.gfx{opacity:.5}</style>');
 const rt=s=>{s=String(s||'');const F=s.match(FRE)||[],tx=s.replace(FRE,' ').replace(/\s+/g,' ').replace(/^(Фото|Файлы?):?\s*$/,'').trim();
-  return (tx?'<span class="mtxt">'+esc(tx)+'</span>':'')+(F.length?'<span class="fls">'+F.map(u=>/\.pdf$/.test(u)?'<a class="fpdf" href="'+u+'" target="_blank" rel="noopener">PDF</a>':/\.hei[cf]$/.test(u)?'<a class="fpdf" href="'+u+'" target="_blank" rel="noopener">Фото</a>':'<a class="fimg" href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" alt="Фото" loading="lazy"></a>').join('')+'</span>':'')};
+  const lnk=(u,c,inner)=>/^gf:/.test(u)?'<a class="'+c+'" href="#" data-gf="'+u+'" target="_blank" rel="noopener">'+inner+'</a>':'<a class="'+c+'" href="'+u+'" target="_blank" rel="noopener">'+inner+'</a>';
+  return (tx?'<span class="mtxt">'+esc(tx)+'</span>':'')+(F.length?'<span class="fls">'+F.map(u=>/\.pdf$/.test(u)?lnk(u,'fpdf','PDF'):/\.hei[cf]$/.test(u)?lnk(u,'fpdf','Фото'):lnk(u,'fimg',/^gf:/.test(u)?'<img data-gf="'+u+'" alt="Фото">':'<img src="'+u+'" alt="Фото" loading="lazy">')).join('')+'</span>':'')};
 const ICC='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
 const ICV='<svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 const ICL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>';
@@ -615,8 +621,9 @@ async function up1(f){let b=f,ct=String(f.type||'').toLowerCase();if(!ct&&/\.(he
   if(/^image\/(jpeg|png|webp|heic|heif)$/.test(ct)){try{b=await shrink(f);ct='image/jpeg'}catch(x){b=f}}
   if(!/^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/.test(ct))throw 'Можно фото или PDF.';
   if(b.size>15*1048576)throw 'Файл больше 15 МБ.';
-  const r=await fetch(VDS+'/upload',{method:'POST',headers:{'X-Code':(M.PU&&M.PU.c)||'','Content-Type':ct},body:b}).then(r=>r.json().catch(()=>({ok:false}))).catch(()=>null);
-  if(!r)throw 'Фото не загрузилось: нет связи с сервером FRANMER.';if(!r.ok||!r.u)throw r.message||'Фото не загрузилось.';return VDS+r.u}
+  const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(b)}).catch(()=>'');if(!b64)throw 'Не удалось прочитать файл.';
+  const r=await fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'up',k:(M.PU&&M.PU.c)||'',ct,b64})}).then(r=>r.json().catch(()=>({ok:false}))).catch(()=>null);
+  if(!r)throw 'Фото не загрузилось: нет связи с сервером FRANMER.';if(!r.ok||!r.u)throw r.message||'Фото не загрузилось.';return r.u}
 async function upAll(files,note){const U=[],A=[...files].slice(0,8);for(let i=0;i<A.length;i++){note&&note('Загружаю '+(A.length>1?(i+1)+' из '+A.length:'фото')+'…');U.push(await up1(A[i]))}return U}
 const chunks=(tx,U)=>{const out=[];let cur=tx||'';U.forEach(u=>{if((cur+' '+u).length>590){out.push(cur);cur='Фото:'}cur=(cur?cur+' ':'')+u});if(cur)out.push(cur);return out};
 async function load(){
@@ -635,8 +642,7 @@ window.__PMspec=(sp,cl)=>{if(!nsp(sp))return;PEND={sp:nsp(sp),cl:cl||''};window.
 async function tasks(e,spq){
   const L=$('tlist');if(!L)return;if(e<0&&!spq){L.innerHTML='';return}
   L.innerHTML='<p class="tnote">'+(spq?'Загружаю выезды по спецификации № '+esc(pad(spq.sp))+'…':'Загружаю задачи…')+'</p>';
-  const VA=new AbortController();setTimeout(()=>VA.abort(),25000);
-  const LV=fetch(VDS+'/visits?'+new URLSearchParams(spq?{s:spq.sp}:{e:(M.EM&&M.EM[e])||''}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:VA.signal}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const LV=api(Object.assign({a:'visits'},spq?{s:spq.sp}:{e:(M.EM&&M.EM[e])||''})).then(r=>r&&r.ok!==undefined?r:null);
   const [T0,V]=await Promise.all([spq?null:api({a:'tasks',e}),LV]);if(!document.contains(L))return;
   let T;
   if(V&&V.ok&&Array.isArray(V.tasks))T={ok:true,tasks:V.tasks,message:V.message};
