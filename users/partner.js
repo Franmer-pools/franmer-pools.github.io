@@ -118,7 +118,7 @@ function oSum(o){return o.items.reduce((a,i)=>a+(i.p||0)*i.q,0)}
 const oNew=o=>o.items.some(i=>i.r!=null);
 function oTot(o){let g=0,d=0,f=0;o.items.forEach(i=>{if(i.r!=null){g+=i.r*i.q;d+=i.dr||0;f+=i.f!=null?i.f:i.r*i.q}});return{g,d,f}}
 function oTable(o,m){const t=oTot(o);return '<table class="oinv'+(m?' omob':'')+'"><thead><tr><th>№</th><th>Артикул</th><th>Наименование</th><th>Цена</th><th>Кол-во</th><th>Скидка, %</th><th>Скидка, ₽</th><th>Сумма</th></tr></thead><tbody>'+
-  o.items.map((i,k)=>'<tr><td class="on">'+(k+1)+'</td><td data-l="Артикул">'+esc(i.a||'—')+'</td><td class="l onm">'+(m&&i.img?'<img class="oimg" src="'+esc(i.img)+'" alt="">':'')+'<span>'+(m?(k+1)+'. ':'')+esc(i.n)+'</span></td><td data-l="Цена">'+(i.r!=null?rubk(i.r):'по запросу')+'</td><td data-l="Кол-во">'+i.q+' шт</td><td data-l="Скидка, %">'+(i.r!=null?pct(i.dp||0):'—')+'</td><td data-l="Скидка, ₽">'+(i.r!=null?rubk(i.dr||0):'—')+'</td><td data-l="Сумма" class="osum">'+(i.r!=null?rubk(i.f!=null?i.f:i.r*i.q):'—')+'</td></tr>').join('')+
+  o.items.map((i,k)=>'<tr><td class="on">'+(k+1)+'</td><td data-l="Артикул">'+esc(i.a||'—')+'</td><td class="l onm">'+(m&&i.img?'<img class="oimg" src="'+esc(i.img)+'" alt="">':'')+'<span>'+(m?(k+1)+'. ':'')+(i.id&&/^[0-9a-f]{6,20}$/.test(i.id)?'<a class="onl" href="https://franmer-shop.ru/#t='+i.id+'" target="_blank" rel="noopener">'+esc(i.n)+'</a>':'<b class="onl">'+esc(i.n)+'</b>')+'</span></td><td data-l="Цена">'+(i.r!=null?rubk(i.r):'по запросу')+'</td><td data-l="Кол-во">'+i.q+' шт</td><td data-l="Скидка, %">'+(i.r!=null?pct(i.dp||0):'—')+'</td><td data-l="Скидка, ₽">'+(i.r!=null?rubk(i.dr||0):'—')+'</td><td data-l="Сумма" class="osum">'+(i.r!=null?rubk(i.f!=null?i.f:i.r*i.q):'—')+'</td></tr>').join('')+
   '</tbody><tfoot><tr><td colspan="7">Сумма по рознице</td><td>'+rubk(t.g)+'</td></tr><tr><td colspan="7">Скидка</td><td>'+rubk(t.d)+'</td></tr><tr class="ofin"><td colspan="7">Итого к оплате</td><td>'+rubk(t.f)+'</td></tr></tfoot></table>'}
 function ctotHtml(){const k=ctot();return '<div class="ctot ctotc" id="octc"><span>Клиенту со скидкой'+(k.d?' (скидка '+rubk(k.d)+')':'')+'</span><span>'+rubk(k.f)+'</span></div>'}
 function pmDpInput(i){const id=i.dataset.dp,v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;if(v==='')delete DS[id];else DS[id]=v;dsSave();
@@ -282,8 +282,10 @@ function render(){
 function ctrls(){
   $('flags').innerHTML=(st.g!=='all'?'<button class="pill grp" data-g="all">'+esc(G[st.g])+'<b aria-label="Снять раздел">×</b></button>':'')+FL.filter(([k])=>k!=='s'||D.items.some(spec)).map(([k,t,c])=>'<button class="pill '+c+'" data-f="'+k+'" aria-pressed="'+st.flags.has(k)+'">'+t+'<span class="cnt">('+D.items.filter(x=>(st.g==='all'||x.g===st.g)&&FT[k](x)).length+')</span></button>').join('');
 }
+let SRT={};
 function tiles(){
-  const rep={};D.items.forEach(x=>{if(x.img&&(!rep[x.g]||(x.pr!=null&&rep[x.g].pr==null)))rep[x.g]=x});
+  /* картинки разделов — те же, что на витрине franmer-shop.ru */
+  const rep={},sf=x=>{const r=SRT[x.id];return r&&!r.off&&r.r&&!(typeof x.q==='number'&&x.q<=0)};D.items.forEach(x=>{if(x.img&&sf(x)&&(!rep[x.g]||(x.pr!=null&&rep[x.g].pr==null)))rep[x.g]=x});D.items.forEach(x=>{if(x.img&&!rep[x.g])rep[x.g]=x});
   const has={};D.items.forEach(x=>has[x.g]=(has[x.g]||0)+1);const cn=n=>'<span class="cnt">('+n+')</span>',here=location.pathname.split('/').pop()||'./',cur=h=>h===here||(h==='./'&&here==='index.html')?' aria-current="page"':'';
   $('tiles').innerHTML='<a class="tile all" href="#catalog" data-t="all"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></span>Весь каталог'+cn(D.items.length)+'</a>'
    +'<a class="tile sale" href="#catalog" data-t="u"><span class="ti">−50%</span>Б/у со скидкой'+cn(D.items.filter(FT.u).length)+'</a>'
@@ -537,9 +539,9 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=92;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=93;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
+Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{R=rt||{};SRT=srt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
   d.items=d.items.filter(x=>price(x)!=null&&!(R[x.id]&&R[x.id].off));d.items.forEach(x=>{if(x.img&&!/^https?:/.test(x.img))x.img=BASE+x.img});
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
@@ -1375,7 +1377,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm74">'+"\n/* \u0428\u0
   'html body.pm-cab.pm-vit #vcart:not([hidden]){bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}'+
   'html body.pm-lock #pmnav{display:none!important}'+
      'html body.pm-cab .pmbtns{grid-auto-flow:row!important;grid-template-columns:1fr 1fr!important}'+
-     'html body.pm-cab .oc.open .oli{display:none!important}'+'html body.pm-cab .oc.open .odt>.otw,html body.pm-cab .oc.open .odt>ol,html body.pm-cab .oc.open .odt>.ots{display:block!important}'+
+     'html body.pm-cab .oc.open .oli{display:none!important}'+'html body.pm-cab .oinv .onl{font-weight:600;color:#1F2937;text-decoration:none}'+'html body.pm-cab .oinv a.onl{text-decoration:underline;text-decoration-color:rgba(31,41,55,.25);text-underline-offset:3px}'+'html body.pm-cab .oc.open .odt>.otw,html body.pm-cab .oc.open .odt>ol,html body.pm-cab .oc.open .odt>.ots{display:block!important}'+
      '#kdlg #knmw[hidden],#kdlg #kbsave[hidden]{display:none!important}'+
      '#kdlg .kwhome{border-radius:50%!important;background:#e79c6a!important;color:#fff!important;box-shadow:none!important}'+
      '#kdlg .kwhd b{font-weight:400!important}'+
