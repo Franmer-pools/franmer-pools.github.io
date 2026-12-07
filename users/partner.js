@@ -601,7 +601,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=190;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=191;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1187,7 +1187,7 @@ A+' #pmhead{display:block;background:#222f3c;color:#fff}',A+' .mast{display:none
 A+'.pm-home #pmhi{display:block;background:#fff4ea;border-bottom:2px solid var(--or,#f5873e)}#pmhi .wrap{padding-block:12px 14px}#pmhio{display:none!important}#pmhi p{margin:0;font:600 16px/1.3 "Exo 2",Arial,sans-serif;color:#222f3c}',
 A+' .hero,'+A+' .info,'+A+' .foot,'+A+' .pmwho,'+A+' #cath{display:none!important}',
 A+':not(.pm-home) #pmbar{display:none!important}',A+' #pmbar{background:none;border:0;margin:6px 0 24px}',
-A+'.pm-home #catalog,'+A+'.pm-home #bar,'+A+'.pm-home .cartbar{display:none!important}',A+'.pm-cat #cats{display:none!important}',
+A+'.pm-home #catalog,'+A+'.pm-home #bar,'+A+'.pm-home.pm-cc .cartbar{display:none!important}' /* v190: на главной плашка набранного заказа видна (раньше пряталась, и казалось, что набор пропал) */,A+'.pm-cat #cats{display:none!important}',
 '.pmcath{display:none}'+A+' .pmcath{display:block;margin:0 0 12px;font:800 22px/1.2 "Exo 2",Arial,sans-serif;color:#222f3c}',
 A+' #cats{padding-block:18px 6px}',
 A+' #tiles{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}',
