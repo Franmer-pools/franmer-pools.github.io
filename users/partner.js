@@ -547,7 +547,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=135;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=136;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -662,8 +662,9 @@ async function tasks(e,spq){
   let T;
   if(V&&V.ok&&Array.isArray(V.tasks))T={ok:true,tasks:V.tasks,message:V.message};
   else if(spq){const own=(window.__PMtl||[]).filter(t=>nsp(t.sp)===spq.sp);T={ok:true,tasks:own,message:own.length?'':'Сервер FRANMER не ответил, а в ваших выездах этой спецификации нет.'}}
+  else if(V&&V.nologin)T={ok:false,message:''}; /* «Рабочая 1С не подключена…» не показываем (Артём 18:46) */
   else T=V&&V.message?{ok:false,message:V.message}:{ok:false,message:'Нет связи с 1С. Обновите страницу.'}; /* только рабочая 1С: тестовый снимок не показываем */
-  if(!T.ok){L.innerHTML='<p class="tnote">'+esc(T.message)+'</p>';return}
+  if(!T.ok){L.innerHTML=T.message?'<p class="tnote">'+esc(T.message)+'</p>':'';return}
   T.tasks.forEach(t=>{t.sp=nsp(t.sp);t.with=t.with||[]});
   if(!spq){window.__PMtl=T.tasks;document.dispatchEvent(new Event('pmtasks'))}
   const CH={};((T0&&T0.tasks)||[]).forEach(t=>{if(t.n&&t.n.length)CH[nsp(t.sp)]=t.n});T.tasks.forEach(t=>{if(t.n&&t.n.length&&!CH[t.sp])CH[t.sp]=t.n});

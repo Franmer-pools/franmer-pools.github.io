@@ -359,7 +359,7 @@ async function processSpec(num,src){
 
 const curNum=()=>String($('num').value||'').replace(/\D/g,'').padStart(11,'0');
 function renderStatus(){
-  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+(LIVE&&LIVE.live?`Рабочая 1С, ${esc(LIVE.at||'')}: последние спецификации №${esc(SNAP_NUMS)}. Аналоги — с сайта, остатки — со склада сейчас.`:`<span class="err">${esc((LIVE&&LIVE.message)||'Рабочая 1С не отвечает.')}</span>`);
+  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+(LIVE&&LIVE.live?`Рабочая 1С, ${esc(LIVE.at||'')}: последние спецификации №${esc(SNAP_NUMS)}. Аналоги — с сайта, остатки — со склада сейчас.`:'');  /* без красной строки «Рабочая 1С не подключена…» (Артём 18:46) */
 }
 
 /* ---------- отрисовка ---------- */
