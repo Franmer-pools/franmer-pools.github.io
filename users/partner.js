@@ -151,7 +151,7 @@ function pmDraw(){
     (c.r==null?'<div class="odl"><span>Розница не назначена, скидку не поставить</span></div>':oTab(x)+oCalc(x))+'</li>'}).join('')+'</ul>'+ctotHtml()+'<div class="ctot"><span>Итого по твоей цене</span><span>'+rub(t.s)+'</span></div><label class="ocl">Клиент (поиск по 1С)<input id="ocl" autocomplete="off" placeholder="фамилия, телефон или № спецификации"></label><div id="oclsug" class="csug"></div><label class="ocl">№ спецификации в 1С<input id="ospec" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="если знаете"></label><p class="err" id="oclerr" hidden></p><button class="go" id="omake">Сформировать заказ</button>';
   const OL=O.filter(o=>o.by?o.by===PU.h:PU.r==='o'),U=new Set(OL.map(o=>o.u).filter(Boolean)),RL=REM?REM.list.filter(r=>!U.has(r.u)):[];
   const A0=OL.map(o=>({t:o.t||'',u:o.u,s:!!o.sent,c:oCard(o)})).concat(RL.map(r=>({t:r.t||'',u:r.u,s:!!r.sent,c:oCardR(r)})));A0.sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
-  const A=OCH===1?A0.filter(a=>!a.s):A0;pmChips(A0.length,A0.filter(a=>!a.s).length);
+  const A=OCH===1?A0.filter(a=>!a.s):A0;pmChips(A0.length,A0.filter(a=>!a.s).length);pmNavBadge();
   if(FOC){const F=A.filter(a=>a.u===FOC);if(F.length||!REM){$('obody').innerHTML=h+'</section><section class="olist ofoc">'+(F.length?F.map(a=>a.c).join(''):'<p class="cempty">Загружаю заказ…</p>')+'<button class="b2 wide" id="ofall" type="button">Все заказы</button></section>';return}FOC=null}
   /* v149: черновик «Новый заказ №…» в «Заказах» не показываем (Фигма 9): корзина живёт в витрине, «Оформить» в тёмной плашке */
   h+='</section><section class="olist">';
@@ -213,7 +213,7 @@ let PV=null;const PVK='franmer-pview';
 const NI={ord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
   task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="m7 9 1.5 1.5L11 8M7 15l1.5 1.5L11 14M13.5 9.5H17M13.5 15.5H17"/></svg>',
   pr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.8" width="6" height="2.8" rx="1"/><path d="m9 13 2 2 4-4"/></svg>'};
-function pmNavBadge(){const b=$('pvn-ord');if(b)b.textContent=lines().length?lines().length:''}
+function pmNavBadge(){const b=$('pvn-ord');if(!b||!PU)return;const OL=pmOrdersList().filter(o=>o.by?o.by===PU.h:PU.r==='o'),U=new Set(OL.map(o=>o.u).filter(Boolean)),n=OL.filter(o=>!o.sent).length+(REM?REM.list.filter(r=>!U.has(r.u)&&!r.sent).length:0);b.textContent=n||''} /* v163: цифра на «Заказах» = «Новые», а не позиции корзины */
 function pmGo(v){PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessionStorage.removeItem(PVK)}catch(e){}
   document.body.classList.toggle('pm-v',!!PV);document.body.classList.toggle('pm-om',PV==='ord'&&!FOC);
   document.querySelectorAll('#pmnav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(PV==='new'?'ord':PV)));

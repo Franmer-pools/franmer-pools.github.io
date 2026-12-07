@@ -220,10 +220,15 @@ const openCart=()=>{drawCart();$('odone').hidden=true;$('odone').className='done
 $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
+function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
+  const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;
+  const n=L.length,a=n%10,b=n%100,w=a===1&&b!==11?'позиция':a>=2&&a<=4&&(b<12||b>14)?'позиции':'позиций',lo=rub(Math.min(...L.map(price)));
+  document.querySelectorAll('.hero p,.seo p').forEach(p=>p.childNodes.forEach(t=>{if(t.nodeType===3)t.nodeValue=t.nodeValue.replace(/\d+ (позиция|позиции|позиций)/g,n+' '+w).replace(/от [\d\s]+₽/g,'от '+lo)}));
+}
 Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('montazh/retail.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,pt,rt])=>{RT=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
   d.items=d.items.filter(x=>price(x)!=null&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
-  tiles();render();syncCart();goHash();
+  tiles();render();syncCart();goHash();liveNums();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
 }
