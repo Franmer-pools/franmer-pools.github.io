@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=83;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=84;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1141,11 +1141,15 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.classList.contains('fksp')){window.__PMspec&&window.__PMspec(t.dataset.s,t.dataset.n);return}
   if(t.id==='fkord'){if(CL)vit(CL);return}card({n:t.dataset.n,s:t.dataset.s||''})});
 window.__PMcardBack=()=>{home();if(CL)card(CL)};
-window.__PMnew=()=>setTimeout(()=>{home();B.classList.remove('pm-cc');const i=$('fkq');if(i)i.focus()},0);
+function fkReset(){const i=$('fkq');if(i)i.value='';Q='';RES=null;clearTimeout(tmr);list();CL=null;const c=$('fkc');if(c)c.innerHTML='';B.classList.remove('pm-cc')}
+window.__PMfkReset=fkReset;
+document.addEventListener('search',e=>{const t=e.target;if(t&&(t.id==='fkq'||t.id==='nq'))t.dispatchEvent(new Event('input',{bubbles:true}))},true);
+window.addEventListener('pageshow',e=>{if(e.persisted)fkReset()});
+window.__PMnew=()=>setTimeout(()=>{home();fkReset();V()&&V().set(null);const i=$('fkq');if(i)i.focus()},0);
 if($('pv-new')&&$('pv-new').classList.contains('on'))window.__PMnew();
 else if(B.classList.contains('pm-v')&&!/^#ord/.test(location.hash)&&!document.querySelector('#pv-ord .ofoc'))home();
 const hb=$('pmhb'),ob=hb&&hb.onclick;if(hb)hb.onclick=function(e){
-  if(B.classList.contains('pm-cc')&&B.classList.contains('pm-home')){B.classList.remove('pm-cc');window.scrollTo(0,0);return}
+  if(B.classList.contains('pm-cc')&&B.classList.contains('pm-home')){fkReset();window.scrollTo(0,0);return}
   if(B.classList.contains('pm-vit')&&B.classList.contains('pm-vc')){home();if(CL)card(CL);return}
   return ob&&ob.call(this,e)};
 new MutationObserver(()=>{if(B.classList.contains('pm-cc')&&(B.classList.contains('pm-v')||B.classList.contains('pm-cat')))B.classList.remove('pm-cc');title();vfor()}).observe(B,{attributes:true,attributeFilter:['class']});
