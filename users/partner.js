@@ -596,7 +596,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=185;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=186;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1894,3 +1894,6 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm182l">@keyframes pmhb
 document.head.insertAdjacentHTML('beforeend','<style id="pm183">html body.pm-cab .qty span{display:flex!important;align-items:center!important;justify-content:center!important;gap:4px;white-space:nowrap!important;text-overflow:clip!important}html body.pm-cab .qty span i{font-size:13px;opacity:.6}</style>');
 /* v185: знак при стягивании вниз — отдельной полосой в потоке под шапкой, сдвигает кнопку «+ Новый заказ» и всё ниже, а не ложится поверх */
 document.head.insertAdjacentHTML('beforeend','<style id="pm185">#pmptr{position:relative!important;top:auto!important;left:auto;right:auto;z-index:auto!important;width:100%;flex:none}</style>');
+/* v186: Артём — FRANMER только большим по центру на пустом экране; при обновлении сверху — полоска «Загружается» с тремя бегущими точками, без логотипа */
+(function(){const P=document.getElementById('pmptr');if(!P)return;if(!P.querySelector('.pmlt'))P.insertAdjacentHTML('beforeend','<span class="pmlt">Загружается<b>.</b><b>.</b><b>.</b></span>');
+document.head.insertAdjacentHTML('beforeend','<style id="pm186">#pmptr i{display:none!important}#pmptr .pmlt{font:600 14px/1 "Exo 2",Arial,sans-serif;color:#7d8794;letter-spacing:.2px;white-space:nowrap}#pmptr .pmlt b{display:inline-block;width:.4em;font-weight:700;opacity:.2}#pmptr.go .pmlt b{animation:pmdt 1.2s infinite}#pmptr.go .pmlt b:nth-child(2){animation-delay:.2s}#pmptr.go .pmlt b:nth-child(3){animation-delay:.4s}@keyframes pmdt{0%,60%,100%{opacity:.2}30%{opacity:1}}html body.pm-ptr .pm-ld{display:none!important}</style>');})();
