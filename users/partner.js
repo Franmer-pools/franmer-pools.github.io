@@ -537,7 +537,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=76;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=77;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt])=>{R=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -712,7 +712,7 @@ async function tasks(e,spq){
   const chips=y=>y.to.map(k=>'<i>'+esc(TKN[k]||k)+'</i>').join('');
   const tkCard=y=>'<button type="button" class="tkc" data-tkid="'+esc(y.id)+'"><span class="tkh"><b>Задание</b><small>'+esc(tkTime(y.at))+'</small></span><span class="tkcs">'+chips(y)+'</span><span class="tkx">'+esc(y.tx)+'</span>'+(y.ch.length?'<small class="tkn">Сообщений: '+y.ch.length+'</small>':'')+'</button>';
   const tkHead=x=>'<div class="cpl cpx"><b>'+esc(x.cl||'Клиент не указан')+'</b><span>Спецификация № '+esc(pad(x.sp))+'</span></div>'+tabsH('c');
-  const tkV=()=>{const x=SP[SCR.sp];return '<div class="scr tks" data-ht="Новое задание" data-hs="'+esc(sh(x.cl))+'">'+tkHead(x)+
+  const tkV=()=>{const x=SP[SCR.sp];return '<div class="scr tks" data-ht="Новое задание" data-hs="">'+tkHead(x)+
     '<div class="tkf"><b class="fh">Кому</b><div class="tkto">'+['o','i','m'].map(k=>'<button type="button" data-tko="'+k+'"'+(SCR.to[k]?' class="on"':'')+'><i>'+CHK+'</i>'+TKN[k]+'</button>').join('')+'</div>'+
     '<b class="fh">Что случилось</b><textarea id="tktx" maxlength="600" placeholder="Например: приехал, а техпомещение не готово">'+esc(SCR.tx)+'</textarea>'+
     '<b class="fh">Фото</b><div class="tkph">'+(SCR.files.length?rt(SCR.files.join(' ')):'')+'<label class="tkad" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="tk" accept="image/*,application/pdf" multiple hidden></label></div>'+
@@ -721,7 +721,7 @@ async function tasks(e,spq){
   const tkoV=()=>{const y=tkFind(SCR.id),x=SP[y.sp]||{sp:y.sp,cl:y.cl};let h='',d0=null;
     y.ch.forEach(m=>{const d=tkDay(m[0]),tm=String(m[0]).slice(11,16);if(d!==d0){d0=d;h+='<div class="cday"><span>'+esc(d)+'</span></div>'}
       h+=mine(m[1])?'<div class="cm me"><div class="cbb">'+rt(m[2])+'<small>'+tm+'</small></div></div>':'<div class="cm"><span class="av'+(/владел/i.test(m[1])?' o':'')+'">'+esc(/владел/i.test(m[1])?'АР':ini(m[1]))+'</span><div class="cbb"><small class="cw">'+esc(who(m[1]))+'</small>'+rt(m[2])+'<small>'+tm+'</small></div></div>'});
-    return '<div class="scr tko" data-ht="Задание" data-hs="'+esc(sh(x.cl))+'">'+tkHead(x)+
+    return '<div class="scr tko" data-ht="Задание" data-hs="">'+tkHead(x)+
       '<div class="tkb"><div class="tkcs"><small>Кому:</small>'+chips(y)+'</div><b class="tkbt">'+esc(y.tx)+'</b>'+(y.f&&y.f.length?rt(y.f.join(' ')):'')+
       '<small class="tkm">'+esc((mine(y.by)?'Отправлено ':'Отправил '+who(y.by)+', ')+tkTime(y.at)+(y.vl?' · '+y.vl:'')+(y.due?' · срок '+wd(y.due):''))+'</small></div>'+
       '<div class="chv">'+h+'</div><div class="cbar" data-tkid="'+esc(y.id)+'"><p class="terr" hidden></p><div class="cbr"><label class="cib" aria-label="Прикрепить фото">'+ICL+'<input type="file" data-f="tkc" accept="image/*,application/pdf" multiple hidden></label><textarea class="ctx" rows="1" maxlength="500" placeholder="Сообщение по заданию">'+esc(SCR.dr||'')+'</textarea><button class="csn" type="button" aria-label="Отправить">'+ISN+'</button></div></div></div>'};
