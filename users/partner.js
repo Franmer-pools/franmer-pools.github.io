@@ -547,7 +547,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=137;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=138;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1601,3 +1601,5 @@ document.head.insertAdjacentHTML('beforeend','<style id="pmhd-bc">body.pm-cc #pm
 /* «Кто ты?» (Фигма 2): под фамилией — должность из выездов рабочей 1С */
 document.head.insertAdjacentHTML('beforeend','<style id="kwr-st">#kemps .kwn{display:flex;flex-direction:column;gap:2px;min-width:0}#kemps .kwr{font-size:13px;font-weight:400;color:#5b6b7c;line-height:1.25}</style>');
 document.head.insertAdjacentHTML('beforeend','<style id="zcm-st">.zcm{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:#eaf6ef;color:#1f6b43;font-size:14px;line-height:1.35}.zcm small{display:block;font-size:12px;color:#3dab6b;margin-bottom:2px}</style>'); /* Фигма 26/30: комментарий к выполненному поручению */
+/* v138: фото товаров в каталоге «Новый заказ» крупнее на ~20 % (88 → 106 px, Артём 18:50) */
+document.head.insertAdjacentHTML('beforeend','<style id="pm138">html body.pm-cab:not(.pm-lock).pm-vit #grid .card .vph,html body.pm-cab:not(.pm-lock).pm-vit #grid .vph img,html body.pm-cab:not(.pm-lock).pm-vit #grid .vph .nop,html body.pm-cab:not(.pm-lock).pm-vit #grid .vaph,html body.pm-cab:not(.pm-lock).pm-vit #grid .vaph img{width:106px!important;height:106px!important}</style>');
