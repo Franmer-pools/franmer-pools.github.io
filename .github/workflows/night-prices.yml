@@ -1,7 +1,10 @@
 name: Ночная проверка цен
 on:
   schedule:
-    - cron: '0 1 * * *'   # 04:00 МСК каждую ночь
+    # 04:03 МСК; запасной 04:41 МСК — идёт, только если первый не состоялся
+    # (в 04:00 ровно GitHub перегружен и 7 декабря запуск не начался)
+    - cron: '3 1 * * *'
+    - cron: '41 1 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +22,7 @@ jobs:
       - name: Проверка цен через Google-скрипт
         run: python3 .github/scripts/night_prices.py
       - name: Сохранить на сайт
+        if: always()
         run: |
           git config user.name "franmer-night"
           git config user.email "franmer-night@users.noreply.github.com"

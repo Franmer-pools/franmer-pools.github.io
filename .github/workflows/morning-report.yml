@@ -1,0 +1,26 @@
+name: Утренний отчёт на почту
+on:
+  schedule:
+    # 07:00 МСК; запасной 07:25 МСК. Google-скрипт шлёт письмо не больше одного раза в день.
+    - cron: '0 4 * * *'
+    - cron: '25 4 * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Тестовое письмо (с пометкой ТЕСТ)'
+        type: boolean
+        default: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Попросить Google-скрипт отправить отчёт
+        env:
+          P: ${{ inputs.test && 'reptest' || 'report' }}
+        run: |
+          for i in 1 2 3 4; do
+            r=$(curl -sL --max-time 120 'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec?p='"$P") && echo "$r" && echo "$r" | grep -q '"ok":true' && exit 0
+            sleep 30
+          done
+          exit 1
