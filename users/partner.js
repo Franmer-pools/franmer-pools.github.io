@@ -2071,7 +2071,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .ls{display:none;align-items:center;gap:6px;padding:0 4px 6px;font-size:12px;font-weight:500;color:#5b6b7c}#aidlg .ls i{width:8px;height:8px;border-radius:50%;background:#e5484d}#aidlg .af.on .ls{display:flex}'+
 '#aidlg .ar{display:flex;gap:6px;align-items:flex-end;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}'+
 '#aidlg textarea{flex:1;min-height:30px;max-height:160px;resize:none;border:0;background:none;padding:5px 0;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e}'+
-'#aidlg textarea::placeholder{color:#8a96a3}#aidlg textarea:focus{outline:0}'+
+'#aidlg textarea::placeholder{color:#8a96a3}#aidlg textarea:focus,#aidlg textarea:focus-visible{outline:0!important;box-shadow:none!important}#aidlg .rb:focus-visible{outline:0}'+
 '#aidlg .rb{position:relative;flex:none;width:30px;height:30px;border:0;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}'+
 '#aidlg .mc{background:#eef3f8;color:#5b6b7c}#aidlg .af.on .mc{background:#f5873e;color:#fff}'+
 '#aidlg .af.on .mc::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:rgba(245,135,62,.25);animation:aipl 1.2s ease-out infinite;z-index:-1}'+
@@ -2120,7 +2120,7 @@ async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
   ST=await ai({a:'state'});foot()}
-async function ask(){if(rec){try{rec.stop()}catch(e){}}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
+async function ask(){if(rec){try{rec.stop()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
   if(!SHOW.length)$('aib').innerHTML='';
   SHOW.push({c:'q',t});add('q',esc(t));MSG.push({role:'user',content:t});keep();
   const w=add('w','Думаю…');let done=false;
