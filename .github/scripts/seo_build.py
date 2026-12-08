@@ -1,0 +1,253 @@
+"""SEO франмер-шоп: из каталога, patch.json и реестра цен (montazh/retail.json) собирает
+- страницу на каждый товар в продаже: tovar/<адрес>.html (фото, цена, наличие, разметка товара);
+- список товаров со ссылками прямо в коде главной и разделов (робот видит его без скриптов);
+- sitemap.xml со всеми страницами и llms.txt для нейросетей.
+Цена — та же формула, что price() в app.js: розница из реестра, не ниже закупки. Запуск: python3 .github/scripts/seo_build.py"""
+import json, re, os, html, datetime, glob
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+SITE = 'https://franmer-shop.ru/'
+TEL, TELH = '+74955454960', '+7 (495) 545-49-60'
+ADDR = 'БЦ «Румянцево», Киевское ш., 22-й км, корпус Г, этаж 2, павильон 308Г'
+SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html",
+      "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html",
+      "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html",
+      "jets": "protivotoki-i-gidromassazh-dlya-basseyna.html", "cover": "pokryvala-dlya-basseyna.html", "access": "lestnicy-dlya-basseyna.html",
+      "plumbing": "armatura-dlya-basseyna.html", "spare": "zapchasti-dlya-basseyna.html"}
+FPAGE = {"u": "bu-oborudovanie-dlya-basseyna.html", "s": "rasprodazha-oborudovaniya-dlya-basseyna.html", "p": "zapchasti-dlya-basseyna.html"}
+TR = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя', ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'h', 'c', 'ch', 'sh', 'sch', '', 'y', '', 'e', 'yu', 'ya']))
+E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
+
+
+def rd(p, dflt=None):
+    try:
+        return json.load(open(os.path.join(ROOT, p), encoding='utf-8'))
+    except Exception:
+        return dflt
+
+
+def rub(n):
+    return '{:,}'.format(int(round(n))).replace(',', ' ') + ' ₽'
+
+
+def slug(name, iid):
+    s = ''.join(TR.get(c, c) for c in name.lower())
+    s = re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+    s = s[:70].rstrip('-')
+    return (s + '-' if s else '') + iid[:6]
+
+
+def load():
+    d = rd('catalog.json')
+    pt = rd('patch.json') or {}
+    rt = rd('montazh/retail.json', {}) or {}
+    m = {x['id']: x for x in d['items']}
+    for i, f in (pt.get('set') or {}).items():
+        if i in m:
+            m[i].update(f)
+    for x in pt.get('add') or []:
+        if x and x.get('id') and x['id'] not in m:
+            d['items'].append(x); m[x['id']] = x
+
+    def price(x):
+        r = rt.get(x['id'])
+        if not r or r.get('off') or not r.get('r'):
+            return None
+        v = r['r']
+        if (r.get('pr') or 0) > 1 and v < r['pr']:
+            v = r['pr']
+        if x.get('pr') is not None and v < x['pr']:
+            v = x['pr']
+        return round(v)
+    items = []
+    for x in d['items']:
+        p = price(x)
+        q = x.get('q')
+        if p is None or (isinstance(q, (int, float)) and q <= 0):
+            continue   # на сайте только то, что продаётся: есть цена и свободный остаток
+        x['price'] = p
+        x['url'] = 'tovar/' + slug(x['n'], x['id']) + '.html'
+        items.append(x)
+    items.sort(key=lambda x: x['n'].lower())
+    G = {g['id']: g['name'] for g in d['groups']}
+    return items, G
+
+
+spec = lambda x: bool(x.get('sa')) and x.get('rp') is not None
+used = lambda x: bool(x.get('u')) and not spec(x)
+
+
+def home(x):
+    """Раздел товара для «хлебных крошек»."""
+    if used(x):
+        return FPAGE['u'], 'Б/у оборудование'
+    return SL.get(x['g'], ''), None
+
+
+def plist(L, pre=''):
+    return '<ul class="plist">' + ''.join(
+        '<li><a href="%s%s">%s%s</a> — <b>%s</b></li>' % (pre, E(x['url']), E(x['n']), ' (б/у)' if used(x) else '', rub(x['price'])) for x in L) + '</ul>'
+
+
+PAGE_JS = r"""<script>
+/* цена и остаток живьём: та же розница, что в каталоге; остаток из 1С */
+(function(){var el=document.getElementById('live');if(!el)return;var id=el.dataset.id;
+function rub(n){return Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽'}
+function j(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').catch(function(){return j(H+':8443/q.json')}).then(function(d){return d&&d.q||{}}).catch(function(){return {}})}
+Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
+ var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:s.q,p=null;
+ var mn=s.pr!=null?s.pr:(el.dataset.min?+el.dataset.min:null);
+ if(r&&!r.off&&r.r){p=r.r;if(r.pr>1&&p<r.pr)p=r.pr;if(mn!=null&&p<mn)p=mn}
+ var pe=document.getElementById('ppr'),se=document.getElementById('pst'),bb=document.getElementById('pbuy');
+ if(p!=null&&pe)pe.textContent=rub(p);
+ if(typeof q==='number'&&se){if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else{se.textContent='Нет в наличии';se.className='pstk no';if(bb)bb.hidden=true}}
+ if(p==null&&pe){pe.textContent='Цена по запросу';pe.className='ppr none'}
+});})();
+</script>"""
+
+PAGE_CSS = """<style>
+.pcard{display:grid;gap:18px;background:#fff;padding:16px;box-shadow:0 0 10px rgba(20,30,40,.06);margin-top:18px}
+@media(min-width:760px){.pcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:24px;gap:28px}}
+.pcard .pimg{background:#f4f6f7;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
+.pcard .pimg img{max-height:100%;object-fit:contain}
+.pcard h1{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:700}
+.ppr{font-size:30px;font-weight:800;margin:6px 0 4px}.ppr.none{font-size:18px;color:var(--muted)}
+.pstk{font-size:15px;font-weight:600;color:#1d7a3a;margin:0 0 16px}.pstk.no{color:var(--red)}
+.pcard .btn{width:100%;margin-bottom:10px}
+.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:15px}.pcard dt{color:var(--muted)}.pcard dd{margin:0;font-weight:600}
+.pcrumbs{font-size:14px;color:var(--muted);margin:18px 0 0}.pcrumbs a{color:var(--blue)}
+.ptext{max-width:75ch;padding-block:18px 4px}.ptext h2{font-size:20px;margin:16px 0 8px}.ptext p{margin:0 0 10px}
+</style>"""
+
+
+def page(x, G):
+    gname = G.get(x['g'], '')
+    href, hname = home(x)
+    hname = hname or gname
+    cond = 'Б/у' if used(x) else 'Новый'
+    n = x['n'] + (' (б/у)' if used(x) else '')
+    title = '%s — купить в Москве, цена %s | FRANMER' % (n, rub(x['price']).replace(' ', ' '))
+    q = x.get('q')
+    stock = ('В наличии: %d шт' % q) if isinstance(q, (int, float)) and q > 0 else 'Есть на складе'
+    desc = '%s со склада в Москве. %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз из салона. Тел. %s.' % (
+        n, cond, (', ' + x['c']) if x.get('c') else '', rub(x['price']).replace(' ', ' '), TELH)
+    img = (SITE + x['img']) if x.get('img') else SITE + 'hero.jpg'
+    url = SITE + x['url']
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "image": img, "description": desc,
+          "category": hname,
+          "offers": {"@type": "Offer", "url": url, "priceCurrency": "RUB", "price": x['price'],
+                     "availability": "https://schema.org/InStock",
+                     "itemCondition": "https://schema.org/UsedCondition" if used(x) else "https://schema.org/NewCondition",
+                     "seller": {"@type": "Organization", "name": "FRANMER"}}}
+    if x.get('c'):
+        ld["countryOfOrigin"] = x['c']
+    crumbs = [{"@type": "ListItem", "position": 1, "name": "Оборудование для бассейнов", "item": SITE}]
+    if href:
+        crumbs.append({"@type": "ListItem", "position": 2, "name": hname, "item": SITE + href})
+    crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": n, "item": url})
+    bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}
+    cap = x.get('cap') or ''
+    if used(x) and x.get('img'):
+        cap += ('. ' if cap else '') + 'На фото модель, а не сам б/у товар'
+    pic = ('<img src="../%s" alt="%s" width="600" height="600">' % (E(x['img']), E(n))) if x.get('img') else '<span>Фото скоро будет</span>'
+    rows = '<dt>Раздел</dt><dd>%s</dd>' % E(gname)
+    if x.get('c'):
+        rows += '<dt>Страна</dt><dd>%s</dd>' % E(x['c'])
+    rows += '<dt>Состояние</dt><dd>%s</dd>' % cond
+    if x.get('p'):
+        rows += '<dt>Тип</dt><dd>Запчасть</dd>'
+    buy = '../%s#t=%s' % (href or '', x['id']) if href else '../#t=' + x['id']
+    about = ('<p>%s — %s в наличии на складе FRANMER в Москве. %s товар, цена %s.</p>' % (
+        E(n), E(gname.lower() if gname else 'оборудование для бассейна'), cond, rub(x['price'])))
+    return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+            '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
+            '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=94">\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n</head><body>\n'
+            '<header class="mast"><div class="wrap"><a href="../"><img src="../logo.png" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
+            '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
+            '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
+            '<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p>'
+            '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn alt" style="background:#fff;color:var(--ink);border-color:var(--line)" href="tel:%s">Позвонить %s</a>'
+            '<dl>%s</dl>%s</div></article>\n'
+            '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и отправьте заказ: менеджер перезвонит и подтвердит наличие и цену. Или позвоните <a href="tel:%s">%s</a>, пн–сб 10:00–21:00, вс 10:00–20:00.</p>'
+            '<p>Салон в Москве: %s. Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100%% предоплаты.</p></section></main>\n'
+            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 774301001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n</body></html>\n') % (
+        E(title), E(desc), url, E(title), E(desc), url, img,
+        json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
+        FPAGE['u'], TEL, TELH,
+        (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
+        E(x['id']), (' data-min="%d"' % x['pr']) if x.get('pr') is not None else '', pic, E(n), rub(x['price']), stock, buy, TEL, TELH, rows,
+        ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, ADDR, PAGE_JS)
+
+
+def fill_grid(path, L):
+    """Список товаров со ссылками прямо в коде страницы (скрипт сайта потом рисует свои карточки поверх)."""
+    p = os.path.join(ROOT, path)
+    s = open(p, encoding='utf-8').read()
+    new = re.sub(r'(<div class="grid" id="grid">).*?(</div>\s*<button class="more")',
+                 lambda m: m.group(1) + plist(L) + m.group(2), s, count=1, flags=re.S)
+    if new != s:
+        open(p, 'w', encoding='utf-8').write(new)
+    return new != s
+
+
+def main():
+    items, G = load()
+    today = datetime.date.today().isoformat()
+    os.makedirs(os.path.join(ROOT, 'tovar'), exist_ok=True)
+    keep = set()
+    for x in items:
+        keep.add(x['url'])
+        p = os.path.join(ROOT, x['url'])
+        h = page(x, G)
+        old = open(p, encoding='utf-8').read() if os.path.exists(p) else None
+        if old != h:
+            open(p, 'w', encoding='utf-8').write(h)
+    for f in glob.glob(os.path.join(ROOT, 'tovar', '*.html')):   # товар ушёл из продажи — его страницы больше нет
+        if 'tovar/' + os.path.basename(f) not in keep:
+            os.remove(f)
+    # списки в разделах и на главной
+    fill_grid('index.html', items)
+    for g, f in SL.items():
+        if g == 'spare':
+            continue
+        fill_grid(f, [x for x in items if x['g'] == g])
+    fill_grid(FPAGE['u'], [x for x in items if used(x)])
+    fill_grid(FPAGE['s'], [x for x in items if spec(x)])
+    fill_grid(FPAGE['p'], [x for x in items if x.get('p')])
+    # карта сайта
+    pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values()))]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, p, today) for p in pages]
+    sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, E(x['url']), today) for x in items]
+    sm.append('</urlset>')
+    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
+    # llms.txt — краткая справка о магазине для нейросетей
+    cnt = {}
+    for x in items:
+        cnt[x['g']] = cnt.get(x['g'], 0) + 1
+    lines = ['# FRANMER — оборудование для бассейнов со склада в Москве', '',
+             '> Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, '
+             'автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти для бассейнов. Есть новое и б/у оборудование. '
+             'Цены в рублях, у каждого товара своя страница с фото, ценой и наличием.', '',
+             '- Сейчас в продаже: %d позиций (обновлено %s)' % (len(items), today),
+             '- Телефон: %s, пн–сб 10:00–21:00, вс 10:00–20:00' % TELH,
+             '- Салон продаж: Москва, %s' % ADDR,
+             '- Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.',
+             '- Заказ: корзина на сайте, менеджер перезванивает и подтверждает наличие и цену.', '',
+             '## Разделы', '']
+    for g, f in SL.items():
+        if g in cnt:
+            lines.append('- [%s](%s%s): %d позиций' % (G.get(g, g), SITE, f, cnt[g]))
+    lines.append('- [Б/у оборудование](%s%s): %d позиций' % (SITE, FPAGE['u'], sum(1 for x in items if used(x))))
+    lines += ['', '## Товары', '']
+    lines += ['- [%s](%s%s): %s%s' % (x['n'] + (' (б/у)' if used(x) else ''), SITE, x['url'], rub(x['price']).replace(' ', ' '),
+                                      (', ' + x['c']) if x.get('c') else '') for x in items]
+    open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    print('товаров:', len(items), 'страниц в карте сайта:', len(pages) + len(items))
+
+
+if __name__ == '__main__':
+    main()
