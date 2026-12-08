@@ -350,7 +350,7 @@ async function processSpec(num,src){
     const seen=new Set();
     av.filter(x=>cl.t==='cover'||x.c.v===v||x.c.v===lower||x.c.v===upper).forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);
       const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], R=x.pz.R, tm=trialM(x.pz.r1,x.pz.net), pr=rt.pr>0?Math.round(rt.pr):null;
-      let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr<R&&(M==null||M<pr))M=pr;
+      let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr; /* закупка в приоритете над интернетом (Артём 08.12) */
       fresh.push({id,spec:s.num,num:s.num,mgr:ME,off:s.off,at:Date.now(),
         sec:secName(l.sec),sn:l.n,sa:l.a,sq:l.q,sp:l.p,sd:l.d,sk:l.k,
         an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
