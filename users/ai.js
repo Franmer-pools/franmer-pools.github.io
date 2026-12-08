@@ -1,5 +1,6 @@
 
-/* FRANMER 08.12 (v2164): ответ не теряется. Вопрос целиком уходит в Google с номером; Google сам читает 1С и дописывает ответ, даже если Safari закрыл или перезагрузил страницу или пропала связь. При возврате в окно — часики, пока ответ в работе, потом ответ на своём месте; второго ответа и второго расхода нет. Недописанный вопрос в поле хранится на телефоне и возвращается. Новый путь включается только когда Google отвечает run */
+/* FRANMER 08.12 (v2165): карточка «Отправить клиенту в MAX?» через Wazzup — только по нажатию; ключ Wazzup у владельца (кнопка MAX).
+   FRANMER 08.12 (v2164): ответ не теряется. Вопрос целиком уходит в Google с номером; Google сам читает 1С и дописывает ответ, даже если Safari закрыл или перезагрузил страницу или пропала связь. При возврате в окно — часики, пока ответ в работе, потом ответ на своём месте; второго ответа и второго расхода нет. Недописанный вопрос в поле хранится на телефоне и возвращается. Новый путь включается только когда Google отвечает run */
 /* FRANMER 08.12 (v2163): память правил у владельца: «Запомни: …» / «Забудь: …», вопрос окна «Запомнить как правило?» (Правило / Разово), под ответом тусклое «Такие подсказки вам нужны дальше?» Да · Нет, внизу «Правила». Включается только когда Google отвечает aim */
 /* FRANMER 08.12 (v2162): в строке ожидания «Думаю… / Читаю 1С…» вместо счёта шагов маленькие песочные часы, переворачиваются */
 /* FRANMER 08.12 (v2161): вопрос без ответа после перезагрузки страницы — окно пишет «Ответ не дошёл» и даёт «Спросить ещё раз»; запрос к серверу не ждёт дольше 200 с */
@@ -73,7 +74,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .p.w{display:flex;align-items:center;gap:6px}#aidlg .hg{flex:none;animation:aihg 2s ease-in-out infinite}@keyframes aihg{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}'+
 '#aidlg .tb{color:#b42318;font-weight:600}#aidlg .p.e .rq{display:block;margin-top:6px;border:0;background:none;padding:0;color:#0f1e2e;text-decoration:underline;font:inherit;cursor:pointer}'+
 '#aidlg .fb{margin:8px 0 0;font-size:11px;color:#9aa5b1}#aidlg .fb button,#aidlg .rl button{border:0;background:none;padding:0;color:#7b8794;text-decoration:underline;font:inherit;cursor:pointer}'+
-'#aidlg .p.m{color:#5b6b7c;font-size:13px}#aidlg .rk{display:flex;gap:8px;margin-top:8px}#aidlg .rk button{border:0;border-radius:10px;background:#eef3f8;color:#0f1e2e;padding:6px 14px;font:inherit;cursor:pointer}#aidlg .rk button:disabled{opacity:.5}'+
+'#aidlg .p.m{color:#5b6b7c;font-size:13px}#aidlg .rk{display:flex;gap:8px;margin-top:8px}#aidlg .rk button{border:0;border-radius:10px;background:#eef3f8;color:#0f1e2e;padding:6px 14px;font:inherit;cursor:pointer}#aidlg .rk button:disabled{opacity:.5}#aidlg .xt{background:#f4f7fa;border-radius:10px;padding:8px 10px;margin:6px 0;color:#0f1e2e}#aidlg .wzf input{width:100%;box-sizing:border-box;margin:6px 0}'+
 '#aidlg .rl{margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px}#aidlg .rl div{display:flex;gap:8px;justify-content:space-between}'+
 '</style>');
 document.head.insertAdjacentHTML('beforeend','<style>'+
@@ -110,7 +111,7 @@ function draw(){const b=$('aib');b.innerHTML='';
   if(!SHOW.length)add('h','<div class="ic">'+WAND+'</div><div class="h1">Что спросить у 1С?</div><div class="h2">Пиши или скажи простыми словами. Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo?»</div><div class="h3">1С только читаю, ничего в ней не меняю.'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':'')+'</div>');
   SHOW.forEach(x=>put(x));
   if(busy&&WEL){b.appendChild(WEL);low()}
-  const L=[...SHOW].reverse().find(x=>x.c!=='r');
+  const L=[...SHOW].reverse().find(x=>x.c!=='r'&&x.c!=='x');
   if(!busy&&L&&L.c==='q'&&L.id&&!L.x&&!L.d)add('w',HG+'<span>Жду ответ…</span>');   // v2164: ответ ещё в Google — часики, не ошибка
   else if(!busy&&L&&L.c==='q'){   // 08.12: вопрос остался без ответа (страница перезагрузилась или телефон её выгрузил) — не молчать
     const e=add('e','Ответ не дошёл: страница перезагрузилась или пропала связь. <button type="button" class="rq">Спросить ещё раз</button>');
@@ -124,6 +125,11 @@ function put(x){
   if(x.c==='r'&&!x.s){const d=add('r','Запомнить как правило: «'+esc(x.t)+'»?<span class="rk"><button type="button" data-k="1">Правило</button><button type="button" data-k="0">Разово</button></span>');
     d.querySelectorAll('.rk button').forEach(b=>b.onclick=async()=>{d.querySelectorAll('.rk button').forEach(z=>z.disabled=true);let r={ok:true,said:'Хорошо, только в этот раз.'};if(b.dataset.k==='1')r=await ai({a:'aim',b:'keep',t:x.t});x.s=r.ok?(r.said||'Запомнил.'):(r.message||'Не получилось.');keep();d.className='p m';d.textContent=x.s});return d}
   if(x.c==='r')return add('m',esc(x.s));
+  if(x.c==='x'&&!x.s){const d=add('r','<b>Отправить клиенту в MAX?</b><br>'+esc(x.nm)+' · +'+esc(x.ph)+'<div class="xt">'+esc(x.t).replace(/\n/g,'<br>')+'</div><span class="rk"><button type="button" data-k="1">Отправить в MAX</button><button type="button" data-k="0">Не отправлять</button></span>');   // v2165: КП в MAX через Wazzup — только по нажатию
+    d.querySelectorAll('.rk button').forEach(b=>b.onclick=async()=>{d.querySelectorAll('.rk button').forEach(z=>z.disabled=true);let r={ok:true,said:'Не отправлял.'};
+      if(b.dataset.k==='1'){d.querySelector('.rk').insertAdjacentHTML('beforeend','<span> Отправляю…</span>');r=await ai({a:'wz',b:'send',ph:x.ph,t:x.t},60000)}
+      x.s=r.ok?(r.said||'Отправлено.')+' '+x.nm:r.net?'Нет связи с Google: не знаю, ушло ли сообщение. Проверь чат клиента в MAX, прежде чем отправлять снова.':'Не отправлено: '+(r.message||'ошибка.');keep();d.className='p m';d.textContent=x.s});return d}
+  if(x.c==='x')return add('m',esc(x.s));
   if(x.c==='m'){const d=add('m',esc(x.t)+(x.rl?rlh(x.rl,x.pk):''));if(x.rl)rlw(d,r=>{x.t=r.ok?(r.said||'Удалил.'):(r.message||'Не получилось.');delete x.rl;delete x.pk;keep();d.innerHTML=esc(x.t)});return d}
   return add(x.c,x.c==='q'?esc(x.t):esc(x.t))}
 async function rules(){const d=$('airl');if(!d)return;d.hidden=!d.hidden;if(d.hidden)return;d.innerHTML='…';const r=await ai({a:'aim',b:'get'});const fill=r=>{d.innerHTML=r.ok?'<b>Твои правила для окна</b>'+rlh(r.rules||[]):esc(r.message||'Не получилось.');rlw(d,r2=>fill(r2.ok?r2:r))};fill(r)}
@@ -132,10 +138,10 @@ function foot(){const f=$('aif');
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
   if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
-  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()&&ST.aim?'<button id="airb">Правила</button>':'')+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p><div class="aby" id="aiby" hidden></div><div class="aby" id="airl" hidden></div>';
+  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()&&ST.aim?'<button id="airb">Правила</button>':'')+(own()?'<button id="aich">Сменить ключ</button>':'')+(own()&&ST.wzk?'<button id="aiwb">MAX</button>':'')+'</p><div class="aby" id="aiby" hidden></div><div class="aby" id="airl" hidden></div><div class="aby wzf" id="aiwz" hidden></div>';
   const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};if(!q.value){q.value=drg('a');if(q.value)q.oninput()}
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
-  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const rb=$('airb');if(rb)rb.onclick=rules;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
+  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const rb=$('airb');if(rb)rb.onclick=rules;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};const wb=$('aiwb');if(wb)wb.onclick=wzp;$('aigo').disabled=busy}
 let rec=null;
 function hear(q,on,say,fire){say('');
   if(rec){try{rec.stop()}catch(e){}return}
@@ -242,6 +248,12 @@ function use(){if(!ST)return '';const u=ST.today||{},all=ST.all!=null?ST.all:u.u
 function byl(){if(!ST||!own())return '';const r=L=>(L||[]).length?(L||[]).map(x=>'<div>'+esc(x.n)+' — '+usd(x.usd)+' $</div>').join(''):'<div>пока ничего</div>';return '<b>За сегодня</b>'+r(ST.byd)+'<b>За месяц'+(ST.mon!=null?' (всего '+usd(ST.mon)+' $)':'')+'</b>'+r(ST.bym)}
 function byw(){const b=$('aibyb');if(b)b.onclick=()=>{const d=$('aiby');if(!d)return;d.hidden=!d.hidden;if(!d.hidden)d.innerHTML=byl()}}
 function cnt(r){if(!ST||!r)return;['my','all','byd','bym','mon'].forEach(k=>{if(r[k]!==undefined)ST[k]=r[k]});const e=$('aiu');if(e){e.innerHTML=use();byw()}const b=$('aiby');if(b&&!b.hidden)b.innerHTML=byl()}
+async function wzp(){const d=$('aiwz');if(!d)return;d.hidden=!d.hidden;if(d.hidden)return;d.innerHTML='Проверяю Wazzup…';   // v2165: ключ Wazzup — только владелец, хранится в Google
+  const r=await ai({a:'wz',b:'st'},30000);const ch=(r.ch||[]).map(c=>'Номер MAX'+(c.num?' +'+esc(c.num):'')+': '+esc(c.st)).join('<br>');
+  d.innerHTML='<b>Отправка КП в MAX через Wazzup</b><br>'+(r.on?(r.ok?(ch||'В Wazzup не подключён ни один номер MAX.')+(r.tail?'<br>Ключ …'+esc(r.tail):''):esc(r.message||'Не получилось.')):'Выключена: ключа Wazzup нет.')+
+   '<input id="wzk" type="password" autocomplete="off" placeholder="Ключ API из Wazzup"><button class="gk" id="wzs">Сохранить ключ</button>'+(r.on?' <button id="wzd">Удалить ключ</button>':'')+'<p class="am" id="wzm"></p>';
+  const sv=async v=>{const m=$('wzm');m.textContent='Проверяю ключ в Wazzup…';const x=await ai({a:'wz',b:'key',v},30000);m.textContent=x.ok?(x.said||'Готово.'):(x.message||'Не получилось.');if(x.ok){if(ST)ST.wz=x.on?1:0;d.hidden=true;setTimeout(wzp,300)}};
+  $('wzs').onclick=()=>{const v=$('wzk').value.trim();if(!v){$('wzm').textContent='Вставь ключ.';return}sv(v)};const dl=$('wzd');if(dl)dl.onclick=()=>sv('')}
 async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
