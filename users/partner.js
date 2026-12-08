@@ -452,7 +452,7 @@ function compatible(a,c){
 return {classify,compatible}})();
 const ANC={},AOP=new Set(),ACL=new Set(),AP={};
 function anM(k,Rr){const o=R[k];if(!o)return null;const sh=o.shops||[],net=o.net>0?o.net:(sh.length?Math.round(sh.reduce((a,b)=>a+b.p,0)/sh.length):null),r1=o.r1c>0?o.r1c:null;
-  let M=r1&&net&&net>r1?r1:net||null;if(M!=null&&M>=Rr)M=null;const pr=o.pr>0?Math.round(o.pr):null;if(pr!=null&&(M==null||M<pr))M=pr;return M==null?null:Math.round(M)}
+  const lo=sh.map(z=>z.p).filter(p=>p>0);/* v198: розницы 1С нет — минимум = самая дешёвая цена магазинов (решение Артёма 08.12) */let M=!r1&&lo.length?Math.min(...lo):r1&&net&&net>r1?r1:net||null;if(M!=null&&M>=Rr)M=null;const pr=o.pr>0?Math.round(o.pr):null;if(pr!=null&&(M==null||M<pr))M=pr;return M==null?null:Math.round(M)}
 function anOf(x){if(ANC[x.id])return ANC[x.id];let out=[];const rx=R[x.id],cl=AC.classify((rx&&rx.name)||x.n);
   if(cl){const av=Object.keys(R).filter(k=>k!==x.id&&R[k]&&!R[k].off&&R[k].r>0&&R[k].q>0).map(k=>({k,c:AC.classify(R[k].name)})).filter(o=>o.c&&AC.compatible(cl,o.c));
     const v=cl.v,lo=Math.max(-Infinity,...av.map(o=>o.c.v).filter(z=>z<v)),hi=Math.min(Infinity,...av.map(o=>o.c.v).filter(z=>z>v));
@@ -603,7 +603,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=197;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=198;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
