@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Журнал окна 1С</title>
+<style>body{font:14px/1.45 Arial,sans-serif;margin:12px;color:#111}.e{border-top:1px solid #000;padding:6px 0}.h{font-weight:bold}pre{white-space:pre-wrap;margin:4px 0}input,textarea{width:100%;font:14px Arial;box-sizing:border-box;margin:4px 0}textarea{height:90px}button{font-size:15px;margin:4px 0}</style></head><body>
+<!-- FRANMER 08.12: служебная страница ночного разбора окна «Спросить 1С» (Артём: «Да, включай», 3 раза в неделю).
+     Открывать только под входом владельца или «Для Клода»: код берётся из входа в кабинет на этом устройстве, в странице и в адресе его нет.
+     ?since=время_в_мс — журнал после этого времени (по умолчанию за 4 дня). Внизу — дописать правило в справочник окна (его видят все). -->
+<p id="st">Загружаю…</p><div id="out"></div>
+<h3>Справочник окна</h3><div id="ref"></div>
+<h3>Дописать правило</h3>
+<input id="rt" placeholder="Тема (например: Разбор ошибок окна)" value="Разбор ошибок окна">
+<textarea id="rx" placeholder="Правило: где искать и как считать, без цифр"></textarea>
+<button id="rb" type="button">Дописать в справочник</button><p id="rm"></p>
+<script>
+const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',LIM=2500;
+let PU={};try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'{}')}catch(e){}const C=PU.c||'';
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const g=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:C},b))}).then(r=>r.json()).catch(e=>({ok:false,message:'нет связи '+e}));
+const tm=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
+async function ref(){const r=await g({a:'refget'});if(!r.ok){$('ref').textContent='Справочник: '+(r.message||'ошибка');return {}}
+ const R=r.ref||{};$('ref').innerHTML=Object.keys(R).map(k=>'<div class="e"><div class="h">'+esc(k)+' · '+esc(R[k].at)+' · '+String(R[k].t||'').length+' знаков</div><pre>'+esc(R[k].t)+'</pre></div>').join('')||'пусто';return R}
+async function load(){
+ if(!C){$('st').textContent='Нет входа: войди в кабинет на этом устройстве владельцем или «Для Клода».';return}
+ const u=new URLSearchParams(location.search),since=+u.get('since')||Date.now()-4*864e5;
+ const r=await g({a:'log',since});
+ if(!r.ok){$('st').textContent='Журнал: '+(r.message||'ошибка');}
+ else{const it=r.items||[];$('st').innerHTML='Журнал после '+esc(tm(since))+': вопросов '+it.length+(r.cut?' (показаны последние 300)':'')+'. NOW='+r.now+' · свойства Google '+r.props_kb+' КБ из 500.';
+  $('out').innerHTML=it.map((e,i)=>'<div class="e"><div class="h">'+(i+1)+'. '+esc(tm(e.t))+' · '+esc(e.w)+(e.c?' (Для Клода)':'')+' · чтений 1С '+e.n+' · шагов '+e.s+' · '+e.u+' $'+(e.e?' · ОШИБКА':'')+'</div><pre>Вопрос: '+esc(e.q)+'</pre><pre>Ответ: '+esc(e.a)+'</pre></div>').join('')}
+ await ref()}
+$('rb').onclick=async()=>{const t=$('rt').value.trim(),x=$('rx').value.trim();if(!t||!x){$('rm').textContent='Пусто.';return}
+ $('rm').textContent='Записываю…';const R=await ref();let topic=t,n=1;
+ while(R[topic]&&(String(R[topic].t)+'\n• '+x).length>LIM){n++;topic=t+' '+n}
+ const old=R[topic]?String(R[topic].t):'',text=old?old+'\n• '+x:'• '+x;
+ if(text.length>LIM){$('rm').textContent='Правило длиннее '+LIM+' знаков — сократи.';return}
+ const r=await g({a:'ref',topic,text});$('rm').textContent=r.ok?'Записано в «'+topic+'». Тем в справочнике: '+r.n+'.':'Не записано: '+(r.message||'ошибка');
+ if(r.ok){$('rx').value='';await ref()}};
+load();
+</script></body></html>
