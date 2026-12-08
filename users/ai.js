@@ -57,7 +57,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .go{background:#f5873e;color:#fff}#aidlg .go:disabled{opacity:.45}'+
 '#aidlg .gk{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#f5873e;color:#fff;font:600 15px "Exo 2",Arial,sans-serif;cursor:pointer}#aidlg .gk:disabled{opacity:.5}'+
 '#aidlg .ak{display:flex;gap:8px;margin-top:8px}#aidlg .ak input{flex:1;min-width:0;border:0;border-radius:12px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);padding:10px 12px;font:inherit}'+
-'#aidlg .am{font-size:11px;color:#8a96a3;margin:6px 4px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#8a96a3;text-decoration:underline;font:inherit;padding:0;cursor:pointer}'+
+'#aidlg .am{font-size:11px;color:#8a96a3;margin:6px 4px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#8a96a3;text-decoration:underline;font:inherit;padding:0;cursor:pointer}#aidlg .aby{font-size:11px;color:#8a96a3;margin:4px 4px 0;line-height:1.5}#aidlg .aby b{display:block;font-weight:600;margin-top:4px}'+
 '#aidlg .mm{font-size:12px;color:#b42318;margin:6px 4px 0}#aidlg .mm:empty{display:none}'+
 '#aidlg .tb{color:#b42318;font-weight:600}'+
 '</style>');
@@ -97,10 +97,10 @@ function foot(){const f=$('aif');
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
   if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
-  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
+  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p><div class="aby" id="aiby" hidden></div>';
   const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px'};
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
-  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
+  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
 let rec=null;
 function hear(q,on,say,fire){say('');
   if(rec){try{rec.stop()}catch(e){}return}
@@ -202,7 +202,11 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
   }).catch(e=>{const n=e&&e.name;
     quit(n==='NotAllowedError'||n==='SecurityError'?'Нет доступа к микрофону. Разреши микрофон для этого сайта: Настройки iPhone → Safari → Микрофон.':'Микрофон не включился. Нажми микрофон на клавиатуре.')})}
 function mic(){hear($('aiq'),ST8($('aicbx')),s=>{const m=$('aimm');if(m)m.textContent=s},()=>ask())}
-function use(){const u=ST&&ST.today||{};return (own()?'Ключ …'+esc(ST.tail||'')+' · ':'')+'сегодня шагов '+(u.calls||0)+' из '+(ST.max||'')+(own()&&u.usd!=null?' · потрачено '+String((+u.usd).toFixed(2)).replace('.',',')+' $'+(ST.maxusd?' из '+ST.maxusd+' $':''):'')}
+function usd(v){return String((+v||0).toFixed(2)).replace('.',',')}
+function use(){if(!ST)return '';const u=ST.today||{},all=ST.all!=null?ST.all:u.usd;return (own()?'Ключ …'+esc(ST.tail||'')+' · ':'')+'Сегодня: ты '+usd(ST.my)+' $ · всего '+usd(all)+(ST.maxusd?' из '+ST.maxusd:'')+' $'+(own()&&(ST.byd||ST.bym)?' <button id="aibyb">по людям</button>':'')}
+function byl(){if(!ST||!own())return '';const r=L=>(L||[]).length?(L||[]).map(x=>'<div>'+esc(x.n)+' — '+usd(x.usd)+' $</div>').join(''):'<div>пока ничего</div>';return '<b>За сегодня</b>'+r(ST.byd)+'<b>За месяц'+(ST.mon!=null?' (всего '+usd(ST.mon)+' $)':'')+'</b>'+r(ST.bym)}
+function byw(){const b=$('aibyb');if(b)b.onclick=()=>{const d=$('aiby');if(!d)return;d.hidden=!d.hidden;if(!d.hidden)d.innerHTML=byl()}}
+function cnt(r){if(!ST||!r)return;['my','all','byd','bym','mon'].forEach(k=>{if(r[k]!==undefined)ST[k]=r[k]});const e=$('aiu');if(e){e.innerHTML=use();byw()}const b=$('aiby');if(b&&!b.hidden)b.innerHTML=byl()}
 async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
@@ -214,7 +218,7 @@ async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)
   for(let i=0;i<MAXR&&!done;i++){
     const r=await ai({a:'ask',m:MSG,db:db()?'t':'',fin:i===MAXR-1?1:0});
     if(!r.ok){w.remove();SHOW.push({c:'e',t:r.message||'Не получилось.'});add('e',esc(r.message||'Не получилось.'));if(r.nokey){ST.has=false}break}
-    if(r.today&&ST)ST.today=r.today;MSG.push(r.msg);
+    if(r.today&&ST)ST.today=r.today;cnt(r);MSG.push(r.msg);
     const tc=r.msg.tool_calls||[];
     if(!tc.length){w.remove();const a=r.msg.content||'Модель не ответила. Спроси ещё раз.';SHOW.push({c:'a',t:a});add('a',fmt(a));done=true;break}
     w.textContent='Читаю 1С… '+(i+1);
