@@ -1,4 +1,5 @@
 
+/* FRANMER 08.12 (v2162): в строке ожидания «Думаю… / Читаю 1С…» вместо счёта шагов маленькие песочные часы, переворачиваются */
 /* FRANMER 08.12 (v2161): вопрос без ответа после перезагрузки страницы — окно пишет «Ответ не дошёл» и даёт «Спросить ещё раз»; запрос к серверу не ждёт дольше 200 с */
 /* FRANMER 08.12 (v2160): лента окна сразу внизу (при открытии из карточки и после ответа), без рывка; на телефоне поле не берёт фокус само — клавиатура не выскакивает и не дёргает экран */
 /* FRANMER 08.12 (v2158): микрофон без ограничений (ни тишина, ни время не останавливают запись — только ■ и ↑); ответы окна развёрнутые: до 24 шагов, таблицы и списки.
@@ -63,6 +64,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .ak{display:flex;gap:8px;margin-top:8px}#aidlg .ak input{flex:1;min-width:0;border:0;border-radius:12px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);padding:10px 12px;font:inherit}'+
 '#aidlg .am{font-size:11px;color:#8a96a3;margin:6px 4px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#8a96a3;text-decoration:underline;font:inherit;padding:0;cursor:pointer}#aidlg .aby{font-size:11px;color:#8a96a3;margin:4px 4px 0;line-height:1.5}#aidlg .aby b{display:block;font-weight:600;margin-top:4px}'+
 '#aidlg .mm{font-size:12px;color:#b42318;margin:6px 4px 0}#aidlg .mm:empty{display:none}'+
+'#aidlg .p.w{display:flex;align-items:center;gap:6px}#aidlg .hg{flex:none;animation:aihg 2s ease-in-out infinite}@keyframes aihg{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}'+
 '#aidlg .tb{color:#b42318;font-weight:600}#aidlg .p.e .rq{display:block;margin-top:6px;border:0;background:none;padding:0;color:#0f1e2e;text-decoration:underline;font:inherit;cursor:pointer}'+
 '</style>');
 document.head.insertAdjacentHTML('beforeend','<style>'+
@@ -86,6 +88,7 @@ const BOX=(id,ph)=>'<div class="aicb" id="'+id.b+'"><textarea id="'+id.q+'" rows
   '<button class="m" id="'+id.m+'" type="button" aria-label="Сказать голосом"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>'+
   '<button class="s" id="'+id.s+'" type="button" aria-label="Закончить запись"><svg width="12" height="12" viewBox="0 0 12 12"><rect width="12" height="12" rx="2" fill="currentColor"/></svg></button>'+
   '<button class="g" id="'+id.g+'" type="button" aria-label="Спросить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>';
+const HG='<svg class="hg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 1.5h6M3 10.5h6M3.5 1.5c0 2.6 2.5 3 2.5 4.5S3.5 7.9 3.5 10.5M8.5 1.5c0 2.6-2.5 3-2.5 4.5s2.5 1.9 2.5 4.5"/><path d="M4.4 10.1 6 8.6l1.6 1.5z" fill="currentColor" stroke="none"/></svg>';   // 08.12: песочные часы вместо счёта шагов
 const ST8=b=>v=>{b.classList.toggle('on',v===true);b.classList.toggle('wt',v==='wt')};
 const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5873e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m13.5 7.5 3 3"/><path d="M17 2.5v3M15.5 4h3M20.5 8v2.4M19.3 9.2h2.4M9.5 3v2M8.5 4h2"/></svg>';
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
@@ -222,14 +225,14 @@ async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){
 async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
   if(!SHOW.length)$('aib').innerHTML='';
   SHOW.push({c:'q',t});add('q',esc(t));MSG.push({role:'user',content:t});keep();
-  const w=add('w','Думаю…');let done=false;
+  const w=add('w',HG+'<span>Думаю…</span>');let done=false;
   for(let i=0;i<MAXR&&!done;i++){
     const r=await ai({a:'ask',m:MSG,db:db()?'t':'',fin:i===MAXR-1?1:0});
     if(!r.ok){w.remove();SHOW.push({c:'e',t:r.message||'Не получилось.'});add('e',esc(r.message||'Не получилось.'));if(r.nokey){ST.has=false}break}
     if(r.today&&ST)ST.today=r.today;cnt(r);MSG.push(r.msg);
     const tc=r.msg.tool_calls||[];
     if(!tc.length){w.remove();const a=r.msg.content||'Модель не ответила. Спроси ещё раз.';SHOW.push({c:'a',t:a});add('a',fmt(a));done=true;break}
-    w.textContent='Читаю 1С… '+(i+1);
+    w.querySelector('span').textContent='Читаю 1С…';
     const res=await Promise.all(tc.map(c=>{let p='';try{p=JSON.parse(c.function.arguments||'{}').path||''}catch(e){}return p?oq(p):Promise.resolve({ok:false,message:'Пустой путь.'})}));
     tc.forEach((c,j)=>MSG.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(res[j]).slice(0,60000)}));
   }
