@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Замер окна 1С</title>
+<style>body{font:14px/1.45 Arial,sans-serif;margin:12px;color:#111}pre{white-space:pre-wrap;border-top:1px solid #000;padding-top:6px}button{font-size:15px;margin:4px}</style></head><body>
+<!-- FRANMER 08.12: временная страница замера окна «Спросить 1С» (тот же цикл, тот же Google, та же модель). Удалить после замера. -->
+<p id="st">Жду.</p><div id="bt"></div><div id="out"></div>
+<script>
+const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',H='https://vm2612045462.vds.ru',MAXR=10;
+let PU={};try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'{}')}catch(e){}const C=PU.c||'';
+const Q=["Ты можешь мне сказать на зиму две тыщи 26-го года где-то ноябрь декабрь сколько я поставил напоминалок с людьми с клиента которые хотят купить на зиму посмотри ещё в том числе комментарии найди по комментариям кто откладывает покупку на потом на осень на зиму но по ним нет напоминалки",
+"Сколько мы продали в ноябре 2026 года? Сравни с ноябрём 2025.",
+"Что по клиенту Попов: какие у него спецификации, сколько он должен и когда был последний выезд?",
+"Сколько свободно Taifun Duo на складе и сколько в резерве под заказы?",
+"Найди в комментариях спецификаций за последние 3 месяца клиентов, которые жалуются на сроки или задержку поставки."];
+const ai=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:C},b))}).then(r=>r.json()).catch(e=>({ok:false,message:'нет связи '+e}));
+const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);return fetch(H+'/oq?'+new URLSearchParams({p}),{headers:{'X-Code':C},cache:'no-store',signal:c.signal}).then(r=>r.json().catch(()=>({ok:false,message:'ошибка '+r.status}))).catch(()=>({ok:false,message:'нет связи с сервером 1С'}))};
+async function run(i){const t0=Date.now(),MSG=[{role:'user',content:Q[i]}],P=[];let ans='',steps=0;document.getElementById('st').textContent='Вопрос '+(i+1)+'…';
+ for(let s=0;s<MAXR;s++){const r=await ai({a:'ask',m:MSG,db:'',fin:s===MAXR-1?1:0});steps++;
+  if(!r.ok){ans='ОШИБКА: '+(r.message||'');break}MSG.push(r.msg);const tc=r.msg.tool_calls||[];
+  if(!tc.length){ans=r.msg.content||'(пусто)';break}
+  const res=await Promise.all(tc.map(c=>{let p='';try{p=JSON.parse(c.function.arguments||'{}').path||''}catch(e){}P.push(p);return p?oq(p):Promise.resolve({ok:false,message:'Пустой путь.'})}));
+  tc.forEach((c,j)=>{const x=res[j];P[P.length-tc.length+j]+=' → '+(x.ok?('ok n='+x.n+(x.cut?' cut':'')):('ОШИБКА '+String(x.message||'').slice(0,120)));MSG.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(x).slice(0,60000)})})}
+ const o=document.createElement('pre');o.id='a'+i;o.textContent='ВОПРОС '+(i+1)+' · шагов модели '+steps+' · запросов к 1С '+P.length+' · '+Math.round((Date.now()-t0)/1000)+' с\n\nОТВЕТ:\n'+ans+'\n\nЗАПРОСЫ:\n'+P.map((p,j)=>(j+1)+'. '+p).join('\n');
+ document.getElementById('out').appendChild(o);document.getElementById('st').textContent='Готово: вопрос '+(i+1)}
+document.getElementById('st').textContent=C?'Код есть ('+(PU.n||PU.who||'?')+'). Жми вопрос.':'Нет кода: войди в кабинет.';
+Q.forEach((q,i)=>{const b=document.createElement('button');b.textContent='Вопрос '+(i+1);b.onclick=()=>run(i);document.getElementById('bt').appendChild(b)});
+</script></body></html>
