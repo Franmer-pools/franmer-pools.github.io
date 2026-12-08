@@ -1,5 +1,6 @@
 
-/* FRANMER 08.12 (v2154): голос на iPhone заканчивается сам после паузы (детектор тишины работает и когда звук приостановлен, порог под шум), страховка 30 с, ■ и ↑ останавливают всегда, распознавание ждём до 45 с, точки живут от голоса.
+/* FRANMER 08.12 (v2155): вместо точек полоски, прыгают под громкость голоса (как в Claude Duet); у владельца текст набивается в поле на лету (поток OpenAI gpt-live-transcribe, ключ на минуту выдаёт Google); если поток не подключился — распознаём запись, как раньше.
+   FRANMER 08.12 (v2154): голос на iPhone заканчивается сам после паузы (детектор тишины работает и когда звук приостановлен, порог под шум), страховка 30 с, ■ и ↑ останавливают всегда, распознавание ждём до 45 с, точки живут от голоса.
    FRANMER 08.12 (v2153): поле ввода как в Claude Duet (образец Артёма): справа маленький чёрный кружок со стрелкой вместо кнопки «Спросить»; при записи голоса слева крестик (отмена), посередине бегущие точки, справа квадрат (стоп) и кружок-стрелка (стоп и сразу спросить).
    FRANMER 08.12 (v2152): голос записывается в окне и распознаётся OpenAI через Google (на iPhone встроенное распознавание Safari включало микрофон и не давало текста); поле ввода сразу на 3 строки.
    FRANMER 08.12: окно «Спросить 1С». ChatGPT (ключ OpenAI владельца, хранится только в Google Apps Script) читает 1С через сервер сайта
@@ -58,13 +59,15 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.aicr button{flex:none;width:36px;height:36px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#eef3f8;color:#0f1e2e}'+
 '#pmaiw .aicr button{background:#fff}.aicr button:focus-visible{outline:0}'+
 '.aicr .g,#pmaiw .aicr .g{background:#0f1e2e;color:#fff}.aicr .g:disabled{opacity:.35}'+
-'.aicr .x,.aicr .s,.aicr .d{display:none}.aicb.on .x,.aicb.on .s,.aicb.wt .x{display:flex}.aicb.on .d,.aicb.wt .d{display:block}.aicb.on .m,.aicb.wt .m,.aicb.on .sp,.aicb.wt .sp{display:none}'+
-'.aicr .d{flex:1;height:4px;background:radial-gradient(circle,#8a96a3 1.4px,transparent 1.6px) 0 0/8px 4px repeat-x;animation:aidt 1s linear infinite}'+
-'.aicb.wt .d{opacity:.45}@keyframes aidt{to{background-position:-8px 0}}'+
+'.aicr .x,.aicr .s,.aicr .d{display:none}.aicb.on .x,.aicb.on .s,.aicb.wt .x{display:flex}.aicb.on .d,.aicb.wt .d{display:flex}.aicb.on .m,.aicb.wt .m,.aicb.on .sp,.aicb.wt .sp{display:none}'+
+'.aicr .d{flex:1;min-width:0;height:22px;overflow:hidden;align-items:center;justify-content:flex-end;gap:2px}'+
+'.aicr .d b{flex:none;width:3px;height:3px;border-radius:2px;background:#8a96a3;transition:height .06s linear}'+
+'.aicr .d:not(.lv) b{animation:aidt 1.2s ease-in-out infinite}.aicb.wt .d{opacity:.45}@keyframes aidt{0%,100%{height:3px}50%{height:9px}}'+
 '</style>');
+const BARS=Array.from({length:40},(x,i)=>'<b style="animation-delay:-'+((40-i)*.06).toFixed(2)+'s"></b>').join('');
 const BOX=(id,ph)=>'<div class="aicb" id="'+id.b+'"><textarea id="'+id.q+'" rows="3" enterkeyhint="send" autocomplete="off" placeholder="'+ph+'"></textarea><div class="aicr">'+
   '<button class="x" id="'+id.x+'" type="button" aria-label="Отменить запись"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+
-  '<i class="d"></i><span class="sp"></span>'+
+  '<i class="d">'+BARS+'</i><span class="sp"></span>'+
   '<button class="m" id="'+id.m+'" type="button" aria-label="Сказать голосом"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>'+
   '<button class="s" id="'+id.s+'" type="button" aria-label="Закончить запись"><svg width="12" height="12" viewBox="0 0 12 12"><rect width="12" height="12" rx="2" fill="currentColor"/></svg></button>'+
   '<button class="g" id="'+id.g+'" type="button" aria-label="Спросить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>';
@@ -102,27 +105,53 @@ function hear(q,on,say,fire){say('');
   let snd=0;rec.send=()=>{snd=1;try{rec.stop()}catch(e){}};
   rec.onend=()=>{rec=null;on(false);if(snd&&fire)fire();else q.focus()};
   try{rec.start();on(true)}catch(e){rec=null;on(false);say('Голосовой ввод не запустился. Нажми микрофон на клавиатуре.')}}
-/* запись голоса: сам заканчивается после паузы ~2 с (или кнопкой микрофона), не дольше минуты; текст дописывается в поле */
-function rec0(q,on,say,fire){const base=q.value.trim()?q.value.trim()+' ':'',ph=q.placeholder,MR=window.MediaRecorder,box=q.closest('.aicb'),dl=box&&box.querySelector('.d');
-  let st=null,mr=null,ch=[],ac=null,tm=0,iv=0,wd=0,dead=false,snd=false,fin=false,ty='';
-  const end=()=>{clearTimeout(tm);clearTimeout(wd);clearInterval(iv);try{ac&&ac.close()}catch(e){}ac=null;if(st)st.getTracks().forEach(t=>t.stop());st=null;if(dl)dl.style.opacity=''};
+/* запись голоса: сама заканчивается после паузы ~2 с, кнопками ■ и ↑, не дольше 30 с. 08.12 v2155: полоски прыгают под громкость голоса;
+   у владельца текст набивается на лету (поток OpenAI gpt-live-transcribe, ключ на минуту выдаёт Google, ключ OpenAI в браузер не попадает).
+   Параллельно идёт обычная запись: если поток не подключился или не дал итог за 7 с, текст распознаётся из записи, как в v2154. */
+function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim()+' ':'',ph=q.placeholder,MR=window.MediaRecorder,box=q.closest('.aicb'),dl=box&&box.querySelector('.d'),bars=dl?Array.prototype.slice.call(dl.children):[],hist=bars.map(()=>0);
+  let st=null,mr=null,ch=[],ac=null,tm=0,iv=0,wd=0,dead=false,snd=false,fin=false,ty='',lv=null;
+  const flat=()=>{if(dl)dl.classList.remove('lv');bars.forEach(b=>{b.style.height=''})};
+  const lclose=()=>{if(!lv)return;const L=lv;L.gone=1;try{L.dc&&L.dc.close()}catch(e){}try{L.pc&&L.pc.close()}catch(e){}};
+  const end=()=>{clearTimeout(tm);clearTimeout(wd);clearInterval(iv);lclose();try{ac&&ac.close()}catch(e){}ac=null;if(st)st.getTracks().forEach(t=>t.stop());st=null;flat()};
   const back=()=>{q.placeholder=ph};
+  const put=t=>{q.value=t;if(q.oninput)q.oninput()};
   const quit=m=>{end();rec=null;on(false);back();if(m)say(m)};
-  /* 08.12 v2154: на iPhone запись не заканчивалась сама (детектор тишины включался, только если звук уже «запущен», иначе ждал минуту).
-     Теперь: детектор запускается и после разрешения микрофона, порог подстраивается под шум, страховка 30 с, ■ и ↑ останавливают всегда (если iPhone не прислал конец записи — дособираем сами через 2 с), распознавание ждём не дольше 45 с. */
-  const done=async()=>{if(fin)return;fin=true;end();rec=null;on(false);if(dead){back();return}
-    const bl=new Blob(ch,{type:((mr&&mr.mimeType)||ty||'audio/mp4').split(';')[0]});
-    if(bl.size<2000){back();say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
+  const show=()=>{if(dead||!lv||lv.gone)return;const t=lv.ord.map(i=>lv.txt[i]).join('').trim();if(t)put(base+t)};
+  const lfin=()=>new Promise(res=>{const L=lv;let k=0;const f=v=>{if(k)return;k=1;clearTimeout(z);L.wait=null;res(v)};L.wait=f;
+    const z=setTimeout(()=>f(L.fin),7000);if(L.fin!=null&&L.cm){f(L.fin);return}
+    setTimeout(()=>{if(k)return;try{L.cm=1;L.dc.send(JSON.stringify({type:'input_audio_buffer.commit'}))}catch(e){f(null)}},350)});
+  const lstart=async s=>{const P=window.RTCPeerConnection;if(!P||!own()||!s.getAudioTracks||!s.getAudioTracks().length)return;
+    const L=lv={ok:false,txt:{},ord:[],fin:null,wait:null,cm:0,gone:0};
+    try{const k=await Promise.race([stt({a:'rt'}),new Promise(z=>setTimeout(()=>z({}),6000))]);
+      if(fin||dead||L.gone||!k||!k.ok||!k.value)return;
+      const pc=L.pc=new P(),dc=L.dc=pc.createDataChannel('oai-events');pc.addTrack(s.getAudioTracks()[0],s);
+      dc.onopen=()=>{L.ok=true};
+      dc.onclose=()=>{L.ok=false;if(L.wait)L.wait(L.fin)};
+      dc.onmessage=e=>{let v;try{v=JSON.parse(e.data)}catch(x){return}const T=v&&v.type||'';
+        if(T==='conversation.item.input_audio_transcription.delta'){const i=v.item_id||'_';if(!(i in L.txt)){L.txt[i]='';L.ord.push(i)}L.txt[i]+=v.delta||'';show()}
+        else if(T==='conversation.item.input_audio_transcription.completed'){const t=String(v.transcript||'').trim();L.fin=L.fin?(t?L.fin+' '+t:L.fin):t;if(L.wait&&L.cm)L.wait(L.fin)}
+        else if(T==='conversation.item.input_audio_transcription.failed'||(T==='error'&&L.cm)){if(L.wait)L.wait(null)}};
+      const of=await pc.createOffer();await pc.setLocalDescription(of);
+      const r=await Promise.race([fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',body:of.sdp,headers:{Authorization:'Bearer '+k.value,'Content-Type':'application/sdp'}}),new Promise((z,n)=>setTimeout(()=>n(new Error('t')),8000))]);
+      if(!r.ok)throw new Error('sdp '+r.status);const sd=await r.text();if(L.gone)return;
+      await pc.setRemoteDescription({type:'answer',sdp:sd})}
+    catch(e){L.ok=false;try{L.pc&&L.pc.close()}catch(x){}}};
+  const done=async()=>{if(fin)return;fin=true;clearTimeout(tm);clearTimeout(wd);clearInterval(iv);flat();if(dead){end();rec=null;on(false);back();return}
     q.placeholder='Распознаю голос…';on('wt');
-    rec={stop(){},abort(){dead=true;rec=null;on(false);back()},send(){snd=true}};   // пока распознаётся: стрелка — спросить сразу после, крестик — отменить сразу
-    const au=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});
-    const r=!au?{ok:false,message:'Запись не получилась. Скажи ещё раз.'}:await Promise.race([stt({au,mt:bl.type}),new Promise(z=>setTimeout(()=>z({ok:false,message:'Распознавание не ответило за 45 секунд. Скажи ещё раз.'}),45000))]);
-    if(dead)return;rec=null;back();on(false);
-    if(!r.ok){say(r.message||'Голос не распознался. Скажи ещё раз.');return}
-    const t=String(r.text||'').trim();if(!t){say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
-    q.value=base+t;if(q.oninput)q.oninput();if(snd&&fire)fire();else q.focus()};
+    rec={stop(){},abort(){dead=true;rec=null;on(false);back();put(org);if(lv&&lv.wait)lv.wait(null)},send(){snd=true}};   // пока распознаётся: стрелка — спросить сразу после, крестик — отменить сразу
+    let t=null;if(lv&&lv.ok&&lv.dc&&lv.dc.readyState==='open')t=await lfin();
+    end();if(dead)return;
+    t=String(t||'').trim();
+    if(!t){const bl=new Blob(ch,{type:((mr&&mr.mimeType)||ty||'audio/mp4').split(';')[0]});
+      if(bl.size<2000){rec=null;on(false);back();put(org);say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
+      const au=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});
+      const r=!au?{ok:false,message:'Запись не получилась. Скажи ещё раз.'}:await Promise.race([stt({au,mt:bl.type}),new Promise(z=>setTimeout(()=>z({ok:false,message:'Распознавание не ответило за 45 секунд. Скажи ещё раз.'}),45000))]);
+      if(dead)return;
+      if(!r.ok){rec=null;on(false);back();put(org);say(r.message||'Голос не распознался. Скажи ещё раз.');return}
+      t=String(r.text||'').trim();if(!t){rec=null;on(false);back();put(org);say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}}
+    rec=null;back();on(false);put(base+t);if(snd&&fire)fire();else q.focus()};
   const stop=()=>{if(fin)return;if(!mr){dead=true;return}try{if(mr.state!=='inactive'){try{mr.requestData()}catch(e){}mr.stop()}}catch(e){}clearTimeout(wd);wd=setTimeout(done,2000)};
-  rec={stop,abort(){dead=true;if(!mr){quit('');return}stop()},send(){snd=true;stop()}};
+  rec={stop,abort(){dead=true;if(!mr){quit('');put(org);return}put(org);stop()},send(){snd=true;stop()}};
   const AC=window.AudioContext||window.webkitAudioContext;
   try{if(AC){ac=new AC();if(ac.resume)ac.resume().catch(()=>{})}}catch(e){ac=null}   // создаётся в самом нажатии, иначе iPhone его не запустит
   q.placeholder='Говорите… Закончили — нажмите ↑';on(true);
@@ -132,19 +161,22 @@ function rec0(q,on,say,fire){const base=q.value.trim()?q.value.trim()+' ':'',ph=
     mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
     mr.onstop=()=>{clearTimeout(wd);done()};
     mr.start(250);tm=setTimeout(()=>{if(rec&&rec.stop)rec.stop()},30000);
-    try{ // детектор тишины: звук могли «приостановить», будим его и после разрешения микрофона
+    lstart(s);   // текст на лету (только владелец); не мешает записи
+    try{ // детектор тишины и полоски: звук могли «приостановить», будим его и после разрешения микрофона
       if(ac&&ac.state!=='running'){try{await Promise.race([ac.resume(),new Promise(z=>setTimeout(z,600))])}catch(e){}}
       if(AC&&(!ac||ac.state!=='running')){try{ac&&ac.close()}catch(e){}try{ac=new AC();await Promise.race([ac.resume(),new Promise(z=>setTimeout(z,600))])}catch(e){}}
       if(fin||!st||!ac)return;
       const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(s).connect(an);const d=new Float32Array(an.fftSize),db=new Uint8Array(an.fftSize);
-      let fl=.008,heard=0,quiet=0,n=0;
+      let fl=.008,heard=0,quiet=0;
       iv=setInterval(()=>{if(fin)return;if(ac.state!=='running'){try{ac.resume()}catch(e){}return}
         let x=0;if(an.getFloatTimeDomainData){an.getFloatTimeDomainData(d);for(let i=0;i<d.length;i++)x+=d[i]*d[i];x=Math.sqrt(x/d.length)}
         else{an.getByteTimeDomainData(db);for(let i=0;i<db.length;i++){const v=(db[i]-128)/128;x+=v*v}x=Math.sqrt(x/db.length)}
-        n++;fl=x<fl?x:Math.min(.05,fl+(x-fl)*.002);   // уровень шума: быстро вниз, очень медленно вверх (речь его не поднимает)
-        const talk=x>Math.max(fl*2.5,.015);if(talk){heard=1;quiet=0}else quiet+=100;
-        if(dl)dl.style.opacity=String(Math.min(1,.35+x*12));   // точки живут от голоса
-        if(heard&&quiet>=1800&&rec&&rec.stop)rec.stop()},100)}catch(e){}
+        fl=x<fl?x:Math.min(.05,fl+(x-fl)*.001);   // уровень шума: быстро вниз, очень медленно вверх (речь его не поднимает)
+        const talk=x>Math.max(fl*2.5,.015);if(talk){heard=1;quiet=0}else quiet+=50;
+        if(bars.length){if(!dl.classList.contains('lv'))dl.classList.add('lv');   // полоски: новая справа, старые бегут влево
+          const v=Math.max(0,Math.min(1,20*Math.log10(Math.max(x,1e-5)/(Math.max(fl,.002)*1.6))/24));hist.shift();hist.push(v);
+          for(let i=0;i<bars.length;i++)bars[i].style.height=(3+Math.round(hist[i]*17))+'px'}
+        if(heard&&quiet>=1800&&rec&&rec.stop)rec.stop()},50)}catch(e){}
   }).catch(e=>{const n=e&&e.name;
     quit(n==='NotAllowedError'||n==='SecurityError'?'Нет доступа к микрофону. Разреши микрофон для этого сайта: Настройки iPhone → Safari → Микрофон.':'Микрофон не включился. Нажми микрофон на клавиатуре.')})}
 function mic(){hear($('aiq'),ST8($('aicbx')),s=>{const m=$('aimm');if(m)m.textContent=s},()=>ask())}
