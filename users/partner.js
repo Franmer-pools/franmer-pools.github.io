@@ -2055,46 +2055,72 @@ const SK='fr_ai';let MSG=[],SHOW=[],busy=false,ST=null;
 try{const s=JSON.parse(sessionStorage.getItem(SK)||'null');if(s){MSG=s.m||[];SHOW=s.s||[]}}catch(e){}
 const keep=()=>{try{sessionStorage.setItem(SK,JSON.stringify({m:MSG,s:SHOW}))}catch(e){}};
 document.head.insertAdjacentHTML('beforeend','<style>'+
-'#aidlg{border:0;padding:0;width:min(720px,100vw);height:min(92vh,900px);max-height:none;border-radius:16px;background:#f4f6f8;color:#0f1e2e;font:400 16px/1.45 "Exo 2",Arial,sans-serif;box-shadow:0 8px 40px rgba(15,31,46,.18)}'+
+'#aidlg{border:0;padding:0;width:min(720px,100vw);height:min(92vh,900px);max-height:none;border-radius:14px;background:#eef3f8;color:#0f1e2e;font:400 15px/1.45 "Exo 2",Arial,sans-serif;box-shadow:0 8px 40px rgba(15,31,46,.18)}'+
 '#aidlg::backdrop{background:rgba(15,31,46,.35)}#aidlg[open]{display:flex;flex-direction:column}'+
-'#aidlg .ah{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;box-shadow:0 1px 3px rgba(15,31,46,.06)}'+
-'#aidlg .ah b{font-weight:700;font-size:19px}#aidlg .ah small{display:block;font-size:12px;color:#7a8794;font-weight:400}'+
-'#aidlg .ah button{border:0;background:none;color:#222f3c;padding:6px;cursor:pointer;font:inherit}#aidlg .ah .nw{font-size:14px;color:#7a8794}'+
-'#aidlg .ab{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}'+
-'#aidlg .p{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px rgba(15,31,46,.03),0 1px 4px rgba(15,31,46,.06);max-width:92%}'+
-'#aidlg .p.q{align-self:flex-end;background:#222f3c;color:#fff;font-weight:600}#aidlg .p.a{align-self:flex-start}#aidlg .p.a b{font-weight:700}'+
-'#aidlg .p.e{align-self:flex-start;color:#b42318}#aidlg .p.w{align-self:flex-start;color:#7a8794;font-size:14px}'+
-'#aidlg .p.h{align-self:stretch;max-width:none;color:#4a5866;font-size:15px}#aidlg .p.h b{color:#0f1e2e}'+
-'#aidlg .af{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 3px rgba(15,31,46,.06)}'+
-'#aidlg .ar{display:flex;gap:8px;align-items:flex-end}'+
-'#aidlg textarea{flex:1;min-height:46px;max-height:160px;resize:none;border:0;border-radius:12px;background:#eef1f4;padding:12px;font:inherit;color:#0f1e2e}'+
-'#aidlg textarea:focus{outline:0;box-shadow:0 0 0 2px #f5873e}'+
-'#aidlg .go{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#f5873e;color:#fff;font:700 16px "Exo 2",Arial,sans-serif;cursor:pointer}#aidlg .go:disabled{opacity:.5}'+
-'#aidlg .ak{display:flex;gap:8px;margin-top:8px}#aidlg .ak input{flex:1;min-width:0;border:0;border-radius:12px;background:#eef1f4;padding:12px;font:inherit}'+
-'#aidlg .am{font-size:12px;color:#7a8794;margin:8px 2px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#7a8794;text-decoration:underline;font:inherit;padding:0;cursor:pointer}'+
+'#aidlg .ah{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 10px 6px 14px}'+
+'#aidlg .ah b{display:block;font-weight:600;font-size:17px;line-height:1.25;color:#0f1e2e}#aidlg .ah small{display:block;font-size:11px;color:#5b6b7c;font-weight:400}'+
+'#aidlg .ah button{border:0;background:none;color:#8a96a3;padding:6px;cursor:pointer;font:inherit}#aidlg .ah .nw{font-size:13px;color:#5b6b7c}'+
+'#aidlg .ab{flex:1;overflow:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:8px}'+
+'#aidlg .p{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);max-width:92%;font-size:14px}'+
+'#aidlg .p.q{align-self:flex-end;background:#0f1e2e;color:#fff;font-weight:500}#aidlg .p.a{align-self:flex-start;color:#0f1e2e}#aidlg .p.a b{font-weight:600}'+
+'#aidlg .p.e{align-self:flex-start;color:#b42318}#aidlg .p.w{align-self:flex-start;color:#5b6b7c;font-size:13px}'+
+'#aidlg .p.h{align-self:stretch;max-width:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px 12px;text-align:center}'+
+'#aidlg .ic{width:48px;height:48px;border-radius:50%;background:#fdeee4;display:flex;align-items:center;justify-content:center}'+
+'#aidlg .h1{font-size:16px;font-weight:600;color:#0f1e2e}#aidlg .h2{font-size:12px;line-height:17px;color:#5b6b7c}#aidlg .h3{font-size:11px;line-height:15px;color:#8a96a3}'+
+'#aidlg .af{padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}'+
+'#aidlg .ls{display:none;align-items:center;gap:6px;padding:0 4px 6px;font-size:12px;font-weight:500;color:#5b6b7c}#aidlg .ls i{width:8px;height:8px;border-radius:50%;background:#e5484d}#aidlg .af.on .ls{display:flex}'+
+'#aidlg .ar{display:flex;gap:6px;align-items:flex-end;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}'+
+'#aidlg textarea{flex:1;min-height:30px;max-height:160px;resize:none;border:0;background:none;padding:5px 0;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e}'+
+'#aidlg textarea::placeholder{color:#8a96a3}#aidlg textarea:focus{outline:0}'+
+'#aidlg .rb{position:relative;flex:none;width:30px;height:30px;border:0;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}'+
+'#aidlg .mc{background:#eef3f8;color:#5b6b7c}#aidlg .af.on .mc{background:#f5873e;color:#fff}'+
+'#aidlg .af.on .mc::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:rgba(245,135,62,.25);animation:aipl 1.2s ease-out infinite;z-index:-1}'+
+'@keyframes aipl{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.1);opacity:0}}#aidlg .mc{z-index:0}'+
+'#aidlg .go{background:#f5873e;color:#fff}#aidlg .go:disabled{opacity:.45}'+
+'#aidlg .gk{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#f5873e;color:#fff;font:600 15px "Exo 2",Arial,sans-serif;cursor:pointer}#aidlg .gk:disabled{opacity:.5}'+
+'#aidlg .ak{display:flex;gap:8px;margin-top:8px}#aidlg .ak input{flex:1;min-width:0;border:0;border-radius:12px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);padding:10px 12px;font:inherit}'+
+'#aidlg .am{font-size:11px;color:#8a96a3;margin:6px 4px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#8a96a3;text-decoration:underline;font:inherit;padding:0;cursor:pointer}'+
+'#aidlg .mm{font-size:12px;color:#b42318;margin:6px 4px 0}#aidlg .mm:empty{display:none}'+
 '#aidlg .tb{color:#b42318;font-weight:600}'+
 '</style>');
+const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5873e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m13.5 7.5 3 3"/><path d="M17 2.5v3M15.5 4h3M20.5 8v2.4M19.3 9.2h2.4M9.5 3v2M8.5 4h2"/></svg>';
+const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib"></div><div class="af" id="aif"></div></dialog>');
 const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},may=()=>{const P=M.PU;return !!(P&&P.o)};
 function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);$('aib').scrollTop=1e9;return d}
 function draw(){const b=$('aib');b.innerHTML='';
-  if(!SHOW.length)add('h','<b>Спроси что угодно по 1С простыми словами.</b><br>Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo на складе?», «Кто из менеджеров больше продал в этом году?»'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':''));
+  if(!SHOW.length)add('h','<div class="ic">'+WAND+'</div><div class="h1">Что спросить у 1С?</div><div class="h2">Пиши или скажи простыми словами. Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo?»</div><div class="h3">1С только читаю, ничего в ней не меняю.'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':'')+'</div>');
   SHOW.forEach(x=>add(x.c,x.c==='q'?esc(x.t):x.c==='a'?fmt(x.t):esc(x.t)))}
 function foot(){const f=$('aif');
   if(!ST){f.innerHTML='<p class="am">Проверяю ключ…</p>';return}
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
-  if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="go" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
+  if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
-  f.innerHTML='<div class="ar"><textarea id="aiq" rows="1" placeholder="Вопрос по 1С"></textarea><button class="go" id="aigo">Спросить</button></div><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
+  f.className='af';f.innerHTML='<div class="ls"><i></i>Слушаю… говорите</div><div class="ar"><textarea id="aiq" rows="1" placeholder="Вопрос по 1С"></textarea><button class="rb mc" id="aimic" aria-label="Сказать голосом">'+MIC+'</button><button class="rb go" id="aigo" aria-label="Спросить">'+UP+'</button></div><p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
   const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(160,q.scrollHeight)+'px'};
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
-  $('aigo').onclick=ask;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
+  $('aigo').onclick=ask;$('aimic').onclick=mic;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
+let rec=null;
+function lis(on){const f=$('aif');if(f)f.classList.toggle('on',!!on)}
+function mic(){const m=$('aimm');if(m)m.textContent='';
+  if(rec){try{rec.stop()}catch(e){}return}
+  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!S){if(m)m.textContent='Здесь голосовой ввод не работает. Нажми микрофон на клавиатуре.';return}
+  const q=$('aiq'),base=q.value.trim()?q.value.trim()+' ':'';
+  try{rec=new S()}catch(e){rec=null;if(m)m.textContent='Голосовой ввод не запустился. Нажми микрофон на клавиатуре.';return}
+  rec.lang='ru-RU';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q.value=base+t;q.oninput()};
+  rec.onerror=e=>{const x=$('aimm');if(!x)return;const c=e&&e.error;
+    x.textContent=c==='not-allowed'||c==='service-not-allowed'?'Нет доступа к микрофону. Разреши микрофон для Safari и включи Диктовку в настройках iPhone.':c==='no-speech'?'Ничего не услышала. Нажми микрофон и скажи ещё раз.':c==='aborted'?'':'Голосовой ввод не сработал. Нажми микрофон на клавиатуре.'};
+  rec.onend=()=>{rec=null;lis(false);q.focus()};
+  try{rec.start();lis(true)}catch(e){rec=null;lis(false);if(m)m.textContent='Голосовой ввод не запустился. Нажми микрофон на клавиатуре.'}}
 function use(){const u=ST&&ST.today||{};return 'Ключ …'+esc(ST.tail||'')+' · сегодня шагов '+(u.calls||0)+' из '+(ST.max||'')}
 async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
   ST=await ai({a:'state'});foot()}
-async function ask(){const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
+async function ask(){if(rec){try{rec.stop()}catch(e){}}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
   if(!SHOW.length)$('aib').innerHTML='';
   SHOW.push({c:'q',t});add('q',esc(t));MSG.push({role:'user',content:t});keep();
   const w=add('w','Думаю…');let done=false;
@@ -2112,8 +2138,8 @@ async function ask(){const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;
   while(MSG.length>60)MSG.shift();while(MSG.length&&MSG[0].role!=='user')MSG.shift();
   keep();busy=false;foot();const q2=$('aiq');if(q2)q2.focus()}
 async function open(){if(!may())return;draw();if(!$('aidlg').open)$('aidlg').showModal();
-  $('aisub').textContent=db()?'Тестовая 1С':'Рабочая 1С';foot();ST=await ai({a:'state'});foot()}
-$('aix').onclick=()=>$('aidlg').close();
+  $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});foot()}
+$('aix').onclick=()=>{if(rec){try{rec.abort()}catch(e){}}$('aidlg').close()};
 $('ainew').onclick=()=>{if(busy)return;MSG=[];SHOW=[];keep();draw()};
 function btn(){const bt=$('pmtask');if(bt&&!$('pmai')){bt.insertAdjacentHTML('beforebegin','<button id="pmai" hidden>Спросить 1С</button>');$('pmai').onclick=open}
   const b=$('pmai');if(b)b.hidden=!may()}
