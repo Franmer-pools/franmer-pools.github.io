@@ -1,5 +1,6 @@
 
-/* FRANMER 08.12 (v2152): голос записывается в окне и распознаётся OpenAI через Google (на iPhone встроенное распознавание Safari включало микрофон и не давало текста); поле ввода сразу на 3 строки.
+/* FRANMER 08.12 (v2153): поле ввода как в Claude Duet (образец Артёма): справа маленький чёрный кружок со стрелкой вместо кнопки «Спросить»; при записи голоса слева крестик (отмена), посередине бегущие точки, справа квадрат (стоп) и кружок-стрелка (стоп и сразу спросить).
+   FRANMER 08.12 (v2152): голос записывается в окне и распознаётся OpenAI через Google (на iPhone встроенное распознавание Safari включало микрофон и не давало текста); поле ввода сразу на 3 строки.
    FRANMER 08.12: окно «Спросить 1С». ChatGPT (ключ OpenAI владельца, хранится только в Google Apps Script) читает 1С через сервер сайта
    (/oq, только чтение). Видят владелец, генеральный директор, операторы и менеджеры (Артём 08.12 «Да, во все»); прибыль, себестоимость,
    закупки и маржу сервер отдаёт только владельцу и генеральному. Плашка 1А (Figma 463-2) под приветствием, в mgr.html над строкой состояния. */
@@ -47,6 +48,26 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .mm{font-size:12px;color:#b42318;margin:6px 4px 0}#aidlg .mm:empty{display:none}'+
 '#aidlg .tb{color:#b42318;font-weight:600}'+
 '</style>');
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.aicb{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:10px 8px 8px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}'+
+'#pmaiw .aicb{background:#eef3f8;box-shadow:none}'+
+'.aicb textarea{display:block;width:100%;box-sizing:border-box;height:66px;min-height:66px;max-height:200px;resize:none;border:0;background:none;padding:2px 4px 0 0;margin:0;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e;box-shadow:none}'+
+'.aicb textarea::placeholder{color:#8a96a3}.aicb textarea:focus,.aicb textarea:focus-visible{outline:0!important;box-shadow:none!important}'+
+'.aicr{display:flex;align-items:center;gap:8px;min-height:36px}.aicr .sp{flex:1}'+
+'.aicr button{flex:none;width:36px;height:36px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#eef3f8;color:#0f1e2e}'+
+'#pmaiw .aicr button{background:#fff}.aicr button:focus-visible{outline:0}'+
+'.aicr .g,#pmaiw .aicr .g{background:#0f1e2e;color:#fff}.aicr .g:disabled{opacity:.35}'+
+'.aicr .x,.aicr .s,.aicr .d{display:none}.aicb.on .x,.aicb.on .s,.aicb.wt .x{display:flex}.aicb.on .d,.aicb.wt .d{display:block}.aicb.on .m,.aicb.wt .m,.aicb.on .sp,.aicb.wt .sp{display:none}'+
+'.aicr .d{flex:1;height:4px;background:radial-gradient(circle,#8a96a3 1.4px,transparent 1.6px) 0 0/8px 4px repeat-x;animation:aidt 1s linear infinite}'+
+'.aicb.wt .d{opacity:.45}@keyframes aidt{to{background-position:-8px 0}}'+
+'</style>');
+const BOX=(id,ph)=>'<div class="aicb" id="'+id.b+'"><textarea id="'+id.q+'" rows="3" enterkeyhint="send" autocomplete="off" placeholder="'+ph+'"></textarea><div class="aicr">'+
+  '<button class="x" id="'+id.x+'" type="button" aria-label="Отменить запись"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+
+  '<i class="d"></i><span class="sp"></span>'+
+  '<button class="m" id="'+id.m+'" type="button" aria-label="Сказать голосом"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>'+
+  '<button class="s" id="'+id.s+'" type="button" aria-label="Закончить запись"><svg width="12" height="12" viewBox="0 0 12 12"><rect width="12" height="12" rx="2" fill="currentColor"/></svg></button>'+
+  '<button class="g" id="'+id.g+'" type="button" aria-label="Спросить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>';
+const ST8=b=>v=>{b.classList.toggle('on',v===true);b.classList.toggle('wt',v==='wt')};
 const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5873e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m13.5 7.5 3 3"/><path d="M17 2.5v3M15.5 4h3M20.5 8v2.4M19.3 9.2h2.4M9.5 3v2M8.5 4h2"/></svg>';
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
@@ -61,15 +82,14 @@ function foot(){const f=$('aif');
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
   if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
-  f.className='af';f.innerHTML='<div class="ls"><i></i>Слушаю… говорите</div><div class="ar"><textarea id="aiq" rows="3" placeholder="Вопрос по 1С"></textarea><button class="rb mc" id="aimic" aria-label="Сказать голосом">'+MIC+'</button><button class="rb go" id="aigo" aria-label="Спросить">'+UP+'</button></div><p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
+  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
   const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px'};
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
-  $('aigo').onclick=ask;$('aimic').onclick=mic;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
+  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
 let rec=null;
-function lis(on){const f=$('aif');if(f)f.classList.toggle('on',!!on)}
-function hear(q,on,say){say('');
+function hear(q,on,say,fire){say('');
   if(rec){try{rec.stop()}catch(e){}return}
-  if(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){rec0(q,on,say);return}
+  if(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){rec0(q,on,say,fire);return}
   const S=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!S){say('Здесь голосовой ввод не работает. Нажми микрофон на клавиатуре.');return}
   const base=q.value.trim()?q.value.trim()+' ':'';
@@ -78,13 +98,14 @@ function hear(q,on,say){say('');
   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q.value=base+t;if(q.oninput)q.oninput()};
   rec.onerror=e=>{const c=e&&e.error;
     say(c==='not-allowed'||c==='service-not-allowed'?'Нет доступа к микрофону. Разреши микрофон для Safari и включи Диктовку в настройках iPhone.':c==='no-speech'?'Ничего не услышала. Нажми микрофон и скажи ещё раз.':c==='aborted'?'':'Голосовой ввод не сработал. Нажми микрофон на клавиатуре.')};
-  rec.onend=()=>{rec=null;on(false);q.focus()};
+  let snd=0;rec.send=()=>{snd=1;try{rec.stop()}catch(e){}};
+  rec.onend=()=>{rec=null;on(false);if(snd&&fire)fire();else q.focus()};
   try{rec.start();on(true)}catch(e){rec=null;on(false);say('Голосовой ввод не запустился. Нажми микрофон на клавиатуре.')}}
 /* запись голоса: сам заканчивается после паузы ~2 с (или кнопкой микрофона), не дольше минуты; текст дописывается в поле */
-function rec0(q,on,say){const base=q.value.trim()?q.value.trim()+' ':'',ph=q.placeholder,MR=window.MediaRecorder;let st=null,mr=null,ch=[],ac=null,tm=0,iv=0,dead=false;
+function rec0(q,on,say,fire){const base=q.value.trim()?q.value.trim()+' ':'',ph=q.placeholder,MR=window.MediaRecorder;let st=null,mr=null,ch=[],ac=null,tm=0,iv=0,dead=false,snd=false;
   const end=()=>{clearTimeout(tm);clearInterval(iv);try{ac&&ac.close()}catch(e){}ac=null;if(st)st.getTracks().forEach(t=>t.stop());st=null};
   const back=()=>{q.placeholder=ph};
-  rec={stop(){if(mr&&mr.state!=='inactive')mr.stop();else if(!mr){dead=true}},abort(){dead=true;this.stop()}};
+  rec={stop(){if(mr&&mr.state!=='inactive')mr.stop();else if(!mr){dead=true}},abort(){dead=true;this.stop()},send(){snd=true;this.stop()}};
   try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();if(ac.resume)ac.resume()}}catch(e){ac=null}   // создаётся в самом нажатии, иначе iPhone его не запустит
   q.placeholder='Слушаю… скажите вопрос';on(true);
   navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{st=s;if(dead){end();rec=null;on(false);back();return}
@@ -94,19 +115,19 @@ function rec0(q,on,say){const base=q.value.trim()?q.value.trim()+' ':'',ph=q.pla
     mr.onstop=async()=>{end();rec=null;on(false);if(dead){back();return}
       const bl=new Blob(ch,{type:(mr.mimeType||ty||'audio/mp4').split(';')[0]});
       if(bl.size<2000){back();say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
-      q.placeholder='Распознаю голос…';
+      q.placeholder='Распознаю голос…';on('wt');rec={stop(){},abort(){dead=true},send(){snd=true}};   // пока распознаётся: стрелка — спросить сразу после, крестик — отменить
       const au=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});
-      const r=au?await stt({au,mt:bl.type}):{ok:false,message:'Запись не получилась. Скажи ещё раз.'};back();
+      const r=au?await stt({au,mt:bl.type}):{ok:false,message:'Запись не получилась. Скажи ещё раз.'};rec=null;back();on(false);if(dead)return;
       if(!r.ok){say(r.message||'Голос не распознался. Скажи ещё раз.');return}
       const t=String(r.text||'').trim();if(!t){say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
-      q.value=base+t;if(q.oninput)q.oninput();q.focus()};
+      q.value=base+t;if(q.oninput)q.oninput();if(snd&&fire)fire();else q.focus()};
     mr.start(250);tm=setTimeout(()=>{if(rec)rec.stop()},60000);
     try{if(ac&&ac.state==='running'){const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(s).connect(an);const d=new Uint8Array(an.fftSize);let heard=0,quiet=0;
       iv=setInterval(()=>{an.getByteTimeDomainData(d);let m=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]-128);if(v>m)m=v}
         if(m>14){heard=1;quiet=0}else quiet+=100;if(heard&&quiet>=2000&&rec)rec.stop()},100)}}catch(e){}
   }).catch(e=>{end();rec=null;on(false);back();const n=e&&e.name;
     say(n==='NotAllowedError'||n==='SecurityError'?'Нет доступа к микрофону. Разреши микрофон для этого сайта: Настройки iPhone → Safari → Микрофон.':'Микрофон не включился. Нажми микрофон на клавиатуре.')})}
-function mic(){hear($('aiq'),lis,s=>{const m=$('aimm');if(m)m.textContent=s})}
+function mic(){hear($('aiq'),ST8($('aicbx')),s=>{const m=$('aimm');if(m)m.textContent=s},()=>ask())}
 function use(){const u=ST&&ST.today||{};return (own()?'Ключ …'+esc(ST.tail||'')+' · ':'')+'сегодня шагов '+(u.calls||0)+' из '+(ST.max||'')}
 async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
@@ -152,11 +173,11 @@ function plate(){
   if(!$('pmaiw')){const h=$('pmhi'),s=$('status');if(!h&&!s)return;
     const MIC2=MIC.replace(/width="16" height="16"/,'width="20" height="20"');
     const x='<div id="pmaiw"'+(h?'':' class="mg"')+'><div class="wrap"><div class="aipl"><button class="ait" id="pmaio" type="button"><span class="aic">'+WAND.replace(/width="28" height="28"/,'width="24" height="24"')+'</span><span><b>Спросить 1С</b><small>Спроси что угодно по 1С простыми словами</small></span></button>'+
-      '<div class="air"><textarea class="aii" id="pmaiq" rows="3" enterkeyhint="send" autocomplete="off" placeholder="Вопрос по 1С"></textarea><button class="aim" id="pmaim" type="button" aria-label="Сказать голосом">'+MIC2+'</button><button class="aig" id="pmaig" type="button">Спросить</button></div><p class="aie" id="pmaie"></p></div></div></div>';
+      BOX({b:'pmaicb',q:'pmaiq',x:'pmaix',m:'pmaim',s:'pmais',g:'pmaig'},'Вопрос по 1С')+'<p class="aie" id="pmaie"></p></div></div></div>';
     if(h)h.insertAdjacentHTML('afterend',x);else{s.insertAdjacentHTML('beforebegin',x);$('pmaiw').firstChild.className=''}
-    const q=$('pmaiq'),w=$('pmaiw'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';q.blur();open(v)};
-    $('pmaio').onclick=()=>open('');$('pmaig').onclick=go;q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(160,Math.max(74,q.scrollHeight))+'px'};
-    $('pmaim').onclick=()=>hear(q,on=>w.classList.toggle('on',!!on),say)}
+    const q=$('pmaiq'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';q.blur();open(v)};
+    $('pmaio').onclick=()=>open('');$('pmaig').onclick=()=>{if(rec&&rec.send){rec.send();return}go()};$('pmais').onclick=()=>{if(rec)rec.stop()};$('pmaix').onclick=()=>{if(rec)rec.abort()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px'};
+    $('pmaim').onclick=()=>hear(q,ST8($('pmaicb')),say,go)}
   $('pmaiw').classList.toggle('ok',may())}
 const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();return x};
 plate();
