@@ -620,7 +620,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=208;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=209;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1031,7 +1031,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#kdlg{border:0;padding:0;wi
 document.body.insertAdjacentHTML('beforeend','<dialog id="kdlg"><div class="tt"><span id="kh">Коды для входа</span><button class="ib" id="kclose" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div><div class="tb" id="kbody"></div></dialog>');
 const bt=$('pmtask');if(bt)bt.insertAdjacentHTML('beforebegin','<button id="pmcodes" hidden>Коды</button><button id="pmmgr" hidden>Коды для менеджеров</button><button id="pmpush" hidden>Уведомления</button><button id="pmonec" hidden>Логин 1С</button><button id="pmclm" hidden>Экран менеджера</button>');
 const save=()=>{try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}};
-function roles(){const P=M.PU,own=!!(P&&P.o&&!P.cl),b=$('pmcodes');if(b)b.hidden=!own;const b1=$('pmonec');if(b1)b1.hidden=!own;const bm=$('pmmgr');if(bm)bm.hidden=true;const bc=$('pmclm');if(bc){bc.hidden=!(P&&P.cl);bc.onclick=()=>{location.href='mgr.html'}}const bp=$('pmpush');if(bp){bp.hidden=!pushRole();pushLbl()}if(window.__PMncard)window.__PMncard();const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+(P.r==='a'?' · администратор':'');if(P&&P.s&&!P.b)bind()}
+function roles(){const P=M.PU,own=!!(P&&P.o&&!P.cl),b=$('pmcodes');if(b)b.hidden=!(own||(P&&P.cl));const b1=$('pmonec');if(b1)b1.hidden=!own;const bm=$('pmmgr');if(bm)bm.hidden=true;const bc=$('pmclm');if(bc){bc.hidden=!(P&&P.cl);bc.onclick=()=>{location.href='mgr.html'}}const bp=$('pmpush');if(bp){bp.hidden=!pushRole();pushLbl()}if(window.__PMncard)window.__PMncard();const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+(P.r==='a'?' · администратор':'');if(P&&P.s&&!P.b)bind()}
 window.__PMroles=roles;
 /* Первый вход сотрудника: выбрать себя и сохранить. Потом кнопка неактивна, сменить может только владелец */
 async function bind(){const P=M.PU;$('kh').textContent='Кто ты?';$('kbody').innerHTML='<p class="knote">Загружаю список сотрудников…</p>';if(!$('kdlg').open)$('kdlg').showModal();
@@ -1059,14 +1059,22 @@ if(om){const t=om[1];
     try{sessionStorage.removeItem('pmown')}catch(e){}const h=await sha(SALT+c);try{localStorage.setItem(PK,JSON.stringify({h,n:r.who,c,e:-1,s:1,o:1,r:'o',b:1}))}catch(e){}location.reload()}}
 else roles();
 /* Владелец: создать код, сбросить выбор, отключить */
-let L=null,fresh=null,KM='';
-function draw(){if(!L)return;const row=u=>'<div class="kr kreg"><div class="kl"><b>'+(u.b?esc(u.n):u.r==='m'?'Код выдан':'ещё не выбрал себя')+'</b> — <span class="kc">'+esc(u.k)+'</span><div class="ks'+(u.b?' y':'')+'">'+RN[u.r]+'</div></div>'
+let L=null,fresh=null,KM='',ST=null;const SO=new Set();
+/* v209 (08.12, Артём): папки сотрудников из рабочей 1С. Каждому сотруднику код выдаётся сам; «Обновить код» — новый, старый сразу не работает; «Перенести» — в другую папку */
+function stHtml(){if(!ST)return'<p class="knote">Загружаю сотрудников из 1С…</p>';if(!ST.ok)return'<p class="kmsg">'+esc(ST.message||'Не получилось.')+'</p>';
+  const cl=!!ST.mask,row=u=>'<div class="str"><div class="strn"><b>'+esc(u.n)+'</b>'+(u.of?'<small>'+esc(u.of)+'</small>':'')+'</div>'+(cl?'':'<div class="strk">'+esc(u.k)+'</div>')
+    +(cl?'':'<div class="strb"><button data-sk="srenew" data-p="'+esc(u.p)+'">Обновить код</button><button data-sk="mv" data-p="'+esc(u.p)+'">Перенести</button></div><div class="strmv" hidden>'+ST.folders.map(f=>'<button data-sk="smove" data-p="'+esc(u.p)+'" data-g="'+f.g+'">'+esc(f.t)+'</button>').join('')+'</div>')+'<p class="kmsg"></p></div>';
+  return(ST.message?'<p class="kmsg">'+esc(ST.message)+'</p>':'')+'<div class="stf">'+ST.folders.map(f=>'<div class="stg'+(SO.has(f.g)?' on':'')+'"><button class="stgh" data-sg="'+f.g+'"><span>'+esc(f.t)+'</span><i>'+f.list.length+'</i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="stgl">'+(f.list.length?f.list.map(row).join(''):'<p class="knote">Пока никого.</p>')+'</div></div>').join('')+'</div>'
+    +(ST.hid&&ST.hid.length?'<p class="knote stn">Не показаны '+ST.hid.length+' служебных входов и тестов из 1С (не фамилия и имя).</p>':'')+(cl?'<p class="knote stn">Коды видит только владелец.</p>':'')}
+function draw(){if(!L&&!(M.PU&&M.PU.cl))return;if(M.PU&&M.PU.cl){$('kbody').innerHTML='<h3>Сотрудники</h3>'+stHtml();return}const row=u=>'<div class="kr kreg"><div class="kl"><b>'+(u.b?esc(u.n):u.r==='m'?'Код выдан':'ещё не выбрал себя')+'</b> — <span class="kc">'+esc(u.k)+'</span><div class="ks'+(u.b?' y':'')+'">'+RN[u.r]+'</div></div>'
     +'<div class="kbtn"><button data-k="reset" data-id="'+esc(u.id)+'">Сбросить</button><button class="g" data-k="del" data-id="'+esc(u.id)+'">Отключить</button></div><p class="kmsg"></p></div>';
   if(KM==='m'){const G=L.codes.filter(u=>u.r==='m');$('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="m">+ Код менеджеру</button></div><p class="kmsg" id="kgm"></p><h3>Менеджеры</h3>'+(G.length?G.map(row).join(''):'<p class="knote">Пока нет.</p>');return}
   const A=L.codes.filter(u=>u.r==='a'),U=L.codes.filter(u=>u.r==='u'),G=L.codes.filter(u=>u.r==='m'),CL=L.codes.filter(u=>u.r==='c');
-  $('kbody').innerHTML='<div class="kf"><button data-k="gen" data-r="a">+ Код администратору</button><button data-k="gen" data-r="u">+ Код выездному сотруднику</button><button data-k="gen" data-r="m">+ Код менеджерам</button><button data-k="gen" data-r="c">+ Код для Клода</button></div><p class="kmsg" id="kgm"></p>'
+  $('kbody').innerHTML='<h3>Сотрудники</h3>'+stHtml()+'<h3 class="sth2">Общие коды</h3><div class="kf"><button data-k="gen" data-r="a">+ Код администратору</button><button data-k="gen" data-r="u">+ Код выездному сотруднику</button><button data-k="gen" data-r="m">+ Код менеджерам</button><button data-k="gen" data-r="c">+ Код для Клода</button></div><p class="kmsg" id="kgm"></p>'
     +'<h3>Администраторы</h3>'+(A.length?A.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Выездные сотрудники</h3>'+(U.length?U.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Менеджеры</h3>'+(G.length?G.map(row).join(''):'<p class="knote">Пока нет.</p>')+'<h3>Для Клода</h3><p class="knote">Видит все экраны: монтажника, администратора, владельца и менеджера. Коды, логин 1С и уведомления не меняет. Его заказы приходят только тебе.</p>'+(CL.length?CL.map(row).join(''):'<p class="knote">Пока нет.</p>')}
 async function open(md){KM=md==='m'?'m':'';$('kdlg').classList.remove('kwho');$('kh').textContent=KM?'Коды для менеджеров':'Коды для входа';$('kbody').innerHTML='<p class="knote">Загружаю…</p>';$('kdlg').showModal();fresh=null;
+  ST=null;const sp=KM?null:post({a:'staff',k:M.PU.c}).then(x=>{ST=x;draw()}).catch(()=>{ST={ok:false,message:'Нет связи. Проверьте интернет.'};draw()});
+  if(M.PU.cl){draw();return}
   const r=await post({a:'list',k:M.PU.c});if(!r.ok){$('kbody').innerHTML='<p class="kmsg">'+esc(r.message)+'</p>';return}L=r;draw()}
 
 /* пуши в кабинет (v208, 08.12, Артём: «Пуш-уведомления сделай всем пользователям»): владелец, администраторы, выездные.
@@ -1119,12 +1127,34 @@ if($('pmonec'))$('pmonec').onclick=async()=>{const P=M.PU;if(!P||!P.o)return;$('
     if(!r.ok){$('k1m').textContent=r.message||'Не получилось.';this.disabled=false;return}
     $('k1l').value='';$('k1m').className='kmsg ok';$('k1m').textContent='Готово: 1С приняла логин'+(r.last?', последняя спецификация № '+(+r.last):'')+'. Данные теперь идут из рабочей 1С.'}};
 if($('pmcodes'))$('pmcodes').onclick=()=>open();if($('pmmgr'))$('pmmgr').onclick=()=>open('m');$('kclose').onclick=()=>{$('kdlg').close();fresh=null};
+$('kbody').addEventListener('click',async ev=>{const g=ev.target.closest('button[data-sg]');if(g){const x=g.dataset.sg;SO.has(x)?SO.delete(x):SO.add(x);g.parentNode.classList.toggle('on',SO.has(x));return}
+  const sb=ev.target.closest('button[data-sk]');if(!sb)return;const sk=sb.dataset.sk,row=sb.closest('.str'),msg=row&&row.querySelector('.kmsg');
+  if(sk==='mv'){const w=row.querySelector('.strmv');w.hidden=!w.hidden;return}
+  if(sk==='srenew'&&!sb.dataset.sure){sb.dataset.sure='1';sb.textContent='Точно обновить? Старый перестанет работать';return}
+  sb.disabled=true;const r=await post({a:sk,k:M.PU.c,p:sb.dataset.p,g:sb.dataset.g});
+  if(!r.ok){if(msg)msg.textContent=r.message||'Не получилось.';sb.disabled=false;return}
+  if(sk==='smove')SO.add(sb.dataset.g);ST=Object.assign(r,{hid:ST&&ST.hid});draw()});
 $('kbody').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
   if((k==='del'||k==='reset')&&!b.dataset.sure){b.dataset.sure='1';b.textContent=k==='del'?'Точно отключить?':'Точно сбросить?';return}
   b.disabled=true;const r=await post({a:k,k:M.PU.c,r:b.dataset.r,id:b.dataset.id});
   if(!r.ok){const m=(b.closest('.kr')||$('kbody')).querySelector('.kmsg');if(m)m.textContent=r.message||'Не получилось.';b.disabled=false;return}
   L=r;draw()});
 })();
+
+document.head.insertAdjacentHTML('beforeend','<style id="pmstf">'+[
+'#kdlg .stf{display:flex;flex-direction:column;gap:10px;margin:0 0 6px}',
+'#kdlg .stg{background:#fff;border-radius:14px;box-shadow:0 0 5px rgba(0,0,0,.05);overflow:hidden}',
+'#kdlg .stgh{display:flex!important;align-items:center;gap:10px;width:100%;min-height:52px!important;padding:0 16px!important;margin:0!important;border:0!important;border-radius:0!important;background:#fff!important;color:#222f3c!important;font:600 17px "Exo 2",Arial,sans-serif!important;box-shadow:none!important;cursor:pointer;text-align:left}',
+'#kdlg .stgh span{flex:1}#kdlg .stgh i{font-style:normal;font-weight:400;color:#5b6b7c}#kdlg .stgh svg{transition:transform .2s;color:#5b6b7c}#kdlg .stg.on .stgh svg{transform:rotate(180deg)}',
+'#kdlg .stgl{display:block;max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 10px}#kdlg .stg.on .stgl{max-height:9000px;padding:0 10px 10px}',
+'#kdlg .str{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:12px;border-radius:12px;background:#f7f9fb;margin:0 0 8px}',
+'#kdlg .strn{min-width:0}#kdlg .strn b{display:block;font:400 16px "Exo 2",Arial,sans-serif;color:#222f3c}#kdlg .strn small{display:block;font:400 13px "Exo 2",Arial,sans-serif;color:#5b6b7c;margin-top:2px}',
+'#kdlg .strk{font:700 20px "Exo 2",Arial,sans-serif;color:#222f3c;letter-spacing:2px}',
+'#kdlg .strb,#kdlg .strmv{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}',
+'#kdlg .strb button,#kdlg .strmv button{flex:1 1 auto;min-height:40px!important;height:auto!important;padding:8px 12px!important;margin:0!important;border:0!important;border-radius:12px!important;background:#eef1f4!important;color:#222f3c!important;font:400 15px "Exo 2",Arial,sans-serif!important;box-shadow:0 0 5px rgba(0,0,0,.05)!important;white-space:normal!important}',
+'#kdlg .strb button[data-sk=srenew]{background:#f5873e!important;color:#fff!important}',
+'#kdlg .strmv[hidden]{display:none}#kdlg .str .kmsg{grid-column:1/-1;margin:0}#kdlg .str .kmsg:empty{display:none}#kdlg .stn{margin:8px 2px!important}#kdlg h3.sth2{margin-top:22px!important}'
+].join('')+'</style>');
 
 /* ---- Единый вид кабинета по макету: карточки 16 px, кнопки без обводок одной высоты (основная оранжевая, второстепенная светло-серая, тёмная «Перенести») ---- */
 document.head.insertAdjacentHTML('beforeend','<style id="pmui">'+[
