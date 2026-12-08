@@ -645,7 +645,7 @@ renderTop();
   let PU=null;try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
   if(!PU||!PU.c){location.replace('./');return}
   $('mout').onclick=()=>{try{localStorage.removeItem('franmer-partner');sessionStorage.removeItem('franmer-pmode')}catch(e){}location.replace('./')};
-  if(PU.cl){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}   /* код «Для Клода»: назад в кабинет */
+  if(PU.cl||PU.r!=='m'){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}   /* код «Для Клода»: назад в кабинет */
   ME=PU.n||'';
   /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
   {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
