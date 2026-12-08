@@ -166,10 +166,9 @@ function hear(q,on,say,fire){say('');
    у владельца текст набивается на лету (поток OpenAI gpt-live-transcribe, ключ на минуту выдаёт Google, ключ OpenAI в браузер не попадает).
    Параллельно идёт обычная запись: если поток не подключился или не дал итог за 7 с, текст распознаётся из записи, как в v2154. */
 function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim()+' ':'',ph=q.placeholder,MR=window.MediaRecorder,box=q.closest('.aicb'),dl=box&&box.querySelector('.d'),bars=dl?Array.prototype.slice.call(dl.children):[],hist=bars.map(()=>0);
-  let st=null,mr=null,ch=[],ac=null,tm=0,iv=0,wd=0,dead=false,snd=false,fin=false,ty='',lv=null,segs=[],segd=[],ts=0,roll=false,pre='';   /* v2169: segd — секунды каждого куска, для подсчёта расхода в Google */
+  let st=null,mr=null,ch=[],ac=null,tm=0,iv=0,wd=0,dead=false,snd=false,fin=false,ty='',lv=null,segs=[],roll=false,pre='';
   const flat=()=>{if(dl)dl.classList.remove('lv');bars.forEach(b=>{b.style.height=''})};
-  const rep=L=>{if(!L||L.rep||!L.t0)return;L.rep=1;stt({a:'rtu',s:Math.round((Date.now()-L.t0)/1000)})};   /* v2169 (Артём 08.12 «я хочу, чтобы ты его подключил»): сколько шёл текст на лету — в общий лимит */
-  const lclose=()=>{if(!lv)return;const L=lv;L.gone=1;rep(L);try{L.dc&&L.dc.close()}catch(e){}try{L.pc&&L.pc.close()}catch(e){}};
+  const lclose=()=>{if(!lv)return;const L=lv;L.gone=1;try{L.dc&&L.dc.close()}catch(e){}try{L.pc&&L.pc.close()}catch(e){}};
   const end=()=>{clearInterval(tm);clearTimeout(wd);clearInterval(iv);lclose();try{ac&&ac.close()}catch(e){}ac=null;if(st)st.getTracks().forEach(t=>t.stop());st=null;flat()};
   const back=()=>{q.placeholder=ph};
   const put=t=>{q.value=t;if(q.oninput)q.oninput()};
@@ -184,8 +183,8 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
     try{const k=await Promise.race([stt({a:'rt'}),new Promise(z=>setTimeout(()=>z({}),6000))]);
       if(fin||dead||L.gone||!k||!k.ok||!k.value)return;
       const pc=L.pc=new P(),dc=L.dc=pc.createDataChannel('oai-events');pc.addTrack(s.getAudioTracks()[0],s);
-      dc.onopen=()=>{L.ok=true;L.t0=Date.now()};
-      dc.onclose=()=>{L.ok=false;rep(L);if(L.wait){L.wait(L.fin);return}
+      dc.onopen=()=>{L.ok=true};
+      dc.onclose=()=>{L.ok=false;if(L.wait){L.wait(L.fin);return}
         if(!fin&&!dead&&!L.gone&&st){const t=cur(L);if(t)pre=(pre+' '+t).trim();L.gone=1;lstart(st)}};   // OpenAI закрыл поток посреди речи — подключаемся заново, текст сохраняется
       dc.onmessage=e=>{let v;try{v=JSON.parse(e.data)}catch(x){return}const T=v&&v.type||'';
         if(T==='conversation.item.input_audio_transcription.delta'){const i=v.item_id||'_';if(!(i in L.txt)){L.txt[i]='';L.ord.push(i)}L.txt[i]+=v.delta||'';show()}
@@ -202,13 +201,13 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
     let t=null;if(lv&&lv.ok&&lv.dc&&lv.dc.readyState==='open'){t=await lfin();t=(pre+' '+String(t||'')).trim()}
     end();if(dead)return;
     t=String(t||'').trim();
-    if(!t){const tp=((mr&&mr.mimeType)||ty||'audio/mp4').split(';')[0];if(ch.length){segs.push(new Blob(ch,{type:tp}));segd.push((Date.now()-ts)/1000)}ch=[];
-      const bi=segs.map((b,i)=>i).filter(i=>segs[i].size>=2000),bs=bi.map(i=>segs[i]);
+    if(!t){const tp=((mr&&mr.mimeType)||ty||'audio/mp4').split(';')[0];if(ch.length)segs.push(new Blob(ch,{type:tp}));ch=[];
+      const bs=segs.filter(b=>b.size>=2000);
       if(!bs.length){rec=null;on(false);back();put(org);say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
       const parts=[];let bad='';
       for(let n=0;n<bs.length;n++){const bl=bs[n];if(bs.length>1)q.placeholder='Распознаю голос… '+(n+1)+' из '+bs.length;
         const au=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});
-        const r=!au?{ok:false,message:'Запись не получилась. Скажи ещё раз.'}:await Promise.race([stt({au,mt:bl.type,s:Math.round(segd[bi[n]]||0)}),new Promise(z=>setTimeout(()=>z({ok:false,message:'Распознавание не ответило за 90 секунд. Скажи ещё раз.'}),90000))]);
+        const r=!au?{ok:false,message:'Запись не получилась. Скажи ещё раз.'}:await Promise.race([stt({au,mt:bl.type}),new Promise(z=>setTimeout(()=>z({ok:false,message:'Распознавание не ответило за 90 секунд. Скажи ещё раз.'}),90000))]);
         if(dead)return;
         if(r.ok&&String(r.text||'').trim())parts.push(String(r.text).trim());else if(!r.ok)bad=r.message||'Голос не распознался.'}
       t=parts.join(' ').trim();
@@ -224,10 +223,10 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
     ty=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MR.isTypeSupported&&MR.isTypeSupported(t))||'';
     const mk=()=>{let m;try{m=ty?new MR(s,{mimeType:ty}):new MR(s)}catch(e){m=new MR(s)}
       m.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-      m.onstop=()=>{if(roll&&!fin&&!dead&&st){roll=false;segs.push(new Blob(ch,{type:(m.mimeType||ty||'audio/mp4').split(';')[0]}));segd.push((Date.now()-ts)/1000);ch=[];mr=mk();ts=Date.now();mr.start(250);return}
+      m.onstop=()=>{if(roll&&!fin&&!dead&&st){roll=false;segs.push(new Blob(ch,{type:(m.mimeType||ty||'audio/mp4').split(';')[0]}));ch=[];mr=mk();mr.start(250);return}
         clearTimeout(wd);done()};
       return m};
-    mr=mk();ts=Date.now();mr.start(250);
+    mr=mk();mr.start(250);
     tm=setInterval(()=>{if(fin||dead||!mr||mr.state==='inactive')return;roll=true;try{mr.requestData()}catch(e){}try{mr.stop()}catch(e){roll=false}},300000);   // кусок 5 минут: распознаётся отдельно
     lstart(s);   // текст на лету (только владелец); не мешает записи
     try{ // детектор тишины и полоски: звук могли «приостановить», будим его и после разрешения микрофона
