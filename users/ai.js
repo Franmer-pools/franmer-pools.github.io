@@ -1,4 +1,5 @@
 
+/* FRANMER 08.12 (v2163): память правил у владельца: «Запомни: …» / «Забудь: …», вопрос окна «Запомнить как правило?» (Правило / Разово), под ответом тусклое «Такие подсказки вам нужны дальше?» Да · Нет, внизу «Правила». Включается только когда Google отвечает aim */
 /* FRANMER 08.12 (v2162): в строке ожидания «Думаю… / Читаю 1С…» вместо счёта шагов маленькие песочные часы, переворачиваются */
 /* FRANMER 08.12 (v2161): вопрос без ответа после перезагрузки страницы — окно пишет «Ответ не дошёл» и даёт «Спросить ещё раз»; запрос к серверу не ждёт дольше 200 с */
 /* FRANMER 08.12 (v2160): лента окна сразу внизу (при открытии из карточки и после ответа), без рывка; на телефоне поле не берёт фокус само — клавиатура не выскакивает и не дёргает экран */
@@ -66,6 +67,9 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .mm{font-size:12px;color:#b42318;margin:6px 4px 0}#aidlg .mm:empty{display:none}'+
 '#aidlg .p.w{display:flex;align-items:center;gap:6px}#aidlg .hg{flex:none;animation:aihg 2s ease-in-out infinite}@keyframes aihg{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}'+
 '#aidlg .tb{color:#b42318;font-weight:600}#aidlg .p.e .rq{display:block;margin-top:6px;border:0;background:none;padding:0;color:#0f1e2e;text-decoration:underline;font:inherit;cursor:pointer}'+
+'#aidlg .fb{margin:8px 0 0;font-size:11px;color:#9aa5b1}#aidlg .fb button,#aidlg .rl button{border:0;background:none;padding:0;color:#7b8794;text-decoration:underline;font:inherit;cursor:pointer}'+
+'#aidlg .p.m{color:#5b6b7c;font-size:13px}#aidlg .rk{display:flex;gap:8px;margin-top:8px}#aidlg .rk button{border:0;border-radius:10px;background:#eef3f8;color:#0f1e2e;padding:6px 14px;font:inherit;cursor:pointer}#aidlg .rk button:disabled{opacity:.5}'+
+'#aidlg .rl{margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px}#aidlg .rl div{display:flex;gap:8px;justify-content:space-between}'+
 '</style>');
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '.aicb{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:10px 8px 8px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}'+
@@ -99,19 +103,31 @@ function low(){const b=$('aib');if(!b)return;b.scrollTop=b.scrollHeight;requestA
 function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);low();return d}
 function draw(){const b=$('aib');b.innerHTML='';
   if(!SHOW.length)add('h','<div class="ic">'+WAND+'</div><div class="h1">Что спросить у 1С?</div><div class="h2">Пиши или скажи простыми словами. Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo?»</div><div class="h3">1С только читаю, ничего в ней не меняю.'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':'')+'</div>');
-  SHOW.forEach(x=>add(x.c,x.c==='q'?esc(x.t):x.c==='a'?fmt(x.t):esc(x.t)));
-  const L=SHOW[SHOW.length-1];if(!busy&&L&&L.c==='q'){   // 08.12: вопрос остался без ответа (страница перезагрузилась или телефон её выгрузил) — не молчать
+  SHOW.forEach(x=>put(x));
+  const L=[...SHOW].reverse().find(x=>x.c!=='r');if(!busy&&L&&L.c==='q'){   // 08.12: вопрос остался без ответа (страница перезагрузилась или телефон её выгрузил) — не молчать
     const e=add('e','Ответ не дошёл: страница перезагрузилась или пропала связь. <button type="button" class="rq">Спросить ещё раз</button>');
-    e.querySelector('.rq').onclick=()=>{if(busy)return;SHOW.pop();let i=MSG.length-1;while(i>=0&&!(MSG[i].role==='user'&&MSG[i].content===L.t))i--;if(i>=0)MSG.length=i;keep();draw();const q=$('aiq');if(q){q.value=L.t;ask()}}}}
+    e.querySelector('.rq').onclick=()=>{if(busy)return;SHOW.length=SHOW.lastIndexOf(L);let i=MSG.length-1;while(i>=0&&!(MSG[i].role==='user'&&MSG[i].content===L.t))i--;if(i>=0)MSG.length=i;keep();draw();const q=$('aiq');if(q){q.value=L.t;ask()}}}}
+function hk(a,q){const m=/^\s*\**Подсказка:\**\s*([^\n]{1,60})/i.exec(a||'');return m?m[1].replace(/[*_]/g,'').trim():'Ответ: '+String(q||'').replace(/\s+/g,' ').trim().slice(0,48)}   // v2163: вид подсказки для «нужны дальше?»
+function rlh(L,pk){const ix=(pk&&pk.length?pk:(L||[]).map((x,i)=>i));return ix.length?'<div class="rl">'+ix.map(i=>'<div><span>'+esc((L||[])[i]||'')+'</span><button type="button" data-i="'+i+'">удалить</button></div>').join('')+'</div>':'<div class="rl"><div>Правил пока нет.</div></div>'}
+function rlw(el,after){el.querySelectorAll('.rl button').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await ai({a:'aim',b:'del',i:+b.dataset.i});after(r)})}
+function put(x){
+  if(x.c==='a'){const d=add('a',fmt(x.t)+(x.h?'<p class="fb">'+(x.f?esc(x.f):'Такие подсказки вам нужны дальше? <button type="button" data-y="1">Да</button> · <button type="button" data-y="0">Нет</button>')+'</p>':''));
+    if(x.h&&!x.f)d.querySelectorAll('.fb button').forEach(b=>b.onclick=async()=>{const f=d.querySelector('.fb');f.textContent='…';const r=await ai({a:'aim',b:'fb',h:x.h,y:+b.dataset.y});x.f=r.ok?(r.said||'Учту.'):(r.message||'Не получилось.');keep();f.textContent=x.f});return d}
+  if(x.c==='r'&&!x.s){const d=add('r','Запомнить как правило: «'+esc(x.t)+'»?<span class="rk"><button type="button" data-k="1">Правило</button><button type="button" data-k="0">Разово</button></span>');
+    d.querySelectorAll('.rk button').forEach(b=>b.onclick=async()=>{d.querySelectorAll('.rk button').forEach(z=>z.disabled=true);let r={ok:true,said:'Хорошо, только в этот раз.'};if(b.dataset.k==='1')r=await ai({a:'aim',b:'keep',t:x.t});x.s=r.ok?(r.said||'Запомнил.'):(r.message||'Не получилось.');keep();d.className='p m';d.textContent=x.s});return d}
+  if(x.c==='r')return add('m',esc(x.s));
+  if(x.c==='m'){const d=add('m',esc(x.t)+(x.rl?rlh(x.rl,x.pk):''));if(x.rl)rlw(d,r=>{x.t=r.ok?(r.said||'Удалил.'):(r.message||'Не получилось.');delete x.rl;delete x.pk;keep();d.innerHTML=esc(x.t)});return d}
+  return add(x.c,x.c==='q'?esc(x.t):esc(x.t))}
+async function rules(){const d=$('airl');if(!d)return;d.hidden=!d.hidden;if(d.hidden)return;d.innerHTML='…';const r=await ai({a:'aim',b:'get'});const fill=r=>{d.innerHTML=r.ok?'<b>Твои правила для окна</b>'+rlh(r.rules||[]):esc(r.message||'Не получилось.');rlw(d,r2=>fill(r2.ok?r2:r))};fill(r)}
 function foot(){const f=$('aif');
   if(!ST){f.innerHTML='<p class="am">Проверяю ключ…</p>';return}
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
   if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
-  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p><div class="aby" id="aiby" hidden></div>';
+  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()&&ST.aim?'<button id="airb">Правила</button>':'')+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p><div class="aby" id="aiby" hidden></div><div class="aby" id="airl" hidden></div>';
   const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px'};
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
-  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
+  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const rb=$('airb');if(rb)rb.onclick=rules;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
 let rec=null;
 function hear(q,on,say,fire){say('');
   if(rec){try{rec.stop()}catch(e){}return}
@@ -225,15 +241,17 @@ async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){
 async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
   if(!SHOW.length)$('aib').innerHTML='';
   SHOW.push({c:'q',t});add('q',esc(t));MSG.push({role:'user',content:t});keep();
+  if(ST&&ST.aim&&/^\s*(запомни|забудь)/i.test(t)){const r=await ai({a:'aim',b:'say',t});   // v2163: «Запомни/Забудь» — сразу в память, модели не нужно
+    if(r.ok&&r.memo!==false){MSG.pop();const x={c:'m',t:r.said||'Готово.'};if(r.memo==='none'||r.memo==='many'){x.rl=r.rules||[];if(r.pick)x.pk=r.pick}SHOW.push(x);put(x);keep();busy=false;foot();low();return}}
   const w=add('w',HG+'<span>Думаю…</span>');let done=false;
   for(let i=0;i<MAXR&&!done;i++){
     const r=await ai({a:'ask',m:MSG,db:db()?'t':'',fin:i===MAXR-1?1:0});
     if(!r.ok){w.remove();SHOW.push({c:'e',t:r.message||'Не получилось.'});add('e',esc(r.message||'Не получилось.'));if(r.nokey){ST.has=false}break}
     if(r.today&&ST)ST.today=r.today;cnt(r);MSG.push(r.msg);
     const tc=r.msg.tool_calls||[];
-    if(!tc.length){w.remove();const a=r.msg.content||'Модель не ответила. Спроси ещё раз.';SHOW.push({c:'a',t:a});add('a',fmt(a));done=true;break}
+    if(!tc.length){w.remove();const a=r.msg.content||'Модель не ответила. Спроси ещё раз.',x={c:'a',t:a};if(ST&&ST.aim)x.h=hk(a,t);SHOW.push(x);put(x);done=true;break}
     w.querySelector('span').textContent='Читаю 1С…';
-    const res=await Promise.all(tc.map(c=>{let p='';try{p=JSON.parse(c.function.arguments||'{}').path||''}catch(e){}return p?oq(p):Promise.resolve({ok:false,message:'Пустой путь.'})}));
+    const res=await Promise.all(tc.map(c=>{if(c.function&&c.function.name==='propose_rule'){let rt='';try{rt=String(JSON.parse(c.function.arguments||'{}').text||'').trim()}catch(e){}if(rt){const x={c:'r',t:rt.slice(0,300)};SHOW.push(x);put(x);$('aib').appendChild(w);keep()}return Promise.resolve({ok:true,shown:'Показал вопрос «Запомнить как правило?» с кнопками «Правило» и «Разово». Решит сам. В ответе этот вопрос не повторяй.'})}let p='';try{p=JSON.parse(c.function.arguments||'{}').path||''}catch(e){}return p?oq(p):Promise.resolve({ok:false,message:'Пустой путь.'})}));
     tc.forEach((c,j)=>MSG.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(res[j]).slice(0,60000)}));
   }
   if(!done&&w.isConnected){w.remove()}
