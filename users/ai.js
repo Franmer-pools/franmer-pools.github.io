@@ -1,5 +1,6 @@
 
-/* FRANMER 08.12: окно «Спросить 1С». ChatGPT (ключ OpenAI владельца, хранится только в Google Apps Script) читает 1С через сервер сайта
+/* FRANMER 08.12 (v2152): голос записывается в окне и распознаётся OpenAI через Google (на iPhone встроенное распознавание Safari включало микрофон и не давало текста); поле ввода сразу на 3 строки.
+   FRANMER 08.12: окно «Спросить 1С». ChatGPT (ключ OpenAI владельца, хранится только в Google Apps Script) читает 1С через сервер сайта
    (/oq, только чтение). Видят владелец, генеральный директор, операторы и менеджеры (Артём 08.12 «Да, во все»); прибыль, себестоимость,
    закупки и маржу сервер отдаёт только владельцу и генеральному. Плашка 1А (Figma 463-2) под приветствием, в mgr.html над строкой состояния. */
 (function(){
@@ -10,6 +11,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const fmt=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} +(.+)$/gm,'<b>$1</b>').replace(/\n/g,'<br>');
 const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return false}};
 const ai=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
+const stt=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
 const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
   return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
   .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером 1С.'}))};
@@ -32,7 +34,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .af{padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}'+
 '#aidlg .ls{display:none;align-items:center;gap:6px;padding:0 4px 6px;font-size:12px;font-weight:500;color:#5b6b7c}#aidlg .ls i{width:8px;height:8px;border-radius:50%;background:#e5484d}#aidlg .af.on .ls{display:flex}'+
 '#aidlg .ar{display:flex;gap:6px;align-items:flex-end;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}'+
-'#aidlg textarea{flex:1;min-height:30px;max-height:160px;resize:none;border:0;background:none;padding:5px 0;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e}'+
+'#aidlg textarea{flex:1;min-height:66px;max-height:200px;resize:none;border:0;background:none;padding:5px 0;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e}'+
 '#aidlg textarea::placeholder{color:#8a96a3}#aidlg textarea:focus,#aidlg textarea:focus-visible{outline:0!important;box-shadow:none!important}#aidlg .rb:focus-visible{outline:0}'+
 '#aidlg .rb{position:relative;flex:none;width:30px;height:30px;border:0;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}'+
 '#aidlg .mc{background:#eef3f8;color:#5b6b7c}#aidlg .af.on .mc{background:#f5873e;color:#fff}'+
@@ -59,14 +61,15 @@ function foot(){const f=$('aif');
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
   if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
-  f.className='af';f.innerHTML='<div class="ls"><i></i>Слушаю… говорите</div><div class="ar"><textarea id="aiq" rows="1" placeholder="Вопрос по 1С"></textarea><button class="rb mc" id="aimic" aria-label="Сказать голосом">'+MIC+'</button><button class="rb go" id="aigo" aria-label="Спросить">'+UP+'</button></div><p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
-  const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(160,q.scrollHeight)+'px'};
+  f.className='af';f.innerHTML='<div class="ls"><i></i>Слушаю… говорите</div><div class="ar"><textarea id="aiq" rows="3" placeholder="Вопрос по 1С"></textarea><button class="rb mc" id="aimic" aria-label="Сказать голосом">'+MIC+'</button><button class="rb go" id="aigo" aria-label="Спросить">'+UP+'</button></div><p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
+  const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px'};
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
   $('aigo').onclick=ask;$('aimic').onclick=mic;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
 let rec=null;
 function lis(on){const f=$('aif');if(f)f.classList.toggle('on',!!on)}
 function hear(q,on,say){say('');
   if(rec){try{rec.stop()}catch(e){}return}
+  if(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){rec0(q,on,say);return}
   const S=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!S){say('Здесь голосовой ввод не работает. Нажми микрофон на клавиатуре.');return}
   const base=q.value.trim()?q.value.trim()+' ':'';
@@ -77,13 +80,39 @@ function hear(q,on,say){say('');
     say(c==='not-allowed'||c==='service-not-allowed'?'Нет доступа к микрофону. Разреши микрофон для Safari и включи Диктовку в настройках iPhone.':c==='no-speech'?'Ничего не услышала. Нажми микрофон и скажи ещё раз.':c==='aborted'?'':'Голосовой ввод не сработал. Нажми микрофон на клавиатуре.')};
   rec.onend=()=>{rec=null;on(false);q.focus()};
   try{rec.start();on(true)}catch(e){rec=null;on(false);say('Голосовой ввод не запустился. Нажми микрофон на клавиатуре.')}}
+/* запись голоса: сам заканчивается после паузы ~2 с (или кнопкой микрофона), не дольше минуты; текст дописывается в поле */
+function rec0(q,on,say){const base=q.value.trim()?q.value.trim()+' ':'',ph=q.placeholder,MR=window.MediaRecorder;let st=null,mr=null,ch=[],ac=null,tm=0,iv=0,dead=false;
+  const end=()=>{clearTimeout(tm);clearInterval(iv);try{ac&&ac.close()}catch(e){}ac=null;if(st)st.getTracks().forEach(t=>t.stop());st=null};
+  const back=()=>{q.placeholder=ph};
+  rec={stop(){if(mr&&mr.state!=='inactive')mr.stop();else if(!mr){dead=true}},abort(){dead=true;this.stop()}};
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();if(ac.resume)ac.resume()}}catch(e){ac=null}   // создаётся в самом нажатии, иначе iPhone его не запустит
+  q.placeholder='Слушаю… скажите вопрос';on(true);
+  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{st=s;if(dead){end();rec=null;on(false);back();return}
+    const ty=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MR.isTypeSupported&&MR.isTypeSupported(t))||'';
+    try{mr=ty?new MR(s,{mimeType:ty}):new MR(s)}catch(e){mr=new MR(s)}
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    mr.onstop=async()=>{end();rec=null;on(false);if(dead){back();return}
+      const bl=new Blob(ch,{type:(mr.mimeType||ty||'audio/mp4').split(';')[0]});
+      if(bl.size<2000){back();say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
+      q.placeholder='Распознаю голос…';
+      const au=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});
+      const r=au?await stt({au,mt:bl.type}):{ok:false,message:'Запись не получилась. Скажи ещё раз.'};back();
+      if(!r.ok){say(r.message||'Голос не распознался. Скажи ещё раз.');return}
+      const t=String(r.text||'').trim();if(!t){say('Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
+      q.value=base+t;if(q.oninput)q.oninput();q.focus()};
+    mr.start(250);tm=setTimeout(()=>{if(rec)rec.stop()},60000);
+    try{if(ac&&ac.state==='running'){const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(s).connect(an);const d=new Uint8Array(an.fftSize);let heard=0,quiet=0;
+      iv=setInterval(()=>{an.getByteTimeDomainData(d);let m=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]-128);if(v>m)m=v}
+        if(m>14){heard=1;quiet=0}else quiet+=100;if(heard&&quiet>=2000&&rec)rec.stop()},100)}}catch(e){}
+  }).catch(e=>{end();rec=null;on(false);back();const n=e&&e.name;
+    say(n==='NotAllowedError'||n==='SecurityError'?'Нет доступа к микрофону. Разреши микрофон для этого сайта: Настройки iPhone → Safari → Микрофон.':'Микрофон не включился. Нажми микрофон на клавиатуре.')})}
 function mic(){hear($('aiq'),lis,s=>{const m=$('aimm');if(m)m.textContent=s})}
 function use(){const u=ST&&ST.today||{};return (own()?'Ключ …'+esc(ST.tail||'')+' · ':'')+'сегодня шагов '+(u.calls||0)+' из '+(ST.max||'')}
 async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
   ST=await ai({a:'state'});foot()}
-async function ask(){if(rec){try{rec.stop()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
+async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
   if(!SHOW.length)$('aib').innerHTML='';
   SHOW.push({c:'q',t});add('q',esc(t));MSG.push({role:'user',content:t});keep();
   const w=add('w','Думаю…');let done=false;
@@ -111,8 +140,8 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#pmaiw .ait{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit}'+
 '#pmaiw .aic{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#fdeee4;display:flex;align-items:center;justify-content:center}'+
 '#pmaiw .ait b{display:block;font:600 17px/1.25 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pmaiw .ait small{display:block;margin-top:2px;font:400 12px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}'+
-'#pmaiw .air{display:flex;gap:8px;align-items:center}'+
-'#pmaiw .aii{flex:1;min-width:0;height:44px;border:0;border-radius:12px;background:#eef3f8;padding:0 12px;font:400 16px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e;box-shadow:none}'+
+'#pmaiw .air{display:flex;gap:8px;align-items:flex-end}'+
+'#pmaiw .aii{flex:1;min-width:0;height:74px;max-height:160px;resize:none;display:block;border:0;border-radius:12px;background:#eef3f8;padding:10px 12px;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e;box-shadow:none}'+
 '#pmaiw .aii::placeholder{color:#8a96a3}#pmaiw .aii:focus,#pmaiw .aii:focus-visible{outline:0!important;box-shadow:none!important}'+
 '#pmaiw .aim{position:relative;z-index:0;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;background:#eef3f8;color:#5b6b7c;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}'+
 '#pmaiw.on .aim{background:#f5873e;color:#fff}#pmaiw.on .aim::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:rgba(245,135,62,.25);animation:aipl 1.2s ease-out infinite;z-index:-1}'+
@@ -123,10 +152,10 @@ function plate(){
   if(!$('pmaiw')){const h=$('pmhi'),s=$('status');if(!h&&!s)return;
     const MIC2=MIC.replace(/width="16" height="16"/,'width="20" height="20"');
     const x='<div id="pmaiw"'+(h?'':' class="mg"')+'><div class="wrap"><div class="aipl"><button class="ait" id="pmaio" type="button"><span class="aic">'+WAND.replace(/width="28" height="28"/,'width="24" height="24"')+'</span><span><b>Спросить 1С</b><small>Спроси что угодно по 1С простыми словами</small></span></button>'+
-      '<div class="air"><input class="aii" id="pmaiq" type="text" enterkeyhint="send" autocomplete="off" placeholder="Вопрос по 1С"><button class="aim" id="pmaim" type="button" aria-label="Сказать голосом">'+MIC2+'</button><button class="aig" id="pmaig" type="button">Спросить</button></div><p class="aie" id="pmaie"></p></div></div></div>';
+      '<div class="air"><textarea class="aii" id="pmaiq" rows="3" enterkeyhint="send" autocomplete="off" placeholder="Вопрос по 1С"></textarea><button class="aim" id="pmaim" type="button" aria-label="Сказать голосом">'+MIC2+'</button><button class="aig" id="pmaig" type="button">Спросить</button></div><p class="aie" id="pmaie"></p></div></div></div>';
     if(h)h.insertAdjacentHTML('afterend',x);else{s.insertAdjacentHTML('beforebegin',x);$('pmaiw').firstChild.className=''}
-    const q=$('pmaiq'),w=$('pmaiw'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.stop()}catch(e){}}say('');q.value='';q.blur();open(v)};
-    $('pmaio').onclick=()=>open('');$('pmaig').onclick=go;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+    const q=$('pmaiq'),w=$('pmaiw'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';q.blur();open(v)};
+    $('pmaio').onclick=()=>open('');$('pmaig').onclick=go;q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(160,Math.max(74,q.scrollHeight))+'px'};
     $('pmaim').onclick=()=>hear(q,on=>w.classList.toggle('on',!!on),say)}
   $('pmaiw').classList.toggle('ok',may())}
 const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();return x};
