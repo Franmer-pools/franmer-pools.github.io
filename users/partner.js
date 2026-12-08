@@ -2037,3 +2037,86 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm197">'
 +'html body.pm-cab .oc .oit .orb,html body.pm-cab #obody .oc .oit .orb{font:600 16px "Exo 2",Arial,sans-serif!important;color:#222f3c!important}'
 +'</style>');
 document.head.insertAdjacentHTML('beforeend','<style id="pm205">'+'html body.pm-cab #grid .card.vc .vpr{text-align:right!important}'+'html body.pm-cab #grid .card.vc .vph{position:relative!important;overflow:hidden}'+'html body.pm-cab #grid .card.vc .vph .badge{top:4px!important;left:4px!important;padding:2px 5px!important;font-size:10px!important;line-height:1.2!important;border-radius:4px!important}'+'html body.pm-cab #grid .card.vc .vph .used{top:4px!important;right:auto!important;bottom:auto!important;left:4px!important;padding:2px 5px!important;font-size:10px!important;line-height:1.2!important;border-radius:4px!important}'+'html body.pm-cab #grid .card.vc .vmeta{margin:0 0 2px;font:400 12px/1.25 "Exo 2",Arial,sans-serif;color:#7a8594}'+'html body.pm-cab #grid .card.vc .vstk{margin:4px 0 0;font:600 13px/1.25 "Exo 2",Arial,sans-serif;color:#1d7a3a}'+'html body.pm-cab.pm-srch .cartbar{display:none!important}'+'html body.pm-cab .vci:not(#_a):not(#_b){box-sizing:border-box!important;height:26px!important;padding:0 3px 0 5px!important;border:1px solid #dbe4ee!important;border-radius:5px!important;text-align:right!important;font-variant-numeric:tabular-nums}'+'html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=p],html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=d],html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=b]{width:90px!important;min-width:90px!important}'+'html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=dp],html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=bp]{width:64px!important;min-width:64px!important}'+'html body.pm-cab .vcv:not(#_a):not(#_b) b{box-sizing:border-box!important;display:inline-block!important;width:90px!important;padding:0 4px 0 0!important;text-align:right!important;font-variant-numeric:tabular-nums}'+'html body.pm-cab .vcv:not(#_a):not(#_b)[data-f=eco] b:first-child{width:64px!important}'+'html body.pm-cab .vdp:not(#_a):not(#_b){border-radius:5px!important}'+'</style>');
+
+/* FRANMER 08.12: окно «Спросить 1С» владельца. ChatGPT (ключ OpenAI владельца, хранится только в Google Apps Script) читает 1С
+   через сервер сайта (/oq, только чтение, только владелец). С переключателем «Тестовая» читает тестовую 1С. Ключ вводит только владелец. */
+(function(){
+if(window.__frAi)return;window.__frAi=1;
+const M=window.__PM;if(!M||!M.GAS||!window.__FRF)return;
+const $=id=>document.getElementById(id),GAS=M.GAS,MAXR=10;
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} +(.+)$/gm,'<b>$1</b>').replace(/\n/g,'<br>');
+const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return false}};
+const ai=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
+const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
+  return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
+  .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером 1С.'}))};
+const SK='fr_ai';let MSG=[],SHOW=[],busy=false,ST=null;
+try{const s=JSON.parse(sessionStorage.getItem(SK)||'null');if(s){MSG=s.m||[];SHOW=s.s||[]}}catch(e){}
+const keep=()=>{try{sessionStorage.setItem(SK,JSON.stringify({m:MSG,s:SHOW}))}catch(e){}};
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'#aidlg{border:0;padding:0;width:min(720px,100vw);height:min(92vh,900px);max-height:none;border-radius:16px;background:#f4f6f8;color:#0f1e2e;font:400 16px/1.45 "Exo 2",Arial,sans-serif;box-shadow:0 8px 40px rgba(15,31,46,.18)}'+
+'#aidlg::backdrop{background:rgba(15,31,46,.35)}#aidlg[open]{display:flex;flex-direction:column}'+
+'#aidlg .ah{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;box-shadow:0 1px 3px rgba(15,31,46,.06)}'+
+'#aidlg .ah b{font-weight:700;font-size:19px}#aidlg .ah small{display:block;font-size:12px;color:#7a8794;font-weight:400}'+
+'#aidlg .ah button{border:0;background:none;color:#222f3c;padding:6px;cursor:pointer;font:inherit}#aidlg .ah .nw{font-size:14px;color:#7a8794}'+
+'#aidlg .ab{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}'+
+'#aidlg .p{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px rgba(15,31,46,.03),0 1px 4px rgba(15,31,46,.06);max-width:92%}'+
+'#aidlg .p.q{align-self:flex-end;background:#222f3c;color:#fff;font-weight:600}#aidlg .p.a{align-self:flex-start}#aidlg .p.a b{font-weight:700}'+
+'#aidlg .p.e{align-self:flex-start;color:#b42318}#aidlg .p.w{align-self:flex-start;color:#7a8794;font-size:14px}'+
+'#aidlg .p.h{align-self:stretch;max-width:none;color:#4a5866;font-size:15px}#aidlg .p.h b{color:#0f1e2e}'+
+'#aidlg .af{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 3px rgba(15,31,46,.06)}'+
+'#aidlg .ar{display:flex;gap:8px;align-items:flex-end}'+
+'#aidlg textarea{flex:1;min-height:46px;max-height:160px;resize:none;border:0;border-radius:12px;background:#eef1f4;padding:12px;font:inherit;color:#0f1e2e}'+
+'#aidlg textarea:focus{outline:0;box-shadow:0 0 0 2px #f5873e}'+
+'#aidlg .go{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#f5873e;color:#fff;font:700 16px "Exo 2",Arial,sans-serif;cursor:pointer}#aidlg .go:disabled{opacity:.5}'+
+'#aidlg .ak{display:flex;gap:8px;margin-top:8px}#aidlg .ak input{flex:1;min-width:0;border:0;border-radius:12px;background:#eef1f4;padding:12px;font:inherit}'+
+'#aidlg .am{font-size:12px;color:#7a8794;margin:8px 2px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#7a8794;text-decoration:underline;font:inherit;padding:0;cursor:pointer}'+
+'#aidlg .tb{color:#b42318;font-weight:600}'+
+'</style>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib"></div><div class="af" id="aif"></div></dialog>');
+const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},may=()=>{const P=M.PU;return !!(P&&P.o)};
+function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);$('aib').scrollTop=1e9;return d}
+function draw(){const b=$('aib');b.innerHTML='';
+  if(!SHOW.length)add('h','<b>Спроси что угодно по 1С простыми словами.</b><br>Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo на складе?», «Кто из менеджеров больше продал в этом году?»'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':''));
+  SHOW.forEach(x=>add(x.c,x.c==='q'?esc(x.t):x.c==='a'?fmt(x.t):esc(x.t)))}
+function foot(){const f=$('aif');
+  if(!ST){f.innerHTML='<p class="am">Проверяю ключ…</p>';return}
+  if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
+  if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="go" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
+    const s=$('aiks');if(s)s.onclick=saveKey;return}
+  f.innerHTML='<div class="ar"><textarea id="aiq" rows="1" placeholder="Вопрос по 1С"></textarea><button class="go" id="aigo">Спросить</button></div><p class="am"><span id="aiu">'+use()+'</span>'+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p>';
+  const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(160,q.scrollHeight)+'px'};
+  q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
+  $('aigo').onclick=ask;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
+function use(){const u=ST&&ST.today||{};return 'Ключ …'+esc(ST.tail||'')+' · сегодня шагов '+(u.calls||0)+' из '+(ST.max||'')}
+async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
+  this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
+  if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
+  ST=await ai({a:'state'});foot()}
+async function ask(){const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
+  if(!SHOW.length)$('aib').innerHTML='';
+  SHOW.push({c:'q',t});add('q',esc(t));MSG.push({role:'user',content:t});keep();
+  const w=add('w','Думаю…');let done=false;
+  for(let i=0;i<MAXR&&!done;i++){
+    const r=await ai({a:'ask',m:MSG,db:db()?'t':'',fin:i===MAXR-1?1:0});
+    if(!r.ok){w.remove();SHOW.push({c:'e',t:r.message||'Не получилось.'});add('e',esc(r.message||'Не получилось.'));if(r.nokey){ST.has=false}break}
+    if(r.today&&ST)ST.today=r.today;MSG.push(r.msg);
+    const tc=r.msg.tool_calls||[];
+    if(!tc.length){w.remove();const a=r.msg.content||'Модель не ответила. Спроси ещё раз.';SHOW.push({c:'a',t:a});add('a',fmt(a));done=true;break}
+    w.textContent='Читаю 1С… '+(i+1);
+    const res=await Promise.all(tc.map(c=>{let p='';try{p=JSON.parse(c.function.arguments||'{}').path||''}catch(e){}return p?oq(p):Promise.resolve({ok:false,message:'Пустой путь.'})}));
+    tc.forEach((c,j)=>MSG.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(res[j]).slice(0,60000)}));
+  }
+  if(!done&&w.isConnected){w.remove()}
+  while(MSG.length>60)MSG.shift();while(MSG.length&&MSG[0].role!=='user')MSG.shift();
+  keep();busy=false;foot();const q2=$('aiq');if(q2)q2.focus()}
+async function open(){if(!may())return;draw();if(!$('aidlg').open)$('aidlg').showModal();
+  $('aisub').textContent=db()?'Тестовая 1С':'Рабочая 1С';foot();ST=await ai({a:'state'});foot()}
+$('aix').onclick=()=>$('aidlg').close();
+$('ainew').onclick=()=>{if(busy)return;MSG=[];SHOW=[];keep();draw()};
+function btn(){const bt=$('pmtask');if(bt&&!$('pmai')){bt.insertAdjacentHTML('beforebegin','<button id="pmai" hidden>Спросить 1С</button>');$('pmai').onclick=open}
+  const b=$('pmai');if(b)b.hidden=!may()}
+const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);btn();return x};
+btn();
+})();
