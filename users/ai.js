@@ -1,4 +1,5 @@
 
+/* FRANMER 08.12 (v2160): лента окна сразу внизу (при открытии из карточки и после ответа), без рывка; на телефоне поле не берёт фокус само — клавиатура не выскакивает и не дёргает экран */
 /* FRANMER 08.12 (v2158): микрофон без ограничений (ни тишина, ни время не останавливают запись — только ■ и ↑); ответы окна развёрнутые: до 24 шагов, таблицы и списки.
    FRANMER 08.12 (v2156): вместо точек полоски, прыгают под громкость голоса (как в Claude Duet); у владельца текст набивается в поле на лету (поток OpenAI gpt-live-transcribe, ключ на минуту выдаёт Google); если поток не подключился — распознаём запись, как раньше.
    FRANMER 08.12 (v2154): голос на iPhone заканчивается сам после паузы (детектор тишины работает и когда звук приостановлен, порог под шум), страховка 30 с, ■ и ↑ останавливают всегда, распознавание ждём до 45 с, точки живут от голоса.
@@ -37,7 +38,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .ah{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 10px 6px 14px}'+
 '#aidlg .ah b{display:block;font-weight:600;font-size:17px;line-height:1.25;color:#0f1e2e}#aidlg .ah small{display:block;font-size:11px;color:#5b6b7c;font-weight:400}'+
 '#aidlg .ah button{border:0;background:none;color:#8a96a3;padding:6px;cursor:pointer;font:inherit}#aidlg .ah .nw{font-size:13px;color:#5b6b7c}'+
-'#aidlg .ab{flex:1;overflow:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:8px}'+
+'#aidlg .ab{flex:1;overflow:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;outline:0}'+
 '#aidlg .p{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);max-width:92%;font-size:14px}'+
 '#aidlg .p.q{align-self:flex-end;background:#0f1e2e;color:#fff;font-weight:500}#aidlg .p.a{align-self:flex-start;color:#0f1e2e}#aidlg .p.a b{font-weight:600}#aidlg .p.a b.hd{display:block;margin:8px 0 2px}#aidlg .p.a ul{margin:4px 0 6px;padding-left:18px}#aidlg .p.a li{margin:2px 0}'+
 '#aidlg .p.a .tw{overflow-x:auto;margin:6px 0}#aidlg .p.a table{border-collapse:collapse;font-size:13px}#aidlg .p.a th,#aidlg .p.a td{border:1px solid #d8dde3;padding:4px 6px;text-align:left;vertical-align:top}#aidlg .p.a th{font-weight:600}'+
@@ -86,9 +87,10 @@ const ST8=b=>v=>{b.classList.toggle('on',v===true);b.classList.toggle('wt',v==='
 const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5873e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m13.5 7.5 3 3"/><path d="M17 2.5v3M15.5 4h3M20.5 8v2.4M19.3 9.2h2.4M9.5 3v2M8.5 4h2"/></svg>';
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib"></div><div class="af" id="aif"></div></dialog>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib" tabindex="-1" autofocus></div><div class="af" id="aif"></div></dialog>');
 const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},may=()=>own();   /* 08.12 17:20Z, слово Артёма «Выключи»: окно только у владельца, пока нет проверки страны */   /* 08.12: владелец, генеральный, операторы, менеджеры; прибыль режет сервер */
-function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);$('aib').scrollTop=1e9;return d}
+function low(){const b=$('aib');if(!b)return;b.scrollTop=b.scrollHeight;requestAnimationFrame(()=>{b.scrollTop=b.scrollHeight})}   // 08.12: лента сразу внизу, без анимации
+function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);low();return d}
 function draw(){const b=$('aib');b.innerHTML='';
   if(!SHOW.length)add('h','<div class="ic">'+WAND+'</div><div class="h1">Что спросить у 1С?</div><div class="h2">Пиши или скажи простыми словами. Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo?»</div><div class="h3">1С только читаю, ничего в ней не меняю.'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':'')+'</div>');
   SHOW.forEach(x=>add(x.c,x.c==='q'?esc(x.t):x.c==='a'?fmt(x.t):esc(x.t)))}
@@ -115,7 +117,7 @@ function hear(q,on,say,fire){say('');
   rec.onerror=e=>{const c=e&&e.error;
     say(c==='not-allowed'||c==='service-not-allowed'?'Нет доступа к микрофону. Разреши микрофон для Safari и включи Диктовку в настройках iPhone.':c==='no-speech'?'Ничего не услышала. Нажми микрофон и скажи ещё раз.':c==='aborted'?'':'Голосовой ввод не сработал. Нажми микрофон на клавиатуре.')};
   let snd=0;rec.send=()=>{snd=1;try{rec.stop()}catch(e){}};
-  rec.onend=()=>{rec=null;on(false);if(snd&&fire)fire();else q.focus()};
+  rec.onend=()=>{rec=null;on(false);if(snd&&fire)fire();else if(!('ontouchstart' in window))q.focus({preventScroll:true})};
   try{rec.start();on(true)}catch(e){rec=null;on(false);say('Голосовой ввод не запустился. Нажми микрофон на клавиатуре.')}}
 /* v2158 (Артём 08.12: «нажать и говорить, сколько он хочет. И молчать, сколько он хочет»): запись НЕ останавливается ни по тишине, ни по времени —
    только кнопками ■ и ↑. Запись режется на куски по 5 минут (каждый распознаётся отдельно, тексты склеиваются), поток текста на лету
@@ -170,7 +172,7 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
       t=parts.join(' ').trim();
       if(!t){rec=null;on(false);back();put(org);say(bad||'Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
       if(bad)say('Часть записи не распозналась: '+bad)}
-    rec=null;back();on(false);put(base+t);if(snd&&fire)fire();else q.focus()};
+    rec=null;back();on(false);put(base+t);if(snd&&fire)fire();else if(!('ontouchstart' in window))q.focus({preventScroll:true})};
   const stop=()=>{if(fin)return;roll=false;if(!mr){dead=true;return}try{if(mr.state!=='inactive'){try{mr.requestData()}catch(e){}mr.stop()}}catch(e){}clearTimeout(wd);wd=setTimeout(done,2000)};
   rec={stop,abort(){dead=true;if(!mr){quit('');put(org);return}put(org);stop()},send(){snd=true;stop()}};
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -227,8 +229,8 @@ async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)
   }
   if(!done&&w.isConnected){w.remove()}
   while(MSG.length>60)MSG.shift();while(MSG.length&&MSG[0].role!=='user')MSG.shift();
-  keep();busy=false;foot();const q2=$('aiq');if(q2)q2.focus()}
-async function open(q){if(!may())return;if(rec){try{rec.abort()}catch(e){}}draw();if(!$('aidlg').open)$('aidlg').showModal();
+  keep();busy=false;foot();low();const q2=$('aiq');if(q2&&!('ontouchstart' in window))q2.focus({preventScroll:true})}
+async function open(q){if(!may())return;if(rec){try{rec.abort()}catch(e){}}if(!$('aidlg').open)$('aidlg').showModal();draw();low();
   $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});foot();const iq=$('aiq');if(q&&iq&&!busy){iq.value=q;ask()}else if(q&&iq){iq.value=q;iq.oninput()}}
 $('aix').onclick=()=>{if(rec){try{rec.abort()}catch(e){}}$('aidlg').close()};
 $('ainew').onclick=()=>{if(busy)return;MSG=[];SHOW=[];keep();draw()};
