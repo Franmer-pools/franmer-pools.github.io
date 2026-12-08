@@ -2087,7 +2087,7 @@ const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib"></div><div class="af" id="aif"></div></dialog>');
-const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},may=()=>{const P=M.PU;return !!(P&&P.o)};
+const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},may=()=>{const P=M.PU;return !!(P&&(P.o||P.r==='a'))};   /* 08.12: и операторам с генеральным директором; прибыль режет сервер */
 function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);$('aib').scrollTop=1e9;return d}
 function draw(){const b=$('aib');b.innerHTML='';
   if(!SHOW.length)add('h','<div class="ic">'+WAND+'</div><div class="h1">Что спросить у 1С?</div><div class="h2">Пиши или скажи простыми словами. Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo?»</div><div class="h3">1С только читаю, ничего в ней не меняю.'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':'')+'</div>');
@@ -2115,7 +2115,7 @@ function mic(){const m=$('aimm');if(m)m.textContent='';
     x.textContent=c==='not-allowed'||c==='service-not-allowed'?'Нет доступа к микрофону. Разреши микрофон для Safari и включи Диктовку в настройках iPhone.':c==='no-speech'?'Ничего не услышала. Нажми микрофон и скажи ещё раз.':c==='aborted'?'':'Голосовой ввод не сработал. Нажми микрофон на клавиатуре.'};
   rec.onend=()=>{rec=null;lis(false);q.focus()};
   try{rec.start();lis(true)}catch(e){rec=null;lis(false);if(m)m.textContent='Голосовой ввод не запустился. Нажми микрофон на клавиатуре.'}}
-function use(){const u=ST&&ST.today||{};return 'Ключ …'+esc(ST.tail||'')+' · сегодня шагов '+(u.calls||0)+' из '+(ST.max||'')}
+function use(){const u=ST&&ST.today||{};return (own()?'Ключ …'+esc(ST.tail||'')+' · ':'')+'сегодня шагов '+(u.calls||0)+' из '+(ST.max||'')}
 async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
