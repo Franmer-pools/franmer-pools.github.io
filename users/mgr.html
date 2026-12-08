@@ -221,7 +221,7 @@ bar=document.createElement('div');bar.className='dbs'+(T?' t':'')+(S?' s':'');
 bar.innerHTML='<span class="l">'+(T?'<span class="d"></span><b>ТЕСТОВАЯ БАЗА 1С</b>':'База 1С')+'</span><span class="r"><span class="'+(T?'o':'a')+'">Рабочая</span><button type="button" role="switch" aria-checked="'+T+'" aria-label="Тестовая база 1С"><i></i></button><span class="'+(T?'a':'o')+'">Тестовая</span></span>';
 er=document.createElement('p');er.className='dbse';er.hidden=true;
 bar.querySelector('button').onclick=function(){try{if(T)localStorage.removeItem(K);else localStorage.setItem(K,'t')}catch(e){}location.reload()};
-var b=document.body;b.insertBefore(er,b.firstChild);b.insertBefore(bar,er);
+var b=document.body;function up(){if(b.firstElementChild!==bar){b.insertBefore(er,b.firstChild);b.insertBefore(bar,er)}}up();try{new MutationObserver(up).observe(b,{childList:true})}catch(e){}
 })();
 
 // Тип и номинал по названию из 1С. Только точные аналоги: тип + атрибуты совпадают, номинал — соседний шаг.
@@ -391,7 +391,7 @@ async function processSpec(num,src){
 
 const curNum=()=>String($('num').value||'').replace(/\D/g,'').padStart(11,'0');
 function renderStatus(){
-  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+(LIVE&&LIVE.live?`Рабочая 1С, ${esc(LIVE.at||'')}: последние спецификации №${esc(SNAP_NUMS)}. Аналоги — с сайта, остатки — со склада сейчас.`:'');  /* без красной строки «Рабочая 1С не подключена…» (Артём 18:46) */
+  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+(LIVE&&LIVE.live?`${LIVE.db==='t'?'Тестовая':'Рабочая'} 1С, ${esc(LIVE.at||'')}: последние спецификации №${esc(SNAP_NUMS)}. Аналоги — с сайта, остатки — со склада сейчас.`:'');  /* без красной строки «Рабочая 1С не подключена…» (Артём 18:46) */
 }
 
 /* ---------- отрисовка ---------- */
