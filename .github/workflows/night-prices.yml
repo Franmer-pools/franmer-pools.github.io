@@ -21,12 +21,17 @@ jobs:
           ref: main
       - name: Проверка цен через Google-скрипт
         run: python3 .github/scripts/night_prices.py
+      - name: Страницы товаров и карта сайта для поисковиков
+        if: always()
+        continue-on-error: true
+        run: python3 .github/scripts/seo_build.py
       - name: Сохранить на сайт
         if: always()
         run: |
           git config user.name "franmer-night"
           git config user.email "franmer-night@users.noreply.github.com"
           git add montazh/retail.json montazh/price-night.json
+          git add -A tovar sitemap.xml llms.txt index.html ./*-dlya-basseyna.html ./rasprodazha-oborudovaniya-dlya-basseyna.html || true
           if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
           git commit -m "Цены: ночная проверка $(date -u +%Y-%m-%d)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done

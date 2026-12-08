@@ -109,12 +109,12 @@ Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patc
 PAGE_CSS = """<style>
 .pcard{display:grid;gap:18px;background:#fff;padding:16px;box-shadow:0 0 10px rgba(20,30,40,.06);margin-top:18px}
 @media(min-width:760px){.pcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:24px;gap:28px}}
-.pcard .pimg{background:#f4f6f7;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
+.pcard .pimg{background:#fff;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
 .pcard .pimg img{max-height:100%;object-fit:contain}
 .pcard h1{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:700}
 .ppr{font-size:30px;font-weight:800;margin:6px 0 4px}.ppr.none{font-size:18px;color:var(--muted)}
 .pstk{font-size:15px;font-weight:600;color:#1d7a3a;margin:0 0 16px}.pstk.no{color:var(--red)}
-.pcard .btn{width:100%;margin-bottom:10px}
+.pcard .btn{width:100%;margin-bottom:10px}.pcard .btn.call{background:#fff;color:var(--ink);border:0;box-shadow:0 0 8px rgba(20,30,40,.12)}
 .pcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:15px}.pcard dt{color:var(--muted)}.pcard dd{margin:0;font-weight:600}
 .pcrumbs{font-size:14px;color:var(--muted);margin:18px 0 0}.pcrumbs a{color:var(--blue)}
 .ptext{max-width:75ch;padding-block:18px 4px}.ptext h2{font-size:20px;margin:16px 0 8px}.ptext p{margin:0 0 10px}
@@ -169,7 +169,7 @@ def page(x, G):
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
             '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
             '<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p>'
-            '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn alt" style="background:#fff;color:var(--ink);border-color:var(--line)" href="tel:%s">Позвонить %s</a>'
+            '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и отправьте заказ: менеджер перезвонит и подтвердит наличие и цену. Или позвоните <a href="tel:%s">%s</a>, пн–сб 10:00–21:00, вс 10:00–20:00.</p>'
             '<p>Салон в Москве: %s. Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100%% предоплаты.</p></section></main>\n'
