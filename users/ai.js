@@ -1,4 +1,5 @@
 
+/* FRANMER 08.12 (v2164): ответ не теряется. Вопрос целиком уходит в Google с номером; Google сам читает 1С и дописывает ответ, даже если Safari закрыл или перезагрузил страницу или пропала связь. При возврате в окно — часики, пока ответ в работе, потом ответ на своём месте; второго ответа и второго расхода нет. Недописанный вопрос в поле хранится на телефоне и возвращается. Новый путь включается только когда Google отвечает run */
 /* FRANMER 08.12 (v2163): память правил у владельца: «Запомни: …» / «Забудь: …», вопрос окна «Запомнить как правило?» (Правило / Разово), под ответом тусклое «Такие подсказки вам нужны дальше?» Да · Нет, внизу «Правила». Включается только когда Google отвечает aim */
 /* FRANMER 08.12 (v2162): в строке ожидания «Думаю… / Читаю 1С…» вместо счёта шагов маленькие песочные часы, переворачиваются */
 /* FRANMER 08.12 (v2161): вопрос без ответа после перезагрузки страницы — окно пишет «Ответ не дошёл» и даёт «Спросить ещё раз»; запрос к серверу не ждёт дольше 200 с */
@@ -27,9 +28,9 @@ const fmt=t=>{const L=esc(t).split('\n'),o=[];let tb=null,ul=null;
     fu();o.push(x?fmt0(x)+'<br>':'<br>')}
   ft();fu();return o.join('').replace(/(<br>){3,}/g,'<br><br>')};
 const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return false}};
-const ai=b=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),200000);   // 08.12: не ждать вечно — через 200 с показать ошибку
+const ai=(b,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||200000);   // 08.12: не ждать вечно — через 200 с показать ошибку
   return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json())
-  .catch(e=>({ok:false,message:c.signal.aborted?'Сервер не ответил за 3 минуты. Спроси ещё раз.':'Нет связи. Проверьте интернет.'})).finally(()=>clearTimeout(t))};
+  .catch(e=>({ok:false,net:1,message:c.signal.aborted?'Сервер не ответил за 3 минуты. Спроси ещё раз.':'Нет связи. Проверьте интернет.'})).finally(()=>clearTimeout(t))};
 const stt=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
 const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
   return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
@@ -37,6 +38,10 @@ const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
 const SK='fr_ai';let MSG=[],SHOW=[],busy=false,ST=null;
 try{const s=JSON.parse(sessionStorage.getItem(SK)||'null');if(s){MSG=s.m||[];SHOW=s.s||[]}}catch(e){}
 const keep=()=>{try{sessionStorage.setItem(SK,JSON.stringify({m:MSG,s:SHOW}))}catch(e){}};
+const DK='fr_aiqd';let WEL=null;   // v2164: недописанный вопрос (a — поле окна, b — поле плашки) хранится на телефоне
+const drs=()=>{try{const o=JSON.parse(localStorage.getItem(DK)||'{}'),a=document.getElementById('aiq'),b=document.getElementById('pmaiq');if(a)o.a=a.value;if(b)o.b=b.value;localStorage.setItem(DK,JSON.stringify(o))}catch(e){}};
+const drg=k=>{try{return String(JSON.parse(localStorage.getItem(DK)||'{}')[k]||'')}catch(e){return ''}};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg{border:0;padding:0;width:min(720px,100vw);height:min(92vh,900px);max-height:none;border-radius:14px;background:#eef3f8;color:#0f1e2e;font:400 15px/1.45 "Exo 2",Arial,sans-serif;box-shadow:0 8px 40px rgba(15,31,46,.18)}'+
 '#aidlg::backdrop{background:rgba(15,31,46,.35)}#aidlg[open]{display:flex;flex-direction:column}'+
@@ -104,7 +109,10 @@ function add(cls,html){const d=document.createElement('div');d.className='p '+cl
 function draw(){const b=$('aib');b.innerHTML='';
   if(!SHOW.length)add('h','<div class="ic">'+WAND+'</div><div class="h1">Что спросить у 1С?</div><div class="h2">Пиши или скажи простыми словами. Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo?»</div><div class="h3">1С только читаю, ничего в ней не меняю.'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':'')+'</div>');
   SHOW.forEach(x=>put(x));
-  const L=[...SHOW].reverse().find(x=>x.c!=='r');if(!busy&&L&&L.c==='q'){   // 08.12: вопрос остался без ответа (страница перезагрузилась или телефон её выгрузил) — не молчать
+  if(busy&&WEL){b.appendChild(WEL);low()}
+  const L=[...SHOW].reverse().find(x=>x.c!=='r');
+  if(!busy&&L&&L.c==='q'&&L.id&&!L.x&&!L.d)add('w',HG+'<span>Жду ответ…</span>');   // v2164: ответ ещё в Google — часики, не ошибка
+  else if(!busy&&L&&L.c==='q'){   // 08.12: вопрос остался без ответа (страница перезагрузилась или телефон её выгрузил) — не молчать
     const e=add('e','Ответ не дошёл: страница перезагрузилась или пропала связь. <button type="button" class="rq">Спросить ещё раз</button>');
     e.querySelector('.rq').onclick=()=>{if(busy)return;SHOW.length=SHOW.lastIndexOf(L);let i=MSG.length-1;while(i>=0&&!(MSG[i].role==='user'&&MSG[i].content===L.t))i--;if(i>=0)MSG.length=i;keep();draw();const q=$('aiq');if(q){q.value=L.t;ask()}}}}
 function hk(a,q){const m=/^\s*\**Подсказка:\**\s*([^\n]{1,60})/i.exec(a||'');return m?m[1].replace(/[*_]/g,'').trim():'Ответ: '+String(q||'').replace(/\s+/g,' ').trim().slice(0,48)}   // v2163: вид подсказки для «нужны дальше?»
@@ -125,7 +133,7 @@ function foot(){const f=$('aif');
   if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
   f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()&&ST.aim?'<button id="airb">Правила</button>':'')+(own()?'<button id="aich">Сменить ключ</button>':'')+'</p><div class="aby" id="aiby" hidden></div><div class="aby" id="airl" hidden></div>';
-  const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px'};
+  const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};if(!q.value){q.value=drg('a');if(q.value)q.oninput()}
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
   $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const rb=$('airb');if(rb)rb.onclick=rules;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};$('aigo').disabled=busy}
 let rec=null;
@@ -238,12 +246,14 @@ async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
   ST=await ai({a:'state'});foot()}
-async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';$('aigo').disabled=true;
+async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=(q.value||'').trim();if(!t||busy)return;busy=true;q.value='';q.style.height='';drs();$('aigo').disabled=true;
   if(!SHOW.length)$('aib').innerHTML='';
-  SHOW.push({c:'q',t});add('q',esc(t));MSG.push({role:'user',content:t});keep();
+  const Q={c:'q',t};if(ST&&ST.run){Q.id=nid();Q.at=Date.now()}   // v2164: номер вопроса — по нему Google хранит ответ
+  SHOW.push(Q);add('q',esc(t));MSG.push({role:'user',content:t});keep();
   if(ST&&ST.aim&&/^\s*(запомни|забудь)/i.test(t)){const r=await ai({a:'aim',b:'say',t});   // v2163: «Запомни/Забудь» — сразу в память, модели не нужно
-    if(r.ok&&r.memo!==false){MSG.pop();const x={c:'m',t:r.said||'Готово.'};if(r.memo==='none'||r.memo==='many'){x.rl=r.rules||[];if(r.pick)x.pk=r.pick}SHOW.push(x);put(x);keep();busy=false;foot();low();return}}
-  const w=add('w',HG+'<span>Думаю…</span>');let done=false;
+    if(r.ok&&r.memo!==false){Q.d=1;MSG.pop();const x={c:'m',t:r.said||'Готово.'};if(r.memo==='none'||r.memo==='many'){x.rl=r.rules||[];if(r.pick)x.pk=r.pick}SHOW.push(x);put(x);keep();busy=false;foot();low();return}}
+  if(Q.id){const z=await runQ(Q,true);end();if(z==='x')draw();return}
+  const w=add('w',HG+'<span>Думаю…</span>');WEL=w;let done=false;
   for(let i=0;i<MAXR&&!done;i++){
     const r=await ai({a:'ask',m:MSG,db:db()?'t':'',fin:i===MAXR-1?1:0});
     if(!r.ok){w.remove();SHOW.push({c:'e',t:r.message||'Не получилось.'});add('e',esc(r.message||'Не получилось.'));if(r.nokey){ST.has=false}break}
@@ -255,10 +265,41 @@ async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)
     tc.forEach((c,j)=>MSG.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(res[j]).slice(0,60000)}));
   }
   if(!done&&w.isConnected){w.remove()}
-  while(MSG.length>60)MSG.shift();while(MSG.length&&MSG[0].role!=='user')MSG.shift();
+  end()}
+function end(){WEL=null;while(MSG.length>60)MSG.shift();while(MSG.length&&MSG[0].role!=='user')MSG.shift();
   keep();busy=false;foot();low();const q2=$('aiq');if(q2&&!('ontouchstart' in window))q2.focus({preventScroll:true})}
+/* v2164: вопрос целиком в Google. send — отправить; без send — только забрать ответ (после перезагрузки, возврата в Safari) */
+function nap(ms){return new Promise(r=>{let t;const v=()=>{if(!document.hidden){clearTimeout(t);document.removeEventListener('visibilitychange',v);r()}};t=setTimeout(()=>{document.removeEventListener('visibilitychange',v);r()},ms);document.addEventListener('visibilitychange',v)})}
+async function runQ(Q,send){
+  const w=add('w',HG+'<span>'+(send?'Думаю…':'Жду ответ…')+'</span>');WEL=w;const sp=w.querySelector('span');let fin=null,live=false;const t0=Date.now();
+  const take=r=>{if(fin||!r)return;if(r.ok&&r.st==='done'){fin=r;return}if(r.ok&&r.st==='run'&&r.s)sp.textContent='Читаю 1С…';
+    if(!r.ok&&!r.net&&!r.st)fin={ok:true,st:'done',res:'e',message:r.message,nokey:r.nokey}};   // отказ Google (ключ, лимит, страна) — сразу
+  if(send){live=true;ai({a:'run',qid:Q.id,m:MSG,db:db()?'t':''},420000).then(r=>{live=false;take(r)})}
+  while(!fin){
+    await nap(5000);if(fin)break;if(document.hidden)continue;
+    const g=await ai({a:'got',qid:Q.id},30000);if(fin)break;
+    if(g.ok&&g.st==='none'){if(!live&&Date.now()-(Q.at||0)>30000)fin={ok:true,st:'done',res:'x'}}   // Google вопроса не получал
+    else take(g);
+    if(!fin&&Date.now()-t0>480000)fin={ok:true,st:'done',res:'x'}}
+  w.remove();WEL=null;
+  if(fin.res==='x'){Q.x=1;keep();return 'x'}
+  Q.d=1;if(fin.today&&ST)ST.today=fin.today;cnt(fin);
+  const it=[];
+  if(fin.res==='a'){(fin.show||[]).forEach(x=>it.push(x));const x={c:'a',t:fin.a||'Модель не ответила. Спроси ещё раз.'};if(ST&&ST.aim)x.h=hk(x.t,Q.t);it.push(x);
+    if(fin.add&&fin.add.length)fin.add.forEach(m=>MSG.push(m));else MSG.push({role:'assistant',content:x.t})}
+  else{it.push({c:'e',t:fin.message||'Не получилось.'});if(fin.nokey&&ST)ST.has=false}
+  const i=SHOW.indexOf(Q),last=i===SHOW.length-1;SHOW.splice(i+1,0,...it);keep();   // ответ — на своём месте, сразу под вопросом
+  if(last)it.forEach(x=>put(x));else draw();
+  ai({a:'ack',qid:Q.id},30000)}
+async function resume(){if(busy||!ST||!ST.ok||!ST.run)return;
+  const Q=SHOW.find(x=>x.c==='q'&&x.id&&!x.d&&!x.x);if(!Q)return;
+  busy=true;foot();if($('aidlg').open)draw();const z=await runQ(Q,false);end();if(z==='x')draw();resume()}
+function pend(L){(L||[]).forEach(p=>{if(!p||!p.qid||SHOW.some(x=>x.id===p.qid))return;   // ответ, который Google хранит, а телефон потерял (закрыли вкладку)
+  SHOW.push({c:'q',t:p.q||'Вопрос',id:p.qid,at:0});MSG.push({role:'user',content:p.q||'Вопрос'})});keep()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)drs();else resume()});
+window.addEventListener('pagehide',drs);
 async function open(q){if(!may())return;if(rec){try{rec.abort()}catch(e){}}if(!$('aidlg').open)$('aidlg').showModal();draw();low();
-  $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});foot();const iq=$('aiq');if(q&&iq&&!busy){iq.value=q;ask()}else if(q&&iq){iq.value=q;iq.oninput()}}
+  $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});if(ST&&ST.ok&&ST.run){const n=SHOW.length;pend(ST.pend);if(SHOW.length!==n)draw()}foot();resume();const iq=$('aiq');if(q&&iq&&!busy){iq.value=q;ask()}else if(q&&iq){iq.value=q;iq.oninput()}}
 $('aix').onclick=()=>{if(rec){try{rec.abort()}catch(e){}}$('aidlg').close()};
 $('ainew').onclick=()=>{if(busy)return;MSG=[];SHOW=[];keep();draw()};
 /* плашка 1А: карточка «Спросить 1С» с полем, микрофоном и кнопкой */
@@ -282,8 +323,8 @@ function plate(){
     const x='<div id="pmaiw"'+(h?'':' class="mg"')+'><div class="wrap"><div class="aipl"><button class="ait" id="pmaio" type="button"><span class="aic">'+WAND.replace(/width="28" height="28"/,'width="24" height="24"')+'</span><span><b>Спросить 1С</b><small>Спроси что угодно по 1С простыми словами</small></span></button>'+
       BOX({b:'pmaicb',q:'pmaiq',x:'pmaix',m:'pmaim',s:'pmais',g:'pmaig'},'Вопрос по 1С')+'<p class="aie" id="pmaie"></p></div></div></div>';
     if(h)h.insertAdjacentHTML('afterend',x);else{s.insertAdjacentHTML('beforebegin',x);$('pmaiw').firstChild.className=''}
-    const q=$('pmaiq'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';q.blur();open(v)};
-    $('pmaio').onclick=()=>open('');$('pmaig').onclick=()=>{if(rec&&rec.send){rec.send();return}go()};$('pmais').onclick=()=>{if(rec)rec.stop()};$('pmaix').onclick=()=>{if(rec)rec.abort()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px'};
+    const q=$('pmaiq'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';drs();q.blur();open(v)};
+    $('pmaio').onclick=()=>open('');$('pmaig').onclick=()=>{if(rec&&rec.send){rec.send();return}go()};$('pmais').onclick=()=>{if(rec)rec.stop()};$('pmaix').onclick=()=>{if(rec)rec.abort()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};q.value=drg('b');if(q.value)q.oninput();
     $('pmaim').onclick=()=>hear(q,ST8($('pmaicb')),say,go)}
   $('pmaiw').classList.toggle('ok',may())}
 const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();return x};
