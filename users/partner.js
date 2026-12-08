@@ -603,7 +603,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=198;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=199;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1896,7 +1896,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm179">'
 +'#pmptr{position:fixed;left:0;right:0;z-index:40;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#e3e8ee}'
 +'#pmptr i{display:block;width:110px;height:50px;background:url(ldm.png) center/contain no-repeat;opacity:.5}'
 +'#pmptr.go i{animation:pmld 1.6s ease-in-out infinite}'
-+'html{overscroll-behavior-y:none}'
+/* v199: overscroll-behavior на html убран — на iPhone пропадала инерция прокрутки (Артём 08.12) */
 +'</style>');
 const P=document.createElement('div');P.id='pmptr';P.innerHTML='<i></i>';document.body.appendChild(P);
 const top=()=>{const h=document.getElementById('pmhead');const r=h&&h.offsetHeight?h.getBoundingClientRect():null;return r?Math.max(0,r.bottom):0};
