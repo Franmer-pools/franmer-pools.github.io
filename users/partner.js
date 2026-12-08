@@ -6,6 +6,31 @@ function p8(){try{return Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e)
 function k8(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}}
 window.__FRF=function(p,o){o=o||{};if(p8())return of(B8+p,o);
 return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(function(e){if(o.signal&&o.signal.aborted)throw e;return of(B8+p,o).then(function(r){k8();return r})})};})();
+/* FRANMER 08.12: переключатель «Рабочая / Тестовая» база 1С (Фигма 31–34, Н15–Н16). Выбор хранится в fr_db; с «Тестовой» запросы кабинета к серверу идут с db=t. Витрина всегда рабочая. */
+(function(){if(window.__frDb||!window.__FRF)return;window.__frDb=1;
+var K='fr_db',P=/^\/(clients|visits|an|shipments)(\?|$)/,of=window.__FRF;
+function on(){try{return localStorage.getItem(K)==='t'}catch(e){return false}}
+var S=/mgr\.html/.test(location.pathname),T=on(),bar,er;
+function msg(m){if(!er||!m)return;er.textContent=m;er.hidden=false}
+window.__FRF=function(p,o){if(!T||!P.test(p))return of(p,o);
+var q=p+(p.indexOf('?')<0?'?':'&')+'db=t';
+return of(q,o).then(function(r){try{r.clone().json().then(function(j){if(j&&j.message&&(!r.ok||j.ok===false||j.live===false))msg(String(j.message))}).catch(function(){if(!r.ok)msg('Тестовая 1С сейчас не отвечает.')})}catch(e){}return r},function(e){if(!(o&&o.signal&&o.signal.aborted))msg('Тестовая 1С сейчас не отвечает.');throw e})};
+var c=document.createElement('style');c.textContent=
+'.dbs{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(5vw,16px);background:#fff;box-shadow:0 1px 3px rgba(15,31,46,.08);font:400 15px/1.2 "Exo 2",Arial,sans-serif;color:#0f1e2e}'+
+'.dbs.t{background:#FFD666;box-shadow:none}.dbs .l{display:flex;align-items:center;gap:8px}.dbs .d{width:8px;height:8px;border-radius:50%;background:#e02424}'+
+'.dbs .r{display:flex;align-items:center;gap:10px}.dbs .o{opacity:.5}.dbs .a{font-weight:600;opacity:1}.dbs.t .l b{font-weight:600}'+
+'.dbs button{position:relative;width:51px;height:31px;flex:none;border:0;border-radius:16px;background:#D5DDE6;padding:0;cursor:pointer;transition:background .2s}'+
+'.dbs button i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transition:left .2s}'+
+'.dbs.t button{background:#34C759}.dbs.t button i{left:22px}'+
+'.dbs.s{font-size:11px;padding:6px 12px;gap:8px}.dbs.s .r{gap:6px}.dbs.s button{width:38px;height:23px;border-radius:12px}.dbs.s button i{width:19px;height:19px}.dbs.s.t button i{left:17px}.dbs.s .d{width:6px;height:6px}'+
+'.dbse{margin:0;padding:8px max(5vw,16px);background:#fff4d6;color:#b42318;font:600 14px/1.3 "Exo 2",Arial,sans-serif}.dbse[hidden]{display:none}';
+document.head.appendChild(c);
+bar=document.createElement('div');bar.className='dbs'+(T?' t':'')+(S?' s':'');
+bar.innerHTML='<span class="l">'+(T?'<span class="d"></span><b>ТЕСТОВАЯ БАЗА 1С</b>':'База 1С')+'</span><span class="r"><span class="'+(T?'o':'a')+'">Рабочая</span><button type="button" role="switch" aria-checked="'+T+'" aria-label="Тестовая база 1С"><i></i></button><span class="'+(T?'a':'o')+'">Тестовая</span></span>';
+er=document.createElement('p');er.className='dbse';er.hidden=true;
+bar.querySelector('button').onclick=function(){try{if(T)localStorage.removeItem(K);else localStorage.setItem(K,'t')}catch(e){}location.reload()};
+var b=document.body;b.insertBefore(er,b.firstChild);b.insertBefore(bar,er);
+})();
 /* FRANMER live stock */
 (function () {
   if (window.__frLive) return; window.__frLive = 1;
@@ -620,7 +645,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=209;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=210;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
