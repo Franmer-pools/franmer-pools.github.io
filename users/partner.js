@@ -256,7 +256,7 @@ function pmNav(){
   $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
   $('pvnew').onclick=()=>{OALL=0;pmGo('new')};
   window.__PMgo=pmGo;window.__PMpv=()=>PV;window.__PMordFoc=()=>{if(!FOC)return false;FOC=null;OALL=1;pmDraw();return true}; /* v158: для кнопки «Назад» (PV/FOC видны только здесь) */
-  let v=null;try{v=sessionStorage.getItem(PVK)}catch(e){}if(/^#ord(=|$)/.test(location.hash)){v='ord';const m=location.hash.match(/^#ord=([0-9a-zA-Z]{1,32})$/);if(m)FOC=m[1];history.replaceState(null,'',location.pathname+location.search)}
+  let v=null;try{v=sessionStorage.getItem(PVK)}catch(e){}{const hv=location.hash.match(/^#v=(task|pr)$/);if(hv){v=hv[1];history.replaceState(null,'',location.pathname+location.search)}}if(/^#ord(=|$)/.test(location.hash)){v='ord';const m=location.hash.match(/^#ord=([0-9a-zA-Z]{1,32})$/);if(m)FOC=m[1];history.replaceState(null,'',location.pathname+location.search)}
   if(PU&&v&&$('pv-'+v))pmGo(v);else pmNavBadge();
 }
 function pmLoaded(){const n=D.items.filter(x=>price(x)!=null&&retail(x)!=null).length;$('pmnote').textContent='Розница = средняя цена по 3 первым сайтам в интернете. Найдена для '+n+' из '+D.items.length+' позиций, остальные ищу.'}
@@ -620,7 +620,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=207;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=208;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1031,7 +1031,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#kdlg{border:0;padding:0;wi
 document.body.insertAdjacentHTML('beforeend','<dialog id="kdlg"><div class="tt"><span id="kh">Коды для входа</span><button class="ib" id="kclose" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div><div class="tb" id="kbody"></div></dialog>');
 const bt=$('pmtask');if(bt)bt.insertAdjacentHTML('beforebegin','<button id="pmcodes" hidden>Коды</button><button id="pmmgr" hidden>Коды для менеджеров</button><button id="pmpush" hidden>Уведомления</button><button id="pmonec" hidden>Логин 1С</button><button id="pmclm" hidden>Экран менеджера</button>');
 const save=()=>{try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}};
-function roles(){const P=M.PU,own=!!(P&&P.o&&!P.cl),b=$('pmcodes');if(b)b.hidden=!own;const b1=$('pmonec');if(b1)b1.hidden=!own;const bm=$('pmmgr');if(bm)bm.hidden=true;const bc=$('pmclm');if(bc){bc.hidden=!(P&&P.cl);bc.onclick=()=>{location.href='mgr.html'}}const bp=$('pmpush');if(bp){bp.hidden=!own;pushLbl()}const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+(P.r==='a'?' · администратор':'');if(P&&P.s&&!P.b)bind()}
+function roles(){const P=M.PU,own=!!(P&&P.o&&!P.cl),b=$('pmcodes');if(b)b.hidden=!own;const b1=$('pmonec');if(b1)b1.hidden=!own;const bm=$('pmmgr');if(bm)bm.hidden=true;const bc=$('pmclm');if(bc){bc.hidden=!(P&&P.cl);bc.onclick=()=>{location.href='mgr.html'}}const bp=$('pmpush');if(bp){bp.hidden=!pushRole();pushLbl()}if(window.__PMncard)window.__PMncard();const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+(P.r==='a'?' · администратор':'');if(P&&P.s&&!P.b)bind()}
 window.__PMroles=roles;
 /* Первый вход сотрудника: выбрать себя и сохранить. Потом кнопка неактивна, сменить может только владелец */
 async function bind(){const P=M.PU;$('kh').textContent='Кто ты?';$('kbody').innerHTML='<p class="knote">Загружаю список сотрудников…</p>';if(!$('kdlg').open)$('kdlg').showModal();
@@ -1069,11 +1069,14 @@ function draw(){if(!L)return;const row=u=>'<div class="kr kreg"><div class="kl">
 async function open(md){KM=md==='m'?'m':'';$('kdlg').classList.remove('kwho');$('kh').textContent=KM?'Коды для менеджеров':'Коды для входа';$('kbody').innerHTML='<p class="knote">Загружаю…</p>';$('kdlg').showModal();fresh=null;
   const r=await post({a:'list',k:M.PU.c});if(!r.ok){$('kbody').innerHTML='<p class="kmsg">'+esc(r.message)+'</p>';return}L=r;draw()}
 
-/* пуш владельцу о новых заказах: включается кнопкой «Уведомления» на телефоне владельца (на iPhone — из значка на экране «Домой») */
+/* пуши в кабинет (v208, 08.12, Артём: «Пуш-уведомления сделай всем пользователям»): владелец, администраторы, выездные.
+   О чём: новое задание и сообщение в нём, новое поручение, сообщение в чате клиента; владельцу ещё новый заказ. «Для Клода» — только себе, для проверки.
+   Включается кнопкой «Уведомления» или плашкой на главной (на iPhone — только в кабинете, открытом со значка на экране «Домой») */
+function pushRole(){const P=M.PU;return !!(P&&P.s&&(P.cl||((P.r==='o'||P.r==='a'||P.r==='u')&&P.b)))}
 const VAPID='BLf3uIQFs7Y3bLX8CEMoFGpKvu7XdVob79o1WzJP1k9u6y8dBEfn8dQZZ4HhxmACLB6vPnBMm1v3ncjspNGCvGA';
 function pushOn(){try{return localStorage.getItem('franmer-push')==='1'&&window.Notification&&Notification.permission==='granted'}catch(e){return false}}
 function pushLbl(){const b=$('pmpush');if(b)b.textContent=pushOn()?'Уведомления включены':'Уведомления'}
-function pushMsg(t){const b=$('pmpush');if(!b)return;let m=$('pmpushm');if(!m){b.insertAdjacentHTML('afterend','<span id="pmpushm" class="pmpm"></span>');m=$('pmpushm')}m.textContent=t;clearTimeout(pushMsg.t);pushMsg.t=setTimeout(()=>{m.textContent=''},9000)}
+function pushMsg(t){const n=$('pmnm');if(n)n.textContent=t;const b=$('pmpush');if(!b)return;let m=$('pmpushm');if(!m){b.insertAdjacentHTML('afterend','<span id="pmpushm" class="pmpm"></span>');m=$('pmpushm')}m.textContent=t;clearTimeout(pushMsg.t);pushMsg.t=setTimeout(()=>{m.textContent='';if(n)n.textContent=''},9000)}
 function k8(b64){const s=atob(b64.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-b64.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))}
 async function pushEnable(){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -1088,10 +1091,24 @@ async function pushEnable(){
     const c=await caches.open('franmer-push');await c.put('ps',new Response(sec));
     const r=await post({a:'push',k:M.PU.c,sub:sub.toJSON(),sec});
     if(!r.ok){pushMsg(r.message||'Не получилось.');return}
-    try{localStorage.setItem('franmer-push','1')}catch(e){}pushLbl();pushMsg('Готово: пуш придёт на каждый новый заказ.');
+    try{localStorage.setItem('franmer-push','1')}catch(e){}pushLbl();ncard();pushMsg(M.PU.cl?'Готово: проверочные уведомления придут только на этот телефон.':'Готово: телефон сообщит о новых заданиях и сообщениях'+(M.PU.o?' и о каждом новом заказе':'')+'.');
   }catch(e){pushMsg('Не получилось включить уведомления.')}
 }
 if($('pmpush'))$('pmpush').onclick=pushEnable;
+/* плашка «Включите уведомления» на главной: только если телефон умеет и уведомления ещё не включены */
+function ncard(){
+  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const can='serviceWorker' in navigator&&!!window.PushManager&&!!window.Notification&&!(ios&&!app);
+  let x=false;try{x=sessionStorage.getItem('franmer-pnot-x')==='1'}catch(e){}
+  let c=$('pmnot');const want=pushRole()&&can&&!pushOn()&&!x;
+  if(!want){if(c)c.classList.remove('on');return}
+  if(!c){const ins=$('pminst')||document.querySelector('.mast');ins.insertAdjacentHTML('afterend','<div class="pminst" id="pmnot"><div class="wrap"><div class="pmicard"><div class="pmih"><b>Включите уведомления</b><button class="pmix" id="pmnx" aria-label="Закрыть">×</button></div><p class="pminote">Телефон сообщит о новых заданиях и сообщениях, даже когда кабинет закрыт.</p><button id="pmngo" type="button">Включить уведомления</button><p class="pmpm" id="pmnm"></p></div></div></div>');
+    c=$('pmnot');$('pmngo').onclick=pushEnable;$('pmnx').onclick=()=>{c.classList.remove('on');try{sessionStorage.setItem('franmer-pnot-x','1')}catch(e){}};
+    document.head.insertAdjacentHTML('beforeend','<style>html body.pm-cab:not(.pm-lock) #pmngo{width:100%;height:48px;margin:0;border:0;border-radius:12px;background:#f5873e;color:#fff;font:600 16px/1 "Exo 2",Arial,sans-serif;cursor:pointer}html body.pm-cab:not(.pm-lock) #pmnot .pmicard{gap:12px}html body.pm-cab.pm-lock #pmnot{display:none!important}</style>')}
+  c.classList.add('on');
+}
+window.__PMncard=ncard;ncard();
 /* Логин рабочей 1С: вводит только владелец, хранится на сервере Apps Script, обратно не показывается */
 if($('pmonec'))$('pmonec').onclick=async()=>{const P=M.PU;if(!P||!P.o)return;$('kh').textContent='Логин 1С';$('kbody').innerHTML='<p class="knote">Проверяю связь с рабочей 1С…</p>';$('kdlg').classList.remove('kwho');if(!$('kdlg').open)$('kdlg').showModal();
   const st=await fetch(GAS+'?p=cab&a=onec&k='+encodeURIComponent(P.c)).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
