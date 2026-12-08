@@ -375,7 +375,7 @@ function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec]
   if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);sk();requestAnimationFrame(()=>{sk();requestAnimationFrame(sk)});return true}
 const DK='franmer-pdisc';let DS={},ART={};try{DS=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){DS={}}
 function dsSave(){try{localStorage.setItem(DK,JSON.stringify(DS))}catch(e){}}
-/* v205: подбор без клиента не висит — «Домой» его сбрасывает (Артём 08.12) */function pmDropLoose(){if(vOC()||!Object.keys(C).length)return;C={};save();DS={};dsSave();syncCart()}
+/* v205: подбор без клиента не висит — «Домой» его сбрасывает (Артём 08.12) */function pmDropLoose(){/* v207: пустой заказ на клиента тоже не держим — иначе новый подбор молча уходит старому клиенту */if(vOC()){if(!Object.keys(C).length){vSetOC(null);document.body.classList.remove('pm-vit');syncCart()}return}if(!Object.keys(C).length)return;C={};save();DS={};dsSave();syncCart()}
 fetch('art.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{ART=j||{}}).catch(()=>{});
 const r2=v=>Math.round(v*100)/100;
 function dpOf(id){const v=parseFloat(String(DS[id]??'').replace(',','.'));return isFinite(v)?Math.min(100,Math.max(0,v)):0}
@@ -620,7 +620,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=206;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=207;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
