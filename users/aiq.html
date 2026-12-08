@@ -44,7 +44,7 @@ async function learn(){const bt=document.getElementById('ln');bt.disabled=true;l
   document.getElementById('out').appendChild(o);if(/ОШИБКА: Бюджет/.test(ans))break}
  document.getElementById('st').textContent='Обучение готово, потрачено '+tot.toFixed(2)+' $';bt.disabled=false}
 async function state(){const r=await ai({a:'state'}),f=await ai({a:'refget'});const o=document.createElement('pre');
- o.id='state';o.textContent='СОСТОЯНИЕ: '+JSON.stringify({today:r.today,max:r.max,maxusd:r.maxusd,learn:f.learn||r.learn})+'\n\nСПРАВОЧНИК:\n'+Object.keys(f.ref||{}).map(k=>'### '+k+' ('+f.ref[k].at+')\n'+f.ref[k].t).join('\n\n');
+ o.id='state';o.textContent='СОСТОЯНИЕ: '+JSON.stringify({today:r.today,max:r.max,maxusd:r.maxusd,my:r.my,all:r.all,byd:r.byd,bym:r.bym,learn:f.learn||r.learn})+'\n\nСПРАВОЧНИК:\n'+Object.keys(f.ref||{}).map(k=>'### '+k+' ('+f.ref[k].at+')\n'+f.ref[k].t).join('\n\n');
  document.getElementById('out').appendChild(o);document.getElementById('st').textContent='Состояние показано'}
 document.getElementById('st').textContent=C?'Код есть ('+(PU.n||PU.who||'?')+'). Жми вопрос.':'Нет кода: войди в кабинет.';
 Q.forEach((q,i)=>{const b=document.createElement('button');b.textContent='Вопрос '+(i+1);b.onclick=()=>run(i);document.getElementById('bt').appendChild(b)});
