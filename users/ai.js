@@ -104,7 +104,9 @@ const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib" tabindex="-1" autofocus></div><div class="af" id="aif"></div></dialog>');
-const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},may=()=>own();   /* 08.12 17:20Z, слово Артёма «Выключи»: окно только у владельца, пока нет проверки страны */   /* 08.12: владелец, генеральный, операторы, менеджеры; прибыль режет сервер */
+const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},gd=()=>{const P=M.PU;return !!(P&&!P.o&&!P.cl&&P.pf)};let GOK=false,GT=null,GW=null;const may=()=>own()||(gd()&&GOK);   /* v2166 08.12 21:08Z, слово Артёма «Нет, за границей»: окно и генеральному директору (Ксения), после проверки страны сервером */
+const geo=async()=>{if(own()||!gd())return '';if(GT&&GT.e>Date.now()+60000)return GT.t;const c=new AbortController();setTimeout(()=>c.abort(),20000);const r=window.__FRF?await window.__FRF('/geo',{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null):null;if(r&&r.ok&&r.t){GT={t:r.t,e:+String(r.t).split('.')[1]*1000||0};return r.t}return ''};
+const gchk=()=>{if(GW||!gd())return;GW=1;Promise.all([ai({a:'state'},30000),geo()]).then(([s,g])=>{GOK=!!(s&&s.ok!==false&&g);if(GOK)ST=s;const w=$('pmaiw');if(w)w.classList.toggle('ok',may())})};   /* 08.12 17:20Z, слово Артёма «Выключи»: окно только у владельца, пока нет проверки страны */   /* 08.12: владелец, генеральный, операторы, менеджеры; прибыль режет сервер */
 function low(){const b=$('aib');if(!b)return;b.scrollTop=b.scrollHeight;requestAnimationFrame(()=>{b.scrollTop=b.scrollHeight})}   // 08.12: лента сразу внизу, без анимации
 function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);low();return d}
 function draw(){const b=$('aib');b.innerHTML='';
@@ -267,7 +269,7 @@ async function ask(){if(rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)
   if(Q.id){const z=await runQ(Q,true);end();if(z==='x')draw();return}
   const w=add('w',HG+'<span>Думаю…</span>');WEL=w;let done=false;
   for(let i=0;i<MAXR&&!done;i++){
-    const r=await ai({a:'ask',m:MSG,db:db()?'t':'',fin:i===MAXR-1?1:0});
+    const r=await ai({a:'ask',m:MSG,db:db()?'t':'',fin:i===MAXR-1?1:0,g:await geo()});
     if(!r.ok){w.remove();SHOW.push({c:'e',t:r.message||'Не получилось.'});add('e',esc(r.message||'Не получилось.'));if(r.nokey){ST.has=false}break}
     if(r.today&&ST)ST.today=r.today;cnt(r);MSG.push(r.msg);
     const tc=r.msg.tool_calls||[];
@@ -286,7 +288,7 @@ async function runQ(Q,send){
   const w=add('w',HG+'<span>'+(send?'Думаю…':'Жду ответ…')+'</span>');WEL=w;const sp=w.querySelector('span');let fin=null,live=false;const t0=Date.now();
   const take=r=>{if(fin||!r)return;if(r.ok&&r.st==='done'){fin=r;return}if(r.ok&&r.st==='run'&&r.s)sp.textContent='Читаю 1С…';
     if(!r.ok&&!r.net&&!r.st)fin={ok:true,st:'done',res:'e',message:r.message,nokey:r.nokey}};   // отказ Google (ключ, лимит, страна) — сразу
-  if(send){live=true;ai({a:'run',qid:Q.id,m:MSG,db:db()?'t':''},420000).then(r=>{live=false;take(r)})}
+  if(send){live=true;const g=await geo();ai({a:'run',qid:Q.id,m:MSG,db:db()?'t':'',g},420000).then(r=>{live=false;take(r)})}
   while(!fin){
     await nap(5000);if(fin)break;if(document.hidden)continue;
     const g=await ai({a:'got',qid:Q.id},30000);if(fin)break;
@@ -338,7 +340,7 @@ function plate(){
     const q=$('pmaiq'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';drs();q.blur();open(v)};
     $('pmaio').onclick=()=>open('');$('pmaig').onclick=()=>{if(rec&&rec.send){rec.send();return}go()};$('pmais').onclick=()=>{if(rec)rec.stop()};$('pmaix').onclick=()=>{if(rec)rec.abort()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};q.value=drg('b');if(q.value)q.oninput();
     $('pmaim').onclick=()=>hear(q,ST8($('pmaicb')),say,go)}
-  $('pmaiw').classList.toggle('ok',may())}
+  $('pmaiw').classList.toggle('ok',may());gchk()}
 const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();return x};
 plate();
 })();
