@@ -41,11 +41,27 @@ return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(func
         if (typeof v !== 'number' || v >= l.n) return;
         l.x.q = v;
         bad.push(v > 0 ? '«' + l.x.n + '»: осталось ' + v + ' шт' : '«' + l.x.n + '»: этого товара уже нет — его только что забрали');
+        (bad.chg = bad.chg || []).push([l.x.n, v]);
         try { setQ(l.x.id, v); } catch (e) {}
       });
       return bad;
     }).catch(function () { return []; });
   }
+  /* v201: видимая полоска «Остаток изменился» при «Оформить» (Артём 08.12 «пусть… будет всплывать небольшая полосочка, что изменилось, остаток»). Без обводки, слабая тень. */
+  function stkBar(chg) {
+    if (!chg.length) return;
+    var b = document.getElementById('pmstk');
+    if (!b) {
+      document.head.insertAdjacentHTML('beforeend', '<style>#pmstk{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(480px,calc(100vw - 20px));z-index:9999;background:#fff;border:0;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,.08);padding:12px 40px 12px 14px;font:600 15px/1.35 inherit;color:#1d2430;cursor:pointer}#pmstk p{margin:0}#pmstk p+p{margin-top:4px}#pmstk i{position:absolute;right:14px;top:10px;font-style:normal;color:#9aa3ad;font-size:20px;line-height:1}#pmstk[hidden]{display:none}</style>');
+      b = document.createElement('div'); b.id = 'pmstk'; b.setAttribute('role', 'status');
+      b.addEventListener('click', function () { b.hidden = true; });
+      document.body.appendChild(b);
+    }
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    b.innerHTML = chg.map(function (c) { return '<p>Остаток изменился: ' + esc(c[0]) + ' — ' + (c[1] > 0 ? 'теперь ' + c[1] + ' шт' : 'больше нет в наличии') + '</p>'; }).join('') + '<i aria-hidden="true">×</i>';
+    b.hidden = false; clearTimeout(b._t); b._t = setTimeout(function () { b.hidden = true; }, 12000);
+  }
+  if (/[#&]stktest\b/.test(location.hash)) setTimeout(function () { stkBar([['Проверка полоски, заказ не отправляется', 1]]); }, 1500); /* временно: проверка вида полоски, уберу после проверки */
   var pass = false, busy = false;
   document.addEventListener('submit', function (e) {
     var f = e.target;
@@ -77,6 +93,7 @@ return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(func
         ci = document.getElementById('ocl'); if (ci) ci.value = cv;
         si = document.getElementById('ospec'); if (si) si.value = sv;
         msg('oclerr', 'Остаток изменился. ' + bad.join('; ') + '. Заказ поправили — проверьте и нажмите ещё раз.');
+        stkBar(bad.chg || []);
         return;
       }
       pmMake();
@@ -603,7 +620,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=200;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=201;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
