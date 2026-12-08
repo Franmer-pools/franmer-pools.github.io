@@ -362,7 +362,7 @@ function priceOf(id,r1,tier,rd){
 const secName=s=>String(s||'').replace(/([а-яё])([А-ЯЁ])/g,'$1 $2');
 
 /* ---------- обработка спецификации ---------- */
-async function processSpec(num,src){
+async function processSpec(num,src,known){ // known: позиции, уже показанные по сигналу 1С (без повторного звона)
   const s=(SNAP||[]).find(x=>x.num===num); if(!s)return null;
   const lm={};s.lines.forEach(l=>{const o=lm[l.k];if(!o){lm[l.k]=Object.assign({},l);return}const q=o.q+l.q;o.p=Math.round((o.p*o.q+l.p*l.q)/q);o.d=(o.d*o.q+l.d*l.q)/q;o.q=q});
   const lines=Object.values(lm), need={};lines.forEach(l=>need[l.k]=l.q);
@@ -384,7 +384,7 @@ async function processSpec(num,src){
   cards=dedupe(keepP(fresh)); shown.clear(); save(); renderTop();
   if(fresh.length)setFolded(false);
   // монетка на каждое открытие спецификации: один звон на позицию (Артём, 7 декабря)
-  for(const g of [...new Set(fresh.map(gk))]){fresh.filter(c=>gk(c)===g).forEach(c=>shown.add(c.id));renderStack();ding();await sleep(700)}
+  for(const g of [...new Set(fresh.map(gk))]){fresh.filter(c=>gk(c)===g).forEach(c=>shown.add(c.id));if(known&&known.has(g))continue;renderStack();ding();await sleep(700)}
   renderStack();
   return fresh.length;
 }
@@ -689,7 +689,53 @@ renderTop();
   try{const q=await window.__FRF('/q.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json());if(q&&q.q)STK=q.q}catch(e){}
   renderStatus();go.disabled=false;
   if(cards.length&&cards[0].num===curNum()){cards.forEach(c=>shown.add(c.id));renderStack()}else{cards=[];save();manual()}
+  sigLoop(PU);
 })();
+
+/* ---------- сигналы из 1С (расширение, Артём 08.12) ----------
+   Менеджер набивает спецификацию в 1С — строки сразу приходят сюда, аналоги появляются без «Проверить».
+   Спецификацию закрыли в 1С — аналоги этой спецификации убираются. Свернуть 1С не сообщает: этого не ловим.
+   Свои сигналы узнаём по фамилии (ответственный или пользователь 1С) или по номеру в поле. База — как на переключателе. */
+const AN_SEC=['Рециркуляция','ПодогревВоды','Обеззараживание','Электрооборудование','Аксессуары']; // те же разделы, что берёт сервер (/an)
+const nrm=s=>String(s||'').toLowerCase().replace(/ё/g,'е');
+const isMine=s=>{const f=nrm(ME).split(/\s+/).filter(Boolean)[0];return !!f&&f.length>2&&nrm(s).split(/[\s.,]+/).includes(f)};
+const Z0='00000000-0000-0000-0000-000000000000';
+let SIGF='', SIGR='', SIGQ=Promise.resolve(); // форма и ссылка спецификации, которую сейчас ведёт 1С
+async function onSig(e){
+  let tdb=false;try{tdb=localStorage.getItem('fr_db')==='t'}catch(x){}
+  if(/test/i.test(e.base||'')!==tdb)return;
+  const n=String(e.num||'').replace(/\D/g,''), key=n?n.padStart(11,'0'):'00000000000';
+  const ref=e.ref&&e.ref!==Z0?e.ref:'', cur=(!!e.form&&e.form===SIGF)||(!!ref&&ref===SIGR), same=cur||(!!n&&key===curNum());
+  if(e.event==='closed'){
+    if(!same)return;
+    cards=[];shown.clear();save();renderStack();renderTop();SIGF=SIGR='';
+    renderStatus();$('status').insertAdjacentHTML('beforeend',` <b>Спецификация${n?' №'+esc(+n):''} закрыта в 1С, аналоги убраны.</b>`);
+    return;
+  }
+  if(!same&&!isMine(e.mgr)&&!isMine(e.user))return;
+  SIGF=e.form||'';SIGR=ref;
+  $('num').value=n?String(+n):'';ls.set('num',$('num').value);
+  const lines=(e.lines||[]).filter(l=>AN_SEC.includes(l.sec)&&l.p>0&&l.q>0);
+  SNAP=(SNAP||[]).filter(x=>x.num!==key);SNAP.unshift({num:key,date:'',mgr:e.mgr||'',off:'',lines});
+  const known=new Set(cards.filter(c=>shown.has(c.id)&&(c.num===key||cur)).map(c=>key+'|'+c.sk)); // уже показанные позиции не звенят второй раз
+  const k=await processSpec(key,'1С',known);
+  renderStatus();$('status').insertAdjacentHTML('beforeend',` <b>${n?'№'+esc(+n):'Новая спецификация'}: строки из 1С${k?'':', аналогов на складе нет'}.</b>`);
+}
+async function sigLoop(PU){
+  let since=-1, fail=0;
+  for(;;){
+    try{
+      const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),40000);
+      const r=await window.__FRF('/spec-events?since='+since,{headers:{'X-Code':PU.c},cache:'no-store',signal:ac.signal});
+      clearTimeout(tm);
+      const j=await r.json();
+      if(!j||!j.ok)throw 0;
+      if(j.seq<since){since=-1;continue}                    // сервер перезапускался: начинаем заново
+      if(since>=0)(j.ev||[]).forEach(e=>{SIGQ=SIGQ.then(()=>onSig(e)).catch(()=>{})});
+      since=j.seq;fail=0;
+    }catch(x){fail++;await sleep(Math.min(60000,3000*fail))}
+  }
+}
 </script>
 </body>
 </html>
