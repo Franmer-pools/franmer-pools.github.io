@@ -32,7 +32,7 @@ const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return fal
 const ai=(b,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||200000);   // 08.12: не ждать вечно — через 200 с показать ошибку
   return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json())
   .catch(e=>({ok:false,net:1,message:c.signal.aborted?'Сервер не ответил за 3 минуты. Спроси ещё раз.':'Нет связи. Проверьте интернет.'})).finally(()=>clearTimeout(t))};
-const stt=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
+const stt=async b=>{const g=await geo();return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||'',g},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}))};   /* v2168 08.12 21:40Z «Включи ей голос»: голос и генеральному директору, с меткой страны */
 const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
   return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
   .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером 1С.'}))};
@@ -178,7 +178,7 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
   const lfin=()=>new Promise(res=>{const L=lv;let k=0;const f=v=>{if(k)return;k=1;clearTimeout(z);L.wait=null;res(v)};L.wait=f;
     const z=setTimeout(()=>f(L.fin),7000);if(L.fin!=null&&L.cm){f(L.fin);return}
     setTimeout(()=>{if(k)return;try{L.cm=1;L.dc.send(JSON.stringify({type:'input_audio_buffer.commit'}))}catch(e){f(null)}},350)});
-  const lstart=async s=>{const P=window.RTCPeerConnection;if(!P||!own()||!s.getAudioTracks||!s.getAudioTracks().length)return;
+  const lstart=async s=>{const P=window.RTCPeerConnection;if(!P||!(own()||gd())||!s.getAudioTracks||!s.getAudioTracks().length)return;
     const L=lv={ok:false,txt:{},ord:[],fin:null,wait:null,cm:0,gone:0};
     try{const k=await Promise.race([stt({a:'rt'}),new Promise(z=>setTimeout(()=>z({}),6000))]);
       if(fin||dead||L.gone||!k||!k.ok||!k.value)return;
