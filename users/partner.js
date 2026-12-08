@@ -117,7 +117,7 @@ document.querySelector('.mast').insertAdjacentHTML('afterend','<div class="pmbar
 document.body.insertAdjacentHTML('beforeend','<div id="plog"><div class="pbox"><span class="plg"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></span><p class="pfr">FRANMER</p><h1>Кабинет монтажника</h1><form id="pf" novalidate><label>Личный код<input id="pcode" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="go" type="submit">Войти</button><p class="err" id="perr" hidden></p></form><p class="pfoot">Код выдаёт FRANMER: <span >+7 (495) 545-49-60</span></p></div></div><dialog id="odlg" aria-labelledby="oh"><div class="dtop"><span id="oh">Заказы</span><button class="ib" id="oclose" aria-label="Закрыть">×</button></div><div class="dbody" id="obody"></div></dialog>');
 pmCls();
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
-const retail=x=>{const r=R[x.id];if(!r||r.off||!r.r)return null;return x.pr!=null&&r.r<x.pr?x.pr:r.r};
+const retail=x=>{const r=R[x.id];if(!r||r.off||!r.r)return null;const v=r.pr>1&&r.r<r.pr?Math.round(r.pr):r.r;/* ниже закупки никогда */return x.pr!=null&&v<x.pr?x.pr:v};
 const rcnt=x=>{const r=R[x.id];return r&&r.r?r.n||0:0};
 function pmPr(x,cls,big){
   const p=price(x),r=retail(x);
@@ -619,7 +619,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=203;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=204;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}

@@ -329,8 +329,8 @@ function priceOf(id,r1,tier,rd){
     if(net&&net>r1)return {R:net,src:`${avg} ${nmb(net)}<br>${sites} (выше розницы 1С ${nmb(r1)})`,net,r1};
     return {R:r1,src:`Розница из 1С${dm(rd)}`+(net?`<br>в интернете ниже: ${nmb(net)}`:''),net,r1};
   }
-  if(s&&s.plan==='A'&&shops[0])return {R:s.r,src:`Цена поставщика: ${esc(shops[0].s)}, ${NET_D}`,net:s.r,r1:r1>0?r1:null};
-  if(s&&s.r&&N)return {R:s.r,src:`${avg}<br>${sites}`,net:s.r,r1:r1>0?r1:null};
+  if(s&&s.plan==='A'&&shops[0])return {R:(s.pr>1&&s.r<s.pr?Math.round(s.pr):s.r),src:`Цена поставщика: ${esc(shops[0].s)}, ${NET_D}`,net:s.r,r1:r1>0?r1:null};
+  if(s&&s.r&&N)return {R:(s.pr>1&&s.r<s.pr?Math.round(s.pr):s.r),src:`${avg}<br>${sites}`,net:s.r,r1:r1>0?r1:null};
   if(r1>0)return {R:r1,src:`Розница из 1С${dm(rd)}`,net:null,r1};
   return null;
 }
