@@ -1,4 +1,5 @@
 
+/* FRANMER 08.12 (v2161): вопрос без ответа после перезагрузки страницы — окно пишет «Ответ не дошёл» и даёт «Спросить ещё раз»; запрос к серверу не ждёт дольше 200 с */
 /* FRANMER 08.12 (v2160): лента окна сразу внизу (при открытии из карточки и после ответа), без рывка; на телефоне поле не берёт фокус само — клавиатура не выскакивает и не дёргает экран */
 /* FRANMER 08.12 (v2158): микрофон без ограничений (ни тишина, ни время не останавливают запись — только ■ и ↑); ответы окна развёрнутые: до 24 шагов, таблицы и списки.
    FRANMER 08.12 (v2156): вместо точек полоски, прыгают под громкость голоса (как в Claude Duet); у владельца текст набивается в поле на лету (поток OpenAI gpt-live-transcribe, ключ на минуту выдаёт Google); если поток не подключился — распознаём запись, как раньше.
@@ -24,7 +25,9 @@ const fmt=t=>{const L=esc(t).split('\n'),o=[];let tb=null,ul=null;
     fu();o.push(x?fmt0(x)+'<br>':'<br>')}
   ft();fu();return o.join('').replace(/(<br>){3,}/g,'<br><br>')};
 const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return false}};
-const ai=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
+const ai=b=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),200000);   // 08.12: не ждать вечно — через 200 с показать ошибку
+  return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json())
+  .catch(e=>({ok:false,message:c.signal.aborted?'Сервер не ответил за 3 минуты. Спроси ещё раз.':'Нет связи. Проверьте интернет.'})).finally(()=>clearTimeout(t))};
 const stt=b=>fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}));
 const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
   return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
@@ -60,7 +63,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg .ak{display:flex;gap:8px;margin-top:8px}#aidlg .ak input{flex:1;min-width:0;border:0;border-radius:12px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);padding:10px 12px;font:inherit}'+
 '#aidlg .am{font-size:11px;color:#8a96a3;margin:6px 4px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#8a96a3;text-decoration:underline;font:inherit;padding:0;cursor:pointer}#aidlg .aby{font-size:11px;color:#8a96a3;margin:4px 4px 0;line-height:1.5}#aidlg .aby b{display:block;font-weight:600;margin-top:4px}'+
 '#aidlg .mm{font-size:12px;color:#b42318;margin:6px 4px 0}#aidlg .mm:empty{display:none}'+
-'#aidlg .tb{color:#b42318;font-weight:600}'+
+'#aidlg .tb{color:#b42318;font-weight:600}#aidlg .p.e .rq{display:block;margin-top:6px;border:0;background:none;padding:0;color:#0f1e2e;text-decoration:underline;font:inherit;cursor:pointer}'+
 '</style>');
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '.aicb{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:10px 8px 8px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}'+
@@ -93,7 +96,10 @@ function low(){const b=$('aib');if(!b)return;b.scrollTop=b.scrollHeight;requestA
 function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);low();return d}
 function draw(){const b=$('aib');b.innerHTML='';
   if(!SHOW.length)add('h','<div class="ic">'+WAND+'</div><div class="h1">Что спросить у 1С?</div><div class="h2">Пиши или скажи простыми словами. Например: «Сколько продали в ноябре?», «Сколько должен Попов?», «Сколько свободно Taifun Duo?»</div><div class="h3">1С только читаю, ничего в ней не меняю.'+(db()?'<br><span class="tb">Сейчас включена тестовая 1С.</span>':'')+'</div>');
-  SHOW.forEach(x=>add(x.c,x.c==='q'?esc(x.t):x.c==='a'?fmt(x.t):esc(x.t)))}
+  SHOW.forEach(x=>add(x.c,x.c==='q'?esc(x.t):x.c==='a'?fmt(x.t):esc(x.t)));
+  const L=SHOW[SHOW.length-1];if(!busy&&L&&L.c==='q'){   // 08.12: вопрос остался без ответа (страница перезагрузилась или телефон её выгрузил) — не молчать
+    const e=add('e','Ответ не дошёл: страница перезагрузилась или пропала связь. <button type="button" class="rq">Спросить ещё раз</button>');
+    e.querySelector('.rq').onclick=()=>{if(busy)return;SHOW.pop();let i=MSG.length-1;while(i>=0&&!(MSG[i].role==='user'&&MSG[i].content===L.t))i--;if(i>=0)MSG.length=i;keep();draw();const q=$('aiq');if(q){q.value=L.t;ask()}}}}
 function foot(){const f=$('aif');
   if(!ST){f.innerHTML='<p class="am">Проверяю ключ…</p>';return}
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
