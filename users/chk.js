@@ -26,8 +26,8 @@ function measure(A){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.g
  var ok=!E.length&&n.pl>0,t=(ok?'ПРОВЕРКА: ОК':'ПРОВЕРКА: ОШИБКА')+' (ширина '+W+', плашек '+n.pl+', калькуляторов '+n.calc+', строк '+n.rows+')'+(n.pl?'':' — нет открытых позиций с ценами')+(E.length?'\n- '+E.join('\n- '):'');
  var o=document.getElementById('chkout');if(!o){o=document.createElement('pre');o.id='chkout';o.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:8px;background:#111;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap;opacity:.92';o.onclick=function(){o.remove()};document.body.appendChild(o)}
  o.textContent=t;o.style.background=ok?'#145a32':'#7b1d1d';document.title=(ok?'CHK OK':'CHK FAIL '+E.length)+' | '+document.title.replace(/^CHK [^|]*\| /,'');return t}
-function openOne(){var b=[].slice.call(document.querySelectorAll('#fkc .shw>.vap:not(.op)>button.vat')).filter(function(x){return x.offsetWidth})[0];if(b){b.click();return 1}return 0}
-function plates(A,cb){var L=[].slice.call(document.querySelectorAll('#fkc .shw>.vap>button.vat')).filter(function(x){return x.offsetWidth}),i=0;
+function openOne(){var b=[].slice.call(document.querySelectorAll('#fkc .shw>.vap:not(.op)>.vat:is(button,[data-ocl])')).filter(function(x){return x.offsetWidth})[0];if(b){b.click();return 1}return 0}
+function plates(A,cb){var L=[].slice.call(document.querySelectorAll('#fkc .shw>.vap>.vat:is(button,[data-ocl])')).filter(function(x){return x.offsetWidth}),i=0;
  (function step(){if(i<L.length){var b=L[i++];if(!b.parentNode.classList.contains('op'))b.click();setTimeout(function(){measure(A);step()},300)}else cb()})()}
 function vis(q){return [].slice.call(document.querySelectorAll(q)).filter(function(x){return x.offsetWidth})}
 function run(){var A={E:[],pl:0,calc:0,rows:0,ln:0},n=vis('#fkc .shi').length,i=0;
