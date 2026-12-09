@@ -15,7 +15,7 @@ function measure(A){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.g
    var vi=v.querySelector(':scope>.vat .vai b');if(vi&&Math.abs(rr(vi)-x)>T)E.push(nm(v)+': «Ваш доход до» кончается на '+f1(rr(vi)-x)+' px от цены');
    var c=v.querySelector(':scope>.vac');if(!c)return;n.calc++;var H=[];
    [].slice.call(c.querySelectorAll('.vcr')).forEach(function(r){n.rows++;var lb=r.querySelector(':scope>span:first-child'),vv=r.querySelector('.vcv'),t=lb?lb.textContent.trim():'строка';
-    if(lb&&(lines(lb)>1||lb.scrollWidth>lb.clientWidth+1))E.push(nm(v)+': подпись «'+t+'» не в одну строку');
+    if(lb&&(lines(lb)>1||lb.scrollWidth>lb.clientWidth+1))E.push(nm(v)+': подпись «'+t+'» не в одну строку (строк '+lines(lb)+', текст '+lb.scrollWidth+' > место '+lb.clientWidth+', цифры '+(vv?Math.round(vv.getBoundingClientRect().width):0)+', шрифт '+getComputedStyle(lb).fontSize+')');
     H.push(r.getBoundingClientRect().height);
     if(vv){var rb=vv.querySelector(':scope>.vrb:last-child');if(rb){var y=rr(rb);if(Math.abs(y-x)>T)E.push(nm(v)+': «'+t+'» ₽ кончается на '+f1(y-x)+' px от цены плашки')}
      var lb2=vv.querySelector(':scope>.vrb:not(:last-child)');if(lb2&&/%/.test(lb2.textContent)){var z=rl(lb2);if(pc==null)pc=z;else if(Math.abs(z-pc)>T)E.push(nm(v)+': «'+t+'» знак % не в общей колонке ('+f1(z-pc)+' px)')}
@@ -29,7 +29,7 @@ function measure(A){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.g
 function openOne(){var b=[].slice.call(document.querySelectorAll('#fkc .shw>.vap:not(.op)>button.vat')).filter(function(x){return x.offsetWidth})[0];if(b){b.click();return 1}return 0}
 function run(){var A={E:[],pl:0,calc:0,rows:0},L=[].slice.call(document.querySelectorAll('#fkc .shw>.vap>button.vat')).filter(function(x){return x.offsetWidth}),i=0;
  (function step(){if(i<L.length){var b=L[i++];if(!b.parentNode.classList.contains('op'))b.click();setTimeout(function(){measure(A);step()},300)}else report(A)})()}
-function report(A){var E=A.E,ok=!E.length&&A.pl>0,W=Math.round(document.body.getBoundingClientRect().width),t=(ok?'ПРОВЕРКА: ОК':'ПРОВЕРКА: ОШИБКА')+' (ширина '+W+', плашек '+A.pl+', калькуляторов проверено '+A.calc+', строк '+A.rows+')'+(A.pl?'':' — нет открытых позиций с ценами')+(E.length?'\n- '+E.join('\n- '):'');
+function report(A){var E=A.E,ok=!E.length&&A.pl>0,W=Math.round(document.body.getBoundingClientRect().width),sv=document.querySelector('script[src*="pn"]'),t=(ok?'ПРОВЕРКА: ОК':'ПРОВЕРКА: ОШИБКА')+' ['+(sv?sv.getAttribute('src'):'?')+'] (ширина '+W+', плашек '+A.pl+', калькуляторов проверено '+A.calc+', строк '+A.rows+')'+(A.pl?'':' — нет открытых позиций с ценами')+(E.length?'\n- '+E.join('\n- '):'');
  var o=document.getElementById('chkout');if(!o){o=document.createElement('pre');o.id='chkout';o.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:8px;background:#111;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap;opacity:.92';o.onclick=function(){o.remove()};document.body.appendChild(o)}
  o.textContent=t;o.style.background=ok?'#145a32':'#7b1d1d';document.title=(ok?'CHK OK':'CHK FAIL '+E.length)+' | '+document.title.replace(/^CHK [^|]*\| /,'');return t}
 window.__CHK=run;
