@@ -318,7 +318,7 @@ function prHtml(x,cls,big){return pmPr(x,cls,big);
 function match(x){
   if(st.g!=='all'&&x.g!==st.g)return false;
   for(const f of st.flags){if(f==='s'&&!spec(x))return false;if(f==='pr'&&price(x)==null)return false;if(f==='u'&&(!x.u||spec(x)))return false;if(f==='p'&&!x.p)return false}
-  if(st.q){const w=st.q.toLowerCase().split(/\s+/).filter(Boolean),h=(x.n+' '+(x.c||'')+' '+(x.u&&!spec(x)?'б/у бу скидка':'')+' '+(spec(x)?'спец цена спецакция акция скидка':'')+' '+G[x.g]).toLowerCase();if(!w.every(t=>h.includes(t))){const ht=TL(h);if(!w.every(t=>h.includes(t)||ht.includes(TL(t))))return false}}
+  if(st.q){const w=st.q.toLowerCase().split(/\s+/).filter(Boolean),h=(x.n+' '+(x.c||'')+' '+(x.u&&!spec(x)?'б/у бу скидка':'')+' '+(spec(x)?'спец цена спецакция акция скидка':'')+' '+G[x.g]).toLowerCase();if(!w.every(t=>h.includes(t))){const ht=TL(h);if(!w.every(t=>h.includes(t)||ht.includes(TL(t))))return false}if(typeof x.q==='number'&&x.q<=0)return false/* v2180: поиск только по наличию; «на заказ» потом из накладных */}
   return true;
 }
 function card(x,i){if(VIT())return vCard(x,i);
@@ -1251,7 +1251,7 @@ const CHV='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 const HSE='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>';
 B.insertAdjacentHTML('afterbegin','<header id="pmhead"><div class="wrap"><button id="pmhb" class="phb" type="button" aria-label="Назад">'+CHV+'</button><a id="pmhh" class="phh" href="https://franmer-shop.ru/" aria-label="Сайт FRANMER">'+HSE+'</a><div class="pht"><b id="pmht">FRANMER</b><small id="pmhs"></small></div></div></header>');
 document.querySelector('.mast').insertAdjacentHTML('afterend','<div id="pmhi"><div class="wrap"><p>Здравствуй, <span id="pmhin"></span></p><button class="b2 wide" id="pmhio" type="button">Заказы</button></div></div>');
-const cats=$('cats');if(cats){cats.insertAdjacentHTML('afterbegin','<h2 class="pmcath">Каталог</h2>');if($('pmbar'))cats.after($('pmbar'))}
+const cats=$('cats');if(cats){cats.insertAdjacentHTML('afterbegin','<h2 class="pmcath">Оборудование в наличии</h2>')/* v2180: Артём 09.12 «напишем… оборудование в наличии» */;if($('pmbar'))cats.after($('pmbar'))}
 function sync(){
   const v=B.classList.contains('pm-v'),cat=B.classList.contains('pm-cat')&&!v,home=!v&&!cat;
   if(B.classList.contains('pm-home')!==home)B.classList.toggle('pm-home',home);
