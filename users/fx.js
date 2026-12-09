@@ -8,3 +8,6 @@ window.__FRF=function(p,o){var u=new URL(p,'https://x.x'),q=u.searchParams,n=u.p
  if(n==='visits'){var k=q.get('s')?'s'+String(q.get('s')).replace(/\D/g,'').replace(/^0+/,''):'e'+(q.get('e')||'');return rs(T[k]||T['*']||{ok:true,tasks:[]})}
  return rs(T)};
 window.__FRbase=function(){return Promise.resolve('fx')};})();
+
+/* проверка узкого экрана: fx.html?w=402 — ширина страницы как у iPhone */
+(function(){var m=location.search.match(/[?&]w=(\d{3})/);if(!m)return;var w=m[1]+'px',st=document.createElement('style');st.textContent='html{width:'+w+'!important;max-width:'+w+'!important;overflow-x:hidden!important;box-shadow:1px 0 0 #f00}body{width:'+w+'!important;max-width:'+w+'!important}#pmnav{right:auto!important;width:calc('+w+' - 24px)!important}';document.documentElement.appendChild(st)})();
