@@ -383,6 +383,39 @@ function plate(){
     /* v2181: плашка складывается — по умолчанию свёрнута, нажатие на заголовок плавно выдвигает и задвигает (Артём 09.12 «Она не всегда нужна»). Без фокуса в поле — экран не прыгает */const W=$('pmaiw'),tg=on=>{W.classList.toggle('opn',on);$('pmaio').setAttribute('aria-expanded',on)};$('pmaio').onclick=()=>tg(!W.classList.contains('opn'));tg(false);$('pmaig').onclick=()=>{if(rec&&rec.send){rec.send();return}go()};$('pmais').onclick=()=>{if(rec)rec.stop()};$('pmaix').onclick=()=>{if(rec)rec.abort()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};q.value=drg('b');if(q.value){q.oninput();tg(true)}
     $('pmaim').onclick=()=>hear(q,ST8($('pmaicb')),say,go)}
   $('pmaiw').classList.toggle('ok',may());gchk()}
-const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();return x};
-plate();
+/* v2277 09.12 Артём «Да, начинай»: «Сообщения помощника» — под плашкой 1А. Помощник раз в час читает рабочую 1С (только чтение)
+   и копит сообщения по каждому клиенту: просроченные напоминания с подсказкой, оплата пришла при открытом «оплатил?», одинаковые напоминания у двух людей.
+   Владельцу — утренняя сводка и сообщения любого сотрудника (только просмотр). Модель не зовёт, никому ничего не отправляет. */
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'#pmasw{display:none}#pmasw.ok.mg,.pm-cab:not(.pm-lock).pm-home #pmasw.ok,#pmadmai #pmasw.ok{display:block}#pmasw .wrap{padding-block:10px 2px}#pmasw.mg{margin:0 0 12px}'+
+'#pmasw .aipl{background:#fff;border-radius:16px;padding:14px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);font-family:"Exo 2",Arial,sans-serif}'+
+'#pmasw .ast{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit}'+
+'#pmasw .ast b{display:block;font:600 17px/1.25 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pmasw .ast small{display:block;margin-top:2px;font:400 12px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}'+
+'#pmasw .asn{flex:0 0 auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#f5873e;color:#fff;font:600 12px/22px "Exo 2",Arial,sans-serif;text-align:center}#pmasw .asn:empty{display:none}'+
+'#pmasw .asv{margin-left:auto;flex:none;width:9px;height:9px;border-right:1.5px solid #9aa5b1;border-bottom:1.5px solid #9aa5b1;transform:rotate(45deg) translateY(-3px);transition:transform .3s ease}#pmasw.opn .asv{transform:rotate(-135deg) translateY(-2px)}'+
+'#pmasw .asb{display:none;margin-top:12px}#pmasw.opn .asb{display:block}'+
+'#pmasw .asi{padding:10px 0;border-top:1px solid #eef1f4;font:400 14px/1.4 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pmasw .asi:first-child{border-top:0}#pmasw .asi.nw{font-weight:500}'+
+'#pmasw .asi i{display:block;font-style:normal;font-size:12px;color:#8a96a3;margin-top:3px}#pmasw .asi pre{margin:0;white-space:pre-wrap;font:inherit}'+
+'#pmasw .asa{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}#pmasw select,#pmasw .asr{height:34px;border:0;border-radius:10px;background:#eef3f8;color:#0f1e2e;font:400 13px "Exo 2",Arial,sans-serif;padding:0 10px}#pmasw .asr{cursor:pointer}'+
+'#pmadmai #pmasw .wrap{max-width:none;padding:0 0 12px!important}'+
+'#pmasw .ase{font:400 13px/1.4 "Exo 2",Arial,sans-serif;color:#5b6b7c;padding:6px 0}'+
+'</style>');
+let ASP='',ASL=null;
+const asDraw=r=>{const W=$('pmasw');if(!W)return;
+  if(!r||!r.ok){W.classList.remove('ok');return}W.classList.add('ok');ASL=r;
+  $('pmasn').textContent=r.unread?String(r.unread):'';
+  const pp=r.people||null,sel=pp?'<select id="pmasp"><option value="">Мои сообщения и сводка</option>'+pp.map(x=>'<option value="'+esc(x.p)+'"'+(x.p===ASP?' selected':'')+'>'+esc(x.n)+' · '+x.c+(x.u?' (новых '+x.u+')':'')+'</option>').join('')+'</select>':'';
+  const mine=!ASP,act=(sel||(mine&&r.unread))?'<div class="asa">'+sel+(mine&&r.unread?'<button class="asr" id="pmasr" type="button">Прочитано</button>':'')+'</div>':'';
+  const L=r.list||[];
+  $('pmasb').innerHTML=act+(L.length?L.slice(0,60).map(x=>'<div class="asi'+(x.r?'':' nw')+'"><pre>'+esc(x.d)+'</pre><i>'+new Date(x.t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</i></div>').join(''):'<p class="ase">Пока сообщений нет. Помощник смотрит 1С раз в час с 8 до 21 по Москве.</p>');
+  const sp=$('pmasp');if(sp)sp.onchange=()=>{ASP=sp.value;asLoad()};
+  const rb=$('pmasr');if(rb)rb.onclick=()=>asLoad('all')};
+const asLoad=rd=>{if(!(M.PU&&M.PU.c))return;const b={a:'inb'};if(ASP)b.p=ASP;if(rd)b.read=rd;ai(b,30000).then(asDraw)};
+function asPlate(){const w=$('pmaiw');if(!w||$('pmasw'))return;
+  w.insertAdjacentHTML('afterend','<div id="pmasw"'+(w.classList.contains('mg')?' class="mg"':'')+'><div class="wrap"><div class="aipl"><button class="ast" id="pmaso" type="button"><span><b>Сообщения помощника</b><small>Что заметил в 1С по твоим клиентам</small></span><span class="asn" id="pmasn"></span><i class="asv" aria-hidden="true"></i></button><div class="asb" id="pmasb"></div></div></div></div>');
+  if(!w.classList.contains('mg')){const x=$('pmasw').firstChild;if(w.firstChild&&!w.firstChild.className)x.className=''}
+  $('pmaso').onclick=()=>{const W=$('pmasw'),on=!W.classList.contains('opn');W.classList.toggle('opn',on);if(on&&ASL)asDraw(ASL)};
+  asLoad()}
+const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();asPlate();return x};
+plate();asPlate();
 })();
