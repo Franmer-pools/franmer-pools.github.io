@@ -140,10 +140,10 @@ function foot(){const f=$('aif');
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
   if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;return}
-  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()&&ST.aim?'<button id="airb">Правила</button>':'')+(own()?'<button id="aich">Сменить ключ</button>':'')+(own()&&ST.wzk?'<button id="aiwb">MAX</button>':'')+'</p><div class="aby" id="aiby" hidden></div><div class="aby" id="airl" hidden></div><div class="aby wzf" id="aiwz" hidden></div>';
+  f.className='af';f.innerHTML=BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()&&ST.aim?'<button id="airb">Правила</button>':'')+(own()?'<button id="aich">Сменить ключ</button>':'')+(own()&&ST.wzk?'<button id="aiwb">MAX</button>':'')+(own()&&ST.tg?'<button id="aitgb">Telegram</button>':'')+'</p><div class="aby" id="aiby" hidden></div><div class="aby" id="airl" hidden></div><div class="aby wzf" id="aiwz" hidden></div><div class="aby wzf" id="aitg" hidden></div>';
   const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};if(!q.value){q.value=drg('a');if(q.value)q.oninput()}
   q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();ask()}};
-  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const rb=$('airb');if(rb)rb.onclick=rules;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};const wb=$('aiwb');if(wb)wb.onclick=wzp;$('aigo').disabled=busy}
+  $('aigo').onclick=()=>{if(rec&&rec.send){rec.send();return}ask()};$('aimic').onclick=mic;$('aics').onclick=()=>{if(rec)rec.stop()};$('aicx').onclick=()=>{if(rec)rec.abort()};byw();const rb=$('airb');if(rb)rb.onclick=rules;const ch=$('aich');if(ch)ch.onclick=()=>{ST.has=false;foot()};const wb=$('aiwb');if(wb)wb.onclick=wzp;const tb=$('aitgb');if(tb)tb.onclick=tgp;$('aigo').disabled=busy}
 let rec=null;
 function hear(q,on,say,fire){say('');
   if(rec){try{rec.stop()}catch(e){}return}
@@ -256,6 +256,19 @@ async function wzp(){const d=$('aiwz');if(!d)return;d.hidden=!d.hidden;if(d.hidd
    '<input id="wzk" type="password" autocomplete="off" placeholder="Ключ API из Wazzup"><button class="gk" id="wzs">Сохранить ключ</button>'+(r.on?' <button id="wzd">Удалить ключ</button>':'')+'<p class="am" id="wzm"></p>';
   const sv=async v=>{const m=$('wzm');m.textContent='Проверяю ключ в Wazzup…';const x=await ai({a:'wz',b:'key',v},30000);m.textContent=x.ok?(x.said||'Готово.'):(x.message||'Не получилось.');if(x.ok){if(ST)ST.wz=x.on?1:0;d.hidden=true;setTimeout(wzp,300)}};
   $('wzs').onclick=()=>{const v=$('wzk').value.trim();if(!v){$('wzm').textContent='Вставь ключ.';return}sv(v)};const dl=$('wzd');if(dl)dl.onclick=()=>sv('')}
+async function tgp(){const d=$('aitg');if(!d)return;d.hidden=!d.hidden;if(d.hidden)return;d.innerHTML='Проверяю бота…';   // v2270.1 09.12: Telegram-бот окна — токен только у владельца, хранится в Google
+  const r=await ai({a:'tg',b:'state'},30000);if(!r.ok){d.innerHTML=esc(r.message||'Не получилось.');return}
+  let h='<b>Telegram-бот «Спросить 1С»</b>';
+  if(!r.on)h+='Бот выключен. Вставь токен, который дал BotFather. Он хранится только в твоём Google, обратно не показывается.<input id="tgk" type="password" autocomplete="off" placeholder="Токен от BotFather"><button class="gk" id="tgs">Сохранить токен</button>';
+  else{h+='Бот @'+esc(r.bot)+' подключён · токен …'+esc(r.tail)+'<br>'+(r.hook?'<span style="color:#d0453a">'+esc(r.hook)+'</span>':'Связь Telegram → Google в порядке.');
+    if(r.mine)h+='<br>Твой Telegram привязан. Пиши боту вопросы по 1С. <button id="tgu">Отвязать</button>';
+    else{const l=await ai({a:'tg',b:'link'},30000);h+=l.ok&&l.url?'<br><a class="gk" id="tgl" href="'+esc(l.url)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:6px">Привязать мой Telegram</a><br>Откроется Telegram, нажми там «Запустить». Ссылка действует 15 минут.':'<br>'+esc(l.message||'Ссылка не получилась.')}
+    h+='<br><button id="tgd">Удалить токен</button>'}
+  d.innerHTML=h+'<p class="am" id="tgm"></p>';
+  const sv=async v=>{const m=$('tgm');m.textContent=v?'Проверяю токен в Telegram…':'Удаляю…';const x=await ai(v?{a:'tg',b:'key',v}:{a:'tg',b:'del'},30000);const i=$('tgk');if(i)i.value='';m.textContent=x.ok?(x.said||'Готово.'):(x.message||'Не получилось.');if(x.ok){d.hidden=true;setTimeout(tgp,1200)}};
+  const s=$('tgs');if(s)s.onclick=()=>{const v=$('tgk').value.trim();if(!v){$('tgm').textContent='Вставь токен.';return}sv(v)};
+  const dl=$('tgd');if(dl)dl.onclick=()=>{if(confirm('Удалить токен? Бот перестанет отвечать.'))sv('')};
+  const u=$('tgu');if(u)u.onclick=async()=>{const x=await ai({a:'tg',b:'unlink'},30000);$('tgm').textContent=x.ok?(x.said||'Готово.'):(x.message||'Не получилось.');d.hidden=true;setTimeout(tgp,800)}}
 async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){m.textContent='Вставь ключ.';return}
   this.disabled=true;m.textContent='Проверяю ключ в OpenAI…';const r=await ai({a:'key',v});i.value='';
   if(!r.ok){m.textContent=r.message||'Не получилось.';this.disabled=false;return}
