@@ -658,7 +658,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2188;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2189;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1169,7 +1169,7 @@ if($('pmonec'))$('pmonec').onclick=async()=>{const P=M.PU;if(!P||!P.o)return;$('
 (function(){const P0=M.PU;if(!P0||!P0.o||P0.vw||!$('admbody'))return;
 const ONEC='https://frnmr.1c.mws.ru/frnmr_unf/',CH='<svg class="adch" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 6 6-6 6"/></svg>';
 document.head.insertAdjacentHTML('beforeend','<style id="pm2188">'+
- '#pmnav.n4{grid-template-columns:repeat(4,1fr)!important}#pmnav.n4 button>span:last-child{font-size:14px!important}'+
+ 'html body #pmnav.n4{grid-template-columns:repeat(4,1fr)!important}'+
  '#pmadmai #pmaiw.ok{display:block}#pmadmai #pmaiw .wrap{max-width:none;padding:0 0 12px!important}'+
  '#admbody{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}'+
  '#admbody .adr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0;padding:12px 16px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);color:#0f1e2e;font:600 17px/1.25 "Exo 2",Arial,sans-serif;text-align:left;cursor:pointer}'+
