@@ -669,7 +669,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2210;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2211;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1962,7 +1962,10 @@ document.head.insertAdjacentHTML('beforeend','<style id="zcm-st">.zcm{display:bl
 (function(){
 document.head.insertAdjacentHTML('beforeend','<style id="pm139">html body.pm-cab #tiles .ti img{width:58px!important;height:58px!important;max-width:58px!important;max-height:58px!important;object-fit:contain!important}html body.pm-cab #tiles .ti.bq img{width:76px!important;height:48px!important;max-width:none!important;max-height:none!important}</style>');
 const trim=im=>{if(im.dataset.tr)return;im.dataset.tr='1';const go=()=>{try{const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;let l=w,t=h,r=-1,b=-1;for(let y=0;y<h;y++)for(let k=0;k<w;k++){const o=(y*w+k)*4;if(d[o+3]>20&&(d[o]<238||d[o+1]<238||d[o+2]<238)){if(k<l)l=k;if(k>r)r=k;if(y<t)t=y;if(y>b)b=y}}if(r<l||b<t||(r-l+1>=w-2&&b-t+1>=h-2))return;const c2=document.createElement('canvas');c2.width=r-l+1;c2.height=b-t+1;c2.getContext('2d').drawImage(c,l,t,c2.width,c2.height,0,0,c2.width,c2.height);im.src=c2.toDataURL('image/png')}catch(e){}};if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go,{once:true})};
-const scan=()=>document.querySelectorAll('#tiles .ti img:not([data-tr])').forEach(trim);
+/* v2211 (Артём 09.12: «фотографию станции… уменьшить… она больше, чем всё остальное»): шаблон для всех плиток — после обрезки полей картинка получает одинаковую видимую площадь, квадратные не крупнее вытянутых */
+const fit=im=>{if(im.closest('.bq'))return;const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;const a=w/h,A=58*58*.5;let hh=Math.sqrt(A/a),ww=a*hh;if(ww>58){ww=58;hh=58/a}if(hh>58){hh=58;ww=58*a}im.style.setProperty('width',Math.round(ww)+'px','important');im.style.setProperty('height',Math.round(hh)+'px','important')};
+const sz=im=>{if(im.dataset.fz)return;im.dataset.fz='1';im.addEventListener('load',()=>fit(im));if(im.complete)fit(im)};
+const scan=()=>document.querySelectorAll('#tiles .ti img').forEach(im=>{sz(im);if(!im.dataset.tr)trim(im)});
 new MutationObserver(scan).observe(document.body||document.documentElement,{childList:true,subtree:true});scan();
 })();
 /* v142: верхняя полоса тегов (Весь каталог, фильтры) не закреплена, уезжает вверх со страницей */
