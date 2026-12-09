@@ -222,7 +222,7 @@ function pmMake(){
   const cl=$('ocl').value.trim();if(!cl){$('oclerr').hidden=false;$('oclerr').textContent='Впишите фамилию клиента.';return}
   const L=lines();if(!L.length)return;let no=1;try{no=+(localStorage.getItem(ONK)||0)+1;localStorage.setItem(ONK,no)}catch(e){}
   const sp=(($('ospec')||{}).value||'').replace(/\D/g,'').replace(/^0+/,'').slice(0,12);const O=pmOrdersList(),nw={no,u:pmUid(),by:PU.h,t:new Date().toISOString(),d:new Date().toLocaleDateString('ru-RU'),cl,sp,items:L.map(({x,n})=>{const c=lcalc(x,n),o={id:x.id,n:x.n,q:n,p:price(x),img:x.img||''};if(ART[x.id])o.a=ART[x.id];if(c.r!=null)Object.assign(o,{r:c.r,dp:c.dp,dr:c.dr,f:c.f});return o}),sent:null};O.push(nw);pmSaveOrders(O);pmEv('make',nw);
-  C={};save();DS={};dsSave();vSetOC(null);document.body.classList.remove('pm-vit');syncCart();pmDel=null;OALL=0;FOC=nw.u;pmDraw();window.scrollTo(0,0);
+  C={};save();DS={};dsSave();Q={a:{},b:{},o:{}};qSave();vSetOC(null);document.body.classList.remove('pm-vit');syncCart();pmDel=null;OALL=0;FOC=nw.u;pmDraw();window.scrollTo(0,0);
 }
 function pmText(o){if(!oNew(o))return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+'\n\n'+o.items.map((i,k)=>(k+1)+'. '+i.n+' — '+i.q+' шт'+(i.p!=null?' × '+rub(i.p)+' = '+rub(i.p*i.q):' (цена по запросу)')).join('\n')+'\n\nИтого: '+rub(o.items.reduce((a,i)=>a+(i.p||0)*i.q,0));
   const t=oTot(o);return 'Заявка монтажника '+PU.n+'\nЗаказ №'+o.no+' от '+o.d+'\nКлиент: '+o.cl+(o.sp?'\nСпецификация в 1С: №'+o.sp:'')+'\n\n'+o.items.map((i,k)=>(k+1)+'. Арт. '+(i.a||'—')+' | '+i.n+' | цена '+(i.r!=null?rubk(i.r):'по запросу')+' | '+i.q+' шт | скидка '+(i.r!=null?pct(i.dp||0)+' = '+rubk(i.dr||0):'—')+' | сумма '+(i.r!=null?rubk(i.f!=null?i.f:i.r*i.q):'—')).join('\n')+'\n\nСумма по рознице: '+rubk(t.g)+'\nСкидка: '+rubk(t.d)+'\nИтого к оплате: '+rubk(t.f)}
@@ -414,7 +414,10 @@ function pmMailSave(){const i=$('pmmail');let st0=$('pmmst');if(!i)return;const 
 let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
 const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
-const stk=(x,cls)=>x.q?'<p class="'+cls+'">В наличии: '+x.q+' шт</p>':'';
+/* v2223: один шаблон остатка на весь кабинет — «В наличии: N шт», зелёный, если хватает на нужное количество, красный, если меньше или 0 (Артём 09.12: «во все назначить шаблон») */
+const stkT=(q,need)=>{q=+q||0;need=Math.max(1,+need||1);return '<span class="pmstk '+(q>0&&q>=need?'ok':'lo')+'">В наличии: <b>'+q+'</b> шт</span>'};
+document.head.insertAdjacentHTML('beforeend','<style id="pmstk">html body.pm-cab .pmstk:not(#_a):not(#_b){white-space:nowrap!important;font:400 14px/1.2 "Exo 2",Arial,sans-serif!important}html body.pm-cab .pmstk b:not(#_a):not(#_b){font:700 16.5px/1.2 "Exo 2",Arial,sans-serif!important;color:inherit!important;border:0!important}html body.pm-cab .pmstk.ok:not(#_a):not(#_b){color:#16a34a!important}html body.pm-cab .pmstk.lo:not(#_a):not(#_b){color:#e0474c!important}</style>');
+const stk=(x,cls)=>x.q?'<p class="'+cls+'">'+stkT(x.q,C[x.id]||1)+'</p>':'';
 function buyHtml(x){if(VIT())return vBuy(x);const n=C[x.id]||0;const mx=n>=(x.q||99);return n?'<div class="qty'+(mx?' mx':'')+'"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span><em>В заказе: </em>'+n+(mx&&x.q?'<i> из '+x.q+'</i>':'')+'</span><button data-inc="'+esc(x.id)+'" aria-label="'+(mx?'Больше нет в наличии':'Больше')+'">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В заказ</button>'}
 /* v2222: «Сделать заказ» из аналога в накладной — тот же заказ, что в каталоге: аналог в корзину со скидкой из калькулятора (Артём 09.12: «нет дальше кнопки "Сделать заказ"… шаблон возьми готовый») */
 window.__PMtake=key=>{const q=key.indexOf('|'),x=byId[key.slice(0,q)],a=x&&anOf(x).find(z=>z.k===key.slice(q+1));if(!a||!byId[a.k])return false;const s=aS(x,a);if(!(C[a.k]>0))setQ(a.k,1);if(s&&s.Dp>0){DS[a.k]=String(Math.round(s.Dp*1000)/1000).replace('.',',');dsSave()}return true};
@@ -439,7 +442,7 @@ function vPr(x){const r=retail(x);return '<p class="vpr">'+(r==null?'Цена п
 function vInc(x){const id=esc(x.id),z='<p class="vinc" data-vi="'+id+'"></p>';if(PM==='site')return z;const p=price(x),r=retail(x);if(p==null||r==null)return z;const n=C[x.id]||0;let e;if(n){const c=lcalc(x,n);e=c.f==null?null:c.f-p*n}else e=Math.round(r)-p;if(e==null||e<=0)return z;if(n)return '<p class="vcr vinc" data-vi="'+id+'"><span>Ваш доход</span><span class="vcv"><b data-f="b1">'+vR(e)+'</b><i class="vrb">₽</i></span></p>';return '<p class="vinc" data-vi="'+id+'"><span>'+(n?'Ваш доход':'Ваш доход до')+'</span><b>'+vP(e)+'</b></p>'}
 function vBuy(x){const n=C[x.id]||0,id=esc(x.id);if(!n)return vPr(x)+vInc(x)+'<button class="add vadd" data-add="'+id+'">В корзину</button>';const c=lcalc(x,n);
   const mx=n>=(x.q||99);return '<div class="qty vq'+(mx?' mx':'')+'"><button data-dec="'+id+'" aria-label="Меньше">−</button><span>'+n+(mx&&x.q?'<i> из '+x.q+'</i>':'')+'</span><button data-inc="'+id+'" aria-label="'+(mx?'Больше нет в наличии':'Больше')+'">+</button></div>'+(c.r==null?'<p class="vrw"><span>Цена по запросу</span></p>'+vInc(x):/* v2212: калькулятор под плашкой — тот же шаблон, что в подборе из накладных (Артём 09.12) */'<div class="vac vlc"><p class="vcr"><span>Цена без скидки</span><span class="vcv"><b>'+vR(c.r*n)+'</b><i class="vrb">₽</i></span></p><p class="vcr"><span>Цена со скидкой</span><span class="vcv"><input class="vci vlp" data-vdp="'+id+'" inputmode="decimal" maxlength="2" value="'+esc(DS[x.id]??'')+'" placeholder="0" aria-label="Скидка, %"><i class="vrb">%</i><b class="vdf">'+vR(c.f)+'</b><i class="vrb">₽</i></span></p>'+vInc(x)+'</div>')}
-function vCard(x,i){const id=esc(x.id),bg=/* в заказе цена — розница без −30/−50 %, поэтому только метка, без процента */(spec(x)?'<span class="used spa">Спец цена</span>':x.u?'<span class="used">Б/у</span>':'');/* v205: аналогов в подборе нового заказа нет — они только в отгрузках (Артём 08.12); в ячейке снова раздел, наличие и метки */return '<div class="card vc"><div class="vmain"><div class="vtop"><button class="open vph" data-i="'+i+'" aria-label="Подробнее">'+pic(x)+bg+'</button><div class="vbd"><div class="vmeta">'+esc(G[x.g]||'')+(x.c?' · '+esc(x.c):'')+'</div><div class="nm" data-i="'+i+'">'+esc(x.n)+'</div>'+(x.q?'<p class="vstk">В наличии: '+x.q+' шт</p>':'')+'<div class="buy" data-id="'+id+'">'+vBuy(x)+'</div></div></div></div></div>'}
+function vCard(x,i){const id=esc(x.id),bg=/* в заказе цена — розница без −30/−50 %, поэтому только метка, без процента */(spec(x)?'<span class="used spa">Спец цена</span>':x.u?'<span class="used">Б/у</span>':'');/* v205: аналогов в подборе нового заказа нет — они только в отгрузках (Артём 08.12); в ячейке снова раздел, наличие и метки */return '<div class="card vc"><div class="vmain"><div class="vtop"><button class="open vph" data-i="'+i+'" aria-label="Подробнее">'+pic(x)+bg+'</button><div class="vbd"><div class="vmeta">'+esc(G[x.g]||'')+(x.c?' · '+esc(x.c):'')+'</div><div class="nm" data-i="'+i+'">'+esc(x.n)+'</div>'+(x.q?'<p class="vstk">'+stkT(x.q,C[x.id]||1)+'</p>':'')+'<div class="buy" data-id="'+id+'">'+vBuy(x)+'</div></div></div></div></div>'}
 /* аналоги со склада под товаром заказа (макет 7Г, 7Г-1, 7Г-2): тот же тип и соседний номинал, как в виджете 1С */
 const AC=(function(){
 // Тип и номинал по названию из 1С. Только точные аналоги: тип + атрибуты совпадают, номинал — соседний шаг.
@@ -518,7 +521,12 @@ function compatible(a,c){
 }
 
 return {classify,compatible}})();
-const ANC={},AOP=new Set(),ACL=new Set(),AP={};
+const ANC={},AOP=new Set(),ACL=new Set();
+/* v2223: скидка и доход — отдельные поля, только в %, каждое держит то, что ввели; рубли считаются сами (Артём 09.12: «в рублях я не буду… тока через скидку с цены регулирую»). Сохраняются при выходе и возврате */
+const QK='franmer-pcalc'+NS;let Q={a:{},b:{},o:{}};try{const o=JSON.parse(localStorage.getItem(QK)||'{}')||{};Q={a:o.a||{},b:o.b||{},o:o.o||{}}}catch(e){}
+function qSave(){try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
+const vIn=t=>{const v=vNum(t);return v==null?0:Math.max(0,v)};
+function dpCap(R,M,bp){if(M==null)return 100;const b=Math.min(.99,(bp||0)/100);return Math.max(0,(R-M-R*b)/(1-b))/R*100}
 function anM(k,Rr){const o=R[k];if(!o)return null;const sh=o.shops||[],net=o.net>0?o.net:(sh.length?Math.round(sh.reduce((a,b)=>a+b.p,0)/sh.length):null),r1=o.r1c>0?o.r1c:null;
   const lo=sh.map(z=>z.p).filter(p=>p>0);/* v198: розницы 1С нет — минимум = самая дешёвая цена магазинов (решение Артёма 08.12) *//* v203: закупка в приоритете (правило Артёма 08.12): последняя ПН от поставщика → последний приход (оприходование) → только потом интернет; закупка 0/1 ₽ не считается */const pr=o.pr>1?Math.round(o.pr):null;if(pr!=null)return pr;let M=!r1&&lo.length?Math.min(...lo):r1&&net&&net>r1?r1:net||null;if(M!=null&&M>=Rr)M=null;return M==null?null:Math.round(M)}
 function anOf(x){if(ANC[x.id])return ANC[x.id];let out=[];const rx=R[x.id],cl=AC.classify((rx&&rx.name)||x.n);
@@ -526,35 +534,36 @@ function anOf(x){if(ANC[x.id])return ANC[x.id];let out=[];const rx=R[x.id],cl=AC
     const v=cl.v,lo=Math.max(-Infinity,...av.map(o=>o.c.v).filter(z=>z<v)),hi=Math.min(Infinity,...av.map(o=>o.c.v).filter(z=>z>v));
     out=av.filter(o=>cl.t==='cover'||o.c.v===v||o.c.v===lo||o.c.v===hi).map(o=>{const r=R[o.k],y=byId[o.k],Rr=Math.round((y&&retail(y))||r.r);return{k:o.k,v:o.c.v,n:r.name||(y&&y.n)||'',a:(r.art||[])[0]||'',q:r.q,R:Rr,M:anM(o.k,Rr)}}).sort((a,b)=>Math.abs(a.v-v)-Math.abs(b.v-v)||a.R-b.R||a.v-b.v)}
   return ANC[x.id]=out}
-function aS(x,a){const key=x.id+'|'+a.k;let P=AP[key];if(P==null)P=a.R;const n=C[x.id]||1,c=lcalc(x,n),spd=c.f!=null&&n?c.f/n:null,D=a.R-P,B=a.M==null?null:P-a.M;
+function aS(x,a){const key=x.id+'|'+a.k,dq=Math.min(100,Math.max(0,Q.a[key]||0)),P=a.R*(1-dq/100);const n=C[x.id]||1,c=lcalc(x,n),spd=c.f!=null&&n?c.f/n:null,D=a.R-P,mx=a.M==null?null:Math.max(0,a.R-a.M-D),B=mx==null?null:Q.b[key]!=null?Math.min(mx,P*Q.b[key]/100):mx;
   return{key,P,D,Dp:a.R?D/a.R*100:0,B,Bp:B==null||!P?null:B/P*100,spd,ov:spd!=null&&P>spd?P-spd:0,eco:spd!=null&&P<spd?spd-P:0}}
 function vAnH(x){/* v167: «Есть аналоги» снова в каталоге заказа, Фигма 10–12 */ if(!C[x.id])return '';const L=anOf(x);if(!L.length)return '';const mx=Math.max(0,...L.map(a=>aS(x,a).B||0));
   return '<button type="button" class="vah" data-atg="'+esc(x.id)+'" aria-expanded="'+AOP.has(x.id)+'"><span>Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(mx>0?'<span class="vai">Ваш доход до <b>'+vP(mx)+'</b></span>':'')+'</button>'}
 function vAnW(x){if(!C[x.id]||!AOP.has(x.id))return '';return anOf(x).map(a=>vAp(x,a)).join('')}
 const ecoH=s=>s.ov>0?'<b class="vred">+'+vPc(s.ov/s.spd*100)+'</b><i class="vrb">%</i><b class="vred">+'+vR(s.ov)+'</b><i class="vrb">₽</i>':'<b class="vgn">'+vPc(s.spd?s.eco/s.spd*100:0)+'</b><i class="vrb">%</i><b class="vgn">'+vR(s.eco)+'</b><i class="vrb">₽</i>';
-function vAp(x,a){const s=aS(x,a),y=byId[a.k],op=ACL.has(s.key),ek=esc(s.key);
-  return '<div class="vap'+(op?' op':'')+'" data-ak="'+ek+'"><button type="button" class="vat" data-acl="'+ek+'"><span class="vaph">'+(y&&y.img?pic(y):'')+'</span><span class="vabd"><b class="vatg">Аналог со склада</b><span class="vanm">'+esc(a.n)+'</span>'+(a.a?'<span class="vaa">арт. '+esc(a.a)+'</span>':'')+'<span class="var"><span class="vaq"><b>'+a.q+'</b> шт</span><span class="vad"><b data-f="dp">'+vPc(s.Dp)+'</b> %</span><b class="vapp" data-f="p">'+vP(s.P)+'</b></span>'+(s.B!=null?'<span class="vai">Ваш доход до <b data-f="b">'+vP(Math.max(0,s.B))+'</b></span>':'')+'</span><span class="vach" aria-hidden="true"><svg viewBox="0 0 10 12" width="10" height="12"><path d="M3 1.5 7.5 6 3 10.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>'+(op?vCalc(x,a,s):'')+'</div>'}
+function vAp(x,a,need){const s=aS(x,a),y=byId[a.k],op=ACL.has(s.key),ek=esc(s.key);
+  return '<div class="vap'+(op?' op':'')+'" data-ak="'+ek+'"><button type="button" class="vat" data-acl="'+ek+'"><span class="vaph">'+(y&&y.img?pic(y):'')+'</span><span class="vabd"><b class="vatg">Аналог со склада</b><span class="vanm">'+esc(a.n)+'</span>'+(a.a?'<span class="vaa">арт. '+esc(a.a)+'</span>':'')+'<span class="var"><span class="vaq">'+stkT(a.q,need||C[x.id]||1)+'</span><span class="vad"><b data-f="dp">'+vPc(s.Dp)+'</b> %</span><b class="vapp" data-f="p">'+vP(s.P)+'</b></span>'+(s.B!=null?'<span class="vai">Ваш доход до <b data-f="b">'+vP(Math.max(0,s.B))+'</b></span>':'')+'</span><span class="vach" aria-hidden="true"><svg viewBox="0 0 10 12" width="10" height="12"><path d="M3 1.5 7.5 6 3 10.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>'+(op?vCalc(x,a,s):'')+'</div>'}
 function vCalc(x,a,s){const ek=esc(s.key),inp=(f,v,w)=>'<input class="vci" data-ck="'+ek+'" data-cf="'+f+'" inputmode="decimal" value="'+v+'" aria-label="'+w+'">';
-  return '<div class="vac"><p class="vcr"><span>Цена аналога для клиента</span><span class="vcv">'+inp('p',vR(s.P),'Цена аналога для клиента, ₽')+'<i class="vrb">₽</i></span></p>'
+  return '<div class="vac"><p class="vcr"><span>Цена аналога для клиента</span><span class="vcv"><b data-f="pc">'+vR(s.P)+'</b><i class="vrb">₽</i></span></p>'
    +'<p class="vcr"><span>Минимальная цена компании</span><span class="vcv"><b>'+(a.M==null?'—':vR(a.M))+'</b><i class="vrb">₽</i></span></p>'
-   +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i>'+inp('d',vR(s.D),'Скидка клиенту, ₽')+'<i class="vrb">₽</i></span></p>'
-   +(a.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i>'+inp('b',vR(s.B),'Ваш доход, ₽')+'<i class="vrb">₽</i></span></p>')
+   +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i><b data-f="dr">'+vR(s.D)+'</b><i class="vrb">₽</i></span></p>'
+   +(a.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i><b data-f="br">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')
    +(s.spd==null?'':'<p class="vcr"><span>Экономия клиента</span><span class="vcv" data-f="eco">'+ecoH(s)+'</span></p>')
    +(a.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 шт)</small></span><span class="vcv"><b class="vgn" data-f="b1">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')+'<button type="button" class="vtake" data-take="'+ek+'">Сделать заказ</button></div>'}
 function vAnUpd(id){const x=byId[id];if(!x)return;document.querySelectorAll('.vanh').forEach(z=>{if(z.dataset.ah===id)z.innerHTML=vAnH(x)});document.querySelectorAll('.vanw').forEach(z=>{if(z.dataset.an===id)z.innerHTML=vAnW(x)})}
 /* отгрузочные документы (экраны 6–8): аналоги к позиции накладной — те же карточки и калькулятор, что на витрине 7Г */
 window.__PMan={get:(art,name)=>{art=String(art||'').trim();let k=art&&Object.keys(R).find(z=>byId[z]&&(R[z].art||[]).some(v=>String(v).trim()===art));let x=k?byId[k]:null;
   if(!x){const id='shp:'+(art||name);x=byId[id]||(byId[id]={id,n:name||'',q:0})}let L=[];try{L=anOf(x)}catch(e){L=[]}let mx=0;try{mx=Math.max(0,...L.map(a=>aS(x,a).B||0))}catch(e){}return{x,L,mx}},
-  ap:(x,a)=>{try{return vAp(x,a)}catch(e){return ''}},P:v=>vP(v)};
+  ap:(x,a,need)=>{try{return vAp(x,a,need)}catch(e){return ''}},P:v=>vP(v)};
 function vApUpd(x,a,act){const s=aS(x,a),el=[...document.querySelectorAll('.vap')].find(z=>z.dataset.ak===s.key);if(!el)return;
-  const set=(f,h)=>el.querySelectorAll('[data-f="'+f+'"]').forEach(z=>z.innerHTML=h);set('dp',vPc(s.Dp));set('p',vP(s.P));set('b',vP(Math.max(0,s.B||0)));set('b1',vR(s.B||0));if(s.spd!=null)set('eco',ecoH(s));
-  const val={p:vR(s.P),dp:vPc(s.Dp),d:vR(s.D),b:vR(s.B||0),bp:vPc(s.Bp||0)};el.querySelectorAll('[data-cf]').forEach(z=>{if(z!==act)z.value=val[z.dataset.cf]});
+  const set=(f,h)=>el.querySelectorAll('[data-f="'+f+'"]').forEach(z=>z.innerHTML=h);set('dp',vPc(s.Dp));set('p',vP(s.P));set('b',vP(Math.max(0,s.B||0)));set('b1',vR(s.B||0));set('pc',vR(s.P));set('dr',vR(s.D));set('br',vR(s.B||0));if(s.spd!=null)set('eco',ecoH(s));
+  const val={dp:vPc(s.Dp),bp:vPc(s.Bp||0)};el.querySelectorAll('[data-cf]').forEach(z=>{if(z!==act)z.value=val[z.dataset.cf]});
   document.querySelectorAll('.vanh').forEach(z=>{if(z.dataset.ah===x.id)z.innerHTML=vAnH(x)})}
 const vNum=t=>{const v=parseFloat(String(t).replace(/[\s ]/g,'').replace(',','.'));return isFinite(v)?v:null};
 function vCk(i){const key=i.dataset.ck,p=key.indexOf('|'),x=byId[key.slice(0,p)],a=x&&anOf(x).find(z=>z.k===key.slice(p+1));return a?{x,a,key}:null}
-document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-ck]');if(!i)return;const o=vCk(i);if(!o)return;const{x,a,key}=o,v=vNum(i.value),f=i.dataset.cf;if(v==null)return;let P;
-  if(f==='p')P=v;else if(f==='dp')P=a.R*(1-v/100);else if(f==='d')P=a.R-v;else if(f==='b'&&a.M!=null)P=a.M+v;else if(f==='bp'&&a.M!=null)P=v<100?a.M/(1-v/100):a.R;else return;
-  AP[key]=Math.round(Math.min(a.R,Math.max(a.M==null?0:Math.min(a.M,a.R),P)));vApUpd(x,a,i)});
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-ck]');if(!i)return;const o=vCk(i);if(!o)return;const{x,a,key}=o,f=i.dataset.cf;let v=vIn(i.value),cut=false;
+  if(f==='dp'){const m=dpCap(a.R,a.M,Q.b[key]);if(v>m){v=m;cut=true}Q.a[key]=v}
+  else if(f==='bp'&&a.M!=null){const P=a.R*(1-(Q.a[key]||0)/100),m=P>0?Math.max(0,a.R-a.M-(a.R-P))/P*100:0;if(v>m){v=m;cut=true}Q.b[key]=v}else return;
+  qSave();vApUpd(x,a,cut?null:i)});
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ck]');if(!i)return;const o=vCk(i);if(o)vApUpd(o.x,o.a,null)});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-atg],[data-acl]');if(!t)return;if(t.dataset.atg){const id=t.dataset.atg;if(AOP.has(id))AOP.delete(id);else AOP.add(id);vAnUpd(id);return}
   const k=t.dataset.acl,el=t.closest('.vap'),q=k.indexOf('|'),x=byId[k.slice(0,q)],a=x&&anOf(x).find(z=>z.k===k.slice(q+1));
@@ -590,24 +599,25 @@ function ctot(){let g=0,d=0,f=0,miss=0;lines().forEach(({x,n})=>{const c=lcalc(x
 const rubk=n=>n==null?'—':(Math.round(n*100)%100?(Math.round(n*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g,'\u00a0')+'\u00a0₽':rub(n));
 /* v147: «Новый заказ» — нажатие на позицию открывает под ней калькулятор «Сколько я заработаю» (как 7Г-2), без аналогов */
 const OWN=new Set();
-function oS(x){const c=lcalc(x,C[x.id]||1);if(c.r==null)return null;const R=c.r,M=anM(x.id,R),P=r2(R*(1-c.dp/100)),D=R-P,B=M==null?null:P-M;return{R,M,P,D,Dp:c.dp,B,Bp:B==null||!P?null:B/P*100}}
+function oS(x){const c=lcalc(x,C[x.id]||1);if(c.r==null)return null;const R=c.r,M=anM(x.id,R),P=r2(R*(1-c.dp/100)),D=R-P,mx=M==null?null:Math.max(0,R-M-D),B=mx==null?null:Q.o[x.id]!=null?Math.min(mx,P*Q.o[x.id]/100):mx;return{R,M,P,D,Dp:c.dp,B,Bp:B==null||!P?null:B/P*100}}
 function oTab(x){if(!C[x.id])return '';const s=oS(x);if(!s)return '';const on=OWN.has(x.id);
   return '<button type="button" class="vah vot" data-otg="'+esc(x.id)+'" aria-expanded="'+on+'"><span>Сколько я заработаю <i class="vchv">'+(on?'▴':'▾')+'</i></span>'+(s.B!=null&&s.B>0?'<span class="vai">Ваш доход до <b>'+vP(s.B)+'</b></span>':'')+'</button>'}
 function oCalc(x){if(!C[x.id]||!OWN.has(x.id))return '';const s=oS(x);if(!s)return '';const id=esc(x.id),inp=(f,v,w)=>'<input class="vci" data-ok="'+id+'" data-cf="'+f+'" inputmode="decimal" value="'+v+'" aria-label="'+w+'">';
-  return '<div class="vap vown"><div class="vac"><p class="vcr"><span>Цена для клиента</span><span class="vcv">'+inp('p',vR(s.P),'Цена для клиента, ₽')+'<i class="vrb">₽</i></span></p>'
+  return '<div class="vap vown"><div class="vac"><p class="vcr"><span>Цена для клиента</span><span class="vcv"><b data-f="pc">'+vR(s.P)+'</b><i class="vrb">₽</i></span></p>'
    +'<p class="vcr"><span>Минимальная цена компании</span><span class="vcv"><b>'+(s.M==null?'—':vR(s.M))+'</b><i class="vrb">₽</i></span></p>'
-   +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i>'+inp('d',vR(s.D),'Скидка клиенту, ₽')+'<i class="vrb">₽</i></span></p>'
-   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i>'+inp('b',vR(s.B),'Ваш доход, ₽')+'<i class="vrb">₽</i></span></p>')
+   +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i><b data-f="dr">'+vR(s.D)+'</b><i class="vrb">₽</i></span></p>'
+   +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i><b data-f="br">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')
    +(s.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 шт)</small></span><span class="vcv"><b class="vgn" data-f="b1">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')+'</div></div>'}
-function oUpd(x,act){const s=oS(x);if(!s)return;const val={p:vR(s.P),dp:vPc(s.Dp),d:vR(s.D),b:vR(s.B||0),bp:vPc(s.Bp)};
+function oUpd(x,act){const s=oS(x);if(!s)return;const val={dp:vPc(s.Dp),bp:vPc(s.Bp||0)};
+  document.querySelectorAll('#obody li[data-li] .vown').forEach(w=>{const li=w.closest('li[data-li]');if(!li||li.dataset.li!==x.id)return;const st=(f,t)=>w.querySelectorAll('[data-f="'+f+'"]').forEach(z=>z.textContent=t);st('pc',vR(s.P));st('dr',vR(s.D));st('br',vR(s.B||0))});
   document.querySelectorAll('#obody [data-ok]').forEach(z=>{if(z.dataset.ok===x.id&&z!==act)z.value=val[z.dataset.cf]});
   document.querySelectorAll('#obody li[data-li] .vown [data-f="b1"]').forEach(z=>{const li=z.closest('li[data-li]');if(li&&li.dataset.li===x.id)z.textContent=vR(s.B||0)});
   const t=$('octc');if(t)t.outerHTML=ctotHtml();try{vCart()}catch(e){}}
 document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('#obody [data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(!x)return;const s=oS(x);if(!s)return;
-  const v=vNum(i.value);if(v==null)return;const f=i.dataset.cf;let P;
-  if(f==='p')P=v;else if(f==='dp')P=s.R*(1-v/100);else if(f==='d')P=s.R-v;else if(f==='b'){if(s.M==null)return;P=s.M+v}else if(f==='bp'){if(s.M==null||v>=100)return;P=s.M/(1-v/100)}else return;
-  P=Math.min(s.R,Math.max(s.M==null?0:Math.min(s.M,s.R),P));const dp=s.R?(1-P/s.R)*100:0;
-  if(dp<=0)delete DS[x.id];else DS[x.id]=String(Math.round(dp*1000)/1000).replace('.',',');dsSave();oUpd(x,i)});
+  let v=vIn(i.value),cut=false;const f=i.dataset.cf;
+  if(f==='dp'){const m=dpCap(s.R,s.M,Q.o[x.id]);if(v>m){v=m;cut=true}if(v<=0)delete DS[x.id];else DS[x.id]=String(Math.round(v*1000)/1000).replace('.',',');dsSave()}
+  else if(f==='bp'&&s.M!=null){const m=s.P>0?Math.max(0,s.R-s.M-s.D)/s.P*100:0;if(v>m){v=m;cut=true}Q.o[x.id]=v;qSave()}else return;
+  oUpd(x,cut?null:i)});
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('#obody [data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(x)oUpd(x,null)});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('#obody [data-otg]');let id=b?b.dataset.otg:null;
   if(!id){const li=t.closest('#obody li[data-li]');if(!li||t.closest('button,input,a,label,select,textarea,.vown'))return;id=li.dataset.li}
@@ -690,7 +700,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2222;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2223;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1635,7 +1645,7 @@ function shItem(i,ni,k){const key=k+'|'+ni,A=i.a||i.n?window.__PMan&&window.__PM
   /* v155: аналоги открывает нажатие на всю плашку позиции, повторное закрывает (Артём 07.12: «нажимать нужно на плашку») */
   return '<div class="shi'+(L.length?' sho':'')+'"'+(L.length?' role="button" tabindex="0" aria-expanded="'+(op?'true':'false')+'" data-sha="'+esc(key)+'"':'')+'><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. <i class="shl3">'+esc(i.a)+'</i>':'')+'</span><span>Кол-во: <i class="shl3">'+esc(i.q==null?'':i.q)+'</i></span></p>'
    +(L.length?'<span class="sha"><span class="shah">Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(A.mx>0?'<span class="vai">Ваш доход до <b>'+window.__PMan.P(A.mx)+'</b></span>':'')+'</span>':'')+'</div>'
-   +(op&&L.length?'<div class="shw">'+L.map(a=>window.__PMan.ap(A.x,a)).join('')+'</div>':'')}
+   +(op&&L.length?'<div class="shw">'+L.map(a=>window.__PMan.ap(A.x,a,parseFloat(String(i.q==null?'':i.q).replace(',','.'))||1)).join('')+'</div>':'')}
 function shDraw(){const c=$('fkc');if(!c||!B.classList.contains('pm-shp')||!CL)return;
   let h=plate(CL.n,CL.s,0);
   if(SHD==null)h+='<p class="shno">Загружаю накладные из 1С…</p>';
