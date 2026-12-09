@@ -573,7 +573,7 @@ function vSlide(c,o){/* v2219: калькулятор открывается и 
 /* мягкое нажатие плашки: лёгкое затемнение и проседание, без мигания */
 /* v2219: тот же эффект нажатия на всех нажимаемых кнопках и плашках кабинета (Артём 09.12: «эффект нажатия везде… и на сереньких, и на желтеньких») */
 (function(){let pr=null,t0=0;const off=()=>{if(!pr)return;const p=pr;pr=null;setTimeout(()=>{p.classList.remove('prs');setTimeout(()=>p.classList.remove('pr0'),300)},Math.max(0,140-(Date.now()-t0)))};
-  document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('pm-cab'))return;const b=e.target.closest&&e.target.closest('.vap>.vat,button:not(:disabled),[role=button],a[href]');if(!b)return;pr=b;t0=Date.now();b.classList.add('pr0','prs')},{passive:true});
+  document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('pm-cab'))return;const b=e.target.closest&&e.target.closest('.vap>.vat,button:not(:disabled),[role=button],a[href]');if(!b||b.closest('.vac,.vlc'))return;/* v2221: внутри калькулятора аналогов без нажатия (Артём 09.12) */pr=b;t0=Date.now();b.classList.add('pr0','prs')},{passive:true});
   ['pointerup','pointercancel','pointerleave','dragstart'].forEach(n=>document.addEventListener(n,off,{passive:true}));document.addEventListener('scroll',off,{passive:true})})();
 const vPl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 function vCart(){const el=$('vcart');if(!el)return;const L=lines(),on=VIT()&&L.length>0;el.hidden=!on;document.body.classList.toggle('vc-on',on);if(!on)return;const k=ctot(),q=L.reduce((a,l)=>a+l.n,0);
@@ -688,7 +688,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2220;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2221;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
