@@ -668,7 +668,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2205;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2206;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1849,8 +1849,8 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm74">'+"\n/* \u0428\u0
 /* ---- v109: «Выйти» в шапке кабинета, видно в каждом профиле; после выхода — ввод кода, затем главная кабинета (там «Коды») ---- */
 (function(){
 const h=document.querySelector('#pmhead .wrap');if(!h||document.getElementById('pmhx'))return;
-h.insertAdjacentHTML('beforeend','<button id="pmhx" type="button">Выйти</button>');
-document.head.insertAdjacentHTML('beforeend','<style id="pm109">#pmhx{display:none}body.pm-cab:not(.pm-lock) #pmhx{display:block;margin-left:auto;flex:0 0 auto;height:40px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#222f3c;box-shadow:0 0 8px rgba(15,30,46,.07);font:600 15px/40px "Exo 2",Arial,sans-serif;cursor:pointer}body.pm-cab:not(.pm-lock) #pmhead .pht{flex:1 1 auto}</style>');
+h.insertAdjacentHTML('beforeend','<a id="pmcs" href="/">Сайт для клиента</a><button id="pmhx" type="button">Выйти</button>');/* v2205 (Артём 09.12: «кнопку наверху… переход на сайт, который можно показать клиенту»): витрина franmer-shop.ru с розничными ценами, в той же вкладке */
+document.head.insertAdjacentHTML('beforeend','<style id="pm109">#pmhx{display:none}body.pm-cab:not(.pm-lock) #pmhx{display:block;margin-left:auto;flex:0 0 auto;height:40px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#222f3c;box-shadow:0 0 8px rgba(15,30,46,.07);font:600 15px/40px "Exo 2",Arial,sans-serif;cursor:pointer}body.pm-cab:not(.pm-lock) #pmhead .pht{flex:1 1 auto}#pmcs{display:none}body.pm-cab:not(.pm-lock) #pmcs{display:block;margin-left:auto;flex:0 0 auto;height:40px;padding:0 12px;border-radius:12px;background:#fff;color:#222f3c;box-shadow:0 0 8px rgba(15,30,46,.07);font:500 14px/40px "Exo 2",Arial,sans-serif;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}body.pm-cab:not(.pm-lock) #pmcs+#pmhx{margin-left:8px}</style>');
 document.getElementById('pmhx').onclick=()=>{try{['franmer-pview','franmer-pscr'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}const o=document.getElementById('pmout');if(o)o.click();else location.reload()};
 })();
 
@@ -2071,7 +2071,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm162">'
 +'#pmhome svg{flex:none;width:20px;height:20px;color:#e79c6a}'
 +IN+'#pmhead .wrap,'+CC+'#pmhead .wrap{gap:8px!important}'
 +IN+'#pmhead .pht,'+CC+'#pmhead .pht{flex:1 1 auto!important;min-width:0!important}'
-+IN+'#pmhx,'+CC+'#pmhx{display:none!important}'
++IN+'#pmhx,'+CC+'#pmhx,'+IN+'#pmcs,'+CC+'#pmcs{display:none!important}'
 +CC+'#pmhead .pht small{flex:0 1 auto!important}'
 /* 4б: светлый блок установки */
 +A+' .pminst{background:none!important;color:'+T+'!important}'
