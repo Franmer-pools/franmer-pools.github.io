@@ -556,6 +556,8 @@ window.__PMan={get:(art,name)=>{art=String(art||'').trim();let k=art&&Object.key
   if(!x){const id='shp:'+(art||name);x=byId[id]||(byId[id]={id,n:name||'',q:0})}let L=[];try{L=anOf(x)}catch(e){L=[]}let mx=0;try{mx=Math.max(0,...L.map(a=>aS(x,a).B||0))}catch(e){}return{x,L,mx}},
   ap:(x,a,need)=>{try{return vAp(x,a,need)}catch(e){return ''}},P:v=>vP(v),
   /* v2227: первой строкой под позицией накладной — оригинал: розница 1С, макс. скидка (до минимальной цены компании), остаток по общему шаблону. Пока только для позиций из реестра цен сайта; остальным цена придёт с выгрузкой номенклатуры 1С через сервер */
+  /* v2230: цена оригинала (розница 1С/каталога) для строки накладной; цены аналогов на строке не показываем (Артём 09.12: «можно перепутать… что столько он стоил раньше») */
+  op:art=>{try{art=String(art||'').trim();if(!art)return 0;const k=Object.keys(R).find(z=>(R[z].art||[]).some(v=>String(v).trim()===art));if(!k)return 0;const o=R[k],y=byId[k];return Math.round((y&&retail(y))||o.r1c||o.r||0)}catch(e){return 0}},
   orig:(art,need)=>{try{art=String(art||'').trim();if(!art)return '';const k=Object.keys(R).find(z=>(R[z].art||[]).some(v=>String(v).trim()===art));if(!k)return '';const o=R[k],y=byId[k],p=Math.round((y&&retail(y))||o.r1c||o.r||0);if(!(p>0))return '';const M=anM(k,p),md=M==null?null:Math.max(0,(p-M)/p*100);
     return '<div class="vap vorig"><div class="vat"><span class="vaph">'+(y&&y.img?pic(y):'')+'</span><span class="vabd"><b class="vatg">Оригинал</b><span class="vanm">'+esc(o.name||(y&&y.n)||'')+'</span><span class="vaa">арт. '+esc(art)+'</span><span class="var"><span class="vaq">'+stkT(o.q||0,need)+'</span><b class="vapp">'+vP(p)+'</b></span>'+(md==null?'':'<span class="vai">Макс. скидка <b>'+vPc(md)+' %</b></span>')+'</span></div></div>'}catch(e){return ''}}};
 function vApUpd(x,a,act){const s=aS(x,a),el=[...document.querySelectorAll('.vap')].find(z=>z.dataset.ak===s.key);if(!el)return;
@@ -707,7 +709,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2229;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2230;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1648,10 +1650,10 @@ const MON=['января','февраля','марта','апреля','мая',
 const dTxt=d=>{d=String(d||'');let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d),y,mo,dd;if(m){y=m[1];mo=m[2];dd=m[3]}else if(m=/^(\d{2})\.(\d{2})\.(\d{4})/.exec(d)){dd=m[1];mo=m[2];y=m[3]}else return d;return +dd+' '+MON[+mo-1]+' '+y+' года'};
 const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const CAL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-function shItem(i,ni,k){const key=k+'|'+ni,A=i.a||i.n?window.__PMan&&window.__PMan.get(i.a,i.n):null,L=A?A.L:[],op=SHA.has(key),need=parseFloat(String(i.q==null?'':i.q).replace(',','.'))||1,OG=window.__PMan&&window.__PMan.orig?window.__PMan.orig(i.a,need):'',has=L.length||OG;
+function shItem(i,ni,k){const key=k+'|'+ni,A=i.a||i.n?window.__PMan&&window.__PMan.get(i.a,i.n):null,L=A?A.L:[],op=SHA.has(key),need=parseFloat(String(i.q==null?'':i.q).replace(',','.'))||1,OG=window.__PMan&&window.__PMan.orig?window.__PMan.orig(i.a,need):'',OP=window.__PMan&&window.__PMan.op?window.__PMan.op(i.a):0,has=L.length||OG;
   /* v155: аналоги открывает нажатие на всю плашку позиции, повторное закрывает (Артём 07.12: «нажимать нужно на плашку») */
   return '<div class="shi'+(has?' sho':'')+'"'+(has?' role="button" tabindex="0" aria-expanded="'+(op?'true':'false')+'" data-sha="'+esc(key)+'"':'')+'><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. <i class="shl3">'+esc(i.a)+'</i>':'')+'</span><span>Кол-во: <i class="shl3">'+esc(i.q==null?'':i.q)+'</i></span></p>'
-   +(L.length?'<span class="sha"><span class="shah">Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(A.mx>0?'<span class="vai">Ваш доход до <b>'+window.__PMan.P(A.mx)+'</b></span>':'')+'</span>':'')+'</div>'
+   +(L.length||OP>0?'<span class="sha"><span class="shah">'+(L.length?'Есть аналоги <i class="vcn">'+L.length+'</i>':'')+'</span>'+(OP>0?'<span class="vai">Оригинал <b>'+window.__PMan.P(OP)+'</b></span>':'')+'</span>':'')+'</div>'
    +(op&&has?'<div class="shw">'+OG+L.map(a=>window.__PMan.ap(A.x,a,need)).join('')+'</div>':'')}
 function shDraw(){const c=$('fkc');if(!c||!B.classList.contains('pm-shp')||!CL)return;
   let h=plate(CL.n,CL.s,0);
