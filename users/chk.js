@@ -1,0 +1,31 @@
+/* FRANMER chk: автопроверка выравнивания отгрузок на копии кабинета (регламент выпуска, п.3). Только для проверочных копий (fxnN.html), в живой кабинет не подключается.
+   Кнопка «Проверка» внизу слева: раскрывает все плашки (оригинал и аналоги) в открытых позициях накладных, меряет и пишет итог.
+   Правила: подписи калькулятора в одну строку; правые края цен/₽ на всех плашках и в калькуляторе совпадают ±2 px; кнопка «Сделать заказ» кончается там же; % в одной колонке; строки калькулятора одной высоты. */
+(function(){var T=2;
+function rr(el){var r=document.createRange();r.selectNodeContents(el);var a=[].slice.call(r.getClientRects()).filter(function(x){return x.width>0});return a.length?Math.max.apply(null,a.map(function(x){return x.right})):el.getBoundingClientRect().right}
+function rl(el){var r=document.createRange();r.selectNodeContents(el);var a=[].slice.call(r.getClientRects()).filter(function(x){return x.width>0});return a.length?Math.min.apply(null,a.map(function(x){return x.left})):el.getBoundingClientRect().left}
+function lines(el){var r=document.createRange();r.selectNodeContents(el);var t={};[].slice.call(r.getClientRects()).forEach(function(x){if(x.width>0)t[Math.round(x.top/4)]=1});return Object.keys(t).length}
+function nm(v){var n=v.querySelector('.vanm');return (v.classList.contains('vorig')?'оригинал ':'')+(n?n.textContent.trim().slice(0,22):'плашка')}
+function f1(x){return Math.round(x*10)/10}
+function measure(){var E=[],n={pl:0,calc:0,rows:0},W=document.documentElement.clientWidth;
+ [].slice.call(document.querySelectorAll('#fkc .shw')).forEach(function(sh){if(!sh.offsetWidth)return;var P=null,pc=null;
+  [].slice.call(sh.querySelectorAll(':scope>.vap')).forEach(function(v){var pp=v.querySelector(':scope>.vat .vapp');if(!pp||!/₽/.test(pp.textContent))return;n.pl++;var x=rr(pp);
+   if(x>W+1)E.push(nm(v)+': цена вылезает за экран');
+   if(P==null)P=x;else if(Math.abs(x-P)>T)E.push(nm(v)+': цена на плашке кончается на '+f1(x-P)+' px от общей вертикали');
+   var c=v.querySelector(':scope>.vac');if(!c)return;n.calc++;var H=[];
+   [].slice.call(c.querySelectorAll('.vcr')).forEach(function(r){n.rows++;var lb=r.querySelector(':scope>span:first-child'),vv=r.querySelector('.vcv'),t=lb?lb.textContent.trim():'строка';
+    if(lb&&(lines(lb)>1||lb.scrollWidth>lb.clientWidth+1))E.push(nm(v)+': подпись «'+t+'» не в одну строку');
+    H.push(r.getBoundingClientRect().height);
+    if(vv){var rb=vv.querySelector(':scope>.vrb:last-child');if(rb){var y=rr(rb);if(Math.abs(y-x)>T)E.push(nm(v)+': «'+t+'» ₽ кончается на '+f1(y-x)+' px от цены плашки')}
+     var lb2=vv.querySelector(':scope>.vrb:not(:last-child)');if(lb2&&/%/.test(lb2.textContent)){var z=rl(lb2);if(pc==null)pc=z;else if(Math.abs(z-pc)>T)E.push(nm(v)+': «'+t+'» знак % не в общей колонке ('+f1(z-pc)+' px)')}
+     if(rr(vv)>c.getBoundingClientRect().right+1)E.push(nm(v)+': «'+t+'» цифры вылезают из калькулятора')}});
+   if(H.length&&Math.max.apply(null,H)-Math.min.apply(null,H)>T)E.push(nm(v)+': строки калькулятора разной высоты ('+H.map(Math.round).join('/')+')');
+   var b=c.querySelector('.vtake');if(b){var br=b.getBoundingClientRect().right;if(Math.abs(br-x)>T)E.push(nm(v)+': кнопка «'+b.textContent.trim()+'» кончается на '+f1(br-x)+' px от цены')}})});
+ var ok=!E.length&&n.pl>0,t=(ok?'ПРОВЕРКА: ОК':'ПРОВЕРКА: ОШИБКА')+' (ширина '+W+', плашек '+n.pl+', калькуляторов '+n.calc+', строк '+n.rows+')'+(n.pl?'':' — нет открытых позиций с ценами')+(E.length?'\n- '+E.join('\n- '):'');
+ var o=document.getElementById('chkout');if(!o){o=document.createElement('pre');o.id='chkout';o.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:8px;background:#111;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap;opacity:.92';o.onclick=function(){o.remove()};document.body.appendChild(o)}
+ o.textContent=t;o.style.background=ok?'#145a32':'#7b1d1d';document.title=(ok?'CHK OK':'CHK FAIL '+E.length)+' | '+document.title.replace(/^CHK [^|]*\| /,'');return t}
+function openOne(){var b=[].slice.call(document.querySelectorAll('#fkc .shw>.vap:not(.op)>button.vat')).filter(function(x){return x.offsetWidth})[0];if(b){b.click();return 1}return 0}
+function run(){var i=0;(function step(){if(i++<20&&openOne())setTimeout(step,300);else setTimeout(measure,300)})()}
+window.__CHK=run;
+function btn(){if(document.getElementById('chkbtn')||!document.body)return;var b=document.createElement('button');b.id='chkbtn';b.type='button';b.textContent='Проверка';b.style.cssText='position:fixed;left:6px;bottom:84px;z-index:99999;padding:8px 10px;border:0;border-radius:8px;background:#333;color:#fff;font:600 13px Arial,sans-serif;opacity:.85';b.onclick=run;document.body.appendChild(b)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',btn);else btn()})();

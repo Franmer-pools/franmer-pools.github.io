@@ -1,0 +1,133 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кабинет | FRANMER</title><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#222f3c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FRANMER"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css">
+
+<style>
+#plog{display:none}
+.pm-lock>*:not(#plog):not(dialog){display:none!important}
+.pm-lock #plog{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px max(5vw,16px);background:var(--navy)}
+.pbox{background:#fff;padding:28px 24px;width:100%;max-width:380px;text-align:center}
+.pbox img{height:40px;margin:0 auto 12px}.pbox h1{font-size:22px;margin:0 0 18px;color:var(--ink)}
+.pbox label{display:block;text-align:left;font-weight:600;font-size:15px}
+.pbox input{display:block;width:100%;margin-top:6px;font:inherit;font-size:22px;text-align:center;padding:10px;border:2px solid var(--line)}
+.pbox .go{width:100%;margin-top:14px;padding:14px;font:inherit;font-weight:700;font-size:18px;background:var(--or);color:#fff;border:0;cursor:pointer}
+.pbox .err{color:var(--red);font-weight:600;margin:10px 0 0}.pfoot{font-size:14px;color:var(--muted);margin:16px 0 0}
+.pmback{display:none}
+.pm-site .pmback{display:flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;opacity:.55;padding:6px;cursor:pointer}
+.pmbar{background:#fff4ea;border-bottom:2px solid var(--or)}
+.pmbar .wrap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-block:10px}
+.pmwho{font-size:15px}.pmbtns{display:flex;flex-wrap:wrap;gap:8px}
+.pmbtns button{font:inherit;font-weight:700;font-size:15px;padding:9px 12px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.pmbtns .go{background:var(--or);border-color:var(--or);color:#fff}
+.pmnote{margin:0;padding-bottom:10px;font-size:13px;color:var(--muted)}
+.pm-site .pmbar,.pm-site .cartb,.pm-site .cartbar,.pm-site .buy,.pm-site .ph .badge,.pm-site .ph .used.spa,.pm-site .chips .spa,.pm-site .tile.sale,.pm-site .tile.spa,.pm-site .pill.sale{display:none!important}
+.pm-site .hc{padding-bottom:0}
+.pmp{margin:auto 0 0;padding-top:6px;display:grid;gap:2px;font-size:14px}
+.pmp>div{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap}
+.pmp>div>span:first-child{color:var(--muted);font-weight:600}
+.pmp>div>span:last-child{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pmp s{color:var(--muted);font-weight:700}.pmp i{font-style:normal;font-weight:600;color:var(--muted);font-size:13px}
+.pmp i.few{color:var(--red);display:block;text-align:right}
+.pmp .earn{color:#2f8a3e}
+.pmp.big{font-size:18px;gap:6px;margin:6px 0 4px;max-width:420px}
+.pmp.big>div{border-bottom:1px solid var(--line);padding-bottom:5px}
+#obody h3{margin:4px 0 10px;font-size:20px}
+.onew{padding-bottom:16px;border-bottom:3px solid var(--line);margin-bottom:14px}
+.ocl{display:block;font-weight:600;margin-top:12px}.ocl input{display:block;width:100%;font:inherit;font-size:17px;padding:10px;border:2px solid var(--line);margin-top:4px}
+#omake,.oact .go{background:var(--or);color:#fff;border:0;font:inherit;font-weight:700;font-size:17px;padding:12px 16px;margin-top:12px;cursor:pointer}
+#omake{width:100%}
+.ohint{margin:-6px 0 10px;color:var(--muted);font-size:14px}
+.oc{border:1px solid var(--line);padding:12px;margin-bottom:12px;background:#fff}
+.oc .oh{display:flex;justify-content:space-between;gap:8px;font-size:17px}.oc p{margin:6px 0}.oc ol{margin:6px 0;padding-left:20px;font-size:14px}
+.ost{font-weight:600;color:var(--muted)}.ost.ok{color:#2f8a3e}.ost.no{color:var(--red)}
+.oact{display:flex;gap:8px;flex-wrap:wrap}.oact button{font:inherit;font-weight:700;font-size:16px;padding:10px 14px;margin-top:6px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.oact .go{margin-top:6px;border:0}
+#oclerr{color:var(--red);font-weight:600;margin:6px 0 0}
+.omail{padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.omail .ocl{margin-top:0}.omail button{font:inherit;font-weight:700;font-size:16px;padding:10px 14px;margin-top:8px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}.omail .ohint{margin:8px 0 0}
+/* скидка и заявка-счёт */
+#obody{font-size:16px}
+.oart{display:block;font-size:14px;color:#555;font-weight:400}
+.odl{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:16px}
+.odl label{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.odp{width:76px;padding:8px;font:inherit;font-size:18px;text-align:right;border:2px solid var(--or,#f5873e)}
+.odr{color:#b00}.odf{margin-left:auto}
+.ctotc{font-weight:700}
+.otw{overflow-x:auto;margin:8px 0}
+.oinv{border-collapse:collapse;width:100%;min-width:640px;font-size:15px;color:#000;background:#fff}
+.oinv th,.oinv td{border:1px solid #000;padding:6px 8px;text-align:right;vertical-align:top}
+.oinv th{text-align:center;font-weight:700}
+.oinv td.l{text-align:left}
+.oinv tfoot td{font-weight:700}@media (max-width:700px){.oinv.omob{min-width:0;font-size:15px}.oinv.omob thead{display:none}.oinv.omob,.oinv.omob tbody,.oinv.omob tfoot,.oinv.omob tr,.oinv.omob td{display:block;width:auto}.oinv.omob tbody tr{border:1px solid #000;margin:0 0 8px;padding:6px 8px}.oinv.omob td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:10px;text-align:right}.oinv.omob td.on{display:none}.oinv.omob td.onm{display:flex;justify-content:flex-start;align-items:center;gap:8px;text-align:left;font-weight:700;padding:0 0 6px;margin:0 0 4px;border-bottom:1px solid #ccc}.oinv.omob .oimg{width:48px;height:48px;object-fit:contain;flex:none;background:#fff}.oinv.omob td[data-l]::before{content:attr(data-l);color:#555;text-align:left}.oinv.omob td.osum{font-weight:700}.oinv.omob tfoot tr{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border:1px solid #000;border-top:0}.oinv.omob tfoot tr:first-child{border-top:1px solid #000}.oinv.omob tfoot td{border:0;padding:0;display:block;text-align:left}.oinv.omob tfoot td:last-child{text-align:right}.otw{overflow-x:visible}}.oinv .oimg{display:none}@media (max-width:700px){.oinv.omob .oimg{display:block}}
+/* установка на телефон */
+.pminst{display:none;background:var(--navy);color:#fff}
+.pm-cab .pminst.on{display:block}
+.pminst .wrap{padding-block:12px}
+.pmih{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pmih b{font-size:18px}
+.pmix{background:none;border:0;color:#fff;font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
+.pmios{display:flex;gap:8px;margin:10px 0 4px}
+.pmios button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:10px;border:2px solid #fff;background:none;color:#fff;cursor:pointer}
+.pmios button.on{background:var(--or);border-color:var(--or)}
+.pmist{margin:8px 0 0;padding-left:22px;font-size:16px;line-height:1.45}
+.pmist li{margin:4px 0}
+.pmist .ic{display:inline-block;vertical-align:-4px}
+.pminote{margin:8px 0 0;font-size:14px;opacity:.8}
+#pmigo{margin-top:10px;width:100%;font:inherit;font-weight:700;font-size:17px;padding:12px;background:var(--or);color:#fff;border:0;cursor:pointer}
+#pmtask,#pmord{display:none!important}
+.pmhome{display:none;width:36px;height:36px;border-radius:50%;background:var(--or);color:#fff;align-items:center;justify-content:center;flex:0 0 auto;text-decoration:none}
+.pm-cab:not(.pm-lock) .pmhome{display:inline-flex}
+#pmnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));box-shadow:0 -4px 14px #0c213920}
+.pm-cab:not(.pm-lock) #pmnav{display:flex}
+body.pm-cab:not(.pm-lock){padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+#pmnav button{flex:1;max-width:240px;margin:0 auto;min-height:52px;border:0;border-radius:10px;background:transparent;color:var(--navy);font:700 16px 'Exo 2',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+#pmnav button svg{width:22px;height:22px}
+#pmnav button.on{background:var(--or);color:#fff}
+#pmnav .pvn{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--navy);color:#fff;font-size:12px;line-height:18px}
+#pmnav .pvn:empty{display:none}
+#pmnav button.on .pvn{background:#fff;color:var(--or)}
+#pmview{display:none}
+.pm-cab.pm-v:not(.pm-lock) #pmview{display:block}
+.pm-cab.pm-v .hero,.pm-cab.pm-v #cats,.pm-cab.pm-v #catalog,.pm-cab.pm-v .info,.pm-cab.pm-v .foot,.pm-cab.pm-v #pminst{display:none!important}
+#pmview>section{display:none;padding-block:14px 24px}
+#pmview>section.on{display:block}
+.pvtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.pvtop h2{margin:0;font-size:22px;color:var(--navy)}
+.pvtop .go{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--or);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.pvchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
+.pvchips button{flex:0 0 auto;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--navy);font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.pvchips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pvchips button:disabled{opacity:.45;cursor:default}
+.pvempty{color:var(--muted);margin:18px 0}
+#pv-ord #obody{padding:0}
+.pmpm{flex-basis:100%;font-size:14px;font-weight:600;color:var(--navy)}
+.pmpm:empty{display:none}
+</style>
+</head><body>
+<header class="mast"><div class="wrap"><a href="./"><img src="../logo.png" alt="FRANMER"></a><nav></nav><span class="tph"><span>☎ </span>+7 (495) 545-49-60</span></div></header>
+<section class="hero" id="top"><div class="wrap">
+<h1>Оборудование для бассейнов со склада в Москве</h1>
+<p>Насосы, фильтры, подсветка, противотоки, химия и запчасти для частного бассейна.</p>
+<div class="cta"><a class="btn main" href="#catalog">Смотреть каталог</a></div>
+</div></section>
+<section class="cats wrap" id="cats" aria-labelledby="cath"><h2 id="cath">Разделы каталога</h2><div class="tiles" id="tiles"></div></section>
+<main class="cat wrap" id="catalog">
+<div class="res"><h2 id="ttl">Весь каталог</h2></div>
+<div class="grid" id="grid"><div class="empty">Загружаю каталог…</div></div>
+<button class="more" id="more" hidden></button>
+</main>
+<section class="info" id="contacts" aria-labelledby="infoh"><div class="wrap">
+<h2 id="infoh">Как купить</h2>
+<div class="icols">
+<div><h3>Контакты</h3><p><span class="bigph">+7 (495) 545-49-60</span></p><p>Контакт-центр FRANMER: пн–сб с 10:00 до 21:00, вс с 10:00 до 20:00.</p><p>Салон продаж: БЦ «Румянцево», Киевское ш., 22-й км, корпус Г, этаж 2, павильон 308Г.</p></div>
+<div><h3>Оплата и доставка</h3><p>Оплата банковской картой VISA, MasterCard или МИР через АО «Альфа-Банк».</p><p>Доставка по договору после 100% предоплаты. Подробные условия указаны в договоре купли-продажи.</p></div>
+<div><h3>Возврат</h3><p>По статье 26.1 закона «О защите прав потребителей»: от товара можно отказаться до получения, а после получения в течение 7 дней, если сохранены товарный вид и документ о покупке.</p><p>Деньги возвращаются не позднее 10 дней после требования, на карту в течение 21 рабочего дня после заявления. Заявление: buh.moscow@franmer.ru</p></div>
+</div></div></section>
+<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 774301001 · ОГРН 1117746064260</p><p>Юридический адрес: 127410, г. Москва, Алтуфьевское ш., д. 79А, стр. 25, помещ. 4/1</p><p>Политика конфиденциальности · Правила оплаты и возврата · Реквизиты</p><p>В некоторых карточках на фото такая же или похожая модель. Цены указаны в рублях.</p></div></footer>
+<meta name="robots" content="noindex,nofollow">
+<script src="fx.js?v=3"></script>
+<script src="view.js?v=2271"></script>
+<script src="pn7.js?v=2" defer></script><script src="chk.js?v=1" defer></script>
+<script src="ai.js?v=2273" defer></script>
+</body></html>
