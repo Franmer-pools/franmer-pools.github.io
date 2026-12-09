@@ -320,8 +320,8 @@ $('ainew').onclick=()=>{if(busy)return;MSG=[];SHOW=[];keep();draw()};
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#pmaiw{display:none}#pmaiw.ok.mg,.pm-cab:not(.pm-lock).pm-home #pmaiw.ok{display:block}#pmaiw .wrap{padding-block:14px 2px}#pmaiw.mg{margin:0 0 12px}'+
 '#pmaiw .aipl{background:#fff;border-radius:16px;padding:14px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);font-family:"Exo 2",Arial,sans-serif}'+
-'#pmaiw .ait{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit}'+
-'#pmaiw .aic{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#fdeee4;display:flex;align-items:center;justify-content:center}'+
+'#pmaiw .ait{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit}'+
+'#pmaiw .aic{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#fdeee4;display:flex;align-items:center;justify-content:center}'+
 '#pmaiw .ait b{display:block;font:600 17px/1.25 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pmaiw .ait small{display:block;margin-top:2px;font:400 12px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}'+
 '#pmaiw .air{display:flex;gap:8px;align-items:flex-end}'+
 '#pmaiw .aii{flex:1;min-width:0;height:74px;max-height:160px;resize:none;display:block;border:0;border-radius:12px;background:#eef3f8;padding:10px 12px;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e;box-shadow:none}'+
@@ -336,7 +336,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 function plate(){
   if(!$('pmaiw')){const h=$('pmhi'),s=$('status');if(!h&&!s)return;
     const MIC2=MIC.replace(/width="16" height="16"/,'width="20" height="20"');
-    const x='<div id="pmaiw"'+(h?'':' class="mg"')+'><div class="wrap"><div class="aipl"><button class="ait" id="pmaio" type="button"><span class="aic">'+WAND.replace(/width="28" height="28"/,'width="24" height="24"')+'</span><span><b>Спросить 1С</b><small>Спроси что угодно по 1С простыми словами</small></span><i class="aiv" aria-hidden="true"></i></button>'+
+    const x='<div id="pmaiw"'+(h?'':' class="mg"')+'><div class="wrap"><div class="aipl"><button class="ait" id="pmaio" type="button"><span class="aic">'+WAND.replace(/width="28" height="28"/,'width="19" height="19"')+'</span><span><b>Спросить 1С</b><small>Спроси что угодно по 1С простыми словами</small></span><i class="aiv" aria-hidden="true"></i></button>'+
       '<div class="aib" id="pmaib"><div>'+BOX({b:'pmaicb',q:'pmaiq',x:'pmaix',m:'pmaim',s:'pmais',g:'pmaig'},'Вопрос по 1С')+'<p class="aie" id="pmaie"></p></div></div></div></div></div>';
     if(h)h.insertAdjacentHTML('afterend',x);else{s.insertAdjacentHTML('beforebegin',x);$('pmaiw').firstChild.className=''}
     const q=$('pmaiq'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';drs();q.blur();open(v)};
