@@ -411,7 +411,7 @@ function pmMailSave(){const i=$('pmmail');let st0=$('pmmst');if(!i)return;const 
   pmMailEd=false;$('omailw').outerHTML=pmMailBox();st0=$('pmmst');st0.hidden=false;
   if(v===old){st0.className='ost ok';st0.textContent='Сохранено.';return}
   st0.className='ost';st0.textContent='Сохраняю…';pmEv('mail',null).then(j=>{st0.className='ost'+(j&&j.success?' ok':' no');st0.textContent=j&&j.success?(j.copy?'Сохранено. На '+v+' ушло письмо-проверка.':'Сохранено. Письмо-проверку не отправили: дневной лимит писем, копии пойдут завтра.'):'Сохранено, но сервис отправки не ответил. Копии пойдут, когда появится связь.'})}
-/* v2259 (Артём 09.12, звонок): незаконченный заказ НЕ хранится между заходами — при каждом заходе/обновлении корзина, клиент, скидки и доход пустые; заодно стираются старые сохранённые */let C={};try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^franmer-p(cart|disc|calc|ocl)/.test(k||''))localStorage.removeItem(k)}}catch(e){}
+/* v2259 (Артём 09.12, звонок): незаконченный заказ НЕ хранится между заходами — при каждом заходе/обновлении корзина, клиент, скидки и доход пустые; заодно стираются старые сохранённые */let C={};try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);/* v2268: клиент «Заказ на …» хранится, корзина/скидки/доход — нет */if(/^franmer-p(cart|disc|calc)/.test(k||''))localStorage.removeItem(k)}}catch(e){}
 const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
 /* v2223: один шаблон остатка на весь кабинет — «В наличии: N шт», зелёный, если хватает на нужное количество, красный, если меньше или 0 (Артём 09.12: «во все назначить шаблон») */
@@ -723,7 +723,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2267;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2268;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
