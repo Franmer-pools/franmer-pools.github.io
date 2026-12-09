@@ -200,9 +200,10 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
       await pc.setRemoteDescription({type:'answer',sdp:sd})}
     catch(e){L.ok=false;try{L.pc&&L.pc.close()}catch(x){}}};
   const done=async()=>{if(fin)return;fin=true;clearInterval(tm);clearTimeout(wd);clearInterval(iv);flat();if(dead){end();rec=null;on(false);back();return}
-    q.placeholder='Распознаю голос…';on('wt');
-    rec={stop(){},abort(){dead=true;rec=null;on(false);back();put(org);if(lv&&lv.wait)lv.wait(null)},send(){snd=true}};   // пока распознаётся: стрелка — спросить сразу после, крестик — отменить сразу
-    const lt=(pre+' '+cur(lv)).trim();let t='';   // v2274: поток на лету подключается через 1–3 с и не слышит начало фразы («какая выручка за сегодня» → «Подскажи сегодня»). Итог — всегда из полной записи; поток — подсказка на экране и запасной текст
+    q.placeholder=snd?'Распознаю голос… Спрошу сразу, как распознаю':'Распознаю голос…';on('wt');
+    const lt=(pre+' '+cur(lv)).trim();let t='',kick=null;const kp=new Promise(z=>{kick=z}),T0=Date.now(),CAP=60000;   // v2274: распознавание не дольше 60 с
+    rec={stop(){},abort(){dead=true;rec=null;on(false);back();put(org);if(lv&&lv.wait)lv.wait(null);kick({k:1})},send(){if(snd&&lt){kick({k:1});return}snd=true;q.placeholder='Распознаю голос… Спрошу сразу, как распознаю'}};   // v2274: ↑ во время распознавания видно срабатывает; второе нажатие — сразу отправить то, что уже распознано на лету
+    // v2274: поток на лету подключается через 1–3 с и не слышит начало фразы («какая выручка за сегодня» → «Подскажи сегодня»). Итог — из полной записи; поток — подсказка на экране и запасной текст
     end();if(dead)return;
 
     {const tp=((mr&&mr.mimeType)||ty||'audio/mp4').split(';')[0];if(ch.length)segs.push(new Blob(ch,{type:tp}));ch=[];
@@ -211,8 +212,8 @@ function rec0(q,on,say,fire){const org=q.value,base=q.value.trim()?q.value.trim(
       const parts=[];let bad='';
       for(let n=0;n<bs.length;n++){const bl=bs[n];if(bs.length>1)q.placeholder='Распознаю голос… '+(n+1)+' из '+bs.length;
         const au=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});
-        const r=!au?{ok:false,message:'Запись не получилась. Скажи ещё раз.'}:await Promise.race([stt({au,mt:bl.type}),new Promise(z=>setTimeout(()=>z({ok:false,message:'Распознавание не ответило за 90 секунд. Скажи ещё раз.'}),90000))]);
-        if(dead)return;
+        const r=!au?{ok:false,message:'Запись не получилась. Скажи ещё раз.'}:await Promise.race([stt({au,mt:bl.type}),kp,new Promise(z=>setTimeout(()=>z({ok:false,to:1,message:'Голос не распознался за минуту. Скажи ещё раз или напиши.'}),Math.max(1000,CAP-(Date.now()-T0))))]);
+        if(dead)return;if(r.k||r.to){if(r.k||lt){parts.length=0;if(lt)parts.push(lt);bad=''}else bad=r.message;break}
         if(r.ok&&String(r.text||'').trim())parts.push(String(r.text).trim());else if(!r.ok)bad=r.message||'Голос не распознался.'}
       t=parts.join(' ').trim();if(!t&&lt){t=lt;bad=''}
       if(!t){rec=null;on(false);back();put(org);say(bad||'Ничего не услышала. Нажми микрофон и скажи ещё раз.');return}
