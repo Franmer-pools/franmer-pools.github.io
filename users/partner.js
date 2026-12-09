@@ -658,7 +658,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2194;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2195;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1560,7 +1560,7 @@ function shOpen(){if(!CL)return;SHD=null;SHO=new Set();SHA=new Set();B.classList
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkshp,[data-shd],[data-sha]');if(t){if(t.id==='fkshp')shOpen();else if(t.dataset.shd!=null){const k=+t.dataset.shd;SHO.has(k)?SHO.delete(k):SHO.add(k);shDraw()}else{const k=t.dataset.sha;SHA.has(k)?SHA.delete(k):SHA.add(k);shDraw()}return}
   if(B.classList.contains('pm-shp')&&e.target.closest&&e.target.closest('#fkc [data-acl]'))setTimeout(shDraw,0)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#fkc .shi[data-sha]')){e.preventDefault();e.target.click()}});
-const hb=$('pmhb');if(hb)hb.onclick=function(e){
+const hb=$('pmhb'),ob=hb&&hb.onclick;/* v2195: ob вернула — в v2188 строка потерялась, и «Назад» молчал в каталоге, «Заказах», «Выездах», «Заданиях» */if(hb)hb.onclick=function(e){
   if(B.classList.contains('pm-shp')){B.classList.remove('pm-shp');if(CL)card(CL);window.scrollTo(0,0);return}
   if(B.classList.contains('pm-cc')&&B.classList.contains('pm-home')){fkReset();window.scrollTo(0,0);return}
   if(B.classList.contains('pm-vit')&&B.classList.contains('pm-vc')){home();NEW=false;if(CL)card(CL);else{V()&&V().set(null);list();window.scrollTo(0,0)}return}
