@@ -296,6 +296,7 @@ const rub=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,'\u00a0')+'\u00
 const ICON='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28"/><path d="M6 30c5-4 9-4 12 0s8 4 12 0 8-4 12 0"/><circle cx="17" cy="20" r="3"/></svg>';
 const PAGE=24;
 let D,G={},list=[],shown=PAGE,cur=-1;
+/* v2176: поиск и русскими буквами по латинским названиям («Тайфу» → Taifun) */const TLM={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'},TL=x=>String(x).toLowerCase().replace(/[а-яё]/g,c=>TLM[c]!=null?TLM[c]:c).replace(/kh/g,'h').replace(/x/g,'ks').replace(/w/g,'v');
 const st={q:'',flags:new Set(B.f?[B.f]:[]),g:B.g||'all',sort:'ph'};
 const FL=[['u','Б/у −50%','sale'],['s','Спец цена','sale'],['p','Запчасти','']];
 const spec=x=>!!x.sa&&x.rp!=null;
@@ -317,7 +318,7 @@ function prHtml(x,cls,big){return pmPr(x,cls,big);
 function match(x){
   if(st.g!=='all'&&x.g!==st.g)return false;
   for(const f of st.flags){if(f==='s'&&!spec(x))return false;if(f==='pr'&&price(x)==null)return false;if(f==='u'&&(!x.u||spec(x)))return false;if(f==='p'&&!x.p)return false}
-  if(st.q){const w=st.q.toLowerCase().split(/\s+/).filter(Boolean),h=(x.n+' '+(x.c||'')+' '+(x.u&&!spec(x)?'б/у бу скидка':'')+' '+(spec(x)?'спец цена спецакция акция скидка':'')+' '+G[x.g]).toLowerCase();if(!w.every(t=>h.includes(t)))return false}
+  if(st.q){const w=st.q.toLowerCase().split(/\s+/).filter(Boolean),h=(x.n+' '+(x.c||'')+' '+(x.u&&!spec(x)?'б/у бу скидка':'')+' '+(spec(x)?'спец цена спецакция акция скидка':'')+' '+G[x.g]).toLowerCase();if(!w.every(t=>h.includes(t))){const ht=TL(h);if(!w.every(t=>h.includes(t)||ht.includes(TL(t))))return false}}
   return true;
 }
 function card(x,i){if(VIT())return vCard(x,i);
