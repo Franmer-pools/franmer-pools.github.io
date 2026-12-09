@@ -31,8 +31,8 @@ jobs:
           git config user.name "franmer-night"
           git config user.email "franmer-night@users.noreply.github.com"
           git add montazh/retail.json montazh/price-night.json
-          git add -A tovar sitemap.xml llms.txt index.html ./*-dlya-basseyna.html ./rasprodazha-oborudovaniya-dlya-basseyna.html || true
+          git add -A tovar sitemap.xml llms.txt index.html ./*-dlya-basseyna.html ./*-basseyna.html ./rasprodazha-oborudovaniya-dlya-basseyna.html || true
           if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
           git commit -m "Цены: ночная проверка $(date -u +%Y-%m-%d)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+          for i in 1 2 3; do git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
           exit 1
