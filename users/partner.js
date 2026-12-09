@@ -668,7 +668,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2203;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2204;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -742,6 +742,25 @@ const gfFill=root=>{(root||document).querySelectorAll('[data-gf]:not([data-gl])'
 new MutationObserver(()=>gfFill()).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[data-gf]');if(a&&/#$/.test(a.href))ev.preventDefault()},true);
 document.head.insertAdjacentHTML('beforeend','<style>img[data-gf]:not([src]){min-width:72px;min-height:72px;background:#eef1f4}a.gfx{opacity:.5}</style>');
+/* v2204 (Артём 09.12: фото открылось в отдельной вкладке Safari): фото во всём кабинете открывается поверх страницы, закрывается крестиком или свайпом вниз; новых вкладок нет */
+(function(){const IMR=/\.(jpe?g|png|webp|gif|heic|heif)$/i;let LB=null,BO='';
+  const cls=()=>{if(!LB)return;const x=LB;LB=null;document.documentElement.style.overflow=BO;x.style.opacity='0';setTimeout(()=>x.remove(),180)};
+  const opn=src=>{cls();BO=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    const o=document.createElement('div');o.id='pmlb';o.setAttribute('role','dialog');o.setAttribute('aria-label','Фото');
+    o.innerHTML='<img alt="Фото"><button type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><i></i>';
+    const im=o.querySelector('img'),sp=o.querySelector('i');
+    Promise.resolve(src).then(u=>{if(!u){sp.textContent='Фото не открылось';return}im.onload=()=>{sp.remove()};im.onerror=()=>{sp.textContent='Фото не открылось'};im.src=u});
+    o.querySelector('button').onclick=e=>{e.stopPropagation();cls()};
+    let y0=null,dy=0;
+    o.addEventListener('touchstart',e=>{if(e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;dy=0;im.style.transition='none'},{passive:true});
+    o.addEventListener('touchmove',e=>{if(y0==null||e.touches.length!==1){y0=null;im.style.transform='';o.style.background='';return}dy=Math.max(0,e.touches[0].clientY-y0);im.style.transform='translateY('+dy+'px)';o.style.background='rgba(10,14,20,'+Math.max(.35,.94-dy/500)+')'},{passive:true});
+    o.addEventListener('touchend',()=>{if(y0==null)return;y0=null;im.style.transition='';if(dy>90){cls();return}im.style.transform='';o.style.background=''});
+    document.body.appendChild(o);LB=o};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')cls()});
+  document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a.fimg,a.fpdf');if(!a)return;
+    const g=a.dataset.gf||'',h=a.getAttribute('href')||'';if(!IMR.test(g||h))return;
+    ev.preventDefault();ev.stopImmediatePropagation();opn(g?gfLoad(g):h)},true);
+  document.head.insertAdjacentHTML('beforeend','<style>#pmlb{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,20,.94);display:flex;align-items:center;justify-content:center;transition:opacity .18s;touch-action:pan-x pinch-zoom}#pmlb img{max-width:100vw;max-height:100vh;max-height:100dvh;object-fit:contain;transition:transform .2s;-webkit-user-select:none;user-select:none}#pmlb button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}#pmlb i{position:absolute;color:#fff;font-style:normal;font:500 15px/1.3 inherit;opacity:.8}#pmlb i:empty::after{content:"Открываю фото…"}</style>')})();
 const rt=s=>{s=String(s||'');const F=s.match(FRE)||[],tx=s.replace(FRE,' ').replace(/\s+/g,' ').replace(/^(Фото|Файлы?):?\s*$/,'').trim();
   const lnk=(u,c,inner)=>/^gf:/.test(u)?'<a class="'+c+'" href="#" data-gf="'+u+'" target="_blank" rel="noopener">'+inner+'</a>':'<a class="'+c+'" href="'+u+'" target="_blank" rel="noopener">'+inner+'</a>';
   return (tx?'<span class="mtxt">'+esc(tx)+'</span>':'')+(F.length?'<span class="fls">'+F.map(u=>/\.pdf$/.test(u)?lnk(u,'fpdf','PDF'):/\.hei[cf]$/.test(u)?lnk(u,'fpdf','Фото'):lnk(u,'fimg',/^gf:/.test(u)?'<img data-gf="'+u+'" alt="Фото">':'<img src="'+u+'" alt="Фото" loading="lazy">')).join('')+'</span>':'')};
