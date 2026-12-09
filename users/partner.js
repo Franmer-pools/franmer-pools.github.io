@@ -566,14 +566,17 @@ document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest
   else if(f==='bp'&&a.M!=null){const P=a.R*(1-(Q.a[key]||0)/100),m=P>0?Math.max(0,a.R-a.M-(a.R-P))/P*100:0;if(v>m){v=m;cut=true}Q.b[key]=v}else return;
   qSave();vApUpd(x,a,cut?null:i)});
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ck]');if(!i)return;const o=vCk(i);if(o)vApUpd(o.x,o.a,null)});
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-atg],[data-acl]');if(!t)return;if(t.dataset.atg){const id=t.dataset.atg;if(AOP.has(id))AOP.delete(id);else AOP.add(id);vAnUpd(id);return}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-atg],[data-acl]');if(!t)return;if(t.dataset.atg){const id=t.dataset.atg;if(AOP.has(id))AOP.delete(id);else{const pin=window.__PMpin(t),o=[...AOP];AOP.clear();AOP.add(id);o.forEach(vAnUpd);vAnUpd(id);if(o.length)pin(()=>[...document.querySelectorAll('[data-atg]')].find(z=>z.dataset.atg===id))}if(!AOP.has(id))vAnUpd(id);return}
   const k=t.dataset.acl,el=t.closest('.vap'),q=k.indexOf('|'),x=byId[k.slice(0,q)],a=x&&anOf(x).find(z=>z.k===k.slice(q+1));
   if(!el||!a){if(ACL.has(k))ACL.delete(k);else ACL.add(k);vAnUpd(k.slice(0,q));return}
   /* v2214: калькулятор аналога выезжает плавно под своей плашкой, список не перерисовывается (Артём 09.12: «моргание… глючит») */
+  if(!ACL.has(k)){const pin=window.__PMpin(el);let cl=0;[...ACL].forEach(o=>{if(o===k)return;ACL.delete(o);const v=[...document.querySelectorAll('.vap')].find(z=>z.dataset.ak===o);if(v){v.classList.remove('op');v.querySelectorAll(':scope>.vac').forEach(c=>c.remove());cl=1}});if(cl)pin(el)}
   vKeep(!ACL.has(k));
   if(ACL.has(k)){ACL.delete(k);el.classList.remove('op');el.querySelectorAll(':scope>.vac').forEach(c=>vSlide(c,false))}
   else{ACL.add(k);el.classList.add('op');const w=document.createElement('div');w.innerHTML=vCalc(x,a,aS(x,a));const c=w.firstElementChild;if(c){el.appendChild(c);vSlide(c,true)}}});
 /* v2217: экран стоит на месте, пока шторка аналога открывается и закрывается (Артём 09.12: «экран чуть дёргается. Вверх»). Держим прокрутку, пока не тронет сам; при закрытии страница не укорачивается до его следующей прокрутки */
+/* v2226: гармошка — открыл следующее, предыдущее на том же уровне закрылось само; нажатое остаётся на своём месте на экране (Артём 09.12) */
+window.__PMpin=el=>{const t=el&&el.getBoundingClientRect?el.getBoundingClientRect().top:null;return f=>{if(t==null)return;const n=typeof f==='function'?f():f;if(!n||!n.getBoundingClientRect)return;const d=n.getBoundingClientRect().top-t;if(Math.abs(d)>1)window.scrollTo({top:window.scrollY+d,behavior:'instant'})}};
 function vKeep(op){const y=window.scrollY,de=document.documentElement,t0=performance.now();let me=false;const stop=()=>{me=true};
   ['touchstart','wheel','keydown'].forEach(v=>window.addEventListener(v,stop,{once:true,passive:true}));
   if(!op){de.style.minHeight=de.scrollHeight+'px';const rel=()=>{de.style.minHeight='';['touchstart','wheel','keydown'].forEach(v=>window.removeEventListener(v,rel))};['touchstart','wheel','keydown'].forEach(v=>window.addEventListener(v,rel,{once:true,passive:true}))}
@@ -622,7 +625,7 @@ document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('#obody [data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(x)oUpd(x,null)});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('#obody [data-otg]');let id=b?b.dataset.otg:null;
   if(!id){const li=t.closest('#obody li[data-li]');if(!li||t.closest('button,input,a,label,select,textarea,.vown'))return;id=li.dataset.li}
-  if(!C[id])return;if(OWN.has(id))OWN.delete(id);else OWN.add(id);pmDraw()});
+  if(!C[id])return;const pin=window.__PMpin(t.closest('li[data-li]'));if(OWN.has(id))OWN.delete(id);else{OWN.clear();OWN.add(id)}pmDraw();pin(()=>[...document.querySelectorAll('#obody li[data-li]')].find(z=>z.dataset.li===id))});
 {const O='html body.pm-cab #obody ',E='"Exo 2",Arial,sans-serif';
 document.head.insertAdjacentHTML('beforeend','<style id="pm147">'+O+'li[data-li]{cursor:pointer}'
  +O+'.vah{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:6px;padding:10px 12px;border:0;background:none;text-align:left;cursor:pointer}'
@@ -701,7 +704,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2225;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2226;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1660,7 +1663,7 @@ function shOpen(){if(!CL)return;SHD=null;SHO=new Set();SHA=new Set();B.classList
   /* v148: только сервер (маршрут /shipments, код монтажника в X-Code); путь через Google для отгрузочных отключён */
   window.__FRF('/shipments?'+new URLSearchParams({s}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)
    .then(j=>{if(!CL||CL.n!==cl||!B.classList.contains('pm-shp'))return;SHD=j&&j.ok&&Array.isArray(j.list)?{ok:true,list:j.list.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)))}:{ok:false,m:j&&j.message};shDraw()})}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkshp,[data-shd],[data-sha]');if(t){if(t.id==='fkshp')shOpen();else if(t.dataset.shd!=null){const k=+t.dataset.shd;SHO.has(k)?SHO.delete(k):SHO.add(k);shDraw()}else{const k=t.dataset.sha;SHA.has(k)?SHA.delete(k):SHA.add(k);shDraw()}return}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkshp,[data-shd],[data-sha]');if(t){if(t.id==='fkshp')shOpen();else if(t.dataset.shd!=null){const k=+t.dataset.shd,pin=window.__PMpin(t);if(SHO.has(k))SHO.delete(k);else{SHO=new Set([k]);SHA=new Set([...SHA].filter(z=>+String(z).split('|')[0]===k))}shDraw();pin(()=>[...document.querySelectorAll('#fkc [data-shd]')].find(z=>+z.dataset.shd===k))}else{const k=t.dataset.sha,pin=window.__PMpin(t);if(SHA.has(k))SHA.delete(k);else SHA=new Set([k]);shDraw();pin(()=>[...document.querySelectorAll('#fkc [data-sha]')].find(z=>z.dataset.sha===k))}return}
 });
 /* v2223: «Сделать заказ» из накладной — сразу черновик заказа этого клиента, без прыжка в каталог; «Назад» оттуда — обратно в ту же накладную, с открытым аналогом и на том же месте (Артём 09.12: «резко попал в каталог… где мои документы») */
 let SHY=0;document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkc [data-take]');if(!t||!CL)return;if(!(window.__PMtake&&window.__PMtake(t.dataset.take)))return;SHY=window.scrollY;vitCart(CL);
