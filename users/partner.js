@@ -1,11 +1,21 @@
 /* FRANMER sha256 for http */
 (function(){var C=window.crypto;if(!C||C.subtle)return;function h(b){var K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],i,j,n=2,c=0;while(c<64){for(j=2;j*j<=n;j++)if(n%j==0)break;if(j*j>n){K[c++]=(Math.pow(n,1/3)%1)*4294967296|0}n++}b=Array.prototype.slice.call(b);var l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);for(i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);function r(x,y){return(x>>>y)|(x<<(32-y))}for(i=0;i<b.length;i+=64){var w=[],a=H.slice(0);for(j=0;j<64;j++){if(j<16)w[j]=(b[i+j*4]<<24)|(b[i+j*4+1]<<16)|(b[i+j*4+2]<<8)|b[i+j*4+3];else{var s0=r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3),s1=r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)|0}var t1=(a[7]+(r(a[4],6)^r(a[4],11)^r(a[4],25))+((a[4]&a[5])^(~a[4]&a[6]))+K[j]+w[j])|0,t2=((r(a[0],2)^r(a[0],13)^r(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0].concat(a.slice(0,7));a[4]=(a[4]+t1)|0}for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}var o=new Uint8Array(32);for(j=0;j<32;j++)o[j]=(H[j>>2]>>>(24-8*(j&3)))&255;return o.buffer}try{Object.defineProperty(C,'subtle',{value:{digest:function(x,d){return Promise.resolve(h(new Uint8Array(d.buffer||d)))}},configurable:true})}catch(e){}})();
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
-(function(){if(window.__FRF)return;var H='https:/'+'/vm2612045462.vds.ru',B8=H+':8443',K='fr-b8',of=window.fetch.bind(window),BAD={401:1,404:1,405:1,421:1,502:1,504:1};
+/* FRANMER 09.12 v2203: сервер — напрямую (443, затем 8443); если ни то ни другое не отвечает — через туннель Cloudflare (адрес даёт сервис кабинета ?p=tun). Данные везде только с личным кодом. */
+(function(){if(window.__FRF)return;var H='https:/'+'/vm2612045462.vds.ru',B8=H+':8443',K='fr-b8',KT='fr-tu',of=window.fetch.bind(window),BAD={401:1,404:1,405:1,421:1,502:1,503:1,504:1},GS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',TR=/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
 function p8(){try{return Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){return false}}
 function k8(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}}
-window.__FRF=function(p,o){o=o||{};if(p8())return of(B8+p,o);
-return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(function(e){if(o.signal&&o.signal.aborted)throw e;return of(B8+p,o).then(function(r){k8();return r})})};})();
+function gt(){try{var v=JSON.parse(sessionStorage.getItem(KT)||'null');if(v&&TR.test(v.u)&&Date.now()-v.t<6e5)return v.u}catch(e){}return ''}
+function st(u){try{if(u)sessionStorage.setItem(KT,JSON.stringify({u:u,t:Date.now()}));else sessionStorage.removeItem(KT)}catch(e){}}
+function hp(b,ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return of(b+'/health',{cache:'no-store',signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!j.ok)throw 0;return b})}
+var TP=null;function tu(){return TP||(TP=of(GS+'?p=tun',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var u=j&&j.u;return TR.test(u||'')?u:''}).catch(function(){return ''}).then(function(u){if(!u)TP=null;return u}))}
+var DEC=(function(){var t=gt();if(t)return Promise.resolve(t);return new Promise(function(res){var n=0,dn=0;function ok(b){if(!dn){dn=1;if(b===B8)k8();res(b)}}function no(){if(++n<2||dn)return;tu().then(function(u){if(!u)return ok('');hp(u,8000).then(function(b){st(b);ok(b)},function(){ok('')})})}
+hp(H,4000).then(ok,no);setTimeout(function(){if(!dn)hp(B8,4000).then(ok,no);else no()},1200)})})();
+function vt(p,o,e){return tu().then(function(u){if(!u)throw e;return of(u+p,o).then(function(r){st(u);return r})})}
+function ch(p,o){if(p8())return of(B8+p,o).catch(function(e){if(o.signal&&o.signal.aborted)throw e;return vt(p,o,e)});
+return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(function(e){if(o.signal&&o.signal.aborted)throw e;return of(B8+p,o).then(function(r){k8();return r}).catch(function(e2){if(o.signal&&o.signal.aborted)throw e2;return vt(p,o,e2)})})}
+window.__FRF=function(p,o){o=o||{};return DEC.then(function(b){if(b&&b!==H)return of(b+p,o).catch(function(e){if(o.signal&&o.signal.aborted)throw e;if(TR.test(b)){st('');TP=null}return ch(p,o)});return ch(p,o)})};
+window.__FRbase=function(){return DEC};})();
 /* FRANMER 08.12: переключатель «Рабочая / Тестовая» база 1С (Фигма 31–34, Н15–Н16). Выбор хранится в fr_db; с «Тестовой» запросы кабинета к серверу идут с db=t. Витрина всегда рабочая. */
 (function(){if(window.__frDb||!window.__FRF)return;window.__frDb=1;
 var K='fr_db',P=/^\/(clients|visits|an|shipments)(\?|$)/,of=window.__FRF;
@@ -658,7 +668,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2202;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2203;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
