@@ -658,7 +658,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2189;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2190;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1179,7 +1179,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm2188">'+
  '#admbody .adp span{flex:1;min-width:0}#admbody .adp small{display:block;font-size:12px;color:#5b6b7c}#admbody .adp:disabled{opacity:.6;cursor:default}#admbody .adm{margin:0 2px;font:400 13px/1.3 "Exo 2",Arial,sans-serif;color:#b42318}#admbody .adm:empty{display:none}'+
  '</style>');
 let MD='',SL=null;
-window.__PMadmSub=()=>MD==='st'?'Экраны сотрудников':'';
+window.__PMadmSub=()=>MD==='st'?'Экраны сотрудников':'Раздел владельца';
 function home(){MD='';$('admbody').innerHTML='<button class="adr" id="adonec" type="button"><span>Войти в 1С<small>Рабочая 1С в новой вкладке</small></span>'+CH+'</button>'
   +'<button class="adr" id="adst" type="button"><span>Экраны сотрудников<small>Посмотреть экран любого сотрудника</small></span>'+CH+'</button>'
   +'<button class="adr" id="adcd" type="button"><span>Коды<small>Коды для входа сотрудников</small></span>'+CH+'</button>';
@@ -1191,7 +1191,7 @@ function staff(){const b=$('admbody');
     if(!SL.ok){b.innerHTML='<p class="adm">'+esc(SL.message||'Не получилось.')+'</p>';return}
     const F=(SL.folders||[]).filter(f=>f.g!=='o'&&f.list&&f.list.length);
     b.innerHTML=(SL.mask?'<p class="adt">Коды видит только владелец, поэтому под этим входом экран сотрудника не открывается.</p>':'')
-      +F.map(f=>'<p class="adg">'+esc(f.t)+'</p>'+f.list.map(u=>'<button class="adp" type="button" data-k="'+esc(u.k||'')+'"'+(u.k?'':' disabled')+'><span>'+esc(u.n)+(u.of?'<small>'+esc(u.of)+'</small>':'')+'</span>'+CH+'</button>').join('')).join('')
+      +F.map(f=>'<p class="adg">'+esc(f.t)+'</p>'+f.list.map(u=>'<button class="adp" type="button" data-k="'+esc(u.k||'')+'"'+(u.k?'':' disabled')+'><span>'+esc(u.n)+(u.of?'<small>'+esc(u.of)+'</small>':'')+(!u.k&&!SL.mask?'<small>Кода для входа нет</small>':'')+'</span>'+CH+'</button>').join('')).join('')
       +'<p class="adm" id="adsm"></p>'};
   draw();if(!SL)post({a:'staff',k:M.PU.c}).then(x=>{SL=x;draw()}).catch(()=>{SL={ok:false,message:'Нет связи. Проверьте интернет.'};draw()})}
 $('admbody').addEventListener('click',async ev=>{const t=ev.target.closest('.adp[data-k]');if(!t||t.disabled)return;const k=t.dataset.k,m=$('adsm');if(!k)return;
