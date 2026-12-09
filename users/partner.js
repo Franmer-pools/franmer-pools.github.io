@@ -417,7 +417,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
 /* v2223: один шаблон остатка на весь кабинет — «В наличии: N шт», зелёный, если хватает на нужное количество, красный, если меньше или 0 (Артём 09.12: «во все назначить шаблон») */
 const stkT=(q,need)=>{q=+q||0;need=Math.max(1,+need||1);return '<span class="pmstk '+(q>0&&q>=need?'ok':'lo')+'">В наличии: <b>'+q+'</b> шт</span>'};
 document.head.insertAdjacentHTML('beforeend','<style id="pm2223r">/* v2223: все суммы с ₽ на плашке аналога и в калькуляторе под ней кончаются на одной правой линии (Артём 09.12: «не по одной линии правой… цифры с рублями») */html body.pm-cab.pm-shp #fkc .shw .vap>.vac.vac{padding-right:32px!important}html body.pm-cab.pm-shp #fkc .shw .vac .vcv .vrb.vrb{text-align:right!important}</style>');
-document.head.insertAdjacentHTML('beforeend','<style id="pm2223s">html body.pm-cab .pmstk:not(#_a):not(#_b){white-space:nowrap!important;font:400 14px/1.2 "Exo 2",Arial,sans-serif!important}html body.pm-cab .pmstk b:not(#_a):not(#_b){font:700 16.5px/1.2 "Exo 2",Arial,sans-serif!important;color:inherit!important;border:0!important}html body.pm-cab .pmstk.ok:not(#_a):not(#_b){color:#16a34a!important}html body.pm-cab .pmstk.lo:not(#_a):not(#_b){color:#e0474c!important}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="pm2223s">html body.pm-cab .pmstk:not(#_a):not(#_b){white-space:nowrap!important;font:400 14px/1.2 "Exo 2",Arial,sans-serif!important}html body.pm-cab .pmstk b:not(#_a):not(#_b){font:700 16.5px/1.2 "Exo 2",Arial,sans-serif!important;border:0!important}html body.pm-cab .pmstk:not(#_a):not(#_b){color:#5b6b7c!important}html body.pm-cab .pmstk.ok b:not(#_a):not(#_b){color:#16a34a!important}html body.pm-cab .pmstk.lo b:not(#_a):not(#_b){color:#e0474c!important}</style>');
 const stk=(x,cls)=>x.q?'<p class="'+cls+'">'+stkT(x.q,C[x.id]||1)+'</p>':'';
 function buyHtml(x){if(VIT())return vBuy(x);const n=C[x.id]||0;const mx=n>=(x.q||99);return n?'<div class="qty'+(mx?' mx':'')+'"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span><em>В заказе: </em>'+n+(mx&&x.q?'<i> из '+x.q+'</i>':'')+'</span><button data-inc="'+esc(x.id)+'" aria-label="'+(mx?'Больше нет в наличии':'Больше')+'">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В заказ</button>'}
 /* v2222: «Сделать заказ» из аналога в накладной — тот же заказ, что в каталоге: аналог в корзину со скидкой из калькулятора (Артём 09.12: «нет дальше кнопки "Сделать заказ"… шаблон возьми готовый») */
@@ -548,7 +548,7 @@ function vCalc(x,a,s){const ek=esc(s.key),inp=(f,v,w)=>'<input class="vci" data-
    +'<p class="vcr"><span>Минимальная цена компании</span><span class="vcv"><b>'+(a.M==null?'—':vR(a.M))+'</b><i class="vrb">₽</i></span></p>'
    +'<p class="vcr"><span>Скидка клиенту</span><span class="vcv">'+inp('dp',vPc(s.Dp),'Скидка клиенту, %')+'<i class="vrb">%</i><b data-f="dr">'+vR(s.D)+'</b><i class="vrb">₽</i></span></p>'
    +(a.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 ед.)</small></span><span class="vcv">'+inp('bp',vPc(s.Bp),'Ваш доход, %')+'<i class="vrb">%</i><b data-f="br">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')
-   +(s.spd==null?'':'<p class="vcr"><span>Экономия клиента</span><span class="vcv" data-f="eco">'+ecoH(s)+'</span></p>')
+   +(s.spd==null?'':'<p class="vcr"><span data-f="ecol">'+(s.ov>0?'Переплата клиента':'Экономия клиента')+'</span><span class="vcv" data-f="eco">'+ecoH(s)+'</span></p>')
    +(a.M==null?'':'<p class="vcr"><span>Ваш доход <small>(за 1 шт)</small></span><span class="vcv"><b class="vgn" data-f="b1">'+vR(s.B)+'</b><i class="vrb">₽</i></span></p>')+'<button type="button" class="vtake" data-take="'+ek+'">Сделать заказ</button></div>'}
 function vAnUpd(id){const x=byId[id];if(!x)return;document.querySelectorAll('.vanh').forEach(z=>{if(z.dataset.ah===id)z.innerHTML=vAnH(x)});document.querySelectorAll('.vanw').forEach(z=>{if(z.dataset.an===id)z.innerHTML=vAnW(x)})}
 /* отгрузочные документы (экраны 6–8): аналоги к позиции накладной — те же карточки и калькулятор, что на витрине 7Г */
@@ -556,7 +556,7 @@ window.__PMan={get:(art,name)=>{art=String(art||'').trim();let k=art&&Object.key
   if(!x){const id='shp:'+(art||name);x=byId[id]||(byId[id]={id,n:name||'',q:0})}let L=[];try{L=anOf(x)}catch(e){L=[]}let mx=0;try{mx=Math.max(0,...L.map(a=>aS(x,a).B||0))}catch(e){}return{x,L,mx}},
   ap:(x,a,need)=>{try{return vAp(x,a,need)}catch(e){return ''}},P:v=>vP(v)};
 function vApUpd(x,a,act){const s=aS(x,a),el=[...document.querySelectorAll('.vap')].find(z=>z.dataset.ak===s.key);if(!el)return;
-  const set=(f,h)=>el.querySelectorAll('[data-f="'+f+'"]').forEach(z=>z.innerHTML=h);set('dp',vPc(s.Dp));set('p',vP(s.P));set('b',vP(Math.max(0,s.B||0)));set('b1',vR(s.B||0));set('pc',vR(s.P));set('dr',vR(s.D));set('br',vR(s.B||0));if(s.spd!=null)set('eco',ecoH(s));
+  const set=(f,h)=>el.querySelectorAll('[data-f="'+f+'"]').forEach(z=>z.innerHTML=h);set('dp',vPc(s.Dp));set('p',vP(s.P));set('b',vP(Math.max(0,s.B||0)));set('b1',vR(s.B||0));set('pc',vR(s.P));set('dr',vR(s.D));set('br',vR(s.B||0));if(s.spd!=null){set('eco',ecoH(s));set('ecol',s.ov>0?'Переплата клиента':'Экономия клиента')}
   const val={dp:vPc(s.Dp),bp:vPc(s.Bp||0)};el.querySelectorAll('[data-cf]').forEach(z=>{if(z!==act)z.value=val[z.dataset.cf]});
   document.querySelectorAll('.vanh').forEach(z=>{if(z.dataset.ah===x.id)z.innerHTML=vAnH(x)})}
 const vNum=t=>{const v=parseFloat(String(t).replace(/[\s ]/g,'').replace(',','.'));return isFinite(v)?v:null};
@@ -701,7 +701,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2224;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2225;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
