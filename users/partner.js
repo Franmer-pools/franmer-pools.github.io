@@ -655,7 +655,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2181;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2182;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -2099,3 +2099,5 @@ const i=document.getElementById('pmcq');i.addEventListener('input',()=>{const v=
 i.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()})};
 ins();document.addEventListener('DOMContentLoaded',ins);setTimeout(ins,800);
 document.head.insertAdjacentHTML('beforeend','<style id="pm2180q">.pmcs{display:flex;align-items:center;gap:10px;height:48px;margin:0 0 14px;padding:0 14px;background:#fff;border:0;border-radius:14px;box-shadow:0 1px 4px rgba(15,30,46,.08);color:#5a6470}.pmcs input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#1d2733}.pmcs input::placeholder{color:#8a939c}.pmcs svg{flex:none;color:#2b6f8f}html body.pm-cat:not(.pm-vc) .pmcs{display:none}</style>')})();
+/* v2182: заголовки кабинета тем же начертанием, что «FRANMER» в шапке (Exo 2, обычный 400); размер и цвет прежние (Артём 09.12 «сильно давит… как "Франмер" написан наверху… попробуем, давай») */
+document.head.insertAdjacentHTML('beforeend','<style id="pm2182h">html body.pm-cab .pmcath,html body.pm-cab #pmhead .pht b,html body.pm-cab .fkh,html body.pm-cab h1,html body.pm-cab h2,html body.pm-cab h3{font-family:"Exo 2",Arial,sans-serif!important;font-weight:400!important}</style>');
