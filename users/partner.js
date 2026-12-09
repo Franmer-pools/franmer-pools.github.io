@@ -300,7 +300,7 @@ const ICON='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-wi
 const PAGE=24;
 let D,G={},list=[],shown=PAGE,cur=-1;
 /* v2176: поиск и русскими буквами по латинским названиям («Тайфу» → Taifun) */const TLM={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'},TL=x=>String(x).toLowerCase().replace(/[а-яё]/g,c=>TLM[c]!=null?TLM[c]:c).replace(/kh/g,'h').replace(/x/g,'ks').replace(/w/g,'v');
-const st={q:'',flags:new Set(B.f?[B.f]:[]),g:B.g||'all',sort:'ph'};
+const st={q:'',flags:new Set(B.f?[B.f]:[]),g:B.g||'all',sort:'ph'};window.__PMsf={st,get D(){return D},show:()=>{shown=PAGE;render()}};/* v2196: для возврата после обновления страницы (раньше st здесь не было видно) */
 const FL=[['u','Б/у −50%','sale'],['s','Спец цена','sale'],['p','Запчасти','']];
 const spec=x=>!!x.sa&&x.rp!=null;
 const hasPh=x=>!!x.img;
@@ -658,7 +658,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2196;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2197;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1526,13 +1526,13 @@ else if($('pv-ord')&&$('pv-ord').classList.contains('on')&&!document.querySelect
 else if(B.classList.contains('pm-v')&&!/^#ord/.test(location.hash)&&!document.querySelector('#pv-ord .ofoc'))home();
 /* обновление страницы: возвращаем туда, где был — витрина выбранного клиента или карточка клиента, без нового «Найди клиента» */
 (function(){const SK='franmer-pscr';let rs=null;try{rs=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
-const back=rs=>{try{
-  if(rs.s==='vit'){const c=V()&&V().oc();if(c){CL=c;NEW=!!rs.nw;vit(c);st.g=rs.g||'all';st.flags.clear();(rs.f||[]).forEach(f=>st.flags.add(f));st.q=rs.q||'';const qi=$('q');if(qi&&st.q){qi.value=st.q;const x=$('qx');if(x)x.hidden=false}if(!rs.vc)B.classList.remove('pm-vc');if(D){shown=PAGE;render()}}}
+const back=rs=>{try{const SF=window.__PMsf,st=SF.st;
+  if(rs.s==='vit'){const c=V()&&V().oc();if(c){CL=c;NEW=!!rs.nw;vit(c);st.g=rs.g||'all';st.flags.clear();(rs.f||[]).forEach(f=>st.flags.add(f));st.q=rs.q||'';const qi=$('q');if(qi&&st.q){qi.value=st.q;const x=$('qx');if(x)x.hidden=false}if(!rs.vc)B.classList.remove('pm-vc');if(SF.D)SF.show()}}
   else if(rs.s==='card'&&rs.c&&rs.c.n){NEW=!!rs.nw;card(rs.c)}
 }catch(e){}};let last=rs;if(rs&&!B.classList.contains('pm-v'))back(rs);
 /* «‹ Заказы» вверху: на шаг назад — из открытого заказа в список, из списка туда, откуда пришёл (витрина или карточка клиента) */
 window.__PMordBack=()=>{if(!window.__PMpv||window.__PMpv()!=='ord')return false;if(window.__PMordFoc&&window.__PMordFoc()){window.scrollTo(0,0);return true}/* v2176: «Назад» из «Заказов» — тем же путём, каким пришёл (Артём 09.12 «застрял в заказах»): после «Оформить» — в подбор к тому же клиенту, иначе — в каталог */if(window.__PMfromVit&&window.__PMvc&&window.__PMvc.oc()){window.__PMfromVit=0;window.__PMgo&&window.__PMgo(null);document.body.classList.remove('pm-vc');document.body.classList.add('pm-cat','pm-vit');window.__PMsync&&window.__PMsync();window.scrollTo(0,0);return true}window.__PMfromVit=0;return false}; /* v158: раньше здесь была ошибка (PV не видна) — «Назад» не выходил из «Выездов» и «Заданий» */
-const save=()=>{let v=null;if(B.classList.contains('pm-vit')&&V()&&V().oc())v={s:'vit',vc:B.classList.contains('pm-vc'),g:st.g,f:[...st.flags],q:st.q,nw:NEW};else if(B.classList.contains('pm-cc')&&!B.classList.contains('pm-v')&&CL)v={s:'card',c:CL,nw:NEW};if(v)last=v;else if(!B.classList.contains('pm-v'))last=null;try{if(v)sessionStorage.setItem(SK,JSON.stringify(v));else if(!B.classList.contains('pm-v'))sessionStorage.removeItem(SK)}catch(e){}};
+const save=()=>{let v=null;const st=(window.__PMsf||{}).st||{flags:[]};if(B.classList.contains('pm-vit')&&V()&&V().oc())v={s:'vit',vc:B.classList.contains('pm-vc'),g:st.g,f:[...st.flags],q:st.q,nw:NEW};else if(B.classList.contains('pm-cc')&&!B.classList.contains('pm-v')&&CL)v={s:'card',c:CL,nw:NEW};if(v)last=v;else if(!B.classList.contains('pm-v'))last=null;try{if(v)sessionStorage.setItem(SK,JSON.stringify(v));else if(!B.classList.contains('pm-v'))sessionStorage.removeItem(SK)}catch(e){}};
 new MutationObserver(save).observe(B,{attributes:true,attributeFilter:['class']});document.addEventListener('click',()=>setTimeout(save,0));document.addEventListener('input',()=>setTimeout(save,300));})();
 /* экраны 6–8 «Отгрузочные документы»: накладные клиента из рабочей 1С (маршрут /shipments на сервере), позиции, аналоги под позицией */
 let SHD=null,SHO=new Set(),SHA=new Set();
