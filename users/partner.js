@@ -658,7 +658,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2197;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2198;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1565,7 +1565,7 @@ const hb=$('pmhb'),ob=hb&&hb.onclick;/* v2195: ob вернула — в v2188 с
   if(B.classList.contains('pm-shp')){B.classList.remove('pm-shp');if(CL)card(CL);window.scrollTo(0,0);return}
   if(window.__PMsrchShut&&window.__PMsrchShut()){window.scrollTo(0,0);return}/* v2196: «Найти клиента» → «Заказы» */
   if(B.classList.contains('pm-cc')&&B.classList.contains('pm-home')){const f=window.__PMcardFrom;window.__PMcardFrom=null;fkReset();if(f&&f.k==='ord'&&window.__PMsrchOpen)window.__PMsrchOpen(f.q);else if(f&&f.q){const i=$('fkq');if(i){i.value=f.q;i.dispatchEvent(new Event('input',{bubbles:true}))}}window.scrollTo(0,0);return}
-  if(B.classList.contains('pm-vit')&&B.classList.contains('pm-vc')){home();NEW=false;if(CL)card(CL);else{V()&&V().set(null);list();window.scrollTo(0,0)}return}
+  if(B.classList.contains('pm-vit')&&B.classList.contains('pm-vc')){const SF=window.__PMsf;if(SF){SF.st.flags.clear();SF.st.g='all';SF.st.q='';const qi=$('q');if(qi)qi.value='';if(SF.D)SF.show()}/* v2198: выход из подбора — каталог на главной снова «Весь каталог», как было до входа */home();NEW=false;if(CL)card(CL);else{V()&&V().set(null);list();window.scrollTo(0,0)}return}
   NEW=false;return ob&&ob.call(this,e)};
 window.__PMhomeAll=()=>{window.__PMfromVit=0;window.__PMcardFrom=null;pmDropLoose();const pb=$('pvns');if(pb)pb.hidden=true;B.classList.remove('pm-shp','pm-srch');fkReset();NEW=false;home();window.__PMgo&&window.__PMgo(null);window.scrollTo(0,0)}; /* v162: «Домой» (Фигма 13н) — на главную, в каталог */
 new MutationObserver(()=>{if(B.classList.contains('pm-cc')&&(B.classList.contains('pm-v')||B.classList.contains('pm-cat')))B.classList.remove('pm-cc');title();vfor()}).observe(B,{attributes:true,attributeFilter:['class']});
