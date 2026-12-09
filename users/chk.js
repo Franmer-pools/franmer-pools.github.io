@@ -7,7 +7,7 @@ function rl(el){var r=document.createRange();r.selectNodeContents(el);var a=[].s
 function lines(el){var r=document.createRange();r.selectNodeContents(el);var t={};[].slice.call(r.getClientRects()).forEach(function(x){if(x.width>0)t[Math.round(x.top/4)]=1});return Object.keys(t).length}
 function nm(v){var n=v.querySelector('.vanm');return (v.classList.contains('vorig')?'оригинал ':'')+(n?n.textContent.trim().slice(0,22):'плашка')}
 function f1(x){return Math.round(x*10)/10}
-function measure(){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.getBoundingClientRect().width);
+function measure(A){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.getBoundingClientRect().width);
  [].slice.call(document.querySelectorAll('#fkc .shw')).forEach(function(sh){if(!sh.offsetWidth)return;var P=null,pc=null;
   [].slice.call(sh.querySelectorAll(':scope>.vap')).forEach(function(v){var pp=v.querySelector(':scope>.vat .vapp');if(!pp||!/₽/.test(pp.textContent))return;n.pl++;var x=rr(pp);
    if(x>W+1)E.push(nm(v)+': цена вылезает за экран');
@@ -22,11 +22,16 @@ function measure(){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.ge
      if(rr(vv)>c.getBoundingClientRect().right+1)E.push(nm(v)+': «'+t+'» цифры вылезают из калькулятора')}});
    if(H.length&&Math.max.apply(null,H)-Math.min.apply(null,H)>T)E.push(nm(v)+': строки калькулятора разной высоты ('+H.map(Math.round).join('/')+')');
    var b=c.querySelector('.vtake');if(b){var br=b.getBoundingClientRect().right;if(Math.abs(br-x)>T)E.push(nm(v)+': кнопка «'+b.textContent.trim()+'» кончается на '+f1(br-x)+' px от цены')}})});
+ if(A){E.forEach(function(e){if(A.E.indexOf(e)<0)A.E.push(e)});A.pl=Math.max(A.pl,n.pl);A.calc+=n.calc;A.rows+=n.rows;return}
  var ok=!E.length&&n.pl>0,t=(ok?'ПРОВЕРКА: ОК':'ПРОВЕРКА: ОШИБКА')+' (ширина '+W+', плашек '+n.pl+', калькуляторов '+n.calc+', строк '+n.rows+')'+(n.pl?'':' — нет открытых позиций с ценами')+(E.length?'\n- '+E.join('\n- '):'');
  var o=document.getElementById('chkout');if(!o){o=document.createElement('pre');o.id='chkout';o.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:8px;background:#111;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap;opacity:.92';o.onclick=function(){o.remove()};document.body.appendChild(o)}
  o.textContent=t;o.style.background=ok?'#145a32':'#7b1d1d';document.title=(ok?'CHK OK':'CHK FAIL '+E.length)+' | '+document.title.replace(/^CHK [^|]*\| /,'');return t}
 function openOne(){var b=[].slice.call(document.querySelectorAll('#fkc .shw>.vap:not(.op)>button.vat')).filter(function(x){return x.offsetWidth})[0];if(b){b.click();return 1}return 0}
-function run(){var i=0;(function step(){if(i++<20&&openOne())setTimeout(step,300);else setTimeout(measure,300)})()}
+function run(){var A={E:[],pl:0,calc:0,rows:0},L=[].slice.call(document.querySelectorAll('#fkc .shw>.vap>button.vat')).filter(function(x){return x.offsetWidth}),i=0;
+ (function step(){if(i<L.length){var b=L[i++];if(!b.parentNode.classList.contains('op'))b.click();setTimeout(function(){measure(A);step()},300)}else report(A)})()}
+function report(A){var E=A.E,ok=!E.length&&A.pl>0,W=Math.round(document.body.getBoundingClientRect().width),t=(ok?'ПРОВЕРКА: ОК':'ПРОВЕРКА: ОШИБКА')+' (ширина '+W+', плашек '+A.pl+', калькуляторов проверено '+A.calc+', строк '+A.rows+')'+(A.pl?'':' — нет открытых позиций с ценами')+(E.length?'\n- '+E.join('\n- '):'');
+ var o=document.getElementById('chkout');if(!o){o=document.createElement('pre');o.id='chkout';o.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:8px;background:#111;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap;opacity:.92';o.onclick=function(){o.remove()};document.body.appendChild(o)}
+ o.textContent=t;o.style.background=ok?'#145a32':'#7b1d1d';document.title=(ok?'CHK OK':'CHK FAIL '+E.length)+' | '+document.title.replace(/^CHK [^|]*\| /,'');return t}
 window.__CHK=run;
 function btn(){if(document.getElementById('chkbtn')||!document.body)return;var b=document.createElement('button');b.id='chkbtn';b.type='button';b.textContent='Проверка';b.style.cssText='position:fixed;left:6px;bottom:84px;z-index:99999;padding:8px 10px;border:0;border-radius:8px;background:#333;color:#fff;font:600 13px Arial,sans-serif;opacity:.85';b.onclick=run;document.body.appendChild(b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',btn);else btn()})();
