@@ -416,7 +416,7 @@ const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
 /* v2223: один шаблон остатка на весь кабинет — «В наличии: N шт», зелёный, если хватает на нужное количество, красный, если меньше или 0 (Артём 09.12: «во все назначить шаблон») */
 const stkT=(q,need)=>{q=+q||0;need=Math.max(1,+need||1);return '<span class="pmstk '+(q>0&&q>=need?'ok':'lo')+'">В наличии: <b>'+q+'</b> шт</span>'};
-document.head.insertAdjacentHTML('beforeend','<style id="pm2223r">/* v2223: все суммы с ₽ на плашке аналога и в калькуляторе под ней кончаются на одной правой линии (Артём 09.12: «не по одной линии правой… цифры с рублями») */html body.pm-cab.pm-shp #fkc .shw .vap>.vac.vac{padding-right:32px!important}html body.pm-cab.pm-shp #fkc .shw .vac .vcv .vrb.vrb{text-align:right!important}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="pm2223r">html body.pm-cab #fkc .shw .vorig>.vat{cursor:default;background:#fff!important}html body.pm-cab #fkc .shw .vorig .vatg{color:#5b6b7c!important}html body.pm-cab #fkc .shw .vorig .vai b{color:#0f1e2e!important}/* v2223: все суммы с ₽ на плашке аналога и в калькуляторе под ней кончаются на одной правой линии (Артём 09.12: «не по одной линии правой… цифры с рублями») */html body.pm-cab.pm-shp #fkc .shw .vap>.vac.vac{padding-right:32px!important}html body.pm-cab.pm-shp #fkc .shw .vac .vcv .vrb.vrb{text-align:right!important}</style>');
 document.head.insertAdjacentHTML('beforeend','<style id="pm2223s">html body.pm-cab .pmstk:not(#_a):not(#_b){white-space:nowrap!important;font:400 14px/1.2 "Exo 2",Arial,sans-serif!important}html body.pm-cab .pmstk b:not(#_a):not(#_b){font:700 16.5px/1.2 "Exo 2",Arial,sans-serif!important;border:0!important}html body.pm-cab .pmstk:not(#_a):not(#_b){color:#5b6b7c!important}html body.pm-cab .pmstk.ok b:not(#_a):not(#_b){color:#16a34a!important}html body.pm-cab .pmstk.lo b:not(#_a):not(#_b){color:#e0474c!important}</style>');
 const stk=(x,cls)=>x.q?'<p class="'+cls+'">'+stkT(x.q,C[x.id]||1)+'</p>':'';
 function buyHtml(x){if(VIT())return vBuy(x);const n=C[x.id]||0;const mx=n>=(x.q||99);return n?'<div class="qty'+(mx?' mx':'')+'"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span><em>В заказе: </em>'+n+(mx&&x.q?'<i> из '+x.q+'</i>':'')+'</span><button data-inc="'+esc(x.id)+'" aria-label="'+(mx?'Больше нет в наличии':'Больше')+'">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В заказ</button>'}
@@ -554,7 +554,10 @@ function vAnUpd(id){const x=byId[id];if(!x)return;document.querySelectorAll('.va
 /* отгрузочные документы (экраны 6–8): аналоги к позиции накладной — те же карточки и калькулятор, что на витрине 7Г */
 window.__PMan={get:(art,name)=>{art=String(art||'').trim();let k=art&&Object.keys(R).find(z=>byId[z]&&(R[z].art||[]).some(v=>String(v).trim()===art));let x=k?byId[k]:null;
   if(!x){const id='shp:'+(art||name);x=byId[id]||(byId[id]={id,n:name||'',q:0})}let L=[];try{L=anOf(x)}catch(e){L=[]}let mx=0;try{mx=Math.max(0,...L.map(a=>aS(x,a).B||0))}catch(e){}return{x,L,mx}},
-  ap:(x,a,need)=>{try{return vAp(x,a,need)}catch(e){return ''}},P:v=>vP(v)};
+  ap:(x,a,need)=>{try{return vAp(x,a,need)}catch(e){return ''}},P:v=>vP(v),
+  /* v2227: первой строкой под позицией накладной — оригинал: розница 1С, макс. скидка (до минимальной цены компании), остаток по общему шаблону. Пока только для позиций из реестра цен сайта; остальным цена придёт с выгрузкой номенклатуры 1С через сервер */
+  orig:(art,need)=>{try{art=String(art||'').trim();if(!art)return '';const k=Object.keys(R).find(z=>(R[z].art||[]).some(v=>String(v).trim()===art));if(!k)return '';const o=R[k],y=byId[k],p=Math.round((y&&retail(y))||o.r1c||o.r||0);if(!(p>0))return '';const M=anM(k,p),md=M==null?null:Math.max(0,(p-M)/p*100);
+    return '<div class="vap vorig"><div class="vat"><span class="vaph">'+(y&&y.img?pic(y):'')+'</span><span class="vabd"><b class="vatg">Оригинал</b><span class="vanm">'+esc(o.name||(y&&y.n)||'')+'</span><span class="vaa">арт. '+esc(art)+'</span><span class="var"><span class="vaq">'+stkT(o.q||0,need)+'</span><b class="vapp">'+vP(p)+'</b></span>'+(md==null?'':'<span class="vai">Макс. скидка <b>'+vPc(md)+' %</b></span>')+'</span></div></div>'}catch(e){return ''}}};
 function vApUpd(x,a,act){const s=aS(x,a),el=[...document.querySelectorAll('.vap')].find(z=>z.dataset.ak===s.key);if(!el)return;
   const set=(f,h)=>el.querySelectorAll('[data-f="'+f+'"]').forEach(z=>z.innerHTML=h);set('dp',vPc(s.Dp));set('p',vP(s.P));set('b',vP(Math.max(0,s.B||0)));set('b1',vR(s.B||0));set('pc',vR(s.P));set('dr',vR(s.D));set('br',vR(s.B||0));if(s.spd!=null){set('eco',ecoH(s));set('ecol',s.ov>0?'Переплата клиента':'Экономия клиента')}
   const val={dp:vPc(s.Dp),bp:vPc(s.Bp||0)};el.querySelectorAll('[data-cf]').forEach(z=>{if(z!==act)z.value=val[z.dataset.cf]});
@@ -588,7 +591,7 @@ function vSlide(c,o){/* v2219: калькулятор открывается и 
 /* мягкое нажатие плашки: лёгкое затемнение и проседание, без мигания */
 /* v2219: тот же эффект нажатия на всех нажимаемых кнопках и плашках кабинета (Артём 09.12: «эффект нажатия везде… и на сереньких, и на желтеньких») */
 (function(){let pr=null,t0=0;const off=()=>{if(!pr)return;const p=pr;pr=null;setTimeout(()=>{p.classList.remove('prs');setTimeout(()=>p.classList.remove('pr0'),300)},Math.max(0,140-(Date.now()-t0)))};
-  document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('pm-cab'))return;const b=e.target.closest&&e.target.closest('.vap>.vat,button:not(:disabled),[role=button],a[href]');if(!b||b.closest('.vac,.vlc'))return;/* v2221: внутри калькулятора аналогов без нажатия (Артём 09.12) */pr=b;t0=Date.now();b.classList.add('pr0','prs')},{passive:true});
+  document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('pm-cab'))return;const b=e.target.closest&&e.target.closest('.vap>.vat,button:not(:disabled),[role=button],a[href]');if(!b||b.closest('.vac,.vlc,.vorig'))return;/* v2221: внутри калькулятора аналогов без нажатия (Артём 09.12) */pr=b;t0=Date.now();b.classList.add('pr0','prs')},{passive:true});
   ['pointerup','pointercancel','pointerleave','dragstart'].forEach(n=>document.addEventListener(n,off,{passive:true}));document.addEventListener('scroll',off,{passive:true})})();
 const vPl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 function vCart(){const el=$('vcart');if(!el)return;const L=lines(),on=VIT()&&L.length>0;el.hidden=!on;document.body.classList.toggle('vc-on',on);if(!on)return;const k=ctot(),q=L.reduce((a,l)=>a+l.n,0);
@@ -704,7 +707,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2228;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2229;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1645,11 +1648,11 @@ const MON=['января','февраля','марта','апреля','мая',
 const dTxt=d=>{d=String(d||'');let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d),y,mo,dd;if(m){y=m[1];mo=m[2];dd=m[3]}else if(m=/^(\d{2})\.(\d{2})\.(\d{4})/.exec(d)){dd=m[1];mo=m[2];y=m[3]}else return d;return +dd+' '+MON[+mo-1]+' '+y+' года'};
 const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const CAL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-function shItem(i,ni,k){const key=k+'|'+ni,A=i.a||i.n?window.__PMan&&window.__PMan.get(i.a,i.n):null,L=A?A.L:[],op=SHA.has(key);
+function shItem(i,ni,k){const key=k+'|'+ni,A=i.a||i.n?window.__PMan&&window.__PMan.get(i.a,i.n):null,L=A?A.L:[],op=SHA.has(key),need=parseFloat(String(i.q==null?'':i.q).replace(',','.'))||1,OG=window.__PMan&&window.__PMan.orig?window.__PMan.orig(i.a,need):'',has=L.length||OG;
   /* v155: аналоги открывает нажатие на всю плашку позиции, повторное закрывает (Артём 07.12: «нажимать нужно на плашку») */
-  return '<div class="shi'+(L.length?' sho':'')+'"'+(L.length?' role="button" tabindex="0" aria-expanded="'+(op?'true':'false')+'" data-sha="'+esc(key)+'"':'')+'><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. <i class="shl3">'+esc(i.a)+'</i>':'')+'</span><span>Кол-во: <i class="shl3">'+esc(i.q==null?'':i.q)+'</i></span></p>'
+  return '<div class="shi'+(has?' sho':'')+'"'+(has?' role="button" tabindex="0" aria-expanded="'+(op?'true':'false')+'" data-sha="'+esc(key)+'"':'')+'><p class="shn">'+esc(i.n)+'</p><p class="shr"><span>'+(i.a?'Арт. <i class="shl3">'+esc(i.a)+'</i>':'')+'</span><span>Кол-во: <i class="shl3">'+esc(i.q==null?'':i.q)+'</i></span></p>'
    +(L.length?'<span class="sha"><span class="shah">Есть аналоги <i class="vcn">'+L.length+'</i></span>'+(A.mx>0?'<span class="vai">Ваш доход до <b>'+window.__PMan.P(A.mx)+'</b></span>':'')+'</span>':'')+'</div>'
-   +(op&&L.length?'<div class="shw">'+L.map(a=>window.__PMan.ap(A.x,a,parseFloat(String(i.q==null?'':i.q).replace(',','.'))||1)).join('')+'</div>':'')}
+   +(op&&has?'<div class="shw">'+OG+L.map(a=>window.__PMan.ap(A.x,a,need)).join('')+'</div>':'')}
 function shDraw(){const c=$('fkc');if(!c||!B.classList.contains('pm-shp')||!CL)return;
   let h=plate(CL.n,CL.s,0);
   if(SHD==null)h+='<p class="shno">Загружаю накладные из 1С…</p>';
