@@ -7,11 +7,12 @@ function rl(el){var r=document.createRange();r.selectNodeContents(el);var a=[].s
 function lines(el){var r=document.createRange();r.selectNodeContents(el);var t={};[].slice.call(r.getClientRects()).forEach(function(x){if(x.width>0)t[Math.round(x.top/4)]=1});return Object.keys(t).length}
 function nm(v){var n=v.querySelector('.vanm');return (v.classList.contains('vorig')?'оригинал ':'')+(n?n.textContent.trim().slice(0,22):'плашка')}
 function f1(x){return Math.round(x*10)/10}
-function measure(){var E=[],n={pl:0,calc:0,rows:0},W=document.documentElement.clientWidth;
+function measure(){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.getBoundingClientRect().width);
  [].slice.call(document.querySelectorAll('#fkc .shw')).forEach(function(sh){if(!sh.offsetWidth)return;var P=null,pc=null;
   [].slice.call(sh.querySelectorAll(':scope>.vap')).forEach(function(v){var pp=v.querySelector(':scope>.vat .vapp');if(!pp||!/₽/.test(pp.textContent))return;n.pl++;var x=rr(pp);
    if(x>W+1)E.push(nm(v)+': цена вылезает за экран');
    if(P==null)P=x;else if(Math.abs(x-P)>T)E.push(nm(v)+': цена на плашке кончается на '+f1(x-P)+' px от общей вертикали');
+   var vi=v.querySelector(':scope>.vat .vai b');if(vi&&Math.abs(rr(vi)-x)>T)E.push(nm(v)+': «Ваш доход до» кончается на '+f1(rr(vi)-x)+' px от цены');
    var c=v.querySelector(':scope>.vac');if(!c)return;n.calc++;var H=[];
    [].slice.call(c.querySelectorAll('.vcr')).forEach(function(r){n.rows++;var lb=r.querySelector(':scope>span:first-child'),vv=r.querySelector('.vcv'),t=lb?lb.textContent.trim():'строка';
     if(lb&&(lines(lb)>1||lb.scrollWidth>lb.clientWidth+1))E.push(nm(v)+': подпись «'+t+'» не в одну строку');
