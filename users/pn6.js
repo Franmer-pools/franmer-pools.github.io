@@ -2360,3 +2360,5 @@ let q=0;function fit(){q=0;const h=document.querySelector('#pmhead .pht');if(!h)
 function later(){if(!q)q=requestAnimationFrame(fit)}
 function hook(){const h=document.getElementById('pmhead');if(!h){setTimeout(hook,300);return}try{new MutationObserver(later).observe(h,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}later()}
 window.addEventListener('resize',later);try{document.fonts&&document.fonts.ready.then(later)}catch(e){}hook()})();
+/* v2281: плашка «Оригинал» без фото — текст по левому краю, без пустой колонки под фото (Артём 09.12: «Текст сдвинут вправо, а не выстроен по левому краю») */
+document.head.insertAdjacentHTML('beforeend','<style id="pm2281">html body.pm-cab #fkc .shw .vap>div.vat:has(>.vaph:empty),html body.pm-cab:not(.pm-lock) #grid .vap>div.vat:has(>.vaph:empty){grid-template-columns:minmax(0,1fr)!important}html body.pm-cab .vap>div.vat>.vaph:empty{display:none!important}</style>');
