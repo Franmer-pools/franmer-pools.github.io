@@ -37,7 +37,7 @@ var c=document.createElement('style');c.textContent=
 '.dbse{margin:0;padding:8px max(5vw,16px);background:#fff4d6;color:#b42318;font:600 14px/1.3 "Exo 2",Arial,sans-serif}.dbse[hidden]{display:none}';
 document.head.appendChild(c);
 bar=document.createElement('div');bar.className='dbs'+(T?' t':'')+(S?' s':'');
-bar.innerHTML='<span class="l"><a class="dbsite" href="/">Сайт</a>'+(T?'<span class="d"></span><b>ТЕСТОВАЯ БАЗА 1С</b>':'База 1С')+'</span><span class="r"><span class="'+(T?'o':'a')+'">Рабочая</span><button type="button" role="switch" aria-checked="'+T+'" aria-label="Тестовая база 1С"><i></i></button><span class="'+(T?'a':'o')+'">Тестовая</span></span>';
+bar.innerHTML='<span class="l"><a class="dbsite" href="/">Сайт</a>'+(T?'<span class="d"></span><b>ТЕСТОВАЯ БАЗА 1С</b>':'')/* v2208 Артём 09.12 «Убери»: подпись «База 1С» убрана, на её месте «Сайт» */+'</span><span class="r"><span class="'+(T?'o':'a')+'">Рабочая</span><button type="button" role="switch" aria-checked="'+T+'" aria-label="Тестовая база 1С"><i></i></button><span class="'+(T?'a':'o')+'">Тестовая</span></span>';
 er=document.createElement('p');er.className='dbse';er.hidden=true;
 bar.querySelector('button').onclick=function(){try{if(T)localStorage.removeItem(K);else localStorage.setItem(K,'t')}catch(e){}location.reload()};
 var b=document.body;function up(){if(b.firstElementChild!==bar){b.insertBefore(er,b.firstChild);b.insertBefore(bar,er)}}up();try{new MutationObserver(up).observe(b,{childList:true})}catch(e){}
@@ -669,7 +669,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2207;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2208;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
