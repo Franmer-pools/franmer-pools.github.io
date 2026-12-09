@@ -723,7 +723,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2247;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2248;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -902,11 +902,12 @@ async function tasks(e,spq){
       TC=ci?ci.tc||[]:uq((f.tels&&f.tels.length)?f.tels:[x.tel||(x.L.find(t=>t.tel)||{}).tel]).map(tl=>['',tl]),
       MC=(ci?ci.mc||[]:uq(f.mails||[]).map(m=>['',m])).filter(m=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m[1]||'')),
       OT=ci?ci.ot||[]:[],
+      fph=v=>{const d=String(v||'').replace(/\D/g,'');return d.length===11&&/^[78]/.test(d)?'+7 '+d.slice(1,4)+' '+d.slice(4,7)+'-'+d.slice(7,9)+'-'+d.slice(9):String(v||'')}, /* v2248: вид номера как в Фигме 13е */
       who=n=>n?'<i class="vcw">'+esc(n)+'</i>':'',
       blk=(L,a,b)=>L.length?'<p><small>'+(L.length>1?b:a)+'</small>'+L.map(esc).join('<br>')+'</p>':'';
     return '<div class="vcon"><b>Контакты клиента</b>'+blk(OA,'Адрес объекта','Адреса объектов')
       +(CA.length?'<p><small>'+(CA.length>1?'Адреса клиента':'Адрес клиента')+'</small>'+CA.map(c=>'<span class="vct">'+esc(c[1])+who(c[0])+'</span>').join('')+'</p>':'')
-      +(TC.length?'<p><small>'+(TC.length>1?'Телефоны':'Телефон')+'</small>'+TC.map(c=>'<span class="vct"><a href="tel:'+esc(String(c[1]).replace(/[^\d+]/g,''))+'">'+esc(c[1])+'</a>'+who(c[0])+'</span>').join('')+'</p>':'')
+      +(TC.length?'<p><small>'+(TC.length>1?'Телефоны':'Телефон')+'</small>'+TC.map(c=>'<span class="vct"><a href="tel:'+esc(String(c[1]).replace(/[^\d+]/g,''))+'">'+esc(fph(c[1]))+'</a>'+who(c[0])+'</span>').join('')+'</p>':'')
       +(MC.length?'<p><small>Почта</small>'+MC.map(c=>'<span class="vct"><a href="mailto:'+esc(c[1])+'">'+esc(c[1])+'</a>'+who(c[0])+'</span>').join('')+'</p>':'')
       +(OT.length?'<p><small>Другие контакты</small>'+OT.map(c=>'<span class="vct">'+esc(c[1])+': '+esc(c[2])+who(c[0])+'</span>').join('')+'</p>':'')
       +(OA.length||CA.length||TC.length||MC.length||OT.length?'':'<p>В 1С контакты не указаны.</p>')+'</div>'};
