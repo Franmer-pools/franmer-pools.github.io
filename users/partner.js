@@ -2363,3 +2363,8 @@ let q=0;function fit(){q=0;const h=document.querySelector('#pmhead .pht');if(!h)
 function later(){if(!q)q=requestAnimationFrame(fit)}
 function hook(){const h=document.getElementById('pmhead');if(!h){setTimeout(hook,300);return}try{new MutationObserver(later).observe(h,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}later()}
 window.addEventListener('resize',later);try{document.fonts&&document.fonts.ready.then(later)}catch(e){}hook()})();
+/* 09.12 (Артём: «Делай пробные»): код «Для Клода» — пробный режим. Кнопки работают как у владельца, записи сервер и Google принимают пробно.
+   Внизу плашка, чтобы на снимках было видно, что это проба. Под остальными кодами блок сразу выходит и ничего не меняет. */
+(function(){const M=window.__PM;if(!M||!M.PU||!M.PU.cl||document.getElementById('pmdry'))return;
+document.head.insertAdjacentHTML('beforeend','<style id="pmdrys">#pmdry{position:fixed;left:8px;bottom:8px;z-index:2147483000;max-width:calc(100% - 16px);padding:4px 10px;border-radius:8px;background:#fff4d6;color:#7a5200;font-family:inherit;font-size:12px;line-height:16px;pointer-events:none;opacity:.92}</style>');
+const d=document.createElement('div');d.id='pmdry';d.textContent='Проба «Для Клода»: ничего не сохраняется и никуда не уходит';document.body.appendChild(d)})();
