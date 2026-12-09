@@ -658,7 +658,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2199;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2200;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -2167,6 +2167,11 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm2199k">'
 +'html body #kdlg #kh.kbc{display:flex;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden;font:400 20px/1.2 '+F+'}'
 +'html body #kdlg #kh.kbc b{font:400 20px/1.2 '+F+';color:#222f3c}'
 +'html body #kdlg #kh.kbc small{font:300 20px/1.2 '+F+';color:#222f3c;overflow:hidden;text-overflow:ellipsis}'
-+'html body #kdlg #kh.kbc small::before{content:"|";margin:0 6px;font-weight:200;color:#99a6b2}'
++'html body #kdlg[open] #kh.kbc small::before{content:"|";margin:0 6px;font-weight:200;color:#99a6b2}'
++'html body #kdlg:not([open]) #kh.kbc small::before{content:none}'
+/* зона нажатия «Домой» и «Назад» не меньше 44 px (вид прежний) */
++'html body #pmhome,html body #pmhb,html body #kdhome,html body #kdlg #kclose{position:relative}'
++'html body #pmhome::after,html body #kdhome::after{content:"";position:absolute;inset:-4px}'
++'html body #pmhb::after,html body #kdlg #kclose::after{content:"";position:absolute;inset:-2px}'
 +'</style>');
 })();
