@@ -128,9 +128,12 @@ var b=document.body;function up(){if(b.firstElementChild!==bar){b.insertBefore(e
 const $0=id=>document.getElementById(id);document.querySelector('.mast .wrap').insertAdjacentHTML('beforeend','<button class="cartb" id="cartb" aria-label="Заказ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><b id="cartn" hidden></b></button>');$0('catalog').insertAdjacentHTML('beforebegin','<div class="bar" id="bar"><div class="wrap"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Поиск оборудования" autocomplete="off" aria-label="Поиск"><button class="x" id="qx" hidden aria-label="Очистить">×</button></label><div class="flags" id="flags"></div></div></div>');$0('ttl').insertAdjacentHTML('afterend','<select id="sort" aria-label="Сортировка"><option value="ph">Рекомендуемые</option><option value="lo">Сначала дешевле</option><option value="hi">Сначала дороже</option><option value="az">По названию</option></select>');document.body.insertAdjacentHTML('beforeend','<div class="cartbar" id="cartbar" hidden><button id="cartgo"><span id="cartbt">Корзина</span><span>Открыть →</span></button></div><dialog id="cdlg" aria-labelledby="ch"><div class="dtop"><span id="ch">Корзина</span><button class="ib" id="cclose" aria-label="Закрыть">×</button></div><div class="dbody"><div id="cbody"></div><form class="of" id="of" novalidate hidden><label>Имя<input id="oname" autocomplete="name" required></label><label>Телефон<input id="ophone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+7"></label><label>Эл. почта, если удобно<input id="omail" type="email" autocomplete="email"></label><label>Адрес доставки или комментарий<textarea id="ocom" rows="2"></textarea></label><p class="err" id="oerr" hidden></p><div class="obtn"><button class="go" type="submit">Отправить заказ</button><button type="button" id="ocopy">Скопировать заказ</button></div><p class="ohow">Заказ придёт менеджеру на почту, он перезвонит и подтвердит наличие и цену. Если не получится отправить, позвоните +7 (495) 545-49-60.</p><div class="done" id="odone" hidden></div></form></div></dialog><dialog id="dlg"><div class="dtop"><span id="dpos"></span><button class="ib" id="prev" aria-label="Предыдущий">‹</button><button class="ib" id="next" aria-label="Следующий">›</button><button class="ib" id="close" aria-label="Закрыть">×</button></div><div class="dph" id="dph"></div><div class="dbody" id="dbody"></div></dialog>');
 const $=id=>document.getElementById(id);
 const BASE='../';
-const PK='franmer-partner',PMK='franmer-pmode',OK2='franmer-porders',ONK='franmer-pno',SALT='franmer-p1:';
+const PK='franmer-partner',PMK='franmer-pmode',ONK='franmer-pno',SALT='franmer-p1:';
 const CODES={"f4715e294bd97a6613427707ad1e780cf6763ad991936a00fe4e9b38a46ac8f9": "Артём (проверка)", "1931767be3fb9aa9471fb07759040e160b112485100859c7dc0ee36a1d2c4cef": "Монтажник 1", "b0f70d3141190067ea4aec2067f55da07daded047f73302abb0062ec000b13b9": "Монтажник 2", "4e19677e0aca3caf61b7beafb8a54636bde94b76ec024b6428f839589b40fee6": "Монтажник 3", "397df0125c4776d3be8417b5cd63d9c3b84c361f56dadcb6f4facae7b86f024e": "Монтажник 4", "88b5607aa43d5d017f303ee47342ba01098ec80748d0e2249a9e3e1d3bac0475": "Монтажник 5"};
 let PU=null;try{PU=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+/* v2174: корзина, клиент, скидки и «Мои заказы» — свои у каждого профиля (Артём 09.12: выбранное под владельцем висело у монтажника) */
+const NS=PU&&(PU.n||PU.e!=null)?'~'+(PU.r||'')+'~'+(PU.e!=null?PU.e:'')+'~'+(PU.n||''):'',OK2='franmer-porders'+NS;
+if(NS)try{const o=localStorage.getItem('franmer-porders');if(o&&!localStorage.getItem(OK2))localStorage.setItem(OK2,o);['franmer-porders','franmer-pcart','franmer-pocl','franmer-pdisc'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 if(PU&&PU.r==='m')location.replace('mgr.html'); /* менеджер: кабинет = виджет аналогов */
 if(PU&&!CODES[PU.h]&&!PU.s)PU=null;
 let PM='cab';try{if(sessionStorage.getItem(PMK)==='site')PM='site'}catch(e){}
@@ -175,7 +178,7 @@ function pmDpInput(i){const id=i.dataset.dp,v=i.value.replace(/[^\d.,]/g,'');if(
 const OOP=new Set();
 const oShort=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>=2&&/^[А-ЯЁ]/.test(w[1])?w[0]+' '+w[1][0]+'.'+(w[2]&&/^[А-ЯЁ]/.test(w[2])?' '+w[2][0]+'.':''):String(n||'')};
 const oWhen=(t,d)=>{const x=t?new Date(t):null;return x&&!isNaN(x)?String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+', '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'):d||''};
-function oHead(k,no,cl,t,d,sent,sum,items){return '<button class="ohd" type="button" data-oo="'+esc(k)+'"><span class="oh1"><b class="ocn">'+esc(oShort(cl)||'Без клиента')+'</b><span class="opl'+(sent?' ok':'')+'">'+(sent?'Отправлен':'Новый')+'</span></span><span class="oh2"><span class="omt">№ '+esc(no)+' · '+esc(oWhen(t,d))+'</span></span><ul class="oli">'+oLines(items)+'</ul><span class="oit"><span>Итого</span><b class="opr">'+rubk(sum).replace(/\s?₽/,'')+'<i class="orb"> ₽</i></b></span></button>'}
+function oHead(k,no,cl,t,d,sent,sum,items){return '<button class="ohd" type="button" data-oo="'+esc(k)+'"><span class="oh1"><b class="ocn">'+esc(oShort(cl)||'Без клиента')+'</b>'+(sent?'<span class="opl ok">Отправлен</span>':'')/* v2176: «Новый» не пишем — Артём 09.12 «Очевидно» */+'</span><span class="oh2"><span class="omt">№ '+esc(no)+' · '+esc(oWhen(t,d))+'</span></span><ul class="oli">'+oLines(items)+'</ul><span class="oit"><span>Итого</span><b class="opr">'+rubk(sum).replace(/\s?₽/,'')+'<i class="orb"> ₽</i></b></span></button>'}
 /* v197: в списке «Мои заказы» у позиции — количество × цена за штуку и сумма строки, итог внизу (просьба Артёма 08.12) */
 function oLines(items){const L=items||[],rm=L.some(i=>i.r!=null);return L.map(i=>{const pu=rm?i.r:i.p,ls=rm?(i.r!=null?(i.f!=null?i.f:i.r*i.q):null):(i.p!=null?i.p*i.q:null);return '<li><span class="oln">'+esc(i.n)+'</span><span class="olq"><span>'+i.q+' шт × '+rubk(pu)+(rm&&i.dp>0?' <i class="old">−'+String(i.dp).replace('.',',')+'%</i>':'')+'</span><b>'+rubk(ls)+'</b></span></li>'}).join('')}
 function oCard(o){
@@ -233,7 +236,7 @@ function pmInit(){
     if(W&&W.ok)PU={h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',g:W.g||'',b:W.b?1:0,cl:W.cl?1:0};
     else if(CODES[h])PU={h,n:CODES[h],c};
     else{$('perr').hidden=false;$('perr').textContent=W?(W.r==='m'&&W.message?W.message:'Код не подошёл. Проверьте цифры.'):'Нет связи. Проверьте интернет и попробуйте ещё раз.';return}
-try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}if(PU.r==='m'){location.href='mgr.html';return}$('pmname').textContent=PU.n;if(window.__PMroles)window.__PMroles();pmMode('cab')});
+try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}if(PU.r==='m'){location.href='mgr.html';return}/* v2174: свой набор у профиля — перезагрузка подхватывает его корзину */location.reload();return;$('pmname').textContent=PU.n;if(window.__PMroles)window.__PMroles();pmMode('cab')});
   if(PU)$('pmname').textContent=PU.n;
   $('pmsite').onclick=()=>pmMode('site');$('pmback').onclick=()=>pmMode('cab');
   $('pmout').onclick=()=>{try{localStorage.removeItem(PK);sessionStorage.removeItem(PMK)}catch(e){}location.reload()};
@@ -374,7 +377,7 @@ $('dph').onclick=()=>{if($('dph').querySelector('img'))$('dph').classList.toggle
 document.addEventListener('keydown',e=>{if(!$('dlg').open)return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
 new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-1px 0px 0px 0px'}).observe($('cats'));
 // ---- cart
-const MAILS=['artem010@yandex.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=MAILS.join(' и '),KEY='franmer-pcart';
+const MAILS=['artem010@yandex.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=MAILS.join(' и '),KEY='franmer-pcart'+NS;
 // Почта через скрипт Google на Gmail Артёма. Пока адрес пустой, заказы идут как раньше, а поля «Своя почта» нет.
 const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',OPS=GAS?['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru']:MAILS,PMM='franmer-pmail';
 function pmMailGet(){try{return localStorage.getItem(PMM)||''}catch(e){return ''}}
@@ -402,7 +405,7 @@ function setQ(id,n){if(!byId[id])return;if(n>0)C[id]=Math.min(n,byId[id].q||99);
 function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;
   const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm,sy0=window.scrollY,sk=()=>{if(Math.abs(window.scrollY-sy0)>1)window.scrollTo({top:sy0,behavior:'instant'})};
   if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);sk();requestAnimationFrame(()=>{sk();requestAnimationFrame(sk)});return true}
-const DK='franmer-pdisc';let DS={},ART={};try{DS=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){DS={}}
+const DK='franmer-pdisc'+NS;let DS={},ART={};try{DS=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){DS={}}
 function dsSave(){try{localStorage.setItem(DK,JSON.stringify(DS))}catch(e){}}
 /* v205: подбор без клиента не висит — «Домой» его сбрасывает (Артём 08.12) */function pmDropLoose(){/* v207: пустой заказ на клиента тоже не держим — иначе новый подбор молча уходит старому клиенту */if(vOC()){if(!Object.keys(C).length){vSetOC(null);document.body.classList.remove('pm-vit');syncCart()}return}if(!Object.keys(C).length)return;C={};save();DS={};dsSave();syncCart()}
 fetch('art.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{ART=j||{}}).catch(()=>{});
@@ -410,7 +413,7 @@ const r2=v=>Math.round(v*100)/100;
 function dpOf(id){const v=parseFloat(String(DS[id]??'').replace(',','.'));return isFinite(v)?Math.min(100,Math.max(0,v)):0}
 function lcalc(x,n){const rv=retail(x),r=rv==null?null:Math.round(rv),dp=dpOf(x.id);if(r==null)return{r:null,dp,dr:null,f:null};const g=r*n,dr=r2(g*dp/100);return{r,dp,dr,f:r2(g-dr)}}
 /* витрина по макету Figma 41-2: розница, количество, скидка на позицию, тёмная корзина */
-const VIT=()=>document.body.classList.contains('pm-vit'),vrub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' руб.',OCK='franmer-pocl';
+const VIT=()=>document.body.classList.contains('pm-vit'),vrub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' руб.',OCK='franmer-pocl'+NS;
 function vOC(){try{return JSON.parse(localStorage.getItem(OCK)||'null')}catch(e){return null}}
 function vSetOC(o){try{if(o)localStorage.setItem(OCK,JSON.stringify(o));else localStorage.removeItem(OCK)}catch(e){}}
 const vR=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' '),vP=v=>vR(v)+'<i class="vrb">₽</i>',vPc=v=>String(Math.round((v||0)*10)/10).replace('.',',');
@@ -543,7 +546,7 @@ function vFill(){const oc=vOC(),i=$('ocl');if(oc&&i&&!i.value){i.value=oc.n;cons
 document.body.insertAdjacentHTML('beforeend','<div id="vcart" hidden></div>');
 document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-vdp]');if(!i)return;const id=i.dataset.vdp,v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;if(v==='')delete DS[id];else DS[id]=v;dsSave();const x=byId[id];if(!x)return;const c=lcalc(x,C[id]||0);
   document.querySelectorAll('.vdp').forEach(j=>{if(j.dataset.vdp!==id)return;if(j!==i)j.value=i.value;const f=j.closest('.vrw')&&j.closest('.vrw').querySelector('.vdf');if(f)f.innerHTML=vP(c.f)});vAnUpd(id);vCart()});
-document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#vgo'))return;const oc=vOC();if(!oc){if(window.__PMvfFocus&&window.__PMvfFocus())return;pmGo('new');return}pmGo('ord');const i=$('ocl'),s=$('ospec');if(i)i.value=oc.n;if(s)s.value=oc.s||'';const b=$('omake');if(b)b.click()});
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#vgo'))return;const oc=vOC();if(!oc){if(window.__PMvfFocus&&window.__PMvfFocus())return;pmGo('new');return}pmGo('ord');window.__PMfromVit=1;const i=$('ocl'),s=$('ospec');if(i)i.value=oc.n;if(s)s.value=oc.s||'';window.scrollTo(0,0)/* v2176: «Оформить» больше НЕ сохраняет заказ сам (с 06.12 нажимал «Оформить заказ» за человека: заказ уходил в «Мои заказы», клиент и корзина сбрасывались). Теперь открывается черновик «Новый заказ» с клиентом, сохраняет только кнопка «Оформить заказ». Артём 09.12: «я его не сохранял» */});
 window.__PMvc={oc:vOC,set:vSetOC,render:()=>{if(D){shown=PAGE;render()}syncCart()}};
 function ctot(){let g=0,d=0,f=0,miss=0;lines().forEach(({x,n})=>{const c=lcalc(x,n);if(c.r==null)miss++;else{g+=c.r*n;d+=c.dr;f+=c.f}});return{g,d,f,miss}}
 const rubk=n=>n==null?'—':(Math.round(n*100)%100?(Math.round(n*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g,'\u00a0')+'\u00a0₽':rub(n));
@@ -649,7 +652,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2175;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2176;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1435,7 +1438,7 @@ w.insertAdjacentHTML('beforeend','<div class="vfs" id="vfs" hidden><div class="v
 let q3='',r3=null,t3=0,ed=false;
 const L3=()=>{const l=$('vfl'),x=$('vfqx');if(x)x.hidden=!q3;if(!l)return;if(q3.length<2){l.innerHTML='';l.hidden=true;return}l.hidden=false;l.innerHTML=r3==null?'<p class="fkn">Ищу…</p>':'<p class="fkn">Найдено: '+r3.length+'</p>'+r3.map(c=>plate(c[0],c[1]||'',1)).join('')};
 const clr=()=>{q3='';r3=null;clearTimeout(t3);const i=$('vfq');if(i)i.value='';L3()};
-const mode=()=>{const s=$('vfs'),b=w.querySelector('.vfb');if(!s||!b)return;const oc=V()&&V().oc(),on=B.classList.contains('pm-vit')&&(ed||!oc);if(!B.classList.contains('pm-vit'))ed=false;s.hidden=!on;b.hidden=on;const x=$('vfx');if(x)x.hidden=!(on&&oc);if(!on&&q3)clr()};
+const mode=()=>{const s=$('vfs'),b=w.querySelector('.vfb');if(!s||!b)return;const oc=V()&&V().oc(),on=B.classList.contains('pm-vit')&&ed;/* v2174: поле «Выбери клиента» — только после «Оформить» или «Сменить» (Артём 09.12: сначала оборудование) */if(!B.classList.contains('pm-vit'))ed=false;s.hidden=!on;b.hidden=on||!oc;fw.classList.toggle('vf0',!on&&!oc);const x=$('vfx');if(x)x.hidden=!(on&&oc);if(!on&&q3)clr()};
 window.__PMvfMode=mode;
 window.__PMvfLoose=()=>{CL=null;ed=false;clr();B.classList.remove('pm-cc','pm-vc');G(null);B.classList.add('pm-cat','pm-vit');mode();window.scrollTo(0,0)};
 window.__PMvfFocus=()=>{if(!B.classList.contains('pm-vit'))return false;ed=true;mode();window.scrollTo(0,0);const i=$('vfq');if(i)i.focus();return true};
@@ -1477,7 +1480,7 @@ const back=rs=>{try{
   else if(rs.s==='card'&&rs.c&&rs.c.n){NEW=!!rs.nw;card(rs.c)}
 }catch(e){}};let last=rs;if(rs&&!B.classList.contains('pm-v'))back(rs);
 /* «‹ Заказы» вверху: на шаг назад — из открытого заказа в список, из списка туда, откуда пришёл (витрина или карточка клиента) */
-window.__PMordBack=()=>{if(!window.__PMpv||window.__PMpv()!=='ord')return false;if(window.__PMordFoc&&window.__PMordFoc()){window.scrollTo(0,0);return true}return true}; /* v158: раньше здесь была ошибка (PV не видна) — «Назад» не выходил из «Выездов» и «Заданий» */
+window.__PMordBack=()=>{if(!window.__PMpv||window.__PMpv()!=='ord')return false;if(window.__PMordFoc&&window.__PMordFoc()){window.scrollTo(0,0);return true}/* v2176: «Назад» из «Заказов» — тем же путём, каким пришёл (Артём 09.12 «застрял в заказах»): после «Оформить» — в подбор к тому же клиенту, иначе — в каталог */if(window.__PMfromVit&&window.__PMvc&&window.__PMvc.oc()){window.__PMfromVit=0;window.__PMgo&&window.__PMgo(null);document.body.classList.remove('pm-vc');document.body.classList.add('pm-cat','pm-vit');window.__PMsync&&window.__PMsync();window.scrollTo(0,0);return true}window.__PMfromVit=0;return false}; /* v158: раньше здесь была ошибка (PV не видна) — «Назад» не выходил из «Выездов» и «Заданий» */
 const save=()=>{let v=null;if(B.classList.contains('pm-vit')&&V()&&V().oc())v={s:'vit',vc:B.classList.contains('pm-vc'),g:st.g,f:[...st.flags],q:st.q,nw:NEW};else if(B.classList.contains('pm-cc')&&!B.classList.contains('pm-v')&&CL)v={s:'card',c:CL,nw:NEW};if(v)last=v;else if(!B.classList.contains('pm-v'))last=null;try{if(v)sessionStorage.setItem(SK,JSON.stringify(v));else if(!B.classList.contains('pm-v'))sessionStorage.removeItem(SK)}catch(e){}};
 new MutationObserver(save).observe(B,{attributes:true,attributeFilter:['class']});document.addEventListener('click',()=>setTimeout(save,0));document.addEventListener('input',()=>setTimeout(save,300));})();
 /* экраны 6–8 «Отгрузочные документы»: накладные клиента из рабочей 1С (маршрут /shipments на сервере), позиции, аналоги под позицией */
@@ -1512,7 +1515,7 @@ const hb=$('pmhb'),ob=hb&&hb.onclick;if(hb)hb.onclick=function(e){
   if(B.classList.contains('pm-cc')&&B.classList.contains('pm-home')){fkReset();window.scrollTo(0,0);return}
   if(B.classList.contains('pm-vit')&&B.classList.contains('pm-vc')){home();NEW=false;if(CL)card(CL);else{V()&&V().set(null);list();window.scrollTo(0,0)}return}
   NEW=false;return ob&&ob.call(this,e)};
-window.__PMhomeAll=()=>{pmDropLoose();const pb=$('pvns');if(pb)pb.hidden=true;B.classList.remove('pm-shp','pm-srch');fkReset();NEW=false;home();window.__PMgo&&window.__PMgo(null);window.scrollTo(0,0)}; /* v162: «Домой» (Фигма 13н) — на главную, в каталог */
+window.__PMhomeAll=()=>{window.__PMfromVit=0;pmDropLoose();const pb=$('pvns');if(pb)pb.hidden=true;B.classList.remove('pm-shp','pm-srch');fkReset();NEW=false;home();window.__PMgo&&window.__PMgo(null);window.scrollTo(0,0)}; /* v162: «Домой» (Фигма 13н) — на главную, в каталог */
 new MutationObserver(()=>{if(B.classList.contains('pm-cc')&&(B.classList.contains('pm-v')||B.classList.contains('pm-cat')))B.classList.remove('pm-cc');title();vfor()}).observe(B,{attributes:true,attributeFilter:['class']});
 if($('pmht'))new MutationObserver(title).observe($('pmht'),{childList:true,characterData:true,subtree:true});
 const A='.pm-cab:not(.pm-lock)',W=A+'.pm-vit',NV='#0f1e2e',GR='#5b6b7c',OR='#e79c6a',GN='#2e8b57',SH='0 0 8px rgba(15,30,46,.07)',F='"Exo 2",Arial,sans-serif';
@@ -1744,7 +1747,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm74">'+"\n/* \u0428\u0
   '</style>');
   /* v86: плашка скрыта всегда; видна во время прокрутки и ~1 с после остановки */
   const B=document.body;let ht=0;B.classList.add('vc-hide');
-  const hide=()=>{clearTimeout(ht);ht=setTimeout(()=>B.classList.add('vc-hide'),800)};
+  const hide=()=>{clearTimeout(ht);ht=setTimeout(()=>B.classList.add('vc-hide'),2500)/* v2174: было 0,8 с — «Оформить» не успевали нажать */};
   const show=()=>{B.classList.remove('vc-hide');hide()};
   window.addEventListener('scroll',show,{passive:true});
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#vcart'))clearTimeout(ht)},true);
@@ -2072,3 +2075,8 @@ document.head.insertAdjacentHTML('beforeend','<style id="pm197">'
 +'html body.pm-cab .oc .oit .orb,html body.pm-cab #obody .oc .oit .orb{font:600 16px "Exo 2",Arial,sans-serif!important;color:#222f3c!important}'
 +'</style>');
 document.head.insertAdjacentHTML('beforeend','<style id="pm205">'+'html body.pm-cab #grid .card.vc .vpr{text-align:right!important}'+'html body.pm-cab #grid .card.vc .vph{position:relative!important;overflow:hidden}'+'html body.pm-cab #grid .card.vc .vph .badge{top:4px!important;left:4px!important;padding:2px 5px!important;font-size:10px!important;line-height:1.2!important;border-radius:4px!important}'+'html body.pm-cab #grid .card.vc .vph .used{top:4px!important;right:auto!important;bottom:auto!important;left:4px!important;padding:2px 5px!important;font-size:10px!important;line-height:1.2!important;border-radius:4px!important}'+'html body.pm-cab #grid .card.vc .vmeta{margin:0 0 2px;font:400 12px/1.25 "Exo 2",Arial,sans-serif;color:#7a8594}'+'html body.pm-cab #grid .card.vc .vstk{margin:4px 0 0;font:600 13px/1.25 "Exo 2",Arial,sans-serif;color:#1d7a3a}'+'html body.pm-cab.pm-srch .cartbar{display:none!important}'+'html body.pm-cab .vci:not(#_a):not(#_b){box-sizing:border-box!important;height:26px!important;padding:0 3px 0 5px!important;border:1px solid #dbe4ee!important;border-radius:5px!important;text-align:right!important;font-variant-numeric:tabular-nums}'+'html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=p],html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=d],html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=b]{width:90px!important;min-width:90px!important}'+'html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=dp],html body.pm-cab .vci:not(#_a):not(#_b)[data-cf=bp]{width:64px!important;min-width:64px!important}'+'html body.pm-cab .vcv:not(#_a):not(#_b) b{box-sizing:border-box!important;display:inline-block!important;width:90px!important;padding:0 4px 0 0!important;text-align:right!important;font-variant-numeric:tabular-nums}'+'html body.pm-cab .vcv:not(#_a):not(#_b)[data-f=eco] b:first-child{width:64px!important}'+'html body.pm-cab .vdp:not(#_a):not(#_b){border-radius:5px!important}'+'</style>');
+/* v2174 (Артём 09.12 «Приводи всё к единому»): в кабинете каталог всегда в виде подбора со стеклянной плашкой — старых вертикальных карточек с «Закупкой/Скидкой» нет; на главной и на выборе раздела плашки нет */
+(function(){const B=document.body,need=()=>B.classList.contains('pm-cab')&&!B.classList.contains('pm-lock')&&B.classList.contains('pm-cat')&&!B.classList.contains('pm-vit')&&!B.classList.contains('pm-v');
+const go=()=>{if(need())B.classList.add('pm-vit')};new MutationObserver(go).observe(B,{attributes:true,attributeFilter:['class']});go();
+document.head.insertAdjacentHTML('beforeend','<style id="pm2174">html body.pm-cab #vfor.vf0{display:none!important}html body.pm-cab.pm-home #vcart,html body.pm-cab.pm-vit.pm-vc #vcart,html body.pm-cab.pm-home .cartbar{display:none!important}html body.pm-cab input:focus,html body.pm-cab input:focus-visible,html body.pm-cab textarea:focus,html body.pm-cab textarea:focus-visible,html body.pm-cab [contenteditable]:focus,html body.pm-cab .odp:focus{outline:0!important;box-shadow:none!important;border-color:transparent!important}html body.pm-cab .search:focus-within{border-color:transparent!important;box-shadow:0 0 10px rgba(15,30,46,.10)!important}</style>')})();
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pmnav [data-v]'))window.__PMfromVit=0},true);/* v2176: нижняя панель — путь назад заново */
