@@ -581,7 +581,7 @@ function vApUpd(x,a,act){const s=aS(x,a),el=[...document.querySelectorAll('.vap'
 const vNum=t=>{const v=parseFloat(String(t).replace(/[\s ]/g,'').replace(',','.'));return isFinite(v)?v:null};
 function vCk(i){const key=i.dataset.ck,p=key.indexOf('|'),x=byId[key.slice(0,p)],a=x&&anOf(x).find(z=>z.k===key.slice(p+1));return a?{x,a,key}:null}
 document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-ck]');if(!i)return;const o=vCk(i);if(!o)return;const{x,a,key}=o,f=i.dataset.cf;let v=vIn(i.value),cut=false;
-  if(f==='dp'){const m=dpCap(a.R,a.M,Q.b[key]);if(v>m){v=m;cut=true}Q.a[key]=v}
+  if(f==='dp'){/* v2257: скидка клиенту главнее дохода — доход пересчитывается из остатка, а не держит скидку на нуле */const m=dpCap(a.R,a.M,0);if(v>m){v=m;cut=true}Q.a[key]=v;delete Q.b[key]}
   else if(f==='bp'&&a.M!=null){const P=a.R*(1-(Q.a[key]||0)/100),m=P>0?Math.max(0,a.R-a.M-(a.R-P))/P*100:0;if(v>m){v=m;cut=true}Q.b[key]=v}else return;
   qSave();vApUpd(x,a,cut?null:i)});
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ck]');if(!i)return;const o=vCk(i);if(o)vApUpd(o.x,o.a,null)});
@@ -638,7 +638,7 @@ function oUpd(x,act){const s=oS(x);if(!s)return;const val={dp:vPc(s.Dp),bp:vPc(s
   const t=$('octc');if(t)t.outerHTML=ctotHtml();try{vCart()}catch(e){}}
 document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('#obody [data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(!x)return;const s=oS(x);if(!s)return;
   let v=vIn(i.value),cut=false;const f=i.dataset.cf;
-  if(f==='dp'){const m=dpCap(s.R,s.M,Q.o[x.id]);if(v>m){v=m;cut=true}if(v<=0)delete DS[x.id];else DS[x.id]=String(Math.round(v*1000)/1000).replace('.',',');dsSave()}
+  if(f==='dp'){const m=dpCap(s.R,s.M,0);delete Q.o[x.id];qSave();if(v>m){v=m;cut=true}if(v<=0)delete DS[x.id];else DS[x.id]=String(Math.round(v*1000)/1000).replace('.',',');dsSave()}
   else if(f==='bp'&&s.M!=null){const m=s.P>0?Math.max(0,s.R-s.M-s.D)/s.P*100:0;if(v>m){v=m;cut=true}Q.o[x.id]=v;qSave()}else return;
   oUpd(x,cut?null:i)});
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('#obody [data-ok]');if(!i)return;const x=byId[i.dataset.ok];if(x)oUpd(x,null)});
@@ -723,7 +723,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2257;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2258;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
