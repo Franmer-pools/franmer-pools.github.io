@@ -259,6 +259,7 @@ try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}if(PU.r==='m'){locat
 let PV=null;const PVK='franmer-pview';
 const NI={ord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
   task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="m7 9 1.5 1.5L11 8M7 15l1.5 1.5L11 14M13.5 9.5H17M13.5 15.5H17"/></svg>',
+  adm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>',
   pr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.8" width="6" height="2.8" rx="1"/><path d="m9 13 2 2 4-4"/></svg>'};
 function pmNavBadge(){const b=$('pvn-ord');if(!b||!PU)return;const OL=pmOrdersList().filter(o=>o.by?o.by===PU.h:PU.r==='o'),U=new Set(OL.map(o=>o.u).filter(Boolean)),n=OL.filter(o=>!o.sent).length+(REM?REM.list.filter(r=>!U.has(r.u)&&!r.sent).length:0);b.textContent=n||''} /* v163: цифра на «Заказах» = «Новые», а не позиции корзины */
 function pmGo(v){PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessionStorage.removeItem(PVK)}catch(e){}
@@ -270,6 +271,7 @@ function pmGo(v){PV=v||null;try{if(PV)sessionStorage.setItem(PVK,PV);else sessio
   if(PV==='task'&&window.__PMtasks)window.__PMtasks();
   if(PV==='pr'&&window.__PMpr)window.__PMpr();
   if(PV==='new'&&window.__PMnew)window.__PMnew();
+  if(PV==='adm'&&window.__PMadm)window.__PMadm();
   pmNavBadge()}
 function pmNav(){
   document.querySelector('.mast .wrap').insertAdjacentHTML('afterbegin','<a class="pmhome" href="https://franmer-shop.ru/" aria-label="Сайт FRANMER"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a>');
@@ -279,9 +281,10 @@ function pmNav(){
     '<section id="pv-task" class="wrap"><div class="pvtop"><h2>Выезды</h2></div><div id="tbody"></div></section>'+
     '<section id="pv-pr" class="wrap"><div id="prbody"></div></section>'+
     '<section id="pv-new" class="wrap"><div id="nbody"></div></section>'+
+    /* v2188: раздел «Админ» — только у владельца (Артём 09.12; Figma 51) */(PU&&PU.o&&!PU.vw?'<section id="pv-adm" class="wrap"><div id="pmadmai"></div><div id="admbody"></div></section>':'')+
     '</div>');
   $('pv-ord').appendChild($('obody'));
-  document.body.insertAdjacentHTML('beforeend','<nav id="pmnav" aria-label="Кабинет">'+[['ord','Заказы'],['task','Выезды'],['pr','Задания']].map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
+  document.body.insertAdjacentHTML('beforeend','<nav id="pmnav"'+(PU&&PU.o&&!PU.vw?' class="n4"':'')+' aria-label="Кабинет">'+[['ord','Заказы'],['task','Выезды'],['pr','Задания']].concat(PU&&PU.o&&!PU.vw?[['adm','Админ']]:[]).map(([v,t])=>'<button data-v="'+v+'"><span class="nic">'+NI[v]+'<b class="pvn" id="pvn-'+v+'"></b></span><span>'+t+'</span></button>').join('')+'</nav>');
   $('pmnav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){FOC=null;pmGo(b.dataset.v)}};
   $('pvnew').onclick=()=>{OALL=0;pmGo('new')};
   window.__PMgo=pmGo;window.__PMpv=()=>PV;window.__PMordFoc=()=>{if(!FOC)return false;FOC=null;OALL=1;pmDraw();return true}; /* v158: для кнопки «Назад» (PV/FOC видны только здесь) */
@@ -655,7 +658,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2187;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
+const PM_VER=2188;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{});
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1066,7 +1069,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#kdlg{border:0;padding:0;wi
 document.body.insertAdjacentHTML('beforeend','<dialog id="kdlg"><div class="tt"><span id="kh">Коды для входа</span><button class="ib" id="kclose" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div><div class="tb" id="kbody"></div></dialog>');
 const bt=$('pmtask');if(bt)bt.insertAdjacentHTML('beforebegin','<button id="pmcodes" hidden>Коды</button><button id="pmmgr" hidden>Коды для менеджеров</button><button id="pmpush" hidden>Уведомления</button><button id="pmonec" hidden>Логин 1С</button><button id="pmclm" hidden>Экран менеджера</button>');
 const save=()=>{try{localStorage.setItem(PK,JSON.stringify(M.PU))}catch(e){}};
-function roles(){const P=M.PU,own=!!(P&&P.o&&!P.cl),b=$('pmcodes');if(b)b.hidden=!(own||(P&&P.cl));const b1=$('pmonec');if(b1)b1.hidden=!own;const bm=$('pmmgr');if(bm)bm.hidden=true;const bc=$('pmclm');if(bc){bc.hidden=!(P&&(P.cl||own||(P.s&&P.b&&P.r==='a')));bc.onclick=()=>{location.href='mgr.html'}}const bp=$('pmpush');if(bp){bp.hidden=true;pushLbl()} /* v2186: кнопки «Уведомления» в меню нет (Артём 09.12 «убирай… всегда будет включено»); плашка разрешения на главной остаётся */if(window.__PMncard)window.__PMncard();const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+' · '+window.__PMpos(P).toLowerCase();if(P&&P.s&&!P.b)bind()}
+function roles(){const P=M.PU,own=!!(P&&P.o&&!P.cl),b=$('pmcodes');if(b)b.hidden=!(own||(P&&P.cl));const b1=$('pmonec');if(b1)b1.hidden=!own;const bm=$('pmmgr');if(bm)bm.hidden=true;const bc=$('pmclm');if(bc){bc.hidden=!(P&&(P.cl||(P.s&&P.b&&P.r==='a')))/* v2188: у владельца «Экрана менеджера» нет — менеджеры в «Экранах сотрудников» (Артём 09.12) */;bc.onclick=()=>{location.href='mgr.html'}}const bp=$('pmpush');if(bp){bp.hidden=true;pushLbl()} /* v2186: кнопки «Уведомления» в меню нет (Артём 09.12 «убирай… всегда будет включено»); плашка разрешения на главной остаётся */if(window.__PMncard)window.__PMncard();const nm=$('pmname');if(nm&&P&&P.s)nm.textContent=(P.n||'выберите себя')+' · '+window.__PMpos(P).toLowerCase();if(P&&P.s&&!P.b&&!P.vw)bind()}
 window.__PMroles=roles;
 /* Первый вход сотрудника: выбрать себя и сохранить. Потом кнопка неактивна, сменить может только владелец */
 async function bind(){const P=M.PU;$('kh').textContent='Кто ты?';$('kbody').innerHTML='<p class="knote">Загружаю список сотрудников…</p>';if(!$('kdlg').open)$('kdlg').showModal();
@@ -1161,6 +1164,49 @@ if($('pmonec'))$('pmonec').onclick=async()=>{const P=M.PU;if(!P||!P.o)return;$('
     this.disabled=true;$('k1m').className='kmsg';$('k1m').textContent='Проверяю в 1С…';const r=await post({a:'onec',k:P.c,l,pw});$('k1p').value='';
     if(!r.ok){$('k1m').textContent=r.message||'Не получилось.';this.disabled=false;return}
     $('k1l').value='';$('k1m').className='kmsg ok';$('k1m').textContent='Готово: 1С приняла логин'+(r.last?', последняя спецификация № '+(+r.last):'')+'. Данные теперь идут из рабочей 1С.'}};
+/* v2188: раздел «Админ» (Артём 09.12, Figma 51–53): «Спросить 1С» сложенной плашкой сверху, «Войти в 1С», «Экраны сотрудников», «Коды».
+   Экран сотрудника — только просмотр: его профиль живёт в этой вкладке (view.js), профиль владельца, сессия и коды сотрудника не меняются */
+(function(){const P0=M.PU;if(!P0||!P0.o||P0.vw||!$('admbody'))return;
+const ONEC='https://frnmr.1c.mws.ru/frnmr_unf/',CH='<svg class="adch" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 6 6-6 6"/></svg>';
+document.head.insertAdjacentHTML('beforeend','<style id="pm2188">'+
+ '#pmnav.n4{grid-template-columns:repeat(4,1fr)!important}#pmnav.n4 button>span:last-child{font-size:14px!important}'+
+ '#pmadmai #pmaiw.ok{display:block}#pmadmai #pmaiw .wrap{max-width:none;padding:0 0 12px!important}'+
+ '#admbody{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}'+
+ '#admbody .adr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0;padding:12px 16px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);color:#0f1e2e;font:600 17px/1.25 "Exo 2",Arial,sans-serif;text-align:left;cursor:pointer}'+
+ '#admbody .adr span{flex:1;min-width:0}#admbody .adr small{display:block;margin-top:2px;font:400 12px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}#admbody .adch{flex:none;color:#b3bcc6}'+
+ '#admbody .adt{margin:6px 2px 0;font:400 13px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}#admbody .adg{margin:10px 2px 2px;font:600 13px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}'+
+ '#admbody .adp{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0;padding:10px 16px;border:0;border-radius:14px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);color:#0f1e2e;font:400 16px/1.25 "Exo 2",Arial,sans-serif;text-align:left;cursor:pointer}'+
+ '#admbody .adp span{flex:1;min-width:0}#admbody .adp small{display:block;font-size:12px;color:#5b6b7c}#admbody .adp:disabled{opacity:.6;cursor:default}#admbody .adm{margin:0 2px;font:400 13px/1.3 "Exo 2",Arial,sans-serif;color:#b42318}#admbody .adm:empty{display:none}'+
+ '</style>');
+let MD='',SL=null;
+window.__PMadmSub=()=>MD==='st'?'Экраны сотрудников':'';
+function home(){MD='';$('admbody').innerHTML='<button class="adr" id="adonec" type="button"><span>Войти в 1С<small>Рабочая 1С в новой вкладке</small></span>'+CH+'</button>'
+  +'<button class="adr" id="adst" type="button"><span>Экраны сотрудников<small>Посмотреть экран любого сотрудника</small></span>'+CH+'</button>'
+  +'<button class="adr" id="adcd" type="button"><span>Коды<small>Коды для входа сотрудников</small></span>'+CH+'</button>';
+  $('adonec').onclick=()=>{const a=document.createElement('a');a.href=ONEC;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}; /* пароль сайт не хранит */
+  $('adst').onclick=()=>{MD='st';staff();if(window.__PMsync)window.__PMsync()};
+  $('adcd').onclick=()=>open();if(window.__PMsync)window.__PMsync()}
+function staff(){const b=$('admbody');
+  const draw=()=>{if(MD!=='st')return;if(!SL){b.innerHTML='<p class="adt">Загружаю сотрудников из 1С…</p>';return}
+    if(!SL.ok){b.innerHTML='<p class="adm">'+esc(SL.message||'Не получилось.')+'</p>';return}
+    const F=(SL.folders||[]).filter(f=>f.g!=='o'&&f.list&&f.list.length);
+    b.innerHTML=(SL.mask?'<p class="adt">Коды видит только владелец, поэтому под этим входом экран сотрудника не открывается.</p>':'')
+      +F.map(f=>'<p class="adg">'+esc(f.t)+'</p>'+f.list.map(u=>'<button class="adp" type="button" data-k="'+esc(u.k||'')+'"'+(u.k?'':' disabled')+'><span>'+esc(u.n)+(u.of?'<small>'+esc(u.of)+'</small>':'')+'</span>'+CH+'</button>').join('')).join('')
+      +'<p class="adm" id="adsm"></p>'};
+  draw();if(!SL)post({a:'staff',k:M.PU.c}).then(x=>{SL=x;draw()}).catch(()=>{SL={ok:false,message:'Нет связи. Проверьте интернет.'};draw()})}
+$('admbody').addEventListener('click',async ev=>{const t=ev.target.closest('.adp[data-k]');if(!t||t.disabled)return;const k=t.dataset.k,m=$('adsm');if(!k)return;
+  t.disabled=true;if(m)m.textContent='';
+  const W=await fetch(GAS+'?p=cab&a=who&k='+encodeURIComponent(k)).then(r=>r.json()).catch(()=>null);
+  if(!W||!W.ok){t.disabled=false;if(m)m.textContent=(W&&W.message)||'Нет связи. Проверьте интернет.';return}
+  let h='';try{h=await sha(SALT+k)}catch(e){}
+  const V={h,n:W.who||'',c:k,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',g:W.g||'',b:W.b?1:0,cl:0};
+  try{sessionStorage.setItem('franmer-pseen',JSON.stringify(V));['franmer-pview','franmer-pscr','franmer-padm'].forEach(x=>sessionStorage.removeItem(x))}catch(e){}
+  location.replace((V.r==='m'?'mgr.html':'./')+'?r='+Date.now())});
+window.__PMadm=()=>{if(MD==='st')staff();else home()};
+document.addEventListener('click',e=>{if(MD==='st'&&e.target.closest&&e.target.closest('#pmhb')&&document.querySelector('#pv-adm.on')){e.preventDefault();e.stopImmediatePropagation();home()}},true);
+let back=null;try{back=sessionStorage.getItem('franmer-padm');sessionStorage.removeItem('franmer-padm')}catch(e){}if(back)MD='st';
+if(document.querySelector('#pv-adm.on'))window.__PMadm();
+})();
 if($('pmcodes'))$('pmcodes').onclick=()=>open();if($('pmmgr'))$('pmmgr').onclick=()=>open('m');$('kclose').onclick=()=>{$('kdlg').close();fresh=null};
 $('kbody').addEventListener('click',async ev=>{const g=ev.target.closest('button[data-sg]');if(g){const x=g.dataset.sg;SO.has(x)?SO.delete(x):SO.add(x);g.parentNode.classList.toggle('on',SO.has(x));return}
   const sb=ev.target.closest('button[data-sk]');if(!sb)return;const sk=sb.dataset.sk,row=sb.closest('.str'),msg=row&&row.querySelector('.kmsg');
@@ -1257,7 +1303,7 @@ function sync(){
   if(B.classList.contains('pm-home')!==home)B.classList.toggle('pm-home',home);
   const s=v?document.querySelector('#pmview>section.on'):null,id=s?s.id:'';
   let t='FRANMER',u=window.__PMpos(M.PU);
-  if(id==='pv-ord'){t='Заказы';u='Мои заказы';/* v175: поиск клиента по Фигме 4/4а */if(B.classList.contains('pm-srch')){t='Клиенты';u=/^\+7 \(\d/.test((($('pvnq')||{}).value||''))?'Найти по телефону':'Найти клиента'}}else if(id==='pv-task'){t='Выезды';u='Мои выезды'}else if(id==='pv-pr'){t='Задания';u=(window.__PMprG&&window.__PMprG())||'Все'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(cat&&B.classList.contains('pm-vit')){t='Каталог';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
+  if(id==='pv-ord'){t='Заказы';u='Мои заказы';/* v175: поиск клиента по Фигме 4/4а */if(B.classList.contains('pm-srch')){t='Клиенты';u=/^\+7 \(\d/.test((($('pvnq')||{}).value||''))?'Найти по телефону':'Найти клиента'}}else if(id==='pv-task'){t='Выезды';u='Мои выезды'}else if(id==='pv-pr'){t='Задания';u=(window.__PMprG&&window.__PMprG())||'Все'}else if(id==='pv-new'){t='Новый заказ';u='Шаг 1 из 2: выбери клиента'}else if(id==='pv-adm'){t='Админ';u=window.__PMadmSub?window.__PMadmSub():''}else if(cat&&B.classList.contains('pm-vit')){t='Каталог';u=B.classList.contains('pm-vc')?'Выбери раздел':(($('ttl')||{}).textContent||'').trim()}else if(cat){t='Каталог';u=(($('ttl')||{}).textContent||'').trim()}
   const sq=id==='pv-task'?document.querySelector('#tlist [data-ht]'):null;if(sq){t=sq.dataset.ht;u=sq.dataset.hs||''}
   /* v168: крошки каталога заказа по Фигме 10–12 */if(cat&&B.classList.contains('pm-vit')&&!B.classList.contains('pm-vc')){const vis=q=>[...document.querySelectorAll(q)].some(e=>e.offsetParent!==null);if(vis('.vap .vci'))u='Калькулятор аналога';else if(vis('.vap'))u='Аналоги открыты';/* v194: строка «Есть аналоги» под товаром в списке — не повод менять крошку: остаётся раздел */}
   if($('pmht').textContent!==t)$('pmht').textContent=t;if($('pmhs').textContent!==u)$('pmhs').textContent=u;
@@ -1513,7 +1559,7 @@ function shOpen(){if(!CL)return;SHD=null;SHO=new Set();SHA=new Set();B.classList
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fkshp,[data-shd],[data-sha]');if(t){if(t.id==='fkshp')shOpen();else if(t.dataset.shd!=null){const k=+t.dataset.shd;SHO.has(k)?SHO.delete(k):SHO.add(k);shDraw()}else{const k=t.dataset.sha;SHA.has(k)?SHA.delete(k):SHA.add(k);shDraw()}return}
   if(B.classList.contains('pm-shp')&&e.target.closest&&e.target.closest('#fkc [data-acl]'))setTimeout(shDraw,0)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#fkc .shi[data-sha]')){e.preventDefault();e.target.click()}});
-const hb=$('pmhb'),ob=hb&&hb.onclick;if(hb)hb.onclick=function(e){
+const hb=$('pmhb');if(hb)hb.onclick=function(e){
   if(B.classList.contains('pm-shp')){B.classList.remove('pm-shp');if(CL)card(CL);window.scrollTo(0,0);return}
   if(B.classList.contains('pm-cc')&&B.classList.contains('pm-home')){fkReset();window.scrollTo(0,0);return}
   if(B.classList.contains('pm-vit')&&B.classList.contains('pm-vc')){home();NEW=false;if(CL)card(CL);else{V()&&V().set(null);list();window.scrollTo(0,0)}return}
