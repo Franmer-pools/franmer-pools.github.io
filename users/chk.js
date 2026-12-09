@@ -4,7 +4,7 @@
 (function(){var T=2;
 function rr(el){var r=document.createRange();r.selectNodeContents(el);var a=[].slice.call(r.getClientRects()).filter(function(x){return x.width>0});return a.length?Math.max.apply(null,a.map(function(x){return x.right})):el.getBoundingClientRect().right}
 function rl(el){var r=document.createRange();r.selectNodeContents(el);var a=[].slice.call(r.getClientRects()).filter(function(x){return x.width>0});return a.length?Math.min.apply(null,a.map(function(x){return x.left})):el.getBoundingClientRect().left}
-function lines(el){var r=document.createRange();r.selectNodeContents(el);var t={};[].slice.call(r.getClientRects()).forEach(function(x){if(x.width>0)t[Math.round(x.top/4)]=1});return Object.keys(t).length}
+function lines(el){var r=document.createRange();r.selectNodeContents(el);var R=[].slice.call(r.getClientRects()).filter(function(x){return x.width>0}).sort(function(a,b){return a.top-b.top}),n=0,b=-1e9;R.forEach(function(x){if(x.top>=b-1){n++;b=x.bottom}else b=Math.max(b,x.bottom)});return n}
 function nm(v){var n=v.querySelector('.vanm');return (v.classList.contains('vorig')?'оригинал ':'')+(n?n.textContent.trim().slice(0,22):'плашка')}
 function f1(x){return Math.round(x*10)/10}
 function measure(A){var E=[],n={pl:0,calc:0,rows:0},W=Math.round(document.body.getBoundingClientRect().width);
