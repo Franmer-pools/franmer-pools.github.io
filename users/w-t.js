@@ -5,5 +5,5 @@ var of=window.fetch,J=function(x){return Promise.resolve(new Response(JSON.strin
 var st=o?{ok:true,has:true,cl:1,br:1,brain:'Claude Opus 5.5',aim:0,today:{usd:1.85},max:600,maxusd:7,my:0.62,all:3.40,myq:6,allq:21,qmax:43,mon:41.3,byd:[],bym:[]}
         :{ok:true,has:true,cl:1,brain:'Claude Opus 5.5',aim:0,today:{},max:600,maxusd:7,my:0.41,all:3.40,myq:3,allq:21,qmax:43};
 window.fetch=function(u,x){var url=String(u&&u.url?u.url:u);if(/script\.google/.test(url)){var b={};try{b=JSON.parse(x&&x.body||'{}')}catch(e){}
- if(b.a==='state')return J(st);if(b.a==='inb')return J({ok:true,unread:0,list:[]});return J({ok:false,message:'проба'})}
+ if(b.a==='state')return J(st);if(b.a==='inb')return J({ok:true,unread:0,list:[]});return J({ok:false,message:/[?&]x=1/.test(location.search)?'Лимит вопросов на сегодня исчерпан. Окно снова заработает после полуночи.':'проба'})}
  return of.apply(this,arguments)}})();
