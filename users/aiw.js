@@ -263,7 +263,7 @@ const WI={q:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke=
  m:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'};
 const WT={n:['#2b6cb0','#eaf1fa'],g:['#2e9e5b','#e9f6ee'],a:['#c97a12','#fdf3e2'],r:['#d64545','#fdecec']};
 function wtn(left,max){if(!(max>0))return 'n';const f=left/max;return f>.4?'g':f>.15?'a':'r'}
-function wch(ic,h,v,s,t,pc){const c=WT[t]||WT.n;return '<div style="--wc:'+c[0]+';--wb:'+c[1]+'"><div class="h">'+WI[ic]+h+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(pc!=null?'<div class="b"><i style="width:'+Math.max(0,Math.min(100,pc))+'%"></i></div>':'')+'</div>'}
+function wch(ic,h,v,s,t,pc){const c=WT[t]||WT.n;return '<div style="--wc:'+c[0]+';--wb:'+c[1]+'"><div class="h">'+(WI[ic]||'')+h+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(pc!=null?'<div class="b"><i style="width:'+Math.max(0,Math.min(100,pc))+'%"></i></div>':'')+'</div>'}
 function n0(v){return String(Math.round(+v||0))}
 function wd(){if(!ST||!ST.ok||!ST.has)return '';const allq=+ST.allq||0,myq=+ST.myq||0,qm=+ST.qmax||0,du=+(ST.all!=null?ST.all:(ST.today||{}).usd)||0,dm=+ST.maxusd||0;   /* 10.12 Артём: общий лимит на всех; у каждого — сколько задал сам и сколько осталось на всех; мелко, как «Ваш доход» */
     const ql=Math.max(0,qm-allq),dl=Math.max(0,dm-du);
