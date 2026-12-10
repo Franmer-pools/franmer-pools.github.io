@@ -3,7 +3,7 @@
 <style>body{margin:0;background:#f3f5f8;font:14px Arial,sans-serif}#hd{padding:10px 14px;background:#fff;font-size:13px}#pmadmai{max-width:520px;margin:12px auto;padding:0 12px}#lg{max-width:520px;margin:8px auto;padding:0 12px;font:12px monospace;color:#555;white-space:pre-wrap}button.t{margin:4px}</style>
 </head><body class="pm-cab pm-home">
 <div id="hd">Проверочная копия (только чтение, Google не трогает). Сценарий: <b id="sc"></b> · <button class="t" id="fix">Google снова отвечает</button></div>
-<div id="pmadmai"></div><div id="lg"></div>
+<div id="pmhi" hidden></div><div id="pmadmai"></div><div id="lg"></div>
 <script>
 (function(){var q=new URLSearchParams(location.search),S=q.get('s')||'ok',n=0,good=S==='ok';document.getElementById('sc').textContent=S+(q.get('v')==='old'?' · старая версия':' · новая версия');
 var L=function(t){document.getElementById('lg').textContent+=new Date().toISOString().slice(11,19)+' '+t+'\n'};window.onerror=function(m,f,l){L('ОШИБКА '+m+' '+String(f).split('/').pop()+':'+l)};
