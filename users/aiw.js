@@ -92,12 +92,12 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.aicr .d{flex:1;min-width:0;height:22px;overflow:hidden;align-items:center;justify-content:flex-end;gap:2px}'+
 '.aicr .d b{flex:none;width:3px;height:3px;border-radius:2px;background:#8a96a3;transition:height .06s linear}'+
 '.aicr .d:not(.lv) b{animation:aidt 1.2s ease-in-out infinite}.aicb.wt .d{opacity:.45}@keyframes aidt{0%,100%{height:3px}50%{height:9px}}'+
-'.aiwd{display:flex;gap:8px;margin:0 0 10px}.aiwd:empty{display:none}'+
-'.aiwd>div{flex:1 1 0;min-width:0;border-radius:12px;padding:8px 10px 9px;background:var(--wb);box-shadow:0 1px 3px rgba(15,31,46,.05);font-family:"Exo 2",Arial,sans-serif}'+
-'.aiwd .h{display:flex;align-items:center;gap:5px;font:500 12px/1.2 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap}.aiwd svg{flex:none;color:var(--wc)}'+
-'.aiwd .v{margin-top:3px;font:700 19px/1.1 "Exo 2",Arial,sans-serif;color:var(--wc);white-space:nowrap;font-variant-numeric:tabular-nums}'+
-'.aiwd .s{margin-top:1px;font:400 11.5px/1.25 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap}'+
-'.aiwd .b{margin-top:6px;height:4px;border-radius:2px;background:rgba(15,31,46,.08);overflow:hidden}.aiwd .b i{display:block;height:100%;border-radius:2px;background:var(--wc)}'+
+'.aiwd{display:flex;gap:6px;margin:0 0 8px}.aiwd:empty{display:none}'+
+'.aiwd>div{flex:1 1 0;min-width:0;border-radius:10px;padding:5px 8px 6px;background:var(--wb);box-shadow:0 1px 3px rgba(15,31,46,.05)}'+
+'.aiwd .h{font:400 13px/1.2 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiwd svg{display:none}'+
+'.aiwd .v{margin-top:1px;font:600 15px/1.2 "Exo 2",Arial,sans-serif;color:var(--wc);white-space:nowrap;font-variant-numeric:tabular-nums}.aiwd .v s{text-decoration:none;font-weight:400;font-size:13px;color:#8a96a3}'+
+'.aiwd .s{display:none}'+
+'.aiwd .b{margin-top:4px;height:3px;border-radius:2px;background:rgba(15,31,46,.08);overflow:hidden}.aiwd .b i{display:block;height:100%;border-radius:2px;background:var(--wc)}'+
 '</style>');
 const BARS=Array.from({length:40},(x,i)=>'<b style="animation-delay:-'+((40-i)*.06).toFixed(2)+'s"></b>').join('');
 const BOX=(id,ph)=>'<div class="aicb" id="'+id.b+'"><textarea id="'+id.q+'" rows="3" enterkeyhint="send" autocomplete="off" placeholder="'+ph+'"></textarea><div class="aicr">'+
@@ -265,9 +265,9 @@ const WT={n:['#2b6cb0','#eaf1fa'],g:['#2e9e5b','#e9f6ee'],a:['#c97a12','#fdf3e2'
 function wtn(left,max){if(!(max>0))return 'n';const f=left/max;return f>.4?'g':f>.15?'a':'r'}
 function wch(ic,h,v,s,t,pc){const c=WT[t]||WT.n;return '<div style="--wc:'+c[0]+';--wb:'+c[1]+'"><div class="h">'+WI[ic]+h+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(pc!=null?'<div class="b"><i style="width:'+Math.max(0,Math.min(100,pc))+'%"></i></div>':'')+'</div>'}
 function n0(v){return String(Math.round(+v||0))}
-function wd(){if(!ST||!ST.ok||!ST.has)return '';const allq=+ST.allq||0,qm=+ST.qmax||0,du=+(ST.all!=null?ST.all:(ST.today||{}).usd)||0,dm=+ST.maxusd||0;   /* 10.12 Артём: общий лимит на всех, все видят остаток */
-    const ql=Math.max(0,qm-allq),dl=Math.max(0,dm-du);let h=(qm?wch('q','Вопросы',n0(ql),'осталось из '+n0(qm)+' на всех',wtn(ql,qm),100*allq/qm):wch('q','Вопросы',n0(allq),'сегодня у всех','n'))+(dm?wch('d','Сегодня',usd(dl)+' $','осталось из '+n0(dm)+' $',wtn(dl,dm),100*du/dm):'');
-    if(own()&&ST.mon!=null)h+=wch('m','Месяц',usd(+ST.mon||0)+' $','потрачено','n');return h}
+function wd(){if(!ST||!ST.ok||!ST.has)return '';const allq=+ST.allq||0,myq=+ST.myq||0,qm=+ST.qmax||0,du=+(ST.all!=null?ST.all:(ST.today||{}).usd)||0,dm=+ST.maxusd||0;   /* 10.12 Артём: общий лимит на всех; у каждого — сколько задал сам и сколько осталось на всех; мелко, как «Ваш доход» */
+    const ql=Math.max(0,qm-allq),dl=Math.max(0,dm-du);
+    return wch('','Ты задал сегодня',n0(myq),'','n')+(qm?wch('','Вопросов осталось',n0(ql)+' <s>из '+n0(qm)+'</s>','',wtn(ql,qm),100*allq/qm):'')+(dm?wch('','Денег осталось',usd(dl)+' $ <s>из '+n0(dm)+'</s>','',wtn(dl,dm),100*du/dm):'')}
   function wdu(){const h=wd();document.querySelectorAll('.aiwd').forEach(e=>{e.innerHTML=h})}
 function use(){if(!ST)return '';const u=ST.today||{},all=ST.all!=null?ST.all:u.usd;return (own()?(ST.cl?esc(ST.brain||'Claude'):'Ключ …'+esc(ST.tail||''))+' · ':'')+'Сегодня: ты '+usd(ST.my)+' $ · всего '+usd(all)+(ST.maxusd?' из '+ST.maxusd:'')+' $'+(own()&&(ST.byd||ST.bym)?' <button id="aibyb">по людям</button>':'')}
 function byl(){if(!ST||!own())return '';const r=L=>(L||[]).length?(L||[]).map(x=>'<div>'+esc(x.n)+' — '+usd(x.usd)+' $</div>').join(''):'<div>пока ничего</div>';return '<b>За сегодня</b>'+r(ST.byd)+'<b>За месяц'+(ST.mon!=null?' (всего '+usd(ST.mon)+' $)':'')+'</b>'+r(ST.bym)}
