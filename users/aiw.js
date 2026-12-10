@@ -265,11 +265,10 @@ const WT={n:['#2b6cb0','#eaf1fa'],g:['#2e9e5b','#e9f6ee'],a:['#c97a12','#fdf3e2'
 function wtn(left,max){if(!(max>0))return 'n';const f=left/max;return f>.4?'g':f>.15?'a':'r'}
 function wch(ic,h,v,s,t,pc){const c=WT[t]||WT.n;return '<div style="--wc:'+c[0]+';--wb:'+c[1]+'"><div class="h">'+WI[ic]+h+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(pc!=null?'<div class="b"><i style="width:'+Math.max(0,Math.min(100,pc))+'%"></i></div>':'')+'</div>'}
 function n0(v){return String(Math.round(+v||0))}
-function wd(){if(!ST||!ST.ok||!ST.has)return '';const allq=+ST.allq||0,myq=+ST.myq||0,qm=+ST.qmax||0,du=+(ST.all!=null?ST.all:(ST.today||{}).usd)||0,dm=+ST.maxusd||0;
-  if(own()){const mu=+ST.mon||0,mm=+ST.monmax||0,dl=Math.max(0,dm-du),ml=Math.max(0,mm-mu);
-    return wch('q','Вопросы',n0(allq),'сегодня у всех','n')+(dm?wch('d','Сегодня',usd(dl)+' $','осталось из '+n0(dm)+' $',wtn(dl,dm),100*du/dm):'')+(mm?wch('m','Месяц',n0(ml)+' $','осталось из '+n0(mm)+' $',wtn(ml,mm),100*mu/mm):'')}
-  const ql=Math.max(0,qm-myq);return wch('q','Задано',n0(myq),'сегодня','n')+(qm?wch('q','Можно ещё',n0(ql),'из '+n0(qm)+' на сегодня',wtn(ql,qm),100*myq/qm):'')}
-function wdu(){const h=wd();document.querySelectorAll('.aiwd').forEach(e=>{e.innerHTML=h})}
+function wd(){if(!ST||!ST.ok||!ST.has)return '';const allq=+ST.allq||0,qm=+ST.qmax||0,du=+(ST.all!=null?ST.all:(ST.today||{}).usd)||0,dm=+ST.maxusd||0;   /* 10.12 Артём: общий лимит на всех, все видят остаток */
+    const ql=Math.max(0,qm-allq),dl=Math.max(0,dm-du);let h=(qm?wch('q','Вопросы',n0(ql),'осталось из '+n0(qm)+' на всех',wtn(ql,qm),100*allq/qm):wch('q','Вопросы',n0(allq),'сегодня у всех','n'))+(dm?wch('d','Сегодня',usd(dl)+' $','осталось из '+n0(dm)+' $',wtn(dl,dm),100*du/dm):'');
+    if(own()&&ST.mon!=null)h+=wch('m','Месяц',usd(+ST.mon||0)+' $','потрачено','n');return h}
+  function wdu(){const h=wd();document.querySelectorAll('.aiwd').forEach(e=>{e.innerHTML=h})}
 function use(){if(!ST)return '';const u=ST.today||{},all=ST.all!=null?ST.all:u.usd;return (own()?(ST.cl?esc(ST.brain||'Claude'):'Ключ …'+esc(ST.tail||''))+' · ':'')+'Сегодня: ты '+usd(ST.my)+' $ · всего '+usd(all)+(ST.maxusd?' из '+ST.maxusd:'')+' $'+(own()&&(ST.byd||ST.bym)?' <button id="aibyb">по людям</button>':'')}
 function byl(){if(!ST||!own())return '';const r=L=>(L||[]).length?(L||[]).map(x=>'<div>'+esc(x.n)+' — '+usd(x.usd)+' $</div>').join(''):'<div>пока ничего</div>';return '<b>За сегодня</b>'+r(ST.byd)+'<b>За месяц'+(ST.mon!=null?' (всего '+usd(ST.mon)+' $)':'')+'</b>'+r(ST.bym)}
 function byw(){const b=$('aibyb');if(b)b.onclick=()=>{const d=$('aiby');if(!d)return;d.hidden=!d.hidden;if(!d.hidden)d.innerHTML=byl()}}
