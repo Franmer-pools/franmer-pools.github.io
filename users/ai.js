@@ -400,9 +400,9 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#pmadmai #pmasw .wrap{max-width:none;padding:0 0 12px!important}'+
 '#pmasw .ase{font:400 13px/1.4 "Exo 2",Arial,sans-serif;color:#5b6b7c;padding:6px 0}'+
 '</style>');
-let ASP='',ASL=null;
+let ASP='',ASL=null,ASA=0,ASG=0;
 const asDraw=r=>{const W=$('pmasw');if(!W)return;
-  if(!r||!r.ok){W.classList.remove('ok');return}W.classList.add('ok');ASL=r;
+  const sm=W.querySelector('.ast small');if(!r||!r.ok){if(ASL)return;W.classList.add('ok','er');if(sm)sm.textContent='Не загрузилось — нажми, чтобы обновить';return}W.classList.add('ok');W.classList.remove('er');if(sm)sm.textContent='Что заметил в 1С по твоим клиентам';ASL=r;ASA=Date.now();
   $('pmasn').textContent=r.unread?String(r.unread):'';
   const pp=r.people||null,sel=pp?'<select id="pmasp"><option value="">Мои сообщения и сводка</option>'+pp.map(x=>'<option value="'+esc(x.p)+'"'+(x.p===ASP?' selected':'')+'>'+esc(x.n)+' · '+x.c+(x.u?' (новых '+x.u+')':'')+'</option>').join('')+'</select>':'';
   const mine=!ASP,act=(sel||(mine&&r.unread))?'<div class="asa">'+sel+(mine&&r.unread?'<button class="asr" id="pmasr" type="button">Прочитано</button>':'')+'</div>':'';
@@ -410,12 +410,12 @@ const asDraw=r=>{const W=$('pmasw');if(!W)return;
   $('pmasb').innerHTML=act+(L.length?L.slice(0,60).map(x=>'<div class="asi'+(x.r?'':' nw')+'"><pre>'+esc(x.d)+'</pre><i>'+new Date(x.t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</i></div>').join(''):'<p class="ase">Пока сообщений нет. Помощник смотрит 1С раз в час с 8 до 21 по Москве.</p>');
   const sp=$('pmasp');if(sp)sp.onchange=()=>{ASP=sp.value;asLoad()};
   const rb=$('pmasr');if(rb)rb.onclick=()=>asLoad('all')};
-const asLoad=rd=>{if(!(M.PU&&M.PU.c))return;const b={a:'inb'};if(ASP)b.p=ASP;if(rd)b.read=rd;ai(b,30000).then(asDraw)};
+const asLoad=(rd,n,au)=>{if(!(M.PU&&M.PU.c))return;n=n||0;if(!n){if(au&&ASG)return;ASG=1}const b={a:'inb'};if(ASP)b.p=ASP;if(rd)b.read=rd;ai(b,45000).then(r=>{if((!r||!r.ok)&&n<2)return setTimeout(()=>asLoad(rd,n+1,au),3000*(n+1));ASG=0;asDraw(r)})};document.addEventListener('visibilitychange',()=>{const W=$('pmasw');if(!document.hidden&&W&&(!ASL||Date.now()-ASA>300000))asLoad(0,0,1)});
 function asPlate(){const w=$('pmaiw');if(!w||$('pmasw'))return;
   w.insertAdjacentHTML('afterend','<div id="pmasw"'+(w.classList.contains('mg')?' class="mg"':'')+'><div class="wrap"><div class="aipl"><button class="ast" id="pmaso" type="button"><span><b>Сообщения помощника</b><small>Что заметил в 1С по твоим клиентам</small></span><span class="asn" id="pmasn"></span><i class="asv" aria-hidden="true"></i></button><div class="asb" id="pmasb"></div></div></div></div>');
   if(!w.classList.contains('mg')){const x=$('pmasw').firstChild;if(w.firstChild&&!w.firstChild.className)x.className=''}
-  $('pmaso').onclick=()=>{const W=$('pmasw'),on=!W.classList.contains('opn');W.classList.toggle('opn',on);if(on&&ASL)asDraw(ASL)};
-  asLoad()}
-const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();asPlate();return x};
+  $('pmaso').onclick=()=>{const W=$('pmasw');if(W.classList.contains('er')){const sm=W.querySelector('.ast small');if(sm)sm.textContent='Загружаю…';asLoad();return}const on=!W.classList.contains('opn');W.classList.toggle('opn',on);if(on&&ASL)asDraw(ASL)};
+  asLoad(0,0,1)}
+const R=window.__PMroles;window.__PMroles=function(){const x=R&&R.apply(this,arguments);plate();asPlate();if($('pmasw')&&!ASL)asLoad(0,0,1);return x};
 plate();asPlate();
 })();

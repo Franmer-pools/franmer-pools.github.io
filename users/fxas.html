@@ -6,7 +6,7 @@
 <div id="pmadmai"></div><div id="lg"></div>
 <script>
 (function(){var q=new URLSearchParams(location.search),S=q.get('s')||'ok',n=0,good=S==='ok';document.getElementById('sc').textContent=S+(q.get('v')==='old'?' · старая версия':' · новая версия');
-var L=function(t){document.getElementById('lg').textContent+=new Date().toISOString().slice(11,19)+' '+t+'\n'};
+var L=function(t){document.getElementById('lg').textContent+=new Date().toISOString().slice(11,19)+' '+t+'\n'};window.onerror=function(m,f,l){L('ОШИБКА '+m+' '+String(f).split('/').pop()+':'+l)};
 document.getElementById('fix').onclick=function(){good=true;L('Google снова отвечает')};
 var F=window.fetch;window.fetch=function(u,o){if(String(u).indexOf('mock.invalid')<0)return F.apply(this,arguments);var b={};try{b=JSON.parse(o.body)}catch(e){}
  if(b.a!=='inb')return Promise.resolve(new Response('{"ok":true}'));n++;var ok=good||(S==='f2'&&n>2);L('запрос inb №'+n+(ok?' → ответ':' → ошибка'));
