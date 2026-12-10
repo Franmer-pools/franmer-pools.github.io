@@ -298,7 +298,7 @@ async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){
 function nqs(){const e=$('ainq');if(e)e.textContent=NQ.length?'Спрошу следом: '+NQ.map(x=>'«'+x+'»').join(', '):''}
 function nqx(){if(busy||!NQ.length)return;const n=NQ.shift();nqs();setTimeout(()=>ask(n),0)}   // v2274: ответ пришёл — следующий вопрос уходит сам
 async function ask(tx){if(tx==null&&rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=String(tx!=null?tx:((q&&q.value)||'')).trim();if(!t)return;
-  if(tx==null&&q){q.value='';q.style.height='';drs()}
+  if(tx==null&&q){q.blur();q.value='';q.style.height='';drs();[0,300,900].forEach(ms=>setTimeout(()=>{const z=$('aiq');if(z&&z.value.trim()===t){z.value='';z.style.height='';drs()}},ms))}   // v2288 10.12 Артём «слово тест в поле так и осталось»: поле чистится при отправке; на iPhone клавиатура может вернуть слово после очистки — чистим ещё раз
   if(busy){NQ.push(t);nqs();return}   // v2274 (Артём 09.12): пока окно думает, вопрос можно задать — встаёт в очередь, текущий ответ не теряется
   busy=true;
   if(!SHOW.length)$('aib').innerHTML='';
@@ -353,7 +353,7 @@ function pend(L){(L||[]).forEach(p=>{if(!p||!p.qid||SHOW.some(x=>x.id===p.qid))r
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drs();else resume()});
 window.addEventListener('pagehide',drs);
 async function open(q){if(!may())return;if(rec){try{rec.abort()}catch(e){}}if(!$('aidlg').open)$('aidlg').showModal();draw();low();
-  $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});if(ST&&ST.ok&&ST.run){const n=SHOW.length;pend(ST.pend);if(SHOW.length!==n)draw()}foot();resume();const iq=$('aiq');if(q&&iq&&!busy){iq.value=q;ask()}else if(q&&iq){iq.value=q;iq.oninput()}}
+  $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});if(ST&&ST.ok&&ST.run){const n=SHOW.length;pend(ST.pend);if(SHOW.length!==n)draw()}foot();resume();if(q)ask(q)}   // v2288: вопрос из плашки сразу в ленту (или в очередь, если окно думает), в поле не остаётся
 $('aix').onclick=()=>{if(rec){try{rec.abort()}catch(e){}}$('aidlg').close()};
 $('ainew').onclick=()=>{if(busy)return;MSG=[];SHOW=[];keep();draw()};
 /* плашка 1А: карточка «Спросить 1С» с полем, микрофоном и кнопкой */
