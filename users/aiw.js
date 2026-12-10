@@ -93,9 +93,9 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.aicr .d b{flex:none;width:3px;height:3px;border-radius:2px;background:#8a96a3;transition:height .06s linear}'+
 '.aicr .d:not(.lv) b{animation:aidt 1.2s ease-in-out infinite}.aicb.wt .d{opacity:.45}@keyframes aidt{0%,100%{height:3px}50%{height:9px}}'+
 '.aiwd{display:flex;gap:6px;margin:0 0 6px}.aiwd:empty{display:none}'+
-'.aiwd>div{flex:1 1 0;min-width:0;border-radius:10px;padding:3px 7px 4px;background:var(--wb);box-shadow:0 1px 3px rgba(15,31,46,.05)}'+
-'.aiwd .h{font:400 11px/1.2 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiwd svg{display:none}'+
-'.aiwd .v{margin-top:0;font:600 12.5px/1.2 "Exo 2",Arial,sans-serif;color:var(--wc);white-space:nowrap;font-variant-numeric:tabular-nums}.aiwd .v s{text-decoration:none;font-weight:400;font-size:11px;color:#8a96a3}'+
+'.aiwd>div{flex:1 1 0;min-width:0;border-radius:10px;padding:2px 7px 3px;background:var(--wb);box-shadow:0 1px 3px rgba(15,31,46,.05)}'+
+'.aiwd .h{font:400 10px/1.15 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiwd svg{display:none}'+
+'.aiwd .v{margin-top:0;font:600 11px/1.2 "Exo 2",Arial,sans-serif;color:var(--wc);white-space:nowrap;font-variant-numeric:tabular-nums}.aiwd .v s{text-decoration:none;font-weight:400;font-size:10px;color:#8a96a3}'+
 '.aiwd .s{display:none}'+
 '.aiwd .b{margin-top:3px;height:2px;border-radius:2px;background:rgba(15,31,46,.08);overflow:hidden}.aiwd .b i{display:block;height:100%;border-radius:2px;background:var(--wc)}'+
 '</style>');
@@ -267,7 +267,7 @@ function wch(ic,h,v,s,t,pc){const c=WT[t]||WT.n;return '<div style="--wc:'+c[0]+
 function n0(v){return String(Math.round(+v||0))}
 function wd(){if(!ST||!ST.ok||!ST.has)return '';const allq=+ST.allq||0,myq=+ST.myq||0,qm=+ST.qmax||0,du=+(ST.all!=null?ST.all:(ST.today||{}).usd)||0,dm=+ST.maxusd||0;   /* 10.12 Артём: общий лимит на всех; у каждого — сколько задал сам и сколько осталось на всех; мелко, как «Ваш доход» */
     const ql=Math.max(0,qm-allq),dl=Math.max(0,dm-du);
-    return wch('','Ты задал сегодня',n0(myq),'','n')+(qm?wch('','Вопросов осталось',n0(ql)+' <s>из '+n0(qm)+'</s>','',wtn(ql,qm),100*allq/qm):'')+(dm?wch('','Денег осталось',usd(dl)+' $ <s>из '+n0(dm)+'</s>','',wtn(dl,dm),100*du/dm):'')}
+    return wch('','Ты задал сегодня',n0(myq),'','n')+(qm?wch('','Вопросов осталось',n0(ql)+' <s>из '+n0(qm)+'</s>','',wtn(ql,qm),100*allq/qm):'')+(dm?wch('','Денег осталось',usd(dl)+' $ <s>из '+n0(dm)+' $ в день</s>','',wtn(dl,dm),100*du/dm):'')}
   function wdu(){const h=wd();document.querySelectorAll('.aiwd').forEach(e=>{e.innerHTML=h})}
 function use(){if(!ST)return '';const u=ST.today||{},all=ST.all!=null?ST.all:u.usd;return (own()?(ST.cl?esc(ST.brain||'Claude'):'Ключ …'+esc(ST.tail||''))+' · ':'')+'Сегодня: ты '+usd(ST.my)+' $ · всего '+usd(all)+(ST.maxusd?' из '+ST.maxusd:'')+' $'+(own()&&(ST.byd||ST.bym)?' <button id="aibyb">по людям</button>':'')}
 function byl(){if(!ST||!own())return '';const r=L=>(L||[]).length?(L||[]).map(x=>'<div>'+esc(x.n)+' — '+usd(x.usd)+' $</div>').join(''):'<div>пока ничего</div>';return '<b>За сегодня</b>'+r(ST.byd)+'<b>За месяц'+(ST.mon!=null?' (всего '+usd(ST.mon)+' $)':'')+'</b>'+r(ST.bym)}
