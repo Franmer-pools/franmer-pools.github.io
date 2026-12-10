@@ -92,12 +92,12 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.aicr .d{flex:1;min-width:0;height:22px;overflow:hidden;align-items:center;justify-content:flex-end;gap:2px}'+
 '.aicr .d b{flex:none;width:3px;height:3px;border-radius:2px;background:#8a96a3;transition:height .06s linear}'+
 '.aicr .d:not(.lv) b{animation:aidt 1.2s ease-in-out infinite}.aicb.wt .d{opacity:.45}@keyframes aidt{0%,100%{height:3px}50%{height:9px}}'+
-'.aiwd{display:flex;gap:6px;margin:0 0 8px}.aiwd:empty{display:none}'+
-'.aiwd>div{flex:1 1 0;min-width:0;border-radius:10px;padding:5px 8px 6px;background:var(--wb);box-shadow:0 1px 3px rgba(15,31,46,.05)}'+
-'.aiwd .h{font:400 13px/1.2 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiwd svg{display:none}'+
-'.aiwd .v{margin-top:1px;font:600 15px/1.2 "Exo 2",Arial,sans-serif;color:var(--wc);white-space:nowrap;font-variant-numeric:tabular-nums}.aiwd .v s{text-decoration:none;font-weight:400;font-size:13px;color:#8a96a3}'+
+'.aiwd{display:flex;gap:6px;margin:0 0 6px}.aiwd:empty{display:none}'+
+'.aiwd>div{flex:1 1 0;min-width:0;border-radius:10px;padding:3px 7px 4px;background:var(--wb);box-shadow:0 1px 3px rgba(15,31,46,.05)}'+
+'.aiwd .h{font:400 11px/1.2 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiwd svg{display:none}'+
+'.aiwd .v{margin-top:0;font:600 12.5px/1.2 "Exo 2",Arial,sans-serif;color:var(--wc);white-space:nowrap;font-variant-numeric:tabular-nums}.aiwd .v s{text-decoration:none;font-weight:400;font-size:11px;color:#8a96a3}'+
 '.aiwd .s{display:none}'+
-'.aiwd .b{margin-top:4px;height:3px;border-radius:2px;background:rgba(15,31,46,.08);overflow:hidden}.aiwd .b i{display:block;height:100%;border-radius:2px;background:var(--wc)}'+
+'.aiwd .b{margin-top:3px;height:2px;border-radius:2px;background:rgba(15,31,46,.08);overflow:hidden}.aiwd .b i{display:block;height:100%;border-radius:2px;background:var(--wc)}'+
 '</style>');
 const BARS=Array.from({length:40},(x,i)=>'<b style="animation-delay:-'+((40-i)*.06).toFixed(2)+'s"></b>').join('');
 const BOX=(id,ph)=>'<div class="aicb" id="'+id.b+'"><textarea id="'+id.q+'" rows="3" enterkeyhint="send" autocomplete="off" placeholder="'+ph+'"></textarea><div class="aicr">'+
