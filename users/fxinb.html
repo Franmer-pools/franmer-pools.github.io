@@ -12,5 +12,5 @@ fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},bod
  if(!j)L+='Не JSON, начало: '+s.slice(0,300);
  else{L+='ok: '+j.ok+'\nmessage: '+(j.message||'')+'\nsuccess: '+j.success+'\nсообщений: '+(j.list?j.list.length:'-')+', новых: '+(j.unread==null?'-':j.unread)+'\nсотрудников в списке: '+(j.people?j.people.length:'-')+'\nКлючи ответа: '+Object.keys(j).join(', ');
   if(j.list&&j.list[0])L+='\nПервое: '+String(j.list[0].d||'').slice(0,200)}
- o.textContent+='\n'+L}).catch(function(e){o.textContent+='\nОшибка сети: '+e})})();
+ o.textContent+='\n'+L;return fetch(GAS+'?p=cab&a=who&k='+encodeURIComponent(P.c)).then(function(r){return r.json()}).then(function(w){o.textContent+='\n\nПроверка кода (who): ok='+w.ok+' '+(w.message||'')+' имя='+(w.who||'')})}).catch(function(e){o.textContent+='\nОшибка сети: '+e})})();
 </script></body></html>
