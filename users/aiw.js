@@ -401,7 +401,8 @@ function plate(){
     const q=$('pmaiq'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';drs();q.blur();open(v)};
     /* v2181: плашка складывается — по умолчанию свёрнута, нажатие на заголовок плавно выдвигает и задвигает (Артём 09.12 «Она не всегда нужна»). Без фокуса в поле — экран не прыгает */const W=$('pmaiw'),tg=on=>{W.classList.toggle('opn',on);$('pmaio').setAttribute('aria-expanded',on)};$('pmaio').onclick=()=>tg(!W.classList.contains('opn'));tg(false);$('pmaig').onclick=()=>{if(rec&&rec.send){rec.send();return}go()};$('pmais').onclick=()=>{if(rec)rec.stop()};$('pmaix').onclick=()=>{if(rec)rec.abort()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};q.value=drg('b');if(q.value){q.oninput();tg(true)}
     $('pmaim').onclick=()=>hear(q,ST8($('pmaicb')),say,go);wdu()}
-  $('pmaiw').classList.toggle('ok',may());gchk()}
+  $('pmaiw').classList.toggle('ok',may());gchk();if(own()&&!ST&&!OW){OW=1;ai({a:'state'},30000).then(s=>{if(s&&s.ok!==false&&!ST){ST=s;wdu()}})}}/* виджет расходов: владельцу цифры на плашке в «Админ» (чтение состояния, без вопроса) */
+let OW=0;
 /* v2277 09.12 Артём «Да, начинай»: «Сообщения помощника» — под плашкой 1А. Помощник раз в час читает рабочую 1С (только чтение)
    и копит сообщения по каждому клиенту: просроченные напоминания с подсказкой, оплата пришла при открытом «оплатил?», одинаковые напоминания у двух людей.
    Владельцу — утренняя сводка и сообщения любого сотрудника (только просмотр). Модель не зовёт, никому ничего не отправляет. */
