@@ -40,13 +40,17 @@ jobs:
         if: always()
         continue-on-error: true
         run: python3 .github/scripts/seo_build.py
+      - name: Файл с товарами для Яндекс Товаров (те же цены, что на сайте)
+        if: always()
+        continue-on-error: true
+        run: python3 .github/scripts/yml_feed.py
       - name: Сохранить на сайт
         if: always()
         run: |
           git config user.name "franmer-night"
           git config user.email "franmer-night@users.noreply.github.com"
           git add montazh/retail.json montazh/price-night.json
-          git add -A tovar sitemap.xml llms.txt index.html ./*-dlya-basseyna.html ./*-basseyna.html ./rasprodazha-oborudovaniya-dlya-basseyna.html || true
+          git add -A tovar sitemap.xml llms.txt yandex-tovary.xml index.html ./*-dlya-basseyna.html ./*-basseyna.html ./rasprodazha-oborudovaniya-dlya-basseyna.html || true
           if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
           if [ "${{ github.event_name }}" = "push" ]; then git commit -m "SEO: страницы товаров по новым ценам"; else git commit -m "Цены: ночная проверка $(date -u +%Y-%m-%d)"; fi
           for i in 1 2 3; do git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
