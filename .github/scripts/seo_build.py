@@ -19,6 +19,32 @@ TR = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэю�
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 
 
+# Счётчик Яндекс Метрики магазина (№ 115008371) — код как в Метрике, на всех страницах витрины
+METRIKA = '''<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115008371', 'ym');
+
+    ym(115008371, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115008371" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+'''
+
+
+def metrika(path):
+    """Ставит код Метрики перед </head>, если его там ещё нет."""
+    p = os.path.join(ROOT, path)
+    t = open(p, encoding='utf-8').read()
+    if 'metrika/tag.js?id=115008371' in t:
+        return
+    open(p, 'w', encoding='utf-8').write(t.replace('</head>', METRIKA + '</head>', 1))
+
+
 def rd(p, dflt=None):
     try:
         return json.load(open(os.path.join(ROOT, p), encoding='utf-8'))
@@ -289,7 +315,7 @@ def page(x, G):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=94">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../logo.png" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
             '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
@@ -345,6 +371,8 @@ def main():
         if 'tovar/' + os.path.basename(f) not in keep:
             os.remove(f)
     # списки в разделах и на главной
+    for f in sorted(glob.glob(os.path.join(ROOT, '*.html'))):   # код Метрики на всех страницах витрины
+        metrika(os.path.basename(f))
     fill_grid('index.html', items)
     for g, f in SL.items():
         if g == 'spare':
