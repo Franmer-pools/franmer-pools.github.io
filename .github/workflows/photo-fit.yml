@@ -36,7 +36,7 @@ jobs:
       - name: Программы для обработки
         if: steps.todo.outputs.list != ''
         run: |
-          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
           pip install -q 'opencv-contrib-python-headless<5' spandrel pillow numpy
       - name: Модели чёткости
         if: steps.todo.outputs.list != ''
