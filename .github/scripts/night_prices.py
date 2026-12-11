@@ -100,6 +100,8 @@ def run(start):
         'changes': changed,
         'review': {k: r.get('why', '') for k, r in rows.items() if r.get('st') in ('review', 'error')},
     }
+    import nacenka   # цена сайта rs = розница по Своду +10%, сразу при записи
+    nacenka.apply(new)
     json.dump(new, open(RETAIL, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(rep, open(REPORT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('проверено', len(rows), 'изменено цен', len(changed), 'статусы', st)

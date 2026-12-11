@@ -53,7 +53,7 @@ def load():
         r = rt.get(x['id'])
         if not r or r.get('off') or not r.get('r'):
             return None
-        v = r['r']
+        v = r.get('rs') or r['r']   # rs — розница по Своду правил +10% (nacenka.py)
         if (r.get('pr') or 0) > 1 and v < r['pr']:
             v = r['pr']
         if x.get('pr') is not None and v < x['pr']:
@@ -213,7 +213,7 @@ function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').cat
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
  var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:s.q,p=null;
  var mn=s.pr!=null?s.pr:(el.dataset.min?+el.dataset.min:null);
- if(r&&!r.off&&r.r){p=r.r;if(r.pr>1&&p<r.pr)p=r.pr;if(mn!=null&&p<mn)p=mn}
+ if(r&&!r.off&&r.r){p=r.rs||r.r;if(r.pr>1&&p<r.pr)p=r.pr;if(mn!=null&&p<mn)p=mn}
  var pe=document.getElementById('ppr'),se=document.getElementById('pst'),bb=document.getElementById('pbuy');
  if(p!=null&&pe)pe.textContent=rub(p);
  if(typeof q==='number'&&se){if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else{se.textContent='Нет в наличии';se.className='pstk no';if(bb)bb.hidden=true}}

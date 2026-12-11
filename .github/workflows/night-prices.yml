@@ -33,6 +33,9 @@ jobs:
       - name: Проверка цен через Google-скрипт
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_seo)
         run: python3 .github/scripts/night_prices.py
+      - name: Наценка сайта +10% к рознице по Своду правил (цена rs в реестре)
+        if: always()
+        run: python3 .github/scripts/nacenka.py
       - name: Страницы товаров и карта сайта для поисковиков
         if: always()
         continue-on-error: true
