@@ -1352,8 +1352,11 @@ $('admbody').addEventListener('click',async ev=>{const t=ev.target.closest('.adp
   location.replace((V.r==='m'?'mgr.html':'./')+'?r='+Date.now())});
 /* 11.12 Артём: «Это телефония. Давай заходи туда, логин, пароль я внесу» — доступ SFTP к записям звонков. Только владелец.
    Логин и пароль уходят только на сервер FRANMER и обратно не показываются. Сервер только смотрит список файлов и даёт сводку. */
-const RCQ=(q,b)=>window.__FRF('/rec'+(q||''),{method:b?'POST':'GET',headers:b?{'X-Code':M.PU.c,'Content-Type':'application/json'}:{'X-Code':M.PU.c},body:b?JSON.stringify(b):undefined,cache:'no-store'})
-  .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил непонятно.'}))).then(j=>j&&j.error==='нет'?{ok:false,message:'Сервер ещё не обновлён для записей звонков.'}:j).catch(()=>({ok:false,message:'Нет связи с сервером. Обнови страницу.'}));
+/* 11.12 v2297: Артём «Что-то повис… Проверяю…» — запрос к серверу мог висеть без конца. Теперь не дольше 20 с, поля видны сразу. */
+const RCQ=(q,b)=>{const ac=new AbortController(),TO=b?30000:20000,MS={ok:false,message:'Сервер записей не ответил. Нажми «Проверить ещё раз» через минуту.'};let tid;
+  const run=window.__FRF('/rec'+(q||''),{method:b?'POST':'GET',headers:b?{'X-Code':M.PU.c,'Content-Type':'application/json'}:{'X-Code':M.PU.c},body:b?JSON.stringify(b):undefined,cache:'no-store',signal:ac.signal})
+  .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил непонятно.'}))).then(j=>j&&(j.error==='нет'||j.message==='нет')?{ok:false,message:'Сервер ещё не обновлён для записей звонков.'}:j).catch(()=>ac.signal.aborted?MS:{ok:false,message:'Нет связи с сервером. Обнови страницу.'});
+  return Promise.race([run,new Promise(res=>{tid=setTimeout(()=>{ac.abort();res(MS)},TO)})]).finally(()=>clearTimeout(tid))};
 function recDt(s){const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s||'');return m?m[3]+'.'+m[2]+(m[4]?' '+m[4]+':'+m[5]:''):''}
 function recSum(v){const r=(v&&v.res)||{},st=r.st||'';
   if(!v||!v.ok)return '<p class="kmsg">'+esc((v&&v.message)||'Не получилось.')+'</p>';
@@ -1375,12 +1378,13 @@ function recSum(v){const r=(v&&v.res)||{},st=r.st||'';
     +'</div>'}
 async function recd(){const dl=$('kdlg');$('kh').textContent='Записи звонков';dl.classList.remove('kwho');$('kbody').innerHTML='<p class="knote">Проверяю…</p>';if(!dl.open)dl.showModal();
   if(!$('rcst'))document.head.insertAdjacentHTML('beforeend','<style id="rcst">#kbody .rcs{margin:8px 0 4px;font:400 14px/1.45 "Exo 2",Arial,sans-serif;color:#0f1e2e}#kbody .rcs p{margin:0}#kbody .rcs .rcg{margin-top:8px;font-weight:600;color:#5b6b7c}#kbody .rcn{word-break:break-all}</style>');
-  let tm=0;const draw=v=>{if(!dl.open||$('kh').textContent!=='Записи звонков')return;
-    $('kbody').innerHTML='<div id="rcsum">'+recSum(v)+'</div><div class="kf"><input id="rcl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Логин"></div><div class="kf"><input id="rcp" type="password" autocomplete="new-password" placeholder="Пароль"></div><button class="kbig" id="rcs">'+(v&&v.set?'Заменить доступ':'Сохранить')+'</button>'+(v&&v.set?'<button class="kbig" id="rcr" style="background:#eef1f4;color:#0f1e2e">Проверить ещё раз</button>':'')+'<p class="kmsg" id="rcm"></p>';
-    $('rcs').onclick=async function(){const l=$('rcl').value.trim(),pw=$('rcp').value;if(!l||!pw){$('rcm').textContent='Впиши логин и пароль.';return}
-      this.disabled=true;$('rcm').className='kmsg';$('rcm').textContent='Сохраняю…';const x=await RCQ('',{l,p:pw});$('rcp').value='';
-      if(!x.ok){$('rcm').textContent=x.message||'Не получилось.';this.disabled=false;return}$('rcl').value='';draw(x);poll()};
-    if($('rcr'))$('rcr').onclick=async function(){this.disabled=true;draw(await RCQ('?run=1'));poll()}};
+  let tm=0;$('kbody').innerHTML='<div id="rcsum"><p class="knote">Проверяю…</p></div><div class="kf"><input id="rcl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Логин"></div><div class="kf"><input id="rcp" type="password" autocomplete="new-password" placeholder="Пароль"></div><button class="kbig" id="rcs">Сохранить</button><button class="kbig" id="rcr" style="background:#eef1f4;color:#0f1e2e">Проверить ещё раз</button><p class="kmsg" id="rcm"></p>';
+  const draw=v=>{if(!dl.open||$('kh').textContent!=='Записи звонков'||!$('rcsum'))return;
+    $('rcsum').innerHTML=recSum(v);$('rcs').textContent=v&&v.set?'Заменить доступ':'Сохранить';$('rcs').disabled=false;$('rcr').disabled=false;$('rcr').hidden=!!(v&&v.ok&&!v.set)};
+  $('rcs').onclick=async function(){const l=$('rcl').value.trim(),pw=$('rcp').value;if(!l||!pw){$('rcm').className='kmsg';$('rcm').textContent='Впиши логин и пароль.';return}
+    this.disabled=true;$('rcm').className='kmsg';$('rcm').textContent='Сохраняю…';const x=await RCQ('',{l,p:pw});if(!$('rcm'))return;$('rcp').value='';
+    if(!x.ok){$('rcm').textContent=x.message||'Не получилось.';this.disabled=false;return}$('rcl').value='';$('rcm').textContent='';draw(x);poll()};
+  $('rcr').onclick=async function(){this.disabled=true;$('rcsum').innerHTML='<p class="knote">Проверяю…</p>';const v=await RCQ('?run=1');draw(v);if(v&&v.ok&&v.run)poll()};
   const poll=()=>{clearTimeout(tm);let n=0;const go=async()=>{if(!dl.open||++n>60)return;const v=await RCQ('');draw(v);if(v&&v.ok&&v.run)tm=setTimeout(go,4000)};tm=setTimeout(go,3000)};
   const v=await RCQ('');draw(v);if(v&&v.ok&&v.run)poll()}
 window.__PMadm=()=>{if(MD==='st')staff();else home()};
