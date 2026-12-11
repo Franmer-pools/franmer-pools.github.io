@@ -45,7 +45,10 @@ def main():
             with urllib.request.urlopen(req, timeout=30) as r:
                 print('IndexNow', e, r.status, len(urls), 'адресов')
         except Exception as ex:
-            print('IndexNow', e, 'ошибка:', getattr(ex, 'code', ex))
+            body = ''
+            try: body = ex.read().decode('utf-8', 'replace')[:500]
+            except Exception: pass
+            print('IndexNow', e, 'ошибка:', getattr(ex, 'code', ex), body)
 
 
 if __name__ == '__main__':
