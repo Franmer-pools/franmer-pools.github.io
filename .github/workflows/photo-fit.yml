@@ -1,0 +1,64 @@
+name: Фото товаров по одному правилу
+# Каждое новое фото в img/ получает копию в img-fit/: серый фон вырезан до белого, одинаковая доля ячейки,
+# нечёткие фото доводятся до чёткости (надписи как в оригинале), естественная тень по нижнему контуру.
+on:
+  schedule:
+    - cron: '20 1 * * *'   # 04:20 МСК, после ночной проверки цен
+  push:
+    branches: [main]
+    paths: ['img/**']
+  workflow_dispatch:
+    inputs:
+      redo:
+        description: 'Переделать эти фото заново (id через запятую), пусто — только новые'
+        type: string
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: photo-fit
+  cancel-in-progress: false
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Есть ли новые фото
+        id: todo
+        env:
+          REDO: ${{ inputs.redo }}
+        run: |
+          L=$(python3 .github/scripts/photo_fit/run.py . --list)
+          echo "list=$L" >> "$GITHUB_OUTPUT"; echo "фото к обработке: ${L:-нет}"
+      - name: Программы для обработки
+        if: steps.todo.outputs.list != ''
+        run: |
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q 'opencv-contrib-python-headless<5' spandrel pillow numpy
+      - name: Модели чёткости
+        if: steps.todo.outputs.list != ''
+        run: |
+          mkdir -p "$HOME/srmodels"; cd "$HOME/srmodels"
+          curl -fsSL -o RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+          curl -fsSL -o EDSR_x4.pb https://raw.githubusercontent.com/Saafke/EDSR_Tensorflow/master/models/EDSR_x4.pb
+          curl -fsSL -o EDSR_x2.pb https://raw.githubusercontent.com/Saafke/EDSR_Tensorflow/master/models/EDSR_x2.pb
+          ls -la
+      - name: Обработать
+        if: steps.todo.outputs.list != ''
+        env:
+          SRMODELS: /home/runner/srmodels
+          REDO: ${{ inputs.redo }}
+        run: python3 .github/scripts/photo_fit/run.py .
+      - name: Сохранить на сайт
+        if: steps.todo.outputs.list != ''
+        run: |
+          git config user.name "franmer-night"
+          git config user.email "franmer-night@users.noreply.github.com"
+          git add img-fit
+          if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
+          git commit -m "Фото: новые фото товаров по одному правилу (фон, размер, чёткость, тень)"
+          for i in 1 2 3; do git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+          exit 1
