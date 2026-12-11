@@ -167,3 +167,11 @@ dialog{border-radius:30px 30px 0 0}
 .rbox.no{border:0;border-radius:20px;background:#fdecec;box-shadow:var(--sh)}
 .rbox .rb{border:0;border-radius:100px;min-height:52px;padding:12px 34px;background:var(--grad);color:#fff;box-shadow:var(--sh)}
 .rbox .rb:active{filter:brightness(.9)}
+/* главная: фото комплекта ФОНОМ первого экрана, голубой фильтр как на /lp (11.12) */
+.hero.hbg{background:linear-gradient(180deg,rgba(13,18,36,.80) 0%,rgba(39,65,99,.72) 55%,rgba(52,103,166,.62) 100%),url(img-hero/komplekt-960.jpg) 62% 60%/cover no-repeat,#274163;color:#fff}
+@media (min-width:900px){.hero.hbg{background:linear-gradient(to right,rgba(13,18,36,.92) 0%,rgba(39,65,99,.78) 45%,rgba(52,103,166,.35) 100%),url(img-hero/komplekt.jpg) right center/cover no-repeat,#274163}.hero.hbg .wrap{padding-block:70px 90px}}
+.hero.hbg h1{color:#fff}
+.hero.hbg h1 span{color:#9fb8ff}
+.hero.hbg p{color:rgba(255,255,255,.88)}
+.mast:has(+ .hero.hbg) .tph{color:#fff}
+.mast:has(+ .hero.hbg) .tph span{color:#9fb8ff}
