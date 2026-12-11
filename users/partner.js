@@ -743,7 +743,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2295;/* v2271: проверка версии не только при запуске, но и при каждом возврате в приложение со значка (iOS держит его в памяти и не перезагружает) — Артём 09.12 «хочу, чтобы они видели обновления» */(function(){let busy=0;function chk(){if(busy)return;busy=1;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=0;const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{const a=+sessionStorage.getItem(k)||0;if(Date.now()-a<120000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{busy=0})}chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});window.addEventListener('pageshow',e=>{if(e.persisted)chk()})})();
+const PM_VER=2298;/* v2271: проверка версии не только при запуске, но и при каждом возврате в приложение со значка (iOS держит его в памяти и не перезагружает) — Артём 09.12 «хочу, чтобы они видели обновления» */(function(){let busy=0;function chk(){if(busy)return;busy=1;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=0;const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{const a=+sessionStorage.getItem(k)||0;if(Date.now()-a<120000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{busy=0})}chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});window.addEventListener('pageshow',e=>{if(e.persisted)chk()})})();
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1378,7 +1378,7 @@ function recSum(v){const r=(v&&v.res)||{},st=r.st||'';
     +'</div>'}
 async function recd(){const dl=$('kdlg');$('kh').textContent='Записи звонков';dl.classList.remove('kwho');$('kbody').innerHTML='<p class="knote">Проверяю…</p>';if(!dl.open)dl.showModal();
   if(!$('rcst'))document.head.insertAdjacentHTML('beforeend','<style id="rcst">#kbody .rcs{margin:8px 0 4px;font:400 14px/1.45 "Exo 2",Arial,sans-serif;color:#0f1e2e}#kbody .rcs p{margin:0}#kbody .rcs .rcg{margin-top:8px;font-weight:600;color:#5b6b7c}#kbody .rcn{word-break:break-all}</style>');
-  let tm=0;$('kbody').innerHTML='<div id="rcsum"><p class="knote">Проверяю…</p></div><div class="kf"><input id="rcl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Логин"></div><div class="kf"><input id="rcp" type="password" autocomplete="new-password" placeholder="Пароль"></div><button class="kbig" id="rcs">Сохранить</button><button class="kbig" id="rcr" style="background:#eef1f4;color:#0f1e2e">Проверить ещё раз</button><p class="kmsg" id="rcm"></p>';
+  let tm=0;$('kbody').innerHTML='<div id="rcsum"><p class="knote">Проверяю…</p></div><div class="kf"><input id="rcl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Логин"></div><div class="kf"><input id="rcp" type="password" autocomplete="new-password" placeholder="Пароль"></div><button class="kbig" id="rcs">Сохранить</button><button class="kbig" id="rcr" style="background:#eef1f4;color:#0f1e2e">Проверить ещё раз</button><p class="kmsg" id="rcm"></p><div id="trbox"></div>';
   const draw=v=>{if(!dl.open||$('kh').textContent!=='Записи звонков'||!$('rcsum'))return;
     $('rcsum').innerHTML=recSum(v);$('rcs').textContent=v&&v.set?'Заменить доступ':'Сохранить';$('rcs').disabled=false;$('rcr').disabled=false;$('rcr').hidden=!!(v&&v.ok&&!v.set)};
   $('rcs').onclick=async function(){const l=$('rcl').value.trim(),pw=$('rcp').value;if(!l||!pw){$('rcm').className='kmsg';$('rcm').textContent='Впиши логин и пароль.';return}
@@ -1386,7 +1386,46 @@ async function recd(){const dl=$('kdlg');$('kh').textContent='Записи зв�
     if(!x.ok){$('rcm').textContent=x.message||'Не получилось.';this.disabled=false;return}$('rcl').value='';$('rcm').textContent='';draw(x);poll()};
   $('rcr').onclick=async function(){this.disabled=true;$('rcsum').innerHTML='<p class="knote">Проверяю…</p>';const v=await RCQ('?run=1');draw(v);if(v&&v.ok&&v.run)poll()};
   const poll=()=>{clearTimeout(tm);let n=0;const go=async()=>{if(!dl.open||++n>60)return;const v=await RCQ('');draw(v);if(v&&v.ok&&v.run)tm=setTimeout(go,4000)};tm=setTimeout(go,3000)};
-  const v=await RCQ('');draw(v);if(v&&v.ok&&v.run)poll()}
+  trLoad();const v=await RCQ('');draw(v);if(v&&v.ok&&v.run)poll()}
+/* 11.12 v2298 (№43): расшифровка разговоров через Gemini — Артём «давай пробовать», бесплатный ключ. Ключ вводит владелец, хранится только на сервере. */
+const TRQ=(q,b)=>{const ac=new AbortController(),TO=b?30000:20000,MS={ok:false,message:'Сервер не ответил. Попробуй через минуту.'};let tid;
+  const run=window.__FRF('/rectr'+(q||''),{method:b?'POST':'GET',headers:b?{'X-Code':M.PU.c,'Content-Type':'application/json'}:{'X-Code':M.PU.c},body:b?JSON.stringify(b):undefined,cache:'no-store',signal:ac.signal})
+  .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил непонятно.'}))).then(j=>j&&(j.error==='нет'||j.message==='нет')?{ok:false,old:1}:j).catch(()=>ac.signal.aborted?MS:{ok:false,message:'Нет связи с сервером. Обнови страницу.'});
+  return Promise.race([run,new Promise(res=>{tid=setTimeout(()=>{ac.abort();res(MS)},TO)})]).finally(()=>clearTimeout(tid))};
+function trDur(s){s=Math.round(+s||0);return Math.floor(s/60)+' мин '+String(s%60).padStart(2,'0')+' с'}
+function trErr(e){e=String(e||'');if(!e)return '';const m={none:'Новых записей разговоров нет.',nokey:'Сначала вставь ключ Gemini.',nocred:'Сначала введи доступ к записям выше.',auth:'Сервер записей не принял логин или пароль.',list:'Не получилось прочитать папку записей.'};
+  if(m[e])return m[e];if(/^limit/.test(e))return 'Gemini просит подождать: дневной лимит бесплатного ключа. Попробуй позже.';if(/^key/.test(e))return 'Google не принял ключ. Вставь ключ заново.';if(e==='sftp')return 'Одна из записей не скачалась.';if(/^g\d/.test(e))return 'Gemini не расшифровал одну из записей ('+esc(e.slice(1))+').';return 'Не получилось: '+esc(e)}
+function trHtml(v){if(!v||v.old)return '';if(!v.ok)return '<p class="rcg2">Расшифровка разговоров</p><p class="kmsg">'+esc(v.message||'Не получилось.')+'</p>';
+  const K={out:'исходящий',in:'входящий',external:'внешний',internal:'внутренний'},T={buy_out:'Покупка, мы звоним',buy_in:'Покупка, звонит клиент',offer:'Нам предлагают',staff:'Сотрудники между собой',none:'Не подошло'};
+  let h='<p class="rcg2">Расшифровка разговоров</p>';
+  if(v.key)h+='<p class="knote">Ключ Gemini сохранён (…'+esc(v.tail)+'). <button class="trl" id="trkc" type="button">Заменить</button> · <button class="trl" id="trkd" type="button">Удалить</button></p>';
+  h+='<div id="trkw"'+(v.key?' hidden':'')+'><p class="knote">Вставь ключ из Google AI Studio (Get API key). Он хранится только на сервере и обратно не показывается.</p><div class="kf"><input id="trk" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ключ Gemini"></div><button class="kbig" id="trks">Сохранить ключ</button></div>';
+  if(v.key&&v.set)h+='<button class="kbig" id="trgo"'+(v.run?' disabled':'')+'>'+(v.run?'Расшифровываю: готово '+(+v.done||0)+' из '+(+v.want||'…'):'Расшифровать 3 последних звонка')+'</button>';
+  h+='<p class="kmsg" id="trm">'+(v.run?'':trErr(v.err))+'</p>';
+  const dd=Object.keys(v.days||{}).sort().reverse().slice(0,7).filter(d=>(v.days[d].all||v.days[d].tr));
+  if(dd.length){h+='<p class="rcg2">Звонки по дням</p>';dd.forEach(d=>{const x=v.days[d],p=[];['buy_out','buy_in','offer','staff','none'].forEach(b=>{if(+x[b])p.push(T[b]+': '+(+x[b]))});
+    h+='<p class="trd"><b>'+esc(recDt(d+'T00:00:00').split(' ')[0])+'</b> · всего записей '+(+x.all||0)+(x.tr?', расшифровано '+(+x.tr):'')+(p.length?'<br>'+p.join(' · '):'')+'</p>'})}
+  const tg=Object.keys(v.tags||{});if(tg.length)h+='<p class="knote">Не подошло: '+tg.slice(0,12).map(t=>esc(t)+(v.tags[t]>1?' ('+(+v.tags[t])+')':'')).join(', ')+'</p>';
+  (v.items||[]).forEach(r=>{const cl=(r.cl||[]).map(c=>esc(c.n)).join(', ');
+    h+='<div class="trit"><p class="trh">'+esc(recDt(r.dt))+' · '+(K[r.kind]||esc(r.kind||''))+(r.dur?' · '+trDur(r.dur):'')+'</p>'+(r.topic?'<p class="trc">'+(T[r.topic]||esc(r.topic))+(r.topic==='none'&&r.tag?': '+esc(r.tag):'')+'</p>':'')
+      +'<p class="trc">'+(cl?'Клиент: '+cl:(r.num?'Клиент в 1С не найден':'Номера в имени файла нет'))+'</p>'
+      +(r.err?'<p class="kmsg">'+trErr(r.err)+(r.msg?' '+esc(r.msg):'')+'</p>':'')
+      +(r.sum?'<p class="trs">'+esc(r.sum)+'</p>':(!r.err&&r.serr?'<p class="knote">Пересказ не получился.</p>':''))
+      +(!r.err&&/^[0-9a-f]{16}$/.test(r.id||'')?'<details class="trx" data-id="'+r.id+'"><summary>Текст разговора</summary><div class="trt">Загружаю…</div></details>':'')+'</div>'});
+  return h}
+async function trLoad(){if(!$('trst'))document.head.insertAdjacentHTML('beforeend','<style id="trst">#kbody .rcg2{margin:16px 0 6px;font:600 15px/1.3 "Exo 2",Arial,sans-serif;color:#0f1e2e}#kbody .trl{border:0;background:none;padding:0;color:#c25a12;font-size:12px;text-decoration:underline}#kbody .trit{margin:10px 0 0;padding:10px 12px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(15,30,46,.08);font:400 14px/1.45 "Exo 2",Arial,sans-serif;color:#0f1e2e}#kbody .trit p{margin:0}#kbody .trh{font-weight:600}#kbody .trc{color:#5b6b7c;font-size:13px}#kbody .trs{margin-top:6px!important}#kbody .trit summary{margin-top:6px;color:#5b6b7c;font-size:13px;cursor:pointer}#kbody .trt{white-space:pre-wrap;margin-top:6px;font-size:13px}#kbody .trd{margin:4px 0;font:400 13px/1.45 "Exo 2",Arial,sans-serif;color:#0f1e2e}</style>');
+  let tm=0,n=0;const dl=$('kdlg');
+  const draw=v=>{const b=$('trbox');if(!b||!dl.open||$('kh').textContent!=='Записи звонков')return false;b.innerHTML=trHtml(v);
+    if($('trkc'))$('trkc').onclick=()=>{$('trkw').hidden=false;$('trk').focus()};
+    if($('trkd'))$('trkd').onclick=async()=>{$('trm').textContent='Удаляю ключ…';const x=await TRQ('',{del:1});draw(x.ok?x:Object.assign({},v,{err:'',items:v.items}));if(!x.ok&&$('trm'))$('trm').textContent=x.message||'Не получилось.'};
+    if($('trks'))$('trks').onclick=async function(){const k=$('trk').value.trim();if(!k){$('trm').textContent='Вставь ключ.';return}this.disabled=true;$('trm').className='kmsg';$('trm').textContent='Проверяю ключ у Google…';
+      const x=await TRQ('',{g:k});if(!$('trm'))return;if(!x.ok){$('trm').textContent=x.message||'Не получилось.';this.disabled=false;return}$('trk').value='';draw(x);if($('trm')){$('trm').className='kmsg ok';$('trm').textContent=x.said||'Ключ сохранён.'}};
+    b.querySelectorAll('details.trx').forEach(d=>d.addEventListener('toggle',async()=>{if(!d.open||d.dataset.ok)return;d.dataset.ok=1;const t=d.querySelector('.trt'),x=await TRQ('?t='+d.dataset.id);
+      if(x&&x.ok){t.textContent=(x.text||'Текста нет.')+(x.cut?'\n…(дальше обрезано)':'')}else{t.textContent=(x&&x.message)||'Не получилось загрузить текст.';delete d.dataset.ok}}));
+    if($('trgo'))$('trgo').onclick=async function(){this.disabled=true;this.textContent='Начинаю…';const x=await TRQ('?go=3');draw(x);poll()};
+    return true};
+  const poll=()=>{clearTimeout(tm);n=0;const go=async()=>{if(!dl.open||++n>150)return;const v=await TRQ('');if(draw(v)&&v&&v.ok&&v.run)tm=setTimeout(go,4000)};tm=setTimeout(go,4000)};
+  const v=await TRQ('');draw(v);if(v&&v.ok&&v.run)poll()}
 window.__PMadm=()=>{if(MD==='st')staff();else home()};
 document.addEventListener('click',e=>{if(MD==='st'&&e.target.closest&&e.target.closest('#pmhb')&&document.querySelector('#pv-adm.on')){e.preventDefault();e.stopImmediatePropagation();home()}},true);
 let back=null;try{back=sessionStorage.getItem('franmer-padm');sessionStorage.removeItem('franmer-padm')}catch(e){}if(back)MD='st';
