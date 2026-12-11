@@ -145,3 +145,16 @@ dialog{border-radius:30px 30px 0 0}
 
 /* хлебные крошки на светлой шапке */
 .crumbs{color:var(--mut)}.crumbs a{color:var(--acc)}
+
+/* корзина и форма заказа: одно правило с остальным обликом (11.12) */
+.dtop span{color:var(--acc)}
+.of input,.of textarea{border:0;border-radius:16px;background:#f3f5fb;padding:14px 16px;box-shadow:inset 0 1px 3px rgba(17,41,146,.07)}
+.of input:focus,.of textarea:focus{outline:0;background:#fff;box-shadow:0 0 0 2px var(--acc)}
+.obtn{gap:10px}
+.obtn button{border:0;border-radius:100px;min-height:56px;padding:12px 26px;font-size:16px;font-weight:700;background:#fff;color:var(--ink);box-shadow:var(--sh);transition:filter .15s}
+.obtn .go{background:var(--grad);color:#fff}
+.obtn button:active{filter:brightness(.9)}
+.obtn button:disabled{opacity:.6}
+.done,.done.bad,div.call,p.call{border:0;border-radius:20px;padding:14px 16px}
+.done textarea,.rbox textarea{border:0;border-radius:14px;background:#f3f5fb}
+.used.spa{background:var(--acc);color:#fff}
