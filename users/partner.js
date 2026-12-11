@@ -1328,7 +1328,9 @@ let MD='',SL=null;
 window.__PMadmSub=()=>MD==='st'?'Экраны сотрудников':'Раздел владельца';
 function home(){MD='';$('admbody').innerHTML='<button class="adr" id="adonec" type="button"><span>Войти в 1С<small>Рабочая 1С в новой вкладке</small></span>'+CH+'</button>'
   +'<button class="adr" id="adst" type="button"><span>Экраны сотрудников<small>Посмотреть экран любого сотрудника</small></span>'+CH+'</button>'
-  +'<button class="adr" id="adcd" type="button"><span>Коды<small>Коды для входа сотрудников</small></span>'+CH+'</button>';
+  +'<button class="adr" id="adcd" type="button"><span>Коды<small>Коды для входа сотрудников</small></span>'+CH+'</button>'
+  +(P0.cl?'':'<button class="adr" id="adrec" type="button"><span>Записи звонков<small>Доступ к записям телефонии</small></span>'+CH+'</button>');
+  if($('adrec'))$('adrec').onclick=recd;
   $('adonec').onclick=()=>{const a=document.createElement('a');a.href=ONEC;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}; /* пароль сайт не хранит */
   $('adst').onclick=()=>{MD='st';staff();if(window.__PMsync)window.__PMsync()};
   $('adcd').onclick=()=>open();if(window.__PMsync)window.__PMsync()}
@@ -1348,6 +1350,39 @@ $('admbody').addEventListener('click',async ev=>{const t=ev.target.closest('.adp
   const V={h,n:W.who||'',c:k,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',g:W.g||'',b:W.b?1:0,cl:0};
   try{sessionStorage.setItem('franmer-pseen',JSON.stringify(V));['franmer-pview','franmer-pscr','franmer-padm'].forEach(x=>sessionStorage.removeItem(x))}catch(e){}
   location.replace((V.r==='m'?'mgr.html':'./')+'?r='+Date.now())});
+/* 11.12 Артём: «Это телефония. Давай заходи туда, логин, пароль я внесу» — доступ SFTP к записям звонков. Только владелец.
+   Логин и пароль уходят только на сервер FRANMER и обратно не показываются. Сервер только смотрит список файлов и даёт сводку. */
+const RCQ=(q,b)=>window.__FRF('/rec'+(q||''),{method:b?'POST':'GET',headers:b?{'X-Code':M.PU.c,'Content-Type':'application/json'}:{'X-Code':M.PU.c},body:b?JSON.stringify(b):undefined,cache:'no-store'})
+  .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил непонятно.'}))).then(j=>j&&j.error==='нет'?{ok:false,message:'Сервер ещё не обновлён для записей звонков.'}:j).catch(()=>({ok:false,message:'Нет связи с сервером. Обнови страницу.'}));
+function recDt(s){const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s||'');return m?m[3]+'.'+m[2]+(m[4]?' '+m[4]+':'+m[5]:''):''}
+function recSum(v){const r=(v&&v.res)||{},st=r.st||'';
+  if(!v||!v.ok)return '<p class="kmsg">'+esc((v&&v.message)||'Не получилось.')+'</p>';
+  if(!v.set||st==='none')return '<p class="knote">Доступ ещё не введён. Впиши логин и пароль телефонии. Я их не вижу: они хранятся только на сервере и обратно не показываются.</p>';
+  if(st==='run'&&v.run)return '<p class="knote">Смотрю папку с записями…</p>';
+  if(st==='run')return '<p class="kmsg">Проверка прервалась. Нажми «Проверить ещё раз».</p>';
+  if(st==='auth')return '<p class="kmsg">Сервер записей не принял логин или пароль. Проверь их и впиши заново.</p>';
+  if(st!=='ok')return '<p class="kmsg">'+esc(r.err||'Не получилось.')+'</p>';
+  const ext=Object.entries(r.ext||{}).map(([k,n])=>esc(k)+' — '+n).join(', ');
+  const D=Object.entries(r.days||{}).reverse();const io=D.some(([,x])=>x[1]||x[2]);
+  return '<p class="kmsg ok">Подключено. Проверено '+esc(recDt(r.at))+'.</p><div class="rcs">'
+    +'<p>Файлов: <b>'+(+r.files||0)+'</b>'+(r.full?'':' (посчитаны свежие папки, всего больше)')+'</p>'
+    +(ext?'<p>Формат: '+ext+'</p>':'')
+    +(r.newest?'<p>Свежая запись: '+esc(recDt(r.newest))+'</p>':'')
+    +(r.ex?'<p>Пример имени: <span class="rcn">'+esc(r.ex)+'</span></p>':'')
+    +(r.top&&r.top.length?'<p>Папки: '+r.top.map(esc).join(', ')+'</p>':'')
+    +(r.n28?'<p>За 4 недели: '+r.n28+' записей, в среднем '+Math.round(r.n28/28)+' в день. Средний размер файла '+(+r.avg_kb||0)+' КБ</p>':'')
+    +(D.length?'<p class="rcg">По дням</p>'+D.map(([d,x])=>'<p>'+esc(recDt(d))+' — '+x[0]+(io?' (вх '+x[1]+' · исх '+x[2]+')':'')+'</p>').join(''):'')
+    +'</div>'}
+async function recd(){const dl=$('kdlg');$('kh').textContent='Записи звонков';dl.classList.remove('kwho');$('kbody').innerHTML='<p class="knote">Проверяю…</p>';if(!dl.open)dl.showModal();
+  if(!$('rcst'))document.head.insertAdjacentHTML('beforeend','<style id="rcst">#kbody .rcs{margin:8px 0 4px;font:400 14px/1.45 "Exo 2",Arial,sans-serif;color:#0f1e2e}#kbody .rcs p{margin:0}#kbody .rcs .rcg{margin-top:8px;font-weight:600;color:#5b6b7c}#kbody .rcn{word-break:break-all}</style>');
+  let tm=0;const draw=v=>{if(!dl.open||$('kh').textContent!=='Записи звонков')return;
+    $('kbody').innerHTML='<div id="rcsum">'+recSum(v)+'</div><div class="kf"><input id="rcl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Логин"></div><div class="kf"><input id="rcp" type="password" autocomplete="new-password" placeholder="Пароль"></div><button class="kbig" id="rcs">'+(v&&v.set?'Заменить доступ':'Сохранить')+'</button>'+(v&&v.set?'<button class="kbig" id="rcr" style="background:#eef1f4;color:#0f1e2e">Проверить ещё раз</button>':'')+'<p class="kmsg" id="rcm"></p>';
+    $('rcs').onclick=async function(){const l=$('rcl').value.trim(),pw=$('rcp').value;if(!l||!pw){$('rcm').textContent='Впиши логин и пароль.';return}
+      this.disabled=true;$('rcm').className='kmsg';$('rcm').textContent='Сохраняю…';const x=await RCQ('',{l,p:pw});$('rcp').value='';
+      if(!x.ok){$('rcm').textContent=x.message||'Не получилось.';this.disabled=false;return}$('rcl').value='';draw(x);poll()};
+    if($('rcr'))$('rcr').onclick=async function(){this.disabled=true;draw(await RCQ('?run=1'));poll()}};
+  const poll=()=>{clearTimeout(tm);let n=0;const go=async()=>{if(!dl.open||++n>60)return;const v=await RCQ('');draw(v);if(v&&v.ok&&v.run)tm=setTimeout(go,4000)};tm=setTimeout(go,3000)};
+  const v=await RCQ('');draw(v);if(v&&v.ok&&v.run)poll()}
 window.__PMadm=()=>{if(MD==='st')staff();else home()};
 document.addEventListener('click',e=>{if(MD==='st'&&e.target.closest&&e.target.closest('#pmhb')&&document.querySelector('#pv-adm.on')){e.preventDefault();e.stopImmediatePropagation();home()}},true);
 let back=null;try{back=sessionStorage.getItem('franmer-padm');sessionStorage.removeItem('franmer-padm')}catch(e){}if(back)MD='st';
