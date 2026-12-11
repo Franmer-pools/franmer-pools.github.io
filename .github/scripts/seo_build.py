@@ -322,7 +322,8 @@ def fill_grid(path, L):
     if L:
         cnt = '%d %s' % (len(L), plural(len(L)))
         parts = re.split(r'(<div class="grid" id="grid">.*?</div>\s*<button class="more")', new, maxsplit=1, flags=re.S)
-        new = ''.join(t if i % 2 else re.sub(r'\d+ (?:позиция|позиции|позиций)', cnt, t) for i, t in enumerate(parts))
+        lo = 'от ' + rub(min(x['price'] for x in L))   # «цены от … ₽» — как liveNums() в app.js
+        new = ''.join(t if i % 2 else re.sub(r'от [\d\s\u00a0]+₽', lo, re.sub(r'\d+ (?:позиция|позиции|позиций)', cnt, t)) for i, t in enumerate(parts))
     if new != s:
         open(p, 'w', encoding='utf-8').write(new)
     return new != s
