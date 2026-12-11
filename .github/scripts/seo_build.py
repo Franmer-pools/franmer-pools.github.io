@@ -67,6 +67,7 @@ def load():
             continue   # на сайте только то, что продаётся: есть цена и свободный остаток
         x['price'] = p
         x['url'] = 'tovar/' + slug(x['n'], x['id']) + '.html'
+        x['_r'] = rt.get(x['id']) or {}
         items.append(x)
     items.sort(key=lambda x: x['n'].lower())
     G = {g['id']: g['name'] for g in d['groups']}
@@ -87,6 +88,120 @@ def home(x):
 def plist(L, pre=''):
     return '<ul class="plist">' + ''.join(
         '<li><a href="%s%s">%s%s</a> — <b>%s</b></li>' % (pre, E(x['url']), E(x['n']), ' (б/у)' if used(x) else '', rub(x['price'])) for x in L) + '</ul>'
+
+
+# ---- характеристики из наименования 1С (другого источника характеристик в 1С нет: поле описания пустое) ----
+BRANDS = ['Speck', 'BADU', 'Espa', 'Swimmey', 'Calpeda', 'Solmar', 'LME', 'Behncke', 'Hugo Lahme', 'Hayward', 'Elecro',
+          'Novum', 'Newform', 'Fairland', 'Sirem', 'Sylvania', 'Philips', 'General Electric', 'Fastlane', 'Endless Pools',
+          'AstralPool', 'Kripsol', 'Emaux', 'Pentair', 'Zodiac', 'Fitstar', 'Pahlen', 'Bayrol', 'Chemoform', 'Seko', 'Etatron', 'Dinotec']
+NUM = r'(\d+(?:[.,]\d+)?)'
+
+
+def full_name(x):
+    """Полное наименование из 1С, если это тот же товар, что на сайте (у части б/у в 1С другое имя — тогда берём имя с сайта)."""
+    r = ((x.get('_r') or {}).get('name') or '').replace('\u200b', '')
+    k = lambda t: re.sub(r'\W+', '', re.sub(r'^\s*б/у\s+', '', t, flags=re.I).lower())
+    a = k(x['n'])[:24]
+    return r if r and a and k(r).startswith(a) else x['n']
+
+
+def no_country(t):
+    return re.sub(r',?\s*\([А-ЯЁ][а-яё]+(?:\s[А-ЯЁа-яё]+)?\)\s*$', '', t.strip()).rstrip(' ,.')
+
+
+def brand(name):
+    low = re.split(r'\sдля\s', name.lower(), maxsplit=1)[0]   # «рамка для фонаря Solmar» — бренд самой рамки не известен
+    for b in BRANDS:
+        if re.search(r'(?<![a-zа-я])' + re.escape(b.lower()) + r'(?![a-zа-я])', low):
+            return 'Speck' if b == 'BADU' and 'speck' in low else b
+    return None
+
+
+def nfmt(v):
+    return v.replace('.', ',')
+
+
+def specs(x):
+    """Список (название, значение) — только то, что прямо написано в наименовании, без догадок."""
+    nm = full_name(x)
+    out = []
+    b = brand(nm)
+    if b:
+        out.append(('Бренд', b))
+    art = [a for a in ((x.get('_r') or {}).get('art') or []) if a]
+    if art:
+        out.append(('Артикул', ', '.join(art)))
+    m = re.search(NUM + r'\s*(?:м3|м³|м\.\s?куб|куб\.?\s?м|куб\.?)\s*/?\s*(?:ч|час)\b', nm, re.I)
+    if m:
+        out.append(('Производительность', nfmt(m.group(1)) + ' м³/ч'))
+    m = re.search(NUM + r'\s*(кВт|Вт)\b', nm)
+    if m:
+        out.append(('Мощность', nfmt(m.group(1)) + ' ' + m.group(2)))
+    vs = []
+    for v in re.findall(r'(?<![\d,.])(12|24|220|230|380|400)\s*[ВB](?![a-zа-я])', nm):
+        if v not in vs:
+            vs.append(v)
+    if vs:
+        out.append(('Напряжение', ' / '.join(v + ' В' for v in vs)))
+    m = re.search(r'диам\.?\s*' + NUM + r'\s*(мм|см)', nm, re.I)
+    if m:
+        out.append(('Диаметр', nfmt(m.group(1)) + ' ' + m.group(2)))
+    m = re.search(NUM + r'\s*лм\b', nm)
+    if m:
+        out.append(('Световой поток', m.group(1) + ' лм'))
+    if x.get('g') == 'chem':
+        m = re.search(NUM + r'\s*(кг|л)\b', nm)
+        if m:
+            out.append(('Фасовка', nfmt(m.group(1)) + ' ' + m.group(2)))
+    mat = []
+    for pat, name in ((r'AISI\s*316', 'нержавеющая сталь AISI 316'), (r'AISI\s*304', 'нержавеющая сталь AISI 304'), (r'V4A', 'нержавеющая сталь V4A'),
+                      (r'нерж', 'нержавеющая сталь'), (r'бронз', 'бронза'), (r'пласт', 'пластик'), (r'\bABS\b', 'пластик ABS'), (r'\bPVC\b|ПВХ', 'ПВХ')):
+        if re.search(pat, nm, re.I) and not any(name.split()[0] in z for z in mat):
+            mat.append(name)
+    if mat:
+        out.append(('Материал', ', '.join(mat)))
+    return out
+
+
+ROLE = {"pump": "Насос гонит воду из бассейна через фильтр и обратно в чашу",
+        "filter": "Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной",
+        "treat": "Оборудование для обеззараживания воды бассейна",
+        "chem": "Химия для ухода за водой бассейна",
+        "water": "Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу",
+        "light": "Подводное освещение бассейна",
+        "electrical": "Автоматика и электрика для оборудования бассейна",
+        "heat": "Нагрев воды бассейна",
+        "jets": "Противоток, гидромассаж или аттракцион для бассейна",
+        "cover": "Покрытие для бассейна: держит тепло и защищает воду от мусора",
+        "access": "Лестница, поручень или аксессуар для бассейна",
+        "plumbing": "Арматура для трубной обвязки бассейна",
+        "spare": "Запасная часть для оборудования бассейна"}
+
+
+def about_text(x, gname, cond, sp):
+    """Свой текст у каждого товара: собран из его же данных (наименование 1С, характеристики, страна, цена, остаток)."""
+    n = x['n'] + (' (б/у)' if used(x) else '')
+    d = dict(sp)
+    t = ['%s.' % ROLE.get(x['g'], 'Оборудование для бассейна')]
+    if x.get('p') and x['g'] != 'spare':
+        t.append('Это запасная часть.')
+    head = []
+    if d.get('Бренд'):
+        head.append('производитель %s' % d['Бренд'])
+    if x.get('c'):
+        head.append('страна производства %s' % x['c'])
+    if d.get('Артикул'):
+        head.append('артикул %s' % d['Артикул'])
+    if head:
+        t.append(head[0][0].upper() + head[0][1:] + (', ' + ', '.join(head[1:]) if head[1:] else '') + '.')
+    tech = ['%s — %s' % (k.lower(), v) for k, v in sp if k not in ('Бренд', 'Артикул')]
+    if tech:
+        t.append('Характеристики: ' + '; '.join(tech) + '.')
+    t.append('Новый товар со склада в Москве.' if cond == 'Новый' else 'Б/у товар со склада в Москве.')   # цену и остаток показывает блок выше, они меняются
+    fn = full_name(x)
+    if len(no_country(fn)) > len(no_country(x['n'])):
+        t.append('Полное наименование: %s.' % no_country(fn))
+    return ' '.join(t)
 
 
 PAGE_JS = r"""<script>
@@ -130,11 +245,14 @@ def page(x, G):
     title = '%s — купить в Москве, цена %s | FRANMER' % (n, rub(x['price']).replace(' ', ' '))
     q = x.get('q')
     stock = ('В наличии: %d шт' % q) if isinstance(q, (int, float)) and q > 0 else 'Есть на складе'
-    desc = '%s со склада в Москве. %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз из салона. Тел. %s.' % (
-        n, cond, (', ' + x['c']) if x.get('c') else '', rub(x['price']).replace(' ', ' '), TELH)
+    sp = specs(x)
+    d = dict(sp)
+    desc = '%s со склада в Москве.%s %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз из салона. Тел. %s.' % (
+        n, (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '', rub(x['price']).replace(' ', ' '), TELH)
+    text = about_text(x, gname, cond, sp)
     img = (SITE + x['img']) if x.get('img') else SITE + 'hero.jpg'
     url = SITE + x['url']
-    ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "image": img, "description": desc,
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "url": url, "image": img, "description": text,
           "category": hname,
           "offers": {"@type": "Offer", "url": url, "priceCurrency": "RUB", "price": x['price'],
                      "availability": "https://schema.org/InStock",
@@ -142,6 +260,13 @@ def page(x, G):
                      "seller": {"@type": "Organization", "name": "FRANMER"}}}
     if x.get('c'):
         ld["countryOfOrigin"] = x['c']
+    if d.get('Бренд'):
+        ld["brand"] = {"@type": "Brand", "name": d['Бренд']}
+    if d.get('Артикул'):
+        ld["mpn"] = d['Артикул'].split(', ')[0]
+    props = [{"@type": "PropertyValue", "name": k, "value": v} for k, v in sp if k not in ('Бренд', 'Артикул')]
+    if props:
+        ld["additionalProperty"] = props
     crumbs = [{"@type": "ListItem", "position": 1, "name": "Оборудование для бассейнов", "item": SITE}]
     if href:
         crumbs.append({"@type": "ListItem", "position": 2, "name": hname, "item": SITE + href})
@@ -152,14 +277,14 @@ def page(x, G):
         cap += ('. ' if cap else '') + 'На фото модель, а не сам б/у товар'
     pic = ('<img src="../%s" alt="%s" width="600" height="600">' % (E(x['img']), E(n))) if x.get('img') else '<span>Фото скоро будет</span>'
     rows = '<dt>Раздел</dt><dd>%s</dd>' % E(gname)
+    rows += ''.join('<dt>%s</dt><dd>%s</dd>' % (E(k), E(v)) for k, v in sp)
     if x.get('c'):
         rows += '<dt>Страна</dt><dd>%s</dd>' % E(x['c'])
     rows += '<dt>Состояние</dt><dd>%s</dd>' % cond
     if x.get('p'):
         rows += '<dt>Тип</dt><dd>Запчасть</dd>'
     buy = '../%s#t=%s' % (href or '', x['id']) if href else '../#t=' + x['id']
-    about = ('<p>%s — %s в наличии на складе FRANMER в Москве. %s товар, цена %s.</p>' % (
-        E(n), E(gname.lower() if gname else 'оборудование для бассейна'), cond, rub(x['price'])))
+    about = '<h2>О товаре</h2><p>%s</p>' % E(text)
     return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
@@ -182,12 +307,22 @@ def page(x, G):
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, ADDR, PAGE_JS)
 
 
+def plural(n):
+    a, b = n % 10, n % 100
+    return 'позиция' if a == 1 and b != 11 else 'позиции' if 2 <= a <= 4 and not 12 <= b <= 14 else 'позиций'
+
+
 def fill_grid(path, L):
-    """Список товаров со ссылками прямо в коде страницы (скрипт сайта потом рисует свои карточки поверх)."""
+    """Список товаров со ссылками прямо в коде страницы (скрипт сайта потом рисует свои карточки поверх).
+    Число позиций в заголовке, описании и тексте страницы — по этому же списку (как liveNums() в app.js)."""
     p = os.path.join(ROOT, path)
     s = open(p, encoding='utf-8').read()
     new = re.sub(r'(<div class="grid" id="grid">).*?(</div>\s*<button class="more")',
                  lambda m: m.group(1) + plist(L) + m.group(2), s, count=1, flags=re.S)
+    if L:
+        cnt = '%d %s' % (len(L), plural(len(L)))
+        parts = re.split(r'(<div class="grid" id="grid">.*?</div>\s*<button class="more")', new, maxsplit=1, flags=re.S)
+        new = ''.join(t if i % 2 else re.sub(r'\d+ (?:позиция|позиции|позиций)', cnt, t) for i, t in enumerate(parts))
     if new != s:
         open(p, 'w', encoding='utf-8').write(new)
     return new != s

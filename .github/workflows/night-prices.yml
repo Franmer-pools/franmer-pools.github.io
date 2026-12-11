@@ -6,6 +6,15 @@ on:
     - cron: '3 1 * * *'
     - cron: '41 1 * * *'
   workflow_dispatch:
+    inputs:
+      only_seo:
+        description: 'Только страницы для поисковиков и IndexNow (без проверки цен), все адреса'
+        type: boolean
+        default: false
+  # цены поменялись днём — сразу пересобрать страницы товаров, чтобы цена в странице совпадала с ценой на сайте
+  push:
+    branches: [main]
+    paths: ['montazh/retail.json', 'patch.json', 'catalog.json']
 permissions:
   contents: write
 concurrency:
@@ -19,7 +28,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Запомнить начало
+        run: echo "START=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Проверка цен через Google-скрипт
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_seo)
         run: python3 .github/scripts/night_prices.py
       - name: Страницы товаров и карта сайта для поисковиков
         if: always()
@@ -33,6 +45,15 @@ jobs:
           git add montazh/retail.json montazh/price-night.json
           git add -A tovar sitemap.xml llms.txt index.html ./*-dlya-basseyna.html ./*-basseyna.html ./rasprodazha-oborudovaniya-dlya-basseyna.html || true
           if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
-          git commit -m "Цены: ночная проверка $(date -u +%Y-%m-%d)"
+          if [ "${{ github.event_name }}" = "push" ]; then git commit -m "SEO: страницы товаров по новым ценам"; else git commit -m "Цены: ночная проверка $(date -u +%Y-%m-%d)"; fi
           for i in 1 2 3; do git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
           exit 1
+      - name: Сообщить Bing и Яндексу об изменённых страницах (IndexNow)
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.only_seo }}" = "true" ]; then
+            python3 .github/scripts/indexnow.py --all
+          else
+            python3 .github/scripts/indexnow.py "$START"
+          fi
