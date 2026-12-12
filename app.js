@@ -142,8 +142,11 @@ function open(i){
   let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
   $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2><div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div>'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div><p class="call">Вопросы по товару: <a href="tel:+74955454960">+7 (495) 545-49-60</a></p>';
   $('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
-  const d=$('dlg');if(!d.open)d.showModal();
+  const d=$('dlg');if(!d.open)d.showModal();fitD();
 }
+/* 12.12: карточка товара целиком в экране — фото занимает место, которое осталось от текста (Артём 11.12) */
+function fitD(){const d=$('dlg');if(!d.open)return;d.style.setProperty('--dr',(d.querySelector('.dtop').offsetHeight+$('dbody').offsetHeight)+'px')}
+window.addEventListener('resize',fitD);
 function goHash(){const m=/^#t=([0-9a-f]{6,20})$/.exec(location.hash);if(!m||!D)return;const id=m[1];let i=list.findIndex(x=>x.id===id);
   if(i<0&&byId[id]){st.q='';$('q').value='';st.flags.clear();st.g='all';shown=PAGE;render();i=list.findIndex(x=>x.id===id)}
   if(i>=0){if(i>=shown){shown=i+1;render()}open(i)}}
@@ -227,6 +230,8 @@ function liveNums(){ /* число позиций и «от … ₽» в тек�
 }
 Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('montazh/retail.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,pt,rt])=>{RT=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
+  /* 12.12: 1С режет «Наименование» на 100 знаках («…6,12м на»); полное — из «Полного наименования» (retail.json), без страны в конце */
+  d.items.forEach(x=>{const r=RT[x.id];if(!r||!r.name||!x.n||x.n.length<94)return;let f=r.name.replace(/^б\/у\s+/i,'').trim();if(!f.startsWith(x.n.trim()))return;f=f.replace(/,?\s*\([А-ЯЁ][а-яёА-ЯЁ -]*\)\s*$/,'').replace(/[,\s]+$/,'');if(f.length>x.n.trim().length)x.n=f});
   d.items=d.items.filter(x=>price(x)!=null&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
   tiles();render();syncCart();goHash();liveNums();
