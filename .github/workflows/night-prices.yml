@@ -32,6 +32,9 @@ jobs:
         run: echo "START=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Проверка цен через Google-скрипт
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_seo)
+        env:
+          # Артём 12.12 «Сам ставит»: розница и галки из рабочей 1С, сохранённые остатки = свободный остаток основного склада
+          APPLY_1C: '1'
         run: python3 .github/scripts/night_prices.py
       - name: Наценка сайта +10% к рознице по Своду правил (цена rs в реестре)
         if: always()
@@ -49,7 +52,7 @@ jobs:
         run: |
           git config user.name "franmer-night"
           git config user.email "franmer-night@users.noreply.github.com"
-          git add montazh/retail.json montazh/price-night.json
+          git add montazh/retail.json montazh/price-night.json patch.json
           git add -A tovar sitemap.xml llms.txt yandex-tovary.xml index.html ./*-dlya-basseyna.html ./*-basseyna.html ./rasprodazha-oborudovaniya-dlya-basseyna.html || true
           if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
           if [ "${{ github.event_name }}" = "push" ]; then git commit -m "SEO: страницы товаров по новым ценам"; else git commit -m "Цены: ночная проверка $(date -u +%Y-%m-%d)"; fi

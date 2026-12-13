@@ -7,10 +7,17 @@ RETAIL = 'montazh/retail.json'
 # Постоянные данные позиции в реестре: ночная проверка их не трогает, меняет только цену.
 KEEP = ('name', 'art', 'ref', 'pr', 'q', 'qd', 'u', 'off', 'why')
 REPORT = 'montazh/price-night.json'
+PATCH = 'patch.json'
+# Данные рабочей 1С (сервер, обновление №44): пока Артём не сказал «ставь», только сравниваем и пишем в отчёт.
+# APPLY_1C=1 в night-prices.yml — цены по живой рознице 1С и сохранённые остатки из 1С.
+APPLY = os.environ.get('APPLY_1C') == '1'
 
 
 def call(frm):
-    url = GAS + '?' + urllib.parse.urlencode({'p': 'night', 'from': frm, 'n': 12})
+    q = {'p': 'night', 'from': frm, 'n': 12}
+    if APPLY:
+        q['c1'] = '1'
+    url = GAS + '?' + urllib.parse.urlencode(q)
     last = ''
     for a in range(4):
         try:
@@ -60,10 +67,12 @@ def main():
 def run(start):
     retail = json.load(open(RETAIL, encoding='utf-8'))
     new = dict(retail)
-    rows, frm, total = {}, 0, None
+    rows, frm, total, c1 = {}, 0, None, None
     while frm is not None:
         d = call(frm)
         total = d['total']
+        if frm == 0:
+            c1 = d.get('c1')
         for k, v in d['items'].items():
             rows[k] = v['row']
             if v.get('e'):
@@ -100,11 +109,58 @@ def run(start):
         'changes': changed,
         'review': {k: r.get('why', '') for k, r in rows.items() if r.get('st') in ('review', 'error')},
     }
+    rep['c1'] = c1_block(c1, rows)
+    if APPLY:   # Свод правил: «Недействителен» в 1С — не продаётся, на сайте не показываем
+        for k in rep['c1'].get('off') or []:
+            if k in new and not new[k].get('off'):
+                new[k] = dict(new[k], off=1, why='в 1С «Недействителен»')
+        rep['c1']['off_set'] = [k for k in rep['c1'].get('off') or [] if k in new]
     import nacenka   # цена сайта rs = розница по Своду +10%, сразу при записи
     nacenka.apply(new)
     json.dump(new, open(RETAIL, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(rep, open(REPORT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('проверено', len(rows), 'изменено цен', len(changed), 'статусы', st)
+
+
+def c1_block(c1, rows):
+    """Сверка с рабочей 1С: розница и галки против снимка, остатки против сохранённых на сайте, новые карточки."""
+    if not c1:
+        return {'err': 'Google-скрипт не прислал данные 1С'}
+    if c1.get('err') and not c1.get('t'):
+        return {'err': c1['err']}
+    try:
+        pt = json.load(open(PATCH, encoding='utf-8'))
+        cat = {x['id']: x for x in json.load(open('catalog.json', encoding='utf-8'))['items']}
+    except Exception as e:
+        return dict(c1, err='не прочитались patch.json/catalog.json: ' + str(e)[:100])
+    st = pt.get('set') or {}
+    prices, tiers, stock, off, miss = {}, {}, {}, [], []
+    for k, r in rows.items():
+        x = r.get('c1') or {}
+        if x.get('na'):
+            continue
+        if x.get('miss'):
+            miss.append(k)
+            continue
+        if x.get('r') != x.get('rs'):
+            prices[k] = [x.get('rs'), x.get('r')]
+        if x.get('t') != x.get('ts'):
+            tiers[k] = [x.get('ts'), x.get('t')]
+        old = (st.get(k) or {}).get('q', (cat.get(k) or {}).get('q'))
+        if old is not None and int(old or 0) != int(x.get('q') or 0):
+            stock[k] = [old, x.get('q') or 0]
+        if x.get('off'):
+            off.append(k)
+    out = {'t': c1.get('t'), 'err': c1.get('err') or '', 'apply': APPLY, 'ticked': c1.get('ticked'),
+           'new': c1.get('nnew') or 0, 'new_list': c1.get('newl') or [],
+           'prices': prices, 'tiers': tiers, 'stock': stock, 'off': sorted(off), 'miss': sorted(miss)}
+    if APPLY and stock:   # по слову Артёма: сохранённый остаток = свободный остаток основного склада из 1С
+        for k, (_, q) in stock.items():
+            st.setdefault(k, {})['q'] = q
+        pt['set'] = st
+        json.dump(pt, open(PATCH, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        out['stock_written'] = len(stock)
+    return out
 
 
 if __name__ == '__main__':
