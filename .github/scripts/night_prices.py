@@ -108,6 +108,8 @@ def run(start):
         'cheaper_than_1c': sorted(k for k, v in new.items() if v.get('cheaper')),
         'changes': changed,
         'review': {k: r.get('why', '') for k, r in rows.items() if r.get('st') in ('review', 'error')},
+        # результат каждой страницы: [сайт, код ответа, цена, причина, вид, повтор] — чтобы разобрать «нет цены» до страницы
+        'pages': {k: r.get('pg') for k, r in rows.items() if r.get('pg')},
     }
     rep['c1'] = c1_block(c1, rows)
     if APPLY:   # Свод правил: «Недействителен» в 1С — не продаётся, на сайте не показываем
