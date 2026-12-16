@@ -4,6 +4,9 @@
 Цена сайта = среднее арифметическое цен магазинов из поля shops реестра минус 15%, для всех позиций.
 Заменяет прежние «+10% к рознице» (11.12) и розницу 1С для цены сайта. Ниже закупки (pr) не опускается.
 Позиция без цен магазинов — «Тогда смотришь нашу розницу, да, и минус тоже 15%» (16.12): розница r минус 15%.
+Для б/у (u=1) отдельное правило: скидка 50% от расчётной обычной цены сайта.
+rs_old сохраняет цену до скидки, rs — окончательная цена; округление вниз до рубля.
+На б/у скидка имеет приоритет над ограничением закупки.
 Итог — поле rs: его показывают витрина, страницы товаров и файл для Яндекс Товаров.
 Минимальная цена компании и закупка не меняются.
 
@@ -21,7 +24,7 @@ def market_mean(e):
     return sum(ps) / len(ps) if ps else None
 
 
-def site_price(e):
+def regular_site_price(e):
     """Цена сайта: средняя по рынку (нет рынка — наша розница r) минус 15%, не ниже закупки. None — снять цену."""
     if not e or e.get('off') or not e.get('r'):
         return None
@@ -34,15 +37,26 @@ def site_price(e):
     return v
 
 
+def site_price(e):
+    base = regular_site_price(e)
+    return max(1, base // 2) if base is not None and e.get('u') else base
+
+
 def apply(rt):
     n = 0
     for e in rt.values():
-        rs = site_price(e)
-        if rs is None:
-            if 'rs' in e:
-                del e['rs']; n += 1
-        elif e.get('rs') != rs:
-            e['rs'] = rs; n += 1
+        before = (e.get('rs'), e.get('rs_old'))
+        base = regular_site_price(e)
+        if base is None:
+            e.pop('rs', None)
+            e.pop('rs_old', None)
+        elif e.get('u'):
+            e['rs_old'] = base
+            e['rs'] = max(1, base // 2)
+        else:
+            e.pop('rs_old', None)
+            e['rs'] = base
+        n += before != (e.get('rs'), e.get('rs_old'))
     return n
 
 
@@ -51,4 +65,4 @@ if __name__ == '__main__':
     n = apply(rt)
     if n:
         json.dump(rt, open(RETAIL, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print('средняя по рынку минус %d%%: обновлено цен сайта %d из %d' % (SKIDKA, n, len(rt)))
+    print('средняя по рынку минус %d%%, б/у −50%% от обычной цены сайта: обновлено цен сайта %d из %d' % (SKIDKA, n, len(rt)))
