@@ -16,14 +16,26 @@
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/115008371" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
-</head><body>
-<header class="mast"><div class="wrap"><a href="./"><img src="logo.png" alt="FRANMER"></a><nav><a href="./#cats" class="hide">Каталог</a><a href="bu-oborudovanie-dlya-basseyna.html" class="sale">Б/у</a></nav><a class="tph" href="tel:+74955454960"><span>☎ </span>+7 (495) 545-49-60</a></div></header>
-<section class="hero hbg" id="top"><div class="wrap"><div>
+<link rel="stylesheet" href="storefront-home.css">
+</head><body class="storefront-home">
+<header class="mast"><div class="wrap store-head">
+<a class="store-brand" href="./"><img src="logo.png" alt="FRANMER"></a>
+<div class="store-search-wrap" hidden></div>
+<details class="store-menu"><summary>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+<span class="store-menu-label">Меню</span>
+</summary><nav aria-label="Разделы магазина">
+<a href="./#cats">Каталог по разделам</a>
+<a href="bu-oborudovanie-dlya-basseyna.html">Б/у оборудование</a>
+<a href="#contacts">Контакты, оплата и доставка</a>
+<a href="tel:+74955454960">+7 (495) 545-49-60</a>
+</nav></details>
+</div></header>
+<section class="hero hbg store-hero" id="top"><div class="wrap"><div class="store-hero-panel">
 <h1>Оборудование для бассейнов <span>по оптовой цене</span> со склада в Москве</h1>
 <p class="hsub">Распродаём складские остатки</p>
-<p>Насосы, фильтры, подсветка, противотоки, химия и запчасти для частного бассейна. Есть б/у оборудование.</p>
-<div class="cta"><a class="btn main" href="#catalog">Смотреть каталог</a><a class="btn alt" href="bu-oborudovanie-dlya-basseyna.html">Б/у оборудование</a></div>
-<ul class="perks"><li>Новое и б/у</li><li>Фото и цена в карточке</li><li>Склад в Москве</li></ul>
+<p class="store-hero-description">Насосы, фильтры, подсветка, противотоки, химия и запчасти для частного бассейна. Есть б/у оборудование.</p>
+<div class="cta"><a class="btn main" href="#catalog">Перейти в каталог</a></div>
 </div></div></section>
 <section class="cats wrap" id="cats" aria-labelledby="cath"><h2 id="cath">Разделы каталога</h2><div class="tiles" id="tiles"><a class="tile all" href="./" aria-current=page>Весь каталог</a><a class="tile" href="bu-oborudovanie-dlya-basseyna.html">Б/у оборудование</a><a class="tile" href="nasosy-dlya-basseyna.html">Насосы</a><a class="tile" href="filtry-dlya-basseyna.html">Фильтрация и клапаны</a><a class="tile" href="dezinfekciya-vody-basseyna.html">Обеззараживание и дозирование</a><a class="tile" href="himiya-dlya-basseyna.html">Химия и реагенты</a><a class="tile" href="skimmery-forsunki-dlya-basseyna.html">Скиммеры, форсунки и стоки</a><a class="tile" href="prozhektory-dlya-basseyna.html">Подводное освещение</a><a class="tile" href="avtomatika-dlya-basseyna.html">Автоматика и электрика</a><a class="tile" href="teploobmenniki-i-nagrevateli-dlya-basseyna.html">Нагрев и теплообмен</a><a class="tile" href="protivotoki-i-gidromassazh-dlya-basseyna.html">Противотоки и гидромассаж</a><a class="tile" href="pokryvala-dlya-basseyna.html">Покрытия и барабаны</a><a class="tile" href="lestnicy-dlya-basseyna.html">Лестницы и уход</a><a class="tile" href="armatura-dlya-basseyna.html">Трубы, фитинги и арматура</a><a class="tile" href="zapchasti-dlya-basseyna.html">Запчасти</a></div></section>
 <main class="cat wrap" id="catalog">
@@ -49,4 +61,5 @@
 <footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 774301001 · ОГРН 1117746064260</p><p>Юридический адрес: 127410, г. Москва, Алтуфьевское ш., д. 79А, стр. 25, помещ. 4/1</p><p><a href="https://new.franmerpools.ru/policy/" target="_blank" rel="noopener">Политика конфиденциальности</a> · <a href="https://new.franmerpools.ru/payment/" target="_blank" rel="noopener">Правила оплаты и возврата</a> · <a href="https://new.franmerpools.ru/company-details/" target="_blank" rel="noopener">Реквизиты</a></p><p>В некоторых карточках на фото такая же или похожая модель. Цены указаны в рублях.</p></div></footer>
 <script>/* фото товаров по одному правилу: img-fit (фон, размер, чёткость, тень); нет копии — исходное фото */(function(){function g(i){if(i.closest(".hgal"))return;var s=i.getAttribute("src");i.addEventListener("error",function(){if(i.getAttribute("src")!==s)i.setAttribute("src",s)},{once:true});i.setAttribute("src","img-fit/"+s.slice(4))}function f(r){(r.querySelectorAll?r.querySelectorAll('img[src^="img/"]'):[]).forEach(g)}new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(function(n){if(n.nodeType==1){if(n.matches&&n.matches('img[src^="img/"]'))g(n);f(n)}})})}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 <script src="app.js?v=103" defer></script>
+<script src="storefront-home.js" defer></script>
 </body></html>
