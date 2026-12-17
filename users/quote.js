@@ -79,6 +79,7 @@ const dirty=()=>[...drafts.values()].some(arr=>arr.some(modified))||briefs.size>
 const numberLabel=by('fqNumber'),choose=by('fqSelect'),list=by('fqRows'),search=by('fqSearch'),warning=by('fqWaiting');
 /* Only the current employee's available list. No demo records or browser storage. */
 /* The production panel uses v15's screen composition, not the demo database. */
+/* The production panel uses v15's screen composition, not the demo database. */
 const work=by('frWork'),board=el('details',null,'frBlock'),cards=el('div'),offerRows=new Map();
 const counter=el('span','0','fmCount'),query=el('input'),more=el('button'),notice=el('p'),clearQuery=el('button','Сбросить'),openedOnly=el('button','Открытые');
 const editor=el('details',null,'wpEditor'),manual=el('button'),task=el('textarea'),make=el('button','Создать КП'),note=el('span'),memo=el('p'),briefs=new Map();
@@ -103,7 +104,8 @@ function openEditor(){
  jump(editor);
 }
 function idleMessage(){
- note.textContent=doc?'Основа — спецификация № '+cleanNum(doc.num):'Выберите спецификацию в 1С'
+ const row=offerRows.get(doc);
+ note.textContent=doc?'Основа — спецификация № '+cleanNum(doc.num)+(row?.read&&!row.changed?' · '+money(row.read.net):''):'Выберите спецификацию в 1С'
 }
 function stopVoice(){const r=dictation;dictation=null;if(r)try{r.abort()}catch{};by('wpVoice')?.classList.remove('wpListening');by('wpVoice')?.setAttribute('aria-pressed','false')}
 function speakTask(){
@@ -149,8 +151,8 @@ function setupBoard(){
  }
  const desk=work.closest('.frDesk'),top=desk.querySelector('.top'),brand=top.querySelector('strong'),tools=by('frTools');
  const logo=el('img');logo.src='panel/logo.svg';logo.alt='FRANMER';logo.width=104;logo.height=48;
- logo.onerror=()=>{logo.remove();brand.textContent='FRANMER · 2315'};
- brand.textContent='v2315';brand.title='Виджет менеджера';top.prepend(logo);
+ logo.onerror=()=>{logo.remove();brand.textContent='FRANMER · 2316'};
+ brand.textContent='v2316';brand.title='Виджет менеджера';top.prepend(logo);
  const sizeRow=el('div',null,'wpSizes'),userActions=el('div',null,'wpUser'),width=by('frWidth');
  const show=(a,b)=>{a.hidden=!a.hidden;b.setAttribute('aria-expanded',String(!a.hidden))};
  const size=action('size','Ширина виджета',()=>show(sizeRow,size));
@@ -187,7 +189,7 @@ function setupBoard(){
  editor.id='wpEditor';editor.append(editHead,content);memo.className='wpMemo';memo.hidden=true;content.querySelector('#fqForm').prepend(memo);
  const composer=el('div',null,'wpComposer'),bar=el('div',null,'wpAction'),foot=el('footer',null,'wpFoot');
  const mic=action('mic','Диктовать задание',speakTask);mic.id='wpVoice';mic.setAttribute('aria-pressed','false');
- task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='Например, «Орлеан с подсветкой»';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
+ task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='Номер КП или задание менеджера';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
  task.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();makeDraft()}};
  composer.append(task,mic);note.setAttribute('role','status');note.textContent='Загружаю спецификации…';make.onclick=makeDraft;make.id='wpMake';bar.append(note,make);
  const ask=el('button');ask.append(icon('mic'),'Поиск и вопросы');ask.onclick=()=>{
@@ -203,7 +205,7 @@ function setupBoard(){
  board.id='fmOffers';board.open=true;
  const label=el('summary','История КП ');label.append(counter);
  const toolbar=el('div',null,'fmFind'),cap=el('label','Найти КП');cap.htmlFor='fmQuery';
- query.type='search';query.id='fmQuery';query.placeholder='Номер или открытая модель';query.autocomplete='off';query.setAttribute('aria-label','Найти КП по номеру');
+ query.type='search';query.id='fmQuery';query.placeholder='Номер КП или модель';query.autocomplete='off';query.setAttribute('aria-label','Найти КП по номеру');
  for(const b of [more,clearQuery,openedOnly,compare])b.type='button';
  openedOnly.setAttribute('aria-pressed','false');openedOnly.title='КП, открытые в этой вкладке';
  clearQuery.hidden=true;toolbar.append(cap,query,compare);cards.id='fmCards';
@@ -211,7 +213,10 @@ function setupBoard(){
  const filters=el('div',null,'wpFilters');filters.append(notice,clearQuery,openedOnly);
  compared.setAttribute('aria-live','polite');compared.hidden=true;
  board.append(label,toolbar,filters,compared,cards,more);
- work.append(spec,root,mail,board,by('frStock'));
+ const drawings=el('details',null,'frBlock'),heading=el('summary','Редактор чертежей ');
+ drawings.id='frDrawings';heading.append(el('small','Позже'));
+ drawings.append(heading,el('p','Здесь можно будет оформить чертёж как приложение к договору.','frExplain'));
+ work.append(spec,root,mail,board,by('frStock'),drawings);
  // Upgrade the previous standard order only once. Keep managers' custom arrangements.
  try{
   const key='fr-desk-order-v1',flag='fr-desk-order-2315',old=JSON.parse(localStorage.getItem(key));
@@ -229,6 +234,21 @@ function setupBoard(){
  more.onclick=()=>{take+=5;showAvailable()};
  compare.onclick=()=>{comparing=!comparing;selectedDocs.clear();drawCompare()};
 }
+// Read only offers made available to this session. Keep an automatic read
+// separate from a manager explicitly opening a document.
+let warmTimer;
+function queueVisible(){
+ clearTimeout(warmTimer);
+ warmTimer=setTimeout(()=>{
+   if(!window.frReadDocument||!board.open||isTest)return;
+   let free=2-[...offerRows.values()].filter(r=>r.busy).length;
+   for(const [d,row] of offerRows){
+    if(free<=0)break;
+    if(row.card.hidden||row.read||row.busy||row.error||row.changed||row.net!=null||checks.has(d)||(doc===d&&req))continue;
+    free--;inspectCard(d,row,false)
+   }
+ },110)
+}
 function showAvailable(){
  if(!work)return;
  const q=norm(query.value).replace(/^№\s*/,'');clearQuery.hidden=!query.value;
@@ -237,9 +257,9 @@ function showAvailable(){
   const found=(!justOpened||row.seen)&&(String(d.num).includes(q)||norm(row.model).includes(q));
   row.card.hidden=!found||++count>take
  }
- counter.textContent=String(offerRows.size);
+ counter.textContent=String(offerRows.size);queueVisible();
  const rest=count-Math.min(count,take);more.hidden=rest<1;more.textContent='Показать ещё '+Math.min(rest,5);
- notice.textContent=!offerRows.size?'Выберите спецификацию в разделе 1С.':!count?(justOpened?'Нет совпадений. Снимите фильтр «Открытые».':'Проверьте номер. Модель доступна после открытия КП.'):(justOpened?'Открытые в этой вкладке':'Спецификации 1С')+' · '+Math.min(count,take)+' из '+count;
+ notice.textContent=!offerRows.size?'Выберите спецификацию в разделе 1С.':!count?(justOpened?'Нет совпадений. Снимите фильтр «Открытые».':'Проверьте номер. Поиск по модели доступен для загруженных КП.'):(justOpened?'Открытые в этой вкладке':'Спецификации 1С')+' · '+Math.min(count,take)+' из '+count;
 }
 function drawCompare(){
  compare.textContent=comparing?'Закончить сравнение':'Сравнить КП';compare.setAttribute('aria-pressed',String(comparing));
@@ -277,20 +297,23 @@ function boardUpdate(d){
  row.net=valid&&(!sums.est||isDirty)?sums.net:read?.net??null;
  row.count=valid?sums.active.length:read?.n;
  row.total.textContent=row.net!=null?money(row.net):'';
- row.caption.textContent=check?.mismatch?'Проверьте итог':isDirty?'Черновик':exact?'Сверено':read?'Исходное КП':active?'Выбрано':'Спецификация 1С';
+ const where=isTest?'Тестовая 1С':'1С';
+ row.caption.textContent=check?.mismatch?'Проверьте итог':isDirty?'Черновик':row.net!=null?where+' · '+row.count+' поз.':row.busy?'Сверка с 1С…':row.error?'Итог не подтверждён':'Ожидание данных '+where;
  const n=row.count;
  row.info.textContent=row.busy?'Сверяю с исходным КП…':row.error&&row.net==null?'Сумма недоступна. Откройте расчёт для повторной сверки.':check?.mismatch?'Суммы не совпали. Откройте состав для проверки.':n?'Позиций в расчёте · '+n+(isDirty?' · Правки в этой вкладке':''):'Откройте состав для проверки позиций.';
  row.open.disabled=!!row.busy;
+ if(active&&note.textContent.startsWith('Основа —'))idleMessage();
  if(comparing)drawCompare()
 }
 function boardReset(){
+ clearTimeout(warmTimer);
  for(const row of offerRows.values())row.ctrl?.abort();
  offerRows.clear();cards.replaceChildren();take=5;query.value='';justOpened=false;openedOnly.setAttribute('aria-pressed','false');
  comparing=false;selectedDocs.clear();drawCompare();showAvailable()
 }
-async function inspectCard(d,row){
+async function inspectCard(d,row,opened=true){
  if(!offerRows.has(d))return;
- row.seen=true;showAvailable();boardUpdate(d);
+ if(opened){row.seen=true;showAvailable()}boardUpdate(d);
  if(row.read||row.busy||checks.get(d)?.mismatch||drafts.get(d)?.some(modified)||!window.frReadDocument||row.net!=null)return;
  row.ctrl=new AbortController();row.busy=true;row.error=false;boardUpdate(d);
  try{
@@ -298,9 +321,13 @@ async function inspectCard(d,row){
   if(!offerRows.has(d)||row.ctrl.signal.aborted)return;
   const detail=response.lines.map(mapLine),s=summary(detail);
   if(!s.ok||s.est||s.net!==cents(response.total))throw Error();
-  row.read={net:s.net,n:s.active.length,model:titleFor(detail)}
+  if(checks.get(d)?.mismatch||drafts.get(d)?.some(modified))return;
+  row.read={net:s.net,n:s.active.length,model:titleFor(detail),response,at:Date.now()}
  }catch{row.error=true}
- finally{row.busy=false;boardUpdate(d)}
+ finally{
+  row.busy=false;
+  if(offerRows.get(d)===row){boardUpdate(d);showAvailable();if(doc===d)document.dispatchEvent(new Event('frQuoteTotals'))}
+ }
 }
 function buildBoard(){
  if(!work)return;
@@ -329,6 +356,21 @@ function buildBoard(){
  showAvailable()
 }
 setupBoard();
+board.addEventListener('toggle',queueVisible);
+function sourceTotal(card){
+ const d=doc;
+ if(!d||!card||cleanNum(d.num)!==cleanNum(card.spec)||checks.get(d)?.mismatch)return null;
+ const raw=checks.get(d)?.message?.includes('совпал')?d.lines:offerRows.get(d)?.read?.response?.lines||(!d.originalOnly?d.lines:[]);
+ const live=raw.map(mapLine).filter(x=>x.on&&!x.canceled);
+ const byKey=live.filter(x=>x.k&&x.k===card.sk);
+ const matches=byKey.length?byKey:live.filter(x=>norm(x.n)===norm(card.sn));
+ if(!matches.length||matches.some(x=>!Number.isFinite(x.final)||!amount(x)?.fixed))return null;
+ const q=matches.reduce((v,x)=>v+x.q,0),gross=matches.reduce((v,x)=>v+x.p*x.q,0);
+ const dGross=matches.reduce((v,x)=>v+x.p*x.q*x.d,0);
+ if(Math.abs(q-card.sq)>1e-6||Math.abs(gross-card.sp*q)>.005||Math.abs(dGross-(card.sd||0)*gross)>.005)return null;
+ const value=matches.reduce((v,x)=>v+amount(x).net,0);
+ return Number.isSafeInteger(value)?{value,q,count:matches.length}:null;
+}
 function closePreview(){
  if(screen.hidden)return;
  screen.hidden=true;screen.replaceChildren();document.body.classList.remove('fqReading');
@@ -479,19 +521,22 @@ verify.onclick=async()=>{
  const prev=doc,ac=req=new AbortController();verify.disabled=true;list.inert=true;by('fqShow').disabled=true;by('fqReset').disabled=true;
  msg.textContent='Сверяю с исходным КП…';
  try{
-  const response=await window.frReadDocument(prev,isTest,ac.signal);
+  const recent=offerRows.get(prev)?.read;
+  const response=prev.originalOnly&&!prev.lines.length&&recent&&Date.now()-recent.at<60000?recent.response:await window.frReadDocument(prev,isTest,ac.signal);
   if(prev!==doc||req!==ac)return;
   const exact=response.lines.map(mapLine),total=summary(exact);
   if(!total.ok||total.est||total.net!==cents(response.total)){
    checks.set(doc,{mismatch:true,message:'Не совпали строки или итог исходного КП. Проверьте состав и округление до печати.'});
   }else{
    doc.lines=response.lines;drafts.set(doc,exact);
+   const row=offerRows.get(doc);
+   if(row){row.read={net:total.net,n:total.active.length,model:titleFor(exact),response,at:Date.now()};row.error=false}
    choose.options[choose.selectedIndex].textContent='№ '+cleanNum(doc.num)+' · '+exact.length+' поз.';
    checks.set(doc,{message:doc.originalOnly?'Итог по строкам совпал с исходным КП · '+money(total.net)+'. Суммы в целых рублях.':'Строки и итог совпали с исходным КП в целых рублях · '+money(total.net)+'. Отменено строк — '+exact.filter(x=>x.canceled).length+'.'});
   }
  }catch{
   if(req===ac)checks.set(doc,{mismatch:checks.get(doc)?.mismatch,message:'Сверка недоступна. Состав не изменён. Проверьте исходное КП.'});
- }finally{if(req===ac){cancelRead();pick(doc.num)}}
+ }finally{if(req===ac){cancelRead();pick(doc.num);document.dispatchEvent(new Event('frQuoteTotals'))}}
 };
 function replace(c){
  const stop=t=>{alert(t);return false};
@@ -499,15 +544,17 @@ function replace(c){
  if(doc.originalOnly&&(!lines.length||!checks.has(doc)||checks.get(doc)?.mismatch))return stop('Откройте «Создать КП» и дождитесь сверки исходного документа.');
  const found=lines.filter(x=>x.on&&!x.canceled&&(doc.originalOnly?(norm(x.n)===norm(c.sn)&&x.p===c.sp&&x.d===c.sd):x.k===c.sk));
  if(found.length!==1||found[0].q!==c.sq||modified(found[0]))return stop('Для замены нужна одна исходная строка с неизменённым количеством и ценой.');
- if(lines.some(x=>x.k===c.ak||x.stockId===c.stockId||norm(x.n)===norm(c.an)))return stop('Этот вариант уже есть в КП. Проверьте общее количество.');
- const x=found[0],change=cents(x.q*c.P)-(amount(x)?.net??0);
+ if(lines.some(x=>x.on&&!x.canceled&&(x.k===c.ak||x.stockId===c.stockId||(c.aa&&x.a&&norm(x.a)===norm(c.aa))||norm(x.n)===norm(c.an))))return stop('Этот вариант уже есть в КП. Проверьте общее количество.');
+ const x=found[0],base=sourceTotal(c);
+ if(!base||base.count!==1)return stop('Сначала сверьте сумму исходной позиции с 1С.');
+ const change=cents(x.q*c.P)-base.value;
  if(!confirm('Заменить «'+x.n+'» на «'+c.an+'» в черновике? '+(change>0?'Доплата ':change<0?'Экономия ':'Разница ')+money(Math.abs(change))+'. Проверьте совместимость перед согласованием.'))return false;
  lines[x.i]={...mapLine({k:c.ak,n:c.an,a:c.aa,sec:x.sec,q:x.q,p:c.P,d:0,unit:x.u},x.i),swapped:x,stockId:c.stockId};
  search.value='';draw();root.open=true;editor.open=true;return true
 }
 window.addEventListener('pagehide',()=>{clear()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-window.frQuote={release:2315,load,fromNumbers,pick,clear,dirty,replace};
+window.frQuote={release:2316,sourceTotal,load,fromNumbers,pick,clear,dirty,replace};
 })();
 
 /* Adapt the existing calculator in place. All original action and price bindings stay on their elements. */
@@ -537,13 +584,56 @@ function prices(node,labels){
    const label=item('span','wpUnit',labels[i]||'');pair.prepend(label)
  }
 }
+// Display the saved 1C line total, never reconstruct it from rounded unit prices.
+function reconcile(){
+ if(typeof cards==='undefined'||!Array.isArray(cards)||!window.frQuote?.sourceTotal)return;
+ for(const tile of stack.querySelectorAll('.pf')){
+  const group=cards.filter(c=>gk(c)===tile.dataset.g),card=group[0];if(!card)continue;
+  const source=tile.querySelector('.cl.sp'),base=window.frQuote.sourceTotal(card);
+  if(!source)continue;
+  const value=source.querySelector('.w3'),label=value?.closest('.fw')?.querySelector('.wpUnit'),small=source.querySelector('.wpRowPrice');
+  const unit=base?num(base.value/(100*base.q)):'—';
+  if(value)value.textContent=unit;
+  if(label)label.textContent=base?(base.q===1?'Цена в КП':'Средняя за ед.'):'Сверка с 1С';
+  if(small)small.textContent=base?num(base.value/100)+' ₽'+(base.q!==1?' за '+num(base.q)+' шт.':''):'Сверить с 1С';
+  if(!small){
+   let line=source.querySelector('.wpNet');
+   if(!line){line=item('span','wpUnit wpNet');source.querySelector('.ln')?.append(line)}
+   line.textContent=base?(base.q===1?'':'В КП за '+num(base.q)+' шт. · '+num(base.value/100)+' ₽'):'Нет подтверждённой суммы строки 1С';
+   line.hidden=!line.textContent
+  }
+  for(const box of tile.querySelectorAll('.cl.c')){
+   const x=group.find(c=>c.id===box.dataset.id),line=box.querySelector('.wpLine4');
+   if(!x||!line)continue;
+   const proposal=box.querySelector('[data-a=toQuote]');
+   if(proposal)proposal.disabled=!base||base.count!==1||x.aq<base.q;
+   const partial=x.aq<x.sq;
+   if(!base||partial||!Number.isFinite(x.P)){
+    line.replaceChildren(item('span','',partial?'Частичная замена. Разница за весь объём не рассчитывается.':'Для сравнения нужна подтверждённая сумма из 1С.'));
+    continue
+   }
+   const delta=Math.round(x.P*base.q*100)-base.value,up=delta>0;
+   const heading=item('span','',(!delta?'Без изменения цены':up?'Доплата клиента':'Экономия клиента')+(base.q===1?'':' за '+num(base.q)+' шт.'));
+   const span=item('span','v');
+   function metric(value,units,percent){
+    const e=item('input','fld'+(percent?' p':'')+(up?' mk':' grn'));e.readOnly=true;e.tabIndex=-1;
+    e.value=(up?'+':'')+value;e.title=e.value+' '+units;e.setAttribute('aria-label',heading.textContent+', '+units);
+    span.append(e,item('span','u',units))
+   }
+   if(up&&base.value>0)metric(pct(100*delta/base.value),'%',true);
+   metric(num(Math.abs(delta)/100),'₽',false);line.replaceChildren(heading,span)
+  }
+ }
+}
+document.addEventListener('frQuoteTotals',reconcile);
+
 function decorate(){
  if(typeof cards==='undefined'||!Array.isArray(cards))return;
  const hero=stack.querySelector('.tot');
  if(hero){
   const name=hero.querySelector('.tl');if(name)name.textContent='Ваш возможный бонус';
   const tx=hero.querySelector('.tx');
-  tx?.append(item('span','wpLegend','Выберите замену для КП'));
+  tx?.append(item('span','wpLegend','Расчёт по ценам и остаткам сайта'));
   const pill=hero.querySelector('.pill');if(pill)hero.append(pill);
   hero.title='Показать все совпадения';
   const title=stack.querySelector('.wh .ttl');if(title)title.textContent='Варианты для проверки совместимости';
@@ -566,7 +656,12 @@ function decorate(){
    }
    for(const alt of tile.querySelectorAll('.cl.av')){
     const x=group.find(c=>c.id===alt.dataset.id);imageFor(alt,x,false);
-    prices(alt,['На складе','Скидка','Розница']);
+    const origin=String(x?.src||'');
+    const originLabel=/^Розница из 1С/.test(origin)?'Розница 1С':/^Цена поставщика/.test(origin)?'Поставщик':origin?'Мониторинг':'Цена сайта';
+    prices(alt,['Склад сайта','Скидка',originLabel]);
+    if(x&&Number.isFinite(x.r1)&&x.r1>0&&x.r1!==x.R){
+     alt.querySelector('.ln')?.append(item('span','wpUnit','Розница 1С по выгрузке · '+num(x.r1)+' ₽'))
+    }
     alt.setAttribute('aria-expanded',String(!!alt.parentElement.querySelector('.cl.c')));
     alt.querySelector('.ht')?.append(item('span','wpCalcHint',alt.getAttribute('aria-expanded')==='true'?'Скрыть расчёт −':'Расчёт +'));
    }
@@ -574,6 +669,7 @@ function decorate(){
     const x=group.find(c=>c.id===box.dataset.id);
     for(const [index,line] of [...box.querySelectorAll('.cr')].entries()){
      line.classList.add('wpLine'+index);
+     if(index===1&&x?.mt)line.firstElementChild.textContent='Минимальная цена по правилу компании';
      const label=line.firstElementChild.textContent.trim();
      for(const field of line.querySelectorAll('input')){
        field.setAttribute('aria-label',label+(field.classList.contains('p')?', %':', ₽'));
@@ -588,6 +684,7 @@ function decorate(){
     }
    }
  }
+ reconcile();
  for(const node of stack.querySelectorAll('.tk,.tw,.sp[data-a],.av[data-a],.tot')){
    node.setAttribute('role','button');node.tabIndex=0;
    if(node.classList.contains('sp'))node.setAttribute('aria-expanded',String(node.dataset.a==='spec'));
