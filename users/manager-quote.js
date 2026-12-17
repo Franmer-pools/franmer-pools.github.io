@@ -9,7 +9,7 @@ async function checkVersion(){
  try{
   const r=await fetch('manager-version.txt',{cache:'no-store',credentials:'omit'});
   const v=(await r.text()).trim();
-  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=Number(window.frQuote?.release||2302))return;
+  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=Number(window.frQuote?.release||2303))return;
   const btn=by('frRefresh');btn.hidden=false;btn.textContent='Обновить до версии '+v;
   btn.onclick=()=>{
    if(!window.frQuote?.dirty()||confirm('Загрузить новую версию? Правки КП в этой вкладке будут сброшены.')){window.frNavigating=true;location.replace('mgr.html?v='+v)}

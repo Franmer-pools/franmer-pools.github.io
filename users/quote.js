@@ -75,56 +75,194 @@ let docs=[],doc=null,source='',drafts=new Map(),lines=[],position=0,rec=null;
 const verify=by('fqVerify'),msg=by('fqStatus'),original=by('fqOriginal');
 let req=null,isTest=false,checks=new Map();
 const modified=x=>!!x.swapped||x.on!==(!x.canceled&&x.base.q!==0)||['q','p','d'].some(k=>!Object.is(x[k],x.base[k]));
-const dirty=()=>[...drafts.values()].some(arr=>arr.some(modified));
+const dirty=()=>[...drafts.values()].some(arr=>arr.some(modified))||briefs.size>0||!!task.value.trim();
 const numberLabel=by('fqNumber'),choose=by('fqSelect'),list=by('fqRows'),search=by('fqSearch'),warning=by('fqWaiting');
 /* Only the current employee's available list. No demo records or browser storage. */
+/* The production panel uses v15's screen composition, not the demo database. */
 const work=by('frWork'),board=el('details',null,'frBlock'),cards=el('div'),offerRows=new Map();
 const counter=el('span','0','fmCount'),query=el('input'),more=el('button'),notice=el('p'),clearQuery=el('button','Сбросить'),openedOnly=el('button','Открытые');
-let take=5,justOpened=false;
+const editor=el('details',null,'wpEditor'),manual=el('button'),task=el('textarea'),make=el('button','Создать КП'),note=el('span'),memo=el('p'),briefs=new Map();
+let take=5,justOpened=false,dictation=null,comparing=false,selectedDocs=new Set();
+const compare=el('button','Сравнить КП','wpCompare'),compared=el('div',null,'wpComparison');
+const glyphs={size:'M3 6h18v12H3z M7 6v5m5-5v3m5-3v5',file:'M5 3h10l4 4v14H5z M14 3v5h5M9 12h6m-6 4h6',mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1M12 19v3',doc:'M6 3h9l4 4v14H6V3z M14 3v5h5M8 14l3 3 5-6',close:'M5 5l14 14M19 5L5 19',hide:'M5 12h14',profile:'M3 12h.1m8.9 0h.1m8.9 0h.1',chevron:'m6 9 6 6 6-6'};
+function icon(k){
+ const i=el('i');i.setAttribute('aria-hidden','true');
+ i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='profile'?'3.5':'1.75')+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[k]+'"/></svg>';
+ return i
+}
+function action(k,title,run){
+ const b=el('button');b.type='button';b.setAttribute('aria-label',title);b.title=title;b.append(icon(k));b.onclick=run;return b
+}
+function jump(panel,focus){
+ panel.open=true;panel.scrollIntoView({block:'start'});(focus||panel.querySelector('summary'))?.focus({preventScroll:true})
+}
+function openEditor(){
+ if(!doc){note.textContent='Выберите номер в разделе 1С.';jump(by('frSpec'),by('num'));return}
+ root.open=true;editor.open=true;
+ if(doc.originalOnly&&!doc.lines.length&&!checks.has(doc)&&!req)verify.onclick();
+ jump(editor);
+}
+function idleMessage(){
+ note.textContent=doc?'Основа — спецификация № '+cleanNum(doc.num):'Выберите спецификацию в 1С'
+}
+function stopVoice(){const r=dictation;dictation=null;if(r)try{r.abort()}catch{};by('wpVoice')?.classList.remove('wpListening');by('wpVoice')?.setAttribute('aria-pressed','false')}
+function speakTask(){
+ if(dictation){try{dictation.stop()}catch{stopVoice()}return}
+ const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Engine){note.textContent='Для диктовки используйте микрофон клавиатуры.';task.focus();return}
+ try{
+ const r=dictation=new Engine();r.lang='ru-RU';r.continuous=false;
+ r.onresult=e=>{if(dictation!==r)return;task.value=(task.value+' '+e.results[0][0].transcript).trim().slice(0,800);note.textContent='Проверьте текст задания перед расчётом.'};
+ r.onerror=()=>{if(dictation===r)note.textContent='Нет доступа к диктовке. Введите текст или используйте микрофон клавиатуры.'};
+ r.onend=()=>{if(dictation===r){stopVoice();if(note.textContent==='Слушаю…')idleMessage()}};
+ note.textContent='Слушаю…';by('wpVoice').classList.add('wpListening');by('wpVoice').setAttribute('aria-pressed','true');r.start()
+ }catch{stopVoice();note.textContent='Диктовка недоступна. Введите задание вручную.'}
+}
+function selectDoc(d){
+ if(!d||choose.disabled||req||!docs.includes(d))return false;
+ if(d!==doc){choose.selectedIndex=docs.indexOf(d);choose.dispatchEvent(new Event('change'))}
+ if(offerRows.has(d))offerRows.get(d).seen=true;
+ return true
+}
+function showMemo(){
+ memo.hidden=!briefs.get(doc);memo.textContent=memo.hidden?'':'Задание менеджера · '+briefs.get(doc)+'\nСостав из 1С. Дополнения из задания проверьте вручную.';
+}
+function makeDraft(){
+ if(!doc){openEditor();return}
+ const text=task.value.trim();
+ const match=text.match(/(?:№\s*|(?:кп|спецификаци[яию])\s*#?\s*|^)(\d{1,11})(?=\s|$|[.,])/i);
+ let target=match?docs.find(d=>cleanNum(d.num)===cleanNum(match[1])):doc;
+ if(!target){note.textContent='Такого номера в списке нет. Проверьте номер в 1С.';return}
+ if(!selectDoc(target)){note.textContent='Дождитесь загрузки спецификации.';return}
+ if(text&&text!==match?.[0]?.trim()){
+  if(briefs.has(doc)&&briefs.get(doc)!==text&&!confirm('Заменить текст задания для КП № '+cleanNum(doc.num)+'?'))return;
+  briefs.set(doc,text);task.value=''
+ }
+ showMemo();idleMessage();openEditor()
+}
 function setupBoard(){
  if(!work)return;
- // Use this release's stylesheet even if the entry page is in the browser cache.
+ document.documentElement.classList.add('wp15');
  const style=document.querySelector('link[rel=stylesheet][href^="quote.css"]');
- if(style&&!getComputedStyle(document.documentElement).getPropertyValue('--fm2303')){
-   const css=el('link');css.rel='stylesheet';css.href='quote.css?v=2303';document.head.append(css)
+ if(style&&!getComputedStyle(document.documentElement).getPropertyValue('--wp15')){
+   const css=el('link');css.rel='stylesheet';css.href='quote.css?v=2315';document.head.append(css)
  }
+ const desk=work.closest('.frDesk'),top=desk.querySelector('.top'),brand=top.querySelector('strong'),tools=by('frTools');
+ const logo=el('img');logo.src='panel/logo.svg';logo.alt='FRANMER';logo.width=104;logo.height=48;
+ logo.onerror=()=>{logo.remove();brand.textContent='FRANMER · 2315'};
+ brand.textContent='v2315';brand.title='Виджет менеджера';top.prepend(logo);
+ const sizeRow=el('div',null,'wpSizes'),userActions=el('div',null,'wpUser'),width=by('frWidth');
+ const show=(a,b)=>{a.hidden=!a.hidden;b.setAttribute('aria-expanded',String(!a.hidden))};
+ const size=action('size','Ширина виджета',()=>show(sizeRow,size));
+ const menu=action('profile','Действия профиля',()=>show(userActions,menu));
+ const restore=el('button','FRANMER · Менеджер','wpRestore');
+ const hide=action('hide','Свернуть виджет',()=>{stopVoice();desk.hidden=true;restore.hidden=false;restore.focus()});
+ restore.hidden=true;restore.onclick=()=>{desk.hidden=false;restore.hidden=true;hide.focus()};document.body.append(restore);
+ sizeRow.hidden=userActions.hidden=true;
+ for(const b of [size,menu])b.setAttribute('aria-expanded','false');
+ userActions.append(by('mcab'),by('mout'));sizeRow.append(width.parentElement);
+ const reset=el('button','Исходная ширина');reset.onclick=()=>{width.value=643;width.dispatchEvent(new Event('input'))};sizeRow.append(reset);
+ top.append(menu,size,hide);top.after(userActions,sizeRow);
+ window.addEventListener('DOMContentLoaded',()=>{
+  try{if(!localStorage.getItem('fr-desk-size')){width.value=643;document.documentElement.style.setProperty('--desk','643px')}}catch{}
+  const db=document.querySelector('.dbs'),trigger=db?.querySelector('button');
+  if(trigger){
+    const t=db.classList.contains('t'),slot=by('wpDbSlot');
+    const sw=el('button',t?'Тестовая 1С':'Рабочая 1С','wpSwitch');sw.type='button';sw.title='Переключить базу 1С';sw.setAttribute('aria-label','Переключить базу 1С. Сейчас '+sw.textContent);
+    sw.append(icon('chevron'));sw.onclick=()=>trigger.click();
+    slot.append(sw,el('span','Только чтение'));slot.classList.toggle('wpTest',t);
+    db.hidden=true
+  }
+ },{once:true});
+ const dbslot=el('div');dbslot.id='wpDbSlot';tools.before(dbslot);
+ const nav=el('nav',null,'wpQuick');nav.setAttribute('aria-label','Разделы виджета');
+ nav.append(by('frOrder'));
+ for(const [text,id] of [['Переписка','frMail'],['История КП','fmOffers'],['Аналоги со склада','frStock']]){
+  const a=el('a',text);a.href='#'+id;a.onclick=e=>{e.preventDefault();jump(by(id))};nav.append(a)
+ }
+ tools.append(nav);
+ // Keep the original form, its field bindings and the read-only verification.
+ const content=root.querySelector('.fq');
+ const editHead=el('summary','Состав и цены ');editHead.append(numberLabel);
+ editor.id='wpEditor';editor.append(editHead,content);memo.className='wpMemo';memo.hidden=true;content.querySelector('#fqForm').prepend(memo);
+ const composer=el('div',null,'wpComposer'),bar=el('div',null,'wpAction'),foot=el('footer',null,'wpFoot');
+ const mic=action('mic','Диктовать задание',speakTask);mic.id='wpVoice';mic.setAttribute('aria-pressed','false');
+ task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='Например, «Орлеан с подсветкой»';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
+ task.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();makeDraft()}};
+ composer.append(task,mic);note.setAttribute('role','status');note.textContent='Загружаю спецификации…';make.onclick=makeDraft;make.id='wpMake';bar.append(note,make);
+ const ask=el('button');ask.append(icon('mic'),'Поиск и вопросы');ask.onclick=()=>{
+  const btn=by('pmaio');
+  const spec=by('frSpec');spec.open=true;
+  if(btn&&btn.getClientRects().length){if(btn.getAttribute('aria-expanded')!=='true')btn.click();btn.scrollIntoView({block:'start'});by('pmaiq')?.focus({preventScroll:true})}
+  else {jump(board,query);notice.textContent='Доступен поиск по номеру КП. Помощник 1С недоступен.'}
+ };
+ manual.id='wpManual';manual.append(icon('doc'),'Собрать вручную');manual.onclick=openEditor;foot.append(ask,manual);
+ root.append(composer,bar,foot,editor);root.open=true;
+ const spec=by('frSpec');spec.open=false;by('frStock').open=true;
+ const mail=by('frMail');const later=el('small','В разработке');mail.querySelector('summary').append(later);
  board.id='fmOffers';board.open=true;
- const top=work.closest('.frDesk').querySelector('.top'),brand=top.querySelector('strong');
- const logo=el('img');logo.src='kp/logo.png';logo.alt='FRANMER';logo.width=90;logo.height=41;
- logo.onerror=()=>{logo.remove();brand.textContent='FRANMER · Менеджер'};
- brand.textContent='Менеджер';top.prepend(logo);
- const ver=el('small','Виджет 2303','fmVer');brand.append(ver);
- const label=el('summary','КП по спецификациям');label.append(counter);
- const toolbar=el('div',null,'fmFind');query.type='search';query.id='fmQuery';query.placeholder='Номер КП';query.autocomplete='off';query.inputMode='numeric';query.setAttribute('aria-label','Найти КП по номеру');
- for(const b of [more,clearQuery,openedOnly])b.type='button';
+ const label=el('summary','История КП ');label.append(counter);
+ const toolbar=el('div',null,'fmFind'),cap=el('label','Найти КП');cap.htmlFor='fmQuery';
+ query.type='search';query.id='fmQuery';query.placeholder='Номер или открытая модель';query.autocomplete='off';query.setAttribute('aria-label','Найти КП по номеру');
+ for(const b of [more,clearQuery,openedOnly,compare])b.type='button';
  openedOnly.setAttribute('aria-pressed','false');openedOnly.title='КП, открытые в этой вкладке';
- clearQuery.hidden=true;toolbar.append(query,clearQuery,openedOnly);cards.id='fmCards';
+ clearQuery.hidden=true;toolbar.append(cap,query,compare);cards.id='fmCards';
  notice.setAttribute('role','status');notice.textContent='Получаю номера из 1С…';more.hidden=true;
- board.append(label,toolbar,notice,cards,more);work.insertBefore(board,work.firstChild);
- const stock=by('frStock');if(stock)stock.open=false;
- const jump=el('button','К списку КП','fmJump');jump.type='button';
- by('frTools').prepend(jump);jump.onclick=()=>{board.open=true;board.scrollIntoView({block:'start'});query.focus({preventScroll:true})};
- const positionBoard=()=>jump.hidden=work.firstElementChild===board;
- new MutationObserver(positionBoard).observe(work,{childList:true});positionBoard();
- const add=el('button','К списку КП','fmBack');add.type='button';
- add.onclick=()=>{board.open=true;board.scrollIntoView({block:'start'});query.focus({preventScroll:true})};
- by('fqForm').insertBefore(add,by('fqForm').firstChild);
+ const filters=el('div',null,'wpFilters');filters.append(notice,clearQuery,openedOnly);
+ compared.setAttribute('aria-live','polite');compared.hidden=true;
+ board.append(label,toolbar,filters,compared,cards,more);
+ work.append(spec,root,mail,board,by('frStock'));
+ // Upgrade the previous standard order only once. Keep managers' custom arrangements.
+ try{
+  const key='fr-desk-order-v1',flag='fr-desk-order-2315',old=JSON.parse(localStorage.getItem(key));
+  if(!localStorage.getItem(flag)){
+   if(Array.isArray(old)&&['fmOffers,frSpec,frQuote,frStock,frMail','frSpec,frQuote,frStock,frMail'].includes(old.join(',')))
+     localStorage.setItem(key,JSON.stringify([spec,root,mail,board,by('frStock')].map(b=>b.id)));
+   localStorage.setItem(flag,'1')
+  }
+ }catch{}
+ const add=el('button','К списку КП','fmBack');add.type='button';add.onclick=()=>jump(board,query);
+ by('fqForm').prepend(add);
  query.oninput=()=>{take=5;showAvailable()};
  clearQuery.onclick=()=>{query.value='';query.oninput();query.focus()};
  openedOnly.onclick=()=>{justOpened=!justOpened;openedOnly.setAttribute('aria-pressed',String(justOpened));take=5;showAvailable()};
  more.onclick=()=>{take+=5;showAvailable()};
+ compare.onclick=()=>{comparing=!comparing;selectedDocs.clear();drawCompare()};
 }
 function showAvailable(){
  if(!work)return;
- const q=query.value.replace(/[№\s]/g,'');clearQuery.hidden=!query.value;
+ const q=norm(query.value).replace(/^№\s*/,'');clearQuery.hidden=!query.value;
  let count=0;
  for(const [d,row] of offerRows){
-  const found=(!justOpened||row.seen)&&String(d.num).includes(q);
+  const found=(!justOpened||row.seen)&&(String(d.num).includes(q)||norm(row.model).includes(q));
   row.card.hidden=!found||++count>take
  }
  counter.textContent=String(offerRows.size);
  const rest=count-Math.min(count,take);more.hidden=rest<1;more.textContent='Показать ещё '+Math.min(rest,5);
- notice.textContent=!offerRows.size?'Выберите спецификацию в разделе 1С.':!count?(justOpened?'Нет открытых КП по этому запросу. Снимите фильтр «Открытые».':'Совпадений нет. Проверьте номер КП.'):(justOpened?'Открытые в этой вкладке':'Доступные номера из 1С')+' · '+Math.min(count,take)+' из '+count;
+ notice.textContent=!offerRows.size?'Выберите спецификацию в разделе 1С.':!count?(justOpened?'Нет совпадений. Снимите фильтр «Открытые».':'Проверьте номер. Модель доступна после открытия КП.'):(justOpened?'Открытые в этой вкладке':'Спецификации 1С')+' · '+Math.min(count,take)+' из '+count;
+}
+function drawCompare(){
+ compare.textContent=comparing?'Закончить сравнение':'Сравнить КП';compare.setAttribute('aria-pressed',String(comparing));
+ compared.hidden=!comparing;compared.replaceChildren();
+ for(const [d,row] of offerRows){
+   const on=selectedDocs.has(d);row.pick.hidden=!comparing;row.pick.textContent=on?'✓':'+';row.pick.setAttribute('aria-pressed',String(on));
+   row.pick.disabled=!on&&selectedDocs.size===2;
+ }
+ if(!comparing)return;
+ const picks=[...selectedDocs].map(d=>({d,r:offerRows.get(d)}));
+ if(picks.length<2){compared.textContent='Выберите два КП кнопкой «+» в строке. Выбрано '+picks.length+' из 2.';return}
+ if(picks.some(({r})=>r.busy)){compared.textContent='Сверяю суммы предложений…';return}
+ if(picks.some(({r})=>r.net==null)){compared.textContent='Не хватает проверенных сумм. Откройте расчёты и сверьте их с оригиналами.';return}
+ const [a,b]=picks;
+ for(const {d,r} of picks){
+   const line=el('p');line.append(el('span','№ '+cleanNum(d.num)+' · '+r.count+' поз.'),el('strong',money(r.net)));compared.append(line)
+ }
+ const diff=el('p');diff.append(el('span','Разница'),el('strong',money(Math.abs(a.r.net-b.r.net))));compared.append(diff);
+ if(picks.some(({r})=>r.changed))compared.append(el('small','Учтены ручные изменения черновика.'));
+}
+function titleFor(lines){
+ const bowl=lines?.find(x=>x.on&&!x.canceled&&/^чаша(?:\s|$)/i.test(x.n));
+ return bowl?bowl.n.replace(/^чаша\s+/i,'').split(/[,«(]/)[0].trim().slice(0,55):''
 }
 function boardUpdate(d){
  const row=offerRows.get(d);if(!row)return;
@@ -133,50 +271,64 @@ function boardUpdate(d){
  const exact=valid&&check?.message?.includes('совпал')&&!isDirty&&!sums.est;
  const active=d===doc;row.card.classList.toggle('fmActive',active);
  const read=check?.mismatch||isDirty?null:row.read;
- row.total.textContent=valid&&(!sums.est||isDirty)?money(sums.net):read?money(read.net):'';
- row.caption.textContent=check?.mismatch?'Проверьте итог':isDirty?'Черновик':exact?'Сверено':read?'Исходное КП':active?'Выбрано':'';
- const n=valid?sums.active.length:read?.n;
- row.info.textContent=row.busy?'Сверяю с исходным КП…':row.error?'Сумма недоступна. Откройте расчёт для повторной сверки.':check?.mismatch?'Суммы не совпали. Откройте состав для проверки.':n?'Позиций в расчёте · '+n+(isDirty?' · Правки в этой вкладке':''):'Откройте состав для проверки позиций.';
+ row.model=titleFor(draft)||read?.model||'';
+ row.title.textContent='КП № '+cleanNum(d.num)+(row.model?' · '+row.model:'');
+ row.changed=!!isDirty;
+ row.net=valid&&(!sums.est||isDirty)?sums.net:read?.net??null;
+ row.count=valid?sums.active.length:read?.n;
+ row.total.textContent=row.net!=null?money(row.net):'';
+ row.caption.textContent=check?.mismatch?'Проверьте итог':isDirty?'Черновик':exact?'Сверено':read?'Исходное КП':active?'Выбрано':'Спецификация 1С';
+ const n=row.count;
+ row.info.textContent=row.busy?'Сверяю с исходным КП…':row.error&&row.net==null?'Сумма недоступна. Откройте расчёт для повторной сверки.':check?.mismatch?'Суммы не совпали. Откройте состав для проверки.':n?'Позиций в расчёте · '+n+(isDirty?' · Правки в этой вкладке':''):'Откройте состав для проверки позиций.';
  row.open.disabled=!!row.busy;
+ if(comparing)drawCompare()
 }
 function boardReset(){
  for(const row of offerRows.values())row.ctrl?.abort();
- offerRows.clear();cards.replaceChildren();take=5;query.value='';justOpened=false;openedOnly.setAttribute('aria-pressed','false');showAvailable()
+ offerRows.clear();cards.replaceChildren();take=5;query.value='';justOpened=false;openedOnly.setAttribute('aria-pressed','false');
+ comparing=false;selectedDocs.clear();drawCompare();showAvailable()
+}
+async function inspectCard(d,row){
+ if(!offerRows.has(d))return;
+ row.seen=true;showAvailable();boardUpdate(d);
+ if(row.read||row.busy||checks.get(d)?.mismatch||drafts.get(d)?.some(modified)||!window.frReadDocument||row.net!=null)return;
+ row.ctrl=new AbortController();row.busy=true;row.error=false;boardUpdate(d);
+ try{
+  const response=await window.frReadDocument(d,isTest,row.ctrl.signal);
+  if(!offerRows.has(d)||row.ctrl.signal.aborted)return;
+  const detail=response.lines.map(mapLine),s=summary(detail);
+  if(!s.ok||s.est||s.net!==cents(response.total))throw Error();
+  row.read={net:s.net,n:s.active.length,model:titleFor(detail)}
+ }catch{row.error=true}
+ finally{row.busy=false;boardUpdate(d)}
 }
 function buildBoard(){
  if(!work)return;
  boardReset();
  for(const d of docs){
-  const id=cleanNum(d.num),card=el('details',null,'fmItem'),title=el('summary'),num=el('b','№ '+id),caption=el('span',null,'fmCaption'),total=el('strong'),info=el('span'),open=el('button','Открыть в редакторе'),inner=el('div');
+  const id=cleanNum(d.num),card=el('details',null,'fmItem'),label=el('summary'),title=el('b'),caption=el('span',null,'fmCaption'),total=el('strong'),info=el('span'),open=el('button','Открыть в редакторе'),inner=el('div'),desc=el('span',null,'wpDesc'),meta=el('small'),pickButton=el('button','+','wpPick');
   open.type='button';open.setAttribute('aria-label','Открыть в редакторе КП № '+id);
-  title.append(num,caption,total);inner.append(info,open);card.append(title,inner);cards.append(card);
-  const row={card,total,caption,info,open,seen:false};offerRows.set(d,row);
+  pickButton.type='button';pickButton.hidden=true;pickButton.setAttribute('aria-label','Сравнение КП № '+id);
+  const link=el('a');link.append(icon('doc'));link.href='kp/?n='+encodeURIComponent(id)+(isTest?'&db=t':'');
+  link.target='_blank';link.rel='noopener noreferrer';link.title='Исходное КП № '+id;link.setAttribute('aria-label',link.title);
+  meta.append(caption,total);desc.append(title,meta);label.append(desc,link,pickButton);inner.append(info,open);card.append(label,inner);cards.append(card);
+  const row={card,title,total,caption,info,open,seen:false,pick:pickButton};offerRows.set(d,row);
   open.onclick=()=>{
-   if(!offerRows.has(d)||choose.disabled||req||!docs.includes(d)){info.textContent='Дождитесь окончания сверки.';return}
-   row.seen=true;
-   if(d!==doc){choose.selectedIndex=docs.indexOf(d);choose.dispatchEvent(new Event('change'))}
-   root.open=true;root.scrollIntoView({block:'start'});root.querySelector('summary').focus({preventScroll:true});
+   if(!selectDoc(d)){info.textContent='Дождитесь окончания сверки.';return}
+   openEditor()
   };
-  card.ontoggle=async()=>{
-   if(!card.open||!offerRows.has(d))return;
-   row.seen=true;showAvailable();boardUpdate(d);
-   if(row.read||row.busy||checks.get(d)?.mismatch||drafts.get(d)?.some(modified)||!window.frReadDocument||choose.disabled||req||row.total.textContent)return;
-   row.ctrl=new AbortController();row.busy=true;row.error=false;boardUpdate(d);
-   try{
-    const response=await window.frReadDocument(d,isTest,row.ctrl.signal);
-    if(!offerRows.has(d)||row.ctrl.signal.aborted)return;
-    const s=summary(response.lines.map(mapLine));
-    if(!s.ok||s.est||s.net!==cents(response.total))throw Error();
-    row.read={net:s.net,n:s.active.length};
-   }catch{row.error=true}
-   finally{row.busy=false;boardUpdate(d)}
+  pickButton.onclick=e=>{
+   e.preventDefault();e.stopPropagation();
+   if(selectedDocs.has(d))selectedDocs.delete(d);
+   else if(selectedDocs.size<2){selectedDocs.add(d);inspectCard(d,row)}
+   drawCompare()
   };
-  boardUpdate(d);
+  card.ontoggle=()=>{if(card.open)inspectCard(d,row)};
+  boardUpdate(d)
  }
  showAvailable()
 }
 setupBoard();
-
 function closePreview(){
  if(screen.hidden)return;
  screen.hidden=true;screen.replaceChildren();document.body.classList.remove('fqReading');
@@ -268,7 +420,7 @@ function pick(num){
  cancelRead();
  const id=cleanNum(num),i=docs.findIndex(d=>cleanNum(d.num)===id);closePreview();
  if(i<0){doc=null;lines=[];list.replaceChildren();choose.selectedIndex=-1;numberLabel.textContent='';by('fqForm').hidden=true;warning.hidden=false;warning.textContent='Выберите доступную спецификацию из списка.';return}
- const old=doc;choose.selectedIndex=i;doc=docs[i];boardUpdate(old);numberLabel.textContent='№ '+id;
+ const old=doc;choose.selectedIndex=i;doc=docs[i];boardUpdate(old);numberLabel.textContent='№ '+id;showMemo();idleMessage();
  warning.hidden=true;by('fqForm').hidden=false;
  const needsSource=doc.originalOnly&&!doc.lines.length;
  by('fqEditor').hidden=!!needsSource;
@@ -280,7 +432,7 @@ function pick(num){
  by('fqOrigin').textContent=source+' · '+docs.length+' спец. · Только чтение';
  search.value='';draw();
  if(needsSource&&!checks.has(doc))msg.textContent='Из списка взят только номер. Состав и цены загрузятся из исходного КП.';
- if(root.open&&needsSource&&!checks.has(doc))verify.onclick();
+ if(root.open&&editor.open&&needsSource&&!checks.has(doc))verify.onclick();
 }
 choose.onchange=()=>{if(docs[choose.selectedIndex]){pick(docs[choose.selectedIndex].num);if(by('dbSpec')){by('dbSpec').selectedIndex=choose.selectedIndex;by('dbSpec').dispatchEvent(new Event('change'))}else window.frChooseDocument?.(doc.num)}};
 by('fqReset').onclick=()=>{if(doc&&confirm('Вернуть состав и цены из 1С для № '+cleanNum(doc.num)+'? Правки этого КП будут потеряны.')){drafts.delete(doc);pick(doc.num)}};
@@ -288,7 +440,7 @@ window.addEventListener('beforeunload',event=>{
  if(dirty()&&!window.frNavigating){event.preventDefault();event.returnValue=''}
 });
 function clear(){
- cancelRead();boardReset();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
+ cancelRead();stopVoice();task.value='';briefs.clear();memo.textContent='';memo.hidden=true;note.textContent='Выберите спецификацию в 1С';boardReset();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
  choose.replaceChildren();list.replaceChildren();search.value='';numberLabel.textContent='';by('fqForm').hidden=true;
  for(const id of ['fqOrigin','fqNote','fqCount','fqDiscount','fqTotal','fqResults','fqSpeech'])by(id).textContent='';
  by('fqParts').querySelector('div').replaceChildren();by('fqHints').querySelector('ul').replaceChildren();
@@ -300,8 +452,8 @@ function fromNumbers(nums,selected){
  docs.forEach((d,i)=>choose.add(new Option('№ '+cleanNum(d.num),String(i))));
  buildBoard();if(docs.length)pick(selected)
 }
-root.addEventListener('toggle',()=>{
- if(root.open&&doc?.originalOnly&&!doc.lines.length&&!checks.has(doc)&&!req)verify.onclick()
+editor.addEventListener('toggle',()=>{
+ if(editor.open&&root.open&&doc?.originalOnly&&!doc.lines.length&&!checks.has(doc)&&!req)verify.onclick()
 });
 function load(w){
  clear();if(!w?.ok||!w.live||!Array.isArray(w.specs)||!['t','p','prod','work','r','main','production'].includes(w.db))return;
@@ -351,9 +503,108 @@ function replace(c){
  const x=found[0],change=cents(x.q*c.P)-(amount(x)?.net??0);
  if(!confirm('Заменить «'+x.n+'» на «'+c.an+'» в черновике? '+(change>0?'Доплата ':change<0?'Экономия ':'Разница ')+money(Math.abs(change))+'. Проверьте совместимость перед согласованием.'))return false;
  lines[x.i]={...mapLine({k:c.ak,n:c.an,a:c.aa,sec:x.sec,q:x.q,p:c.P,d:0,unit:x.u},x.i),swapped:x,stockId:c.stockId};
- search.value='';draw();return true
+ search.value='';draw();root.open=true;editor.open=true;return true
 }
 window.addEventListener('pagehide',()=>{clear()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-window.frQuote={release:2303,load,fromNumbers,pick,clear,dirty,replace};
+window.frQuote={release:2315,load,fromNumbers,pick,clear,dirty,replace};
+})();
+
+/* Adapt the existing calculator in place. All original action and price bindings stay on their elements. */
+(()=>{
+'use strict';
+if(typeof document==='undefined')return;
+const stack=document.getElementById('stack');if(!stack)return;
+const item=(tag,cls,value)=>{const a=document.createElement(tag);a.className=cls;if(value!=null)a.textContent=value;return a};
+const num=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);
+function imageFor(node,c,original){
+ if(!c||typeof RT==='undefined'||!RT)return;
+ let id=c.stockId;
+ if(original){
+  const pool=Object.keys(RT);
+  let keys=c.sk?pool.filter(id=>Array.isArray(RT[id]?.ref)&&RT[id].ref.includes(c.sk)):[];
+  if(keys.length===0&&c.sa)keys=pool.filter(id=>Array.isArray(RT[id]?.art)&&RT[id].art.some(a=>String(a)===String(c.sa)));
+  if(keys.length!==1)return;
+  id=keys[0]
+ }
+ if(!id||!Object.hasOwn(RT,id)||!/^[a-z0-9_-]{1,64}$/i.test(id))return;
+ const img=item('img','wpGear');img.alt='';img.loading='lazy';img.decoding='async';
+ img.onerror=()=>{img.remove();node.classList.remove('wpPic')};
+ node.classList.add('wpPic');node.prepend(img);img.src='../img/'+id+'.jpg'
+}
+function prices(node,labels){
+ for(const [i,pair] of [...node.querySelectorAll('.fw')].entries()){
+   const label=item('span','wpUnit',labels[i]||'');pair.prepend(label)
+ }
+}
+function decorate(){
+ if(typeof cards==='undefined'||!Array.isArray(cards))return;
+ const hero=stack.querySelector('.tot');
+ if(hero){
+  const name=hero.querySelector('.tl');if(name)name.textContent='Ваш возможный бонус';
+  const tx=hero.querySelector('.tx');
+  tx?.append(item('span','wpLegend','Выберите замену для КП'));
+  const pill=hero.querySelector('.pill');if(pill)hero.append(pill);
+  hero.title='Показать все совпадения';
+  const title=stack.querySelector('.wh .ttl');if(title)title.textContent='Варианты для проверки совместимости';
+  const hide=stack.querySelector('.hid');if(hide)hide.setAttribute('aria-label','Спрятать аналоги')
+ }
+ for(const tile of stack.querySelectorAll('.pf')){
+   const group=typeof gk==='function'?cards.filter(c=>gk(c)===tile.dataset.g):[];
+   const c=group[0],source=tile.querySelector('.cl.sp'),isShort=source?.classList.contains('c0');
+   if(source){
+    imageFor(source,c,true);
+    if(isShort&&c){
+     const n=group.length;
+     const variants=item('span','wpVariants',n+' '+(n%10===1&&n%100!==11?'аналог':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'аналога':'аналогов'));
+     source.querySelector('.ln').append(variants);
+     const fee=source.querySelector('.pmr');const small=fee?.querySelector('.pa');
+     if(small?.firstChild?.nodeType===3)small.firstChild.nodeValue=small.textContent.includes('—')?'Бонус —':'Бонус до ';
+     const single=source.querySelector('.w3')?.textContent?.trim();
+     if(single)fee?.prepend(item('strong','wpRowPrice',single+' ₽'+(c.sq!==1?' / шт.':'')))
+    }else if(!isShort)prices(source,['Количество','Скидка','За единицу'])
+   }
+   for(const alt of tile.querySelectorAll('.cl.av')){
+    const x=group.find(c=>c.id===alt.dataset.id);imageFor(alt,x,false);
+    prices(alt,['На складе','Скидка','Розница']);
+    alt.setAttribute('aria-expanded',String(!!alt.parentElement.querySelector('.cl.c')));
+    alt.querySelector('.ht')?.append(item('span','wpCalcHint',alt.getAttribute('aria-expanded')==='true'?'Скрыть расчёт −':'Расчёт +'));
+   }
+   for(const box of tile.querySelectorAll('.cl.c')){
+    const x=group.find(c=>c.id===box.dataset.id);
+    for(const [index,line] of [...box.querySelectorAll('.cr')].entries()){
+     line.classList.add('wpLine'+index);
+     const label=line.firstElementChild.textContent.trim();
+     for(const field of line.querySelectorAll('input')){
+       field.setAttribute('aria-label',label+(field.classList.contains('p')?', %':', ₽'));
+       if(field.hasAttribute('readonly'))field.title=field.value+' '+(field.classList.contains('p')?'%':'₽');
+     }
+    }
+    const reset=box.querySelector('[data-a=reset]');if(reset)reset.setAttribute('aria-label','Вернуть розничную цену');
+    if(x&&Number.isFinite(x.P)){
+      const q=Math.min(x.sq,x.aq),amount=item('div','wpAmount',q<x.sq?'Цена частичной замены за '+num(q)+' шт.':'Для клиента за '+num(q)+' шт.');
+      amount.append(item('strong','',num(x.P*q)+' ₽'));
+      box.insertBefore(amount,box.querySelector('[data-a=toQuote]'));
+    }
+   }
+ }
+ for(const node of stack.querySelectorAll('.tk,.tw,.sp[data-a],.av[data-a],.tot')){
+   node.setAttribute('role','button');node.tabIndex=0;
+   if(node.classList.contains('sp'))node.setAttribute('aria-expanded',String(node.dataset.a==='spec'));
+   if(node.dataset.tip)node.setAttribute('aria-label',node.classList.contains('tk')?'Приоритет · '+node.dataset.tip:'Источник цены · '+node.innerText.trim())
+ }
+}
+stack.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){const tip=document.getElementById('tip');if(tip)tip.style.display='none';stack.querySelectorAll('.tk.on,.tw.on').forEach(t=>t.classList.remove('on'));return}
+ if(!['Enter',' '].includes(e.key)||!e.target.matches('[role=button]'))return;
+ e.preventDefault();
+ const node=e.target,key=node.closest('.pf')?.dataset.g,id=node.dataset.id;
+ node.click();
+ if(!node.isConnected){
+  const tile=[...stack.querySelectorAll('.pf')].find(t=>t.dataset.g===key);
+  const target=id?[...(tile?.querySelectorAll('.av')||[])].find(el=>el.dataset.id===id):tile?.querySelector('.sp');
+  (target||stack.querySelector('.tot'))?.focus({preventScroll:true})
+ }
+});
+new MutationObserver(decorate).observe(stack,{childList:true});
 })();
