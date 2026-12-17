@@ -247,18 +247,37 @@ body:not(.storefront-home) #dlg[open]:has(.detail-value){display:flex;flex-direc
  body:not(.storefront-home):has(.store-card) .tile .cnt{flex:none}
 }
 @media(max-width:470px){
- body:not(.storefront-home):has(.store-card,.pcard .detail-value) .mast .wrap{gap:4px}
- body:not(.storefront-home):has(.store-card,.pcard .detail-value) .mast img{height:25px}
- body:not(.storefront-home):has(.store-card,.pcard .detail-value) .mast .tph{font-size:13px;margin:0}
- body:not(.storefront-home):has(.store-card) .mast :is(.lkb,#cartb){width:34px;margin-left:0}
+ body:not(.storefront-home):is([data-g],[data-f],:has(.pcard .detail-value)) .mast .wrap{gap:4px}
+ body:not(.storefront-home):is([data-g],[data-f],:has(.pcard .detail-value)) .mast img{height:25px}
+ body:not(.storefront-home):is([data-g],[data-f],:has(.pcard .detail-value)) .mast .tph{font-size:13px;margin:0}
+ body:is([data-g],[data-f]) .mast :is(.lkb,#cartb){width:34px;margin-left:0}
 }
 
 /* FRANMER · исходная цена Б/У в каталоге, карточке и корзине */
-s[style*="line-through"][style*="#c52639"] {
-  text-decoration-thickness: 1px !important;
-  font-size: 15px;
-  font-weight: 600;
+s.used-reference {
+  font-size: 16px;
+  font-weight: 650;
   line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: #34465b;
+  white-space: nowrap;
+  text-decoration: line-through solid #d13b49 1px;
+}
+html:has(body:is(.storefront-home,[data-f],[data-g])) { scrollbar-gutter:stable }
+html:has(body:is([data-f],[data-g]) #dlg[open]) { overflow:hidden }
+body:is(.storefront-home,[data-f],[data-g]) #flags:empty { min-height:38px }
+@media(max-width:759px){
+  body:is([data-f],[data-g]) #tiles .tile {
+    display:grid;grid-template-columns:38px minmax(0,1fr);
+    grid-template-rows:auto auto;gap:2px 7px;align-content:center;
+    min-height:64px;padding:6px 8px 6px 6px;overflow-wrap:anywhere;font-size:12px
+  }
+  body:is([data-f],[data-g]) #tiles .ti {grid-column:1;grid-row:1/span 2;width:38px;height:38px}
+  body:is([data-f],[data-g]) #tiles .cnt {grid-column:2;grid-row:2;margin:0;padding:0;font-size:11px}
+}
+@media(max-width:380px){
+  body:is([data-f],[data-g]) #tiles .tile {grid-template-columns:32px minmax(0,1fr);column-gap:6px}
+  body:is([data-f],[data-g]) #tiles .ti {width:32px;height:32px}
 }
 
 /* Единая шапка старых страниц товаров и новых разделов */

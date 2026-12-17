@@ -278,7 +278,7 @@ def used_comparison(x):
             and x['price'] == r.get('rs') == base // 2):
         return ''
     return (f'<span id="used-base" style="display:block;white-space:normal;font-size:13px;font-weight:500;line-height:1.45;color:#46586c;margin:4px 0">Расчётная цена без скидки '
-            f'<s style="white-space:nowrap;text-decoration:line-through solid #c52639 2px">{rub(base)}</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span></span>')
+            f'<s class="used-reference">{rub(base)}</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span></span>')
 
 
 def page(x, G):
@@ -334,9 +334,9 @@ def page(x, G):
     return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=95"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=98"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
             '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=3">\n' + METRIKA + '</head><body>\n'
-            '<header class="mast"><div class="wrap"><a href="../"><img src="../logo.png" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
+            '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
             '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'

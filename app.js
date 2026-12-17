@@ -107,7 +107,7 @@ function usedComparison(x,p,unit=false){
   if(!FT.u(x)||!r?.u||!Number.isSafeInteger(base)||base<2||
      r.rs!==Math.floor(base/2)||p!==r.rs)return '';
   return '<span style="display:block;white-space:normal;font-size:13px;font-weight:500;line-height:1.45;color:#46586c;margin:4px 0">Расчётная цена без скидки'+(unit?' за шт.':'')+
-    ' <s style="white-space:nowrap;text-decoration:line-through solid #c52639 2px">'+rub(base)+'</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span>'+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
+    ' <s class="used-reference">'+rub(base)+'</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span>'+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
 }
 function prHtml(x,cls,big){
   const p=price(x);
@@ -145,6 +145,8 @@ function tiles(){
 }
 function open(i){
   cur=i;const x=list[i];
+  if(history.state?.shopProduct&&history.state.shopProduct!==x.id)
+    history.replaceState({shopProduct:x.id},'');
   $('dpos').textContent=(i+1)+' из '+list.length;
   const ph=$('dph');ph.classList.remove('z');ph.innerHTML=pic(x,1);
   let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
@@ -159,7 +161,13 @@ function goHash(){const m=/^#t=([0-9a-f]{6,20})$/.exec(location.hash);if(!m||!D)
   if(i<0&&byId[id]){st.q='';$('q').value='';st.flags.clear();st.g='all';shown=PAGE;render();i=list.findIndex(x=>x.id===id)}
   if(i>=0){if(i>=shown){shown=i+1;render()}open(i)}}
 window.addEventListener('hashchange',goHash);
-$('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');if(c)open(+c.dataset.i)};
+$('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');if(c){
+  const i=+c.dataset.i;
+  history.pushState({shopProduct:list[i].id},'');
+  open(i);
+}};
+// Only unwind an entry created by the grid, never an external product link.
+$('dlg').addEventListener('close',()=>{if(history.state?.shopProduct)history.back()});
 $('flags').onclick=e=>{const g=e.target.closest('[data-g]');if(g){location.href='./#catalog';return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(st.flags.has(f))st.flags.delete(f);else{['u','s','p'].forEach(k=>st.flags.delete(k));st.flags.add(f)}shown=PAGE;render()};
 let t;$('q').oninput=e=>{clearTimeout(t);$('qx').hidden=!e.target.value;t=setTimeout(()=>{st.q=e.target.value.trim();shown=PAGE;render()},150)};
 $('qx').onclick=e=>{e.preventDefault();$('q').value='';$('qx').hidden=true;st.q='';render();$('q').focus()};
@@ -243,18 +251,46 @@ function liveNums(){ /* число позиций и «от … ₽» в тек�
   const initial=B.f||B.g||'all';
   const key=()=>new URLSearchParams(location.search).get('section')||initial;
   const valid=k=>k==='all'||Object.hasOwn(SL,k);
-  let current=initial, pending=false, interrupted=false;
+  let current=initial;
   const nav=performance.getEntriesByType('navigation')[0];
-  const direct=(!nav||nav.type==='navigate')&&!location.hash&&(initial!=='all'||key()!==initial);
-  const stop=()=>{interrupted=true};
-  const ev=['wheel','touchstart','pointerdown','keydown','pagehide'];
-  ev.forEach(n=>window.addEventListener(n,stop,{passive:true}));
-  function show(){
-    const title=$('ttl');
-    title.tabIndex=-1;
-    title.focus({preventScroll:true});
-    cat.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  const fresh=!nav||nav.type==='navigate';
+  const anchor=fresh&&location.hash==='#catalog';
+  const direct=fresh&&!location.hash&&(initial!=='all'||(key()!==initial&&valid(key())));
+  // Defer the native fragment jump until the list and the sticky toolbar exist.
+  if(anchor)cat.removeAttribute('id');
+  const restore=()=>{if(!cat.id)cat.id='catalog'};
+  let pending=anchor||direct?'direct':null, revision=0;
+  function stop(){pending=null;revision++}
+  for(const name of ['wheel','touchstart','pointerdown','keydown','pagehide','hashchange'])
+    window.addEventListener(name,stop,{passive:true});
+  // Reserve the same slots as the final links while JSON is in flight.
+  for(const a of tabs.querySelectorAll('a.tile')){
+    if(!a.querySelector('.ti')){
+      a.insertAdjacentHTML('afterbegin','<span class="ti" aria-hidden="true"></span>');
+      a.insertAdjacentHTML('beforeend','<span class="cnt" aria-hidden="true">&nbsp;</span>');
+    }
   }
+  // shop-layout.js measures the sticky header and delays ready for initial fonts.
+  const bar=$('bar');
+  let catalogReady=false;
+  function show(){
+    if(!pending||!catalogReady)return;
+    const id=++revision;
+    requestAnimationFrame(()=>{
+      if(id!==revision)return;
+      const auto=pending==='direct';
+      stop();
+      if(auto&&scrollY>1)return;
+      const title=$('ttl');
+      if(!auto){title.tabIndex=-1;title.focus({preventScroll:true})}
+      const style=getComputedStyle(bar);
+      const inset=(parseFloat(style.top)||0)+(style.position==='sticky'?bar.getBoundingClientRect().height:0);
+      const top=Math.max(0,Math.round(scrollY+cat.getBoundingClientRect().top-inset));
+      if(Math.abs(top-scrollY)>1)
+        window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+  }
+  function requestCatalog(){pending='user';show()}
   function mark(){
     for(const a of tabs.querySelectorAll('a.tile')){
       const on=current==='all'?a.classList.contains('all'):a.pathname==='/'+SL[current];
@@ -276,7 +312,7 @@ function liveNums(){ /* число позиций и «от … ₽» в тек�
     if(k===initial)u.searchParams.delete('section');else u.searchParams.set('section',k);
     if(u.href!==location.href)history.pushState(null,'',u.href);
     select(k);
-    if(D)show();else {pending=true;interrupted=false}
+    requestCatalog();
   }
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
@@ -284,22 +320,30 @@ function liveNums(){ /* число позиций и «от … ₽» в тек�
     if(!a||a.target||a.hasAttribute('download')||a.origin!==location.origin)return;
     let k=a.matches('.tile.all')?'all':Object.keys(SL).find(id=>a.pathname==='/'+SL[id]&&!a.hash&&!a.search);
     if(!k&&a.getAttribute('href')==='#catalog'){
-      e.preventDefault();if(D)show();else {pending=true;interrupted=false}return;
+      e.preventDefault();requestCatalog();return;
     }
     if(!k)return;
     e.preventDefault();
     const menu=a.closest('details');if(menu)menu.open=false;
     choose(k);
   });
-  window.addEventListener('popstate',()=>{if(key()!==current)select(key())});
+  window.addEventListener('popstate',e=>{
+    stop();
+    if(key()!==current)select(key());
+    const product=e.state?.shopProduct;
+    if(!product){if($('dlg').open)$('dlg').close();return}
+    const i=list.findIndex(x=>x.id===product);
+    if(i>=0)open(i);
+  });
   if(key()!==initial)select(key());
-  window.addEventListener('franmer:ready',()=>{
-    mark();
-    requestAnimationFrame(()=>{
-      ev.forEach(n=>window.removeEventListener(n,stop));
-      if(!interrupted&&!location.hash&&(pending||(direct&&scrollY<2)))show();
-    });
+  function ready(){restore();mark();catalogReady=true;show()}
+  // Register after shop-layout.js. Cached data may have arrived before the deferred scripts.
+  window.addEventListener('DOMContentLoaded',()=>{
+    if(!D){window.addEventListener('franmer:ready',ready,{once:true});return}
+    if(!document.fonts){ready();return}
+    Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1500))]).then(ready);
   },{once:true});
+  window.addEventListener('franmer:failed',restore,{once:true});
   $('flags').addEventListener('click',e=>{
     if(e.target.closest('[data-g]')){e.stopImmediatePropagation();choose('all')}
   },true);
@@ -311,5 +355,5 @@ Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'
   d.items=d.items.filter(x=>price(x)!=null&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
   tiles();render();syncCart();goHash();liveNums();window.dispatchEvent(new Event('franmer:ready'));
-}).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
+}).catch(()=>{window.dispatchEvent(new Event('franmer:failed'));$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
 }
