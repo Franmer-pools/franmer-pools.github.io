@@ -224,7 +224,7 @@ a.tile{text-decoration:none;color:inherit}
 
 .store-card .card-value{flex:0 0 auto}.store-card .open .ph{flex-shrink:0}
 /* Detail title, photo, price and primary action. */
-#dlg[open]:has(.detail-value){display:flex;flex-direction:column;overflow:auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+body:not(.storefront-home) #dlg[open]:has(.detail-value){display:flex;flex-direction:column;overflow:auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #dlg:has(.detail-value) .dbody{display:contents}
 #dlg:has(.detail-value) :is(.dtop,.dph),#dlg .dbody>*{flex:none;min-width:0}
 #dlg .dbody>*{margin-inline:16px}
@@ -266,3 +266,17 @@ s[style*="line-through"][style*="#c52639"] {
 .mast img:is([src$="logo.png"],[src$="franmer-shop-header.svg"])[alt="FRANMER"]{height:32px;width:auto;object-fit:contain}
 html:has(#catalog):not(:has(.bar)){scroll-padding-top:env(safe-area-inset-top,0px)}
 @media(max-width:480px){body:not(.storefront-home) .mast img[alt="FRANMER"]{max-width:62px;object-fit:contain}}
+
+/* Каталог: шапка остаётся доступной над фильтрами. */
+html:has(#bar){scroll-padding-top:0}
+body:has(#bar) :is(#catalog,#cats,#contacts,#top){scroll-margin-top:calc(var(--shop-head,0px) + var(--shop-filters,0px) + env(safe-area-inset-top,0px) + 4px)}
+body:not(.storefront-home):has(#bar) header.mast{position:sticky;top:env(safe-area-inset-top,0px);z-index:12;background:linear-gradient(114deg,#fff,#eef5fc);box-shadow:0 3px 16px #132f5610}
+body #bar{top:calc(var(--shop-head,0px) + env(safe-area-inset-top,0px))}
+.store-menu nav{max-height:calc(100dvh - var(--shop-head,80px) - 12px);overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:530px){body #bar{position:static}body:has(#bar) :is(#catalog,#cats,#contacts,#top){scroll-margin-top:calc(var(--shop-head,0px) + env(safe-area-inset-top,0px))}}
+@media (prefers-reduced-motion:no-preference){
+  body:not(.storefront-home) #dlg[open]{animation:shop-detail-in .26s cubic-bezier(.2,.8,.25,1)}
+  body:not(.storefront-home) #dlg[open]::backdrop{animation:shop-fade-in .22s ease-out}
+  @keyframes shop-detail-in{from{opacity:0;transform:translateY(16px) scale(.986)}to{opacity:1;transform:none}}
+  @keyframes shop-fade-in{from{opacity:0}to{opacity:1}}
+}
