@@ -252,3 +252,11 @@ a.tile{text-decoration:none;color:inherit}
  body:not(.storefront-home):has(.store-card,.pcard .detail-value) .mast .tph{font-size:13px;margin:0}
  body:not(.storefront-home):has(.store-card) .mast :is(.lkb,#cartb){width:34px;margin-left:0}
 }
+
+/* FRANMER · исходная цена Б/У в каталоге, карточке и корзине */
+s[style*="line-through"][style*="#c52639"] {
+  text-decoration-thickness: 1px !important;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
