@@ -127,8 +127,6 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 .wh{height:60px;padding:0 14px 0 17px;justify-content:space-between}
 .wh .ttl{font-weight:600;font-size:19.3px;color:#0f1e2e}
 .wh .sub{font-size:11.8px;font-weight:600;color:#5b6b7c}
-.hid{width:28px;height:28px;border:0;background:transparent;padding:0;display:grid;place-items:center;color:#0f1e2e;-webkit-tap-highlight-color:transparent}
-.hid svg{width:9px;height:14px}
 .totw{padding:7.8px 11px 2px}
 .tot{border-radius:12.9px;box-shadow:0 0 6.5px rgba(0,0,0,.05)}
 .tot .tx{padding:7.5px 10.5px 7.5px 12px}
@@ -168,10 +166,6 @@ body{font-family:"Exo 2",Inter,system-ui,sans-serif}
 .bt{align-items:center}
 .dlg{background:#eef3f8}
 /* Н4: виджет спрятан — язычок у правого края */
-.wg.gone{display:none}
-.tab{position:fixed;right:0;top:40%;width:22px;height:64px;border:0;border-radius:10px 0 0 10px;background:#eef3f8;box-shadow:0 0 4px rgba(0,0,0,.04),0 2.6px 13px rgba(15,31,46,.12);display:none;place-items:center;color:#0f1e2e;padding:0;z-index:8}
-.tab.on{display:grid}
-.tab svg{width:8px;height:13px}
 b,strong{font-weight:600} /* без слишком жирного (Артём 18:46) */
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -196,7 +190,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 #frTools input{width:128px}
 .frDesk :is(button,summary,input):focus-visible{outline:2px solid #286bb0;outline-offset:2px}
 @media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
-</style><link rel="stylesheet" href="quote.css?v=2316-ui3"></head>
+</style><link rel="stylesheet" href="quote.css?v=2316-switch1"></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -223,7 +217,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
   </div>
 </div>
 <script src="view.js?v=2285"></script>
-<script src="quote.js?v=2316-ui3"></script>
+<script src="quote.js?v=2316-switch1"></script>
 <script src="manager-quote.js?v=2300"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -388,7 +382,7 @@ function anScope(confirmed){
   const data=ls.get('prices',[]);
   anPrices=new Map(Array.isArray(data)?data.filter(v=>Array.isArray(v)&&typeof v[0]==='string'&&Number.isFinite(v[1])&&v[1]>=0):[]);
   const ignored=ls.get('rej',[]);rejected=new Set(Array.isArray(ignored)?ignored:[]);
-  hidden=!!ls.get('hidden',false);folded=!!ls.get('folded',false);
+  folded=!!ls.get('folded',false);
 }
 try{for(const k of ['cards','num','feed'])localStorage.removeItem('an_'+k)}catch{}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -588,7 +582,7 @@ const isBU=n=>BU.test(n), bare=n=>String(n).replace(BU,'');
 const nameHTML=n=>isBU(n)?`<span class="bu">Б/у</span> ${esc(bare(n))}`:esc(n);
 const spd=c=>Math.round(c.sp*(1-(c.sd||0)/100));
 function calcOf(c){const P=c.P,R=c.R,M=c.M;const D=R-P,B=M==null?null:P-M,n=Math.min(c.aq,c.sq);return{D,Dp:R?D/R*100:null,B,Bp:B==null||!P?null:B/P*100,eco:Math.max(0,spd(c)-P),ov:P>spd(c)?P-spd(c):0,ovp:P>spd(c)&&spd(c)>0?(P-spd(c))/spd(c)*100:null,n,profit:B==null?null:B*n}}
-let earn=0, folded=ls.get('folded',false); let hidden=ls.get('hidden',false);
+let earn=0, folded=ls.get('folded',false);
 function setFolded(v){folded=v;ls.set('folded',v)}
 function renderTop(){
   // «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций
@@ -620,13 +614,12 @@ const ARW_UP=`<svg viewBox="0 0 10 8"><path d="M1.5 5.5 5 2l3.5 3.5" fill="none"
 function fd(v,u,w,red,q){return `<span class="fw"><span class="fd ${w}${red?' red':''}${q?' tw':''}"${q?` data-tip="${esc(q)}"`:''}>${q?`<span class="ul">${esc(v)}</span><i class="hs"></i>`:esc(v)}</span><span class="u">${u}</span></span>`}
 function renderStack(){
   const st=$('stack'), all=groupsOf(false), gs=groupsOf(true);
-  if(!cards.length){st.innerHTML='';$('wtab')?.remove();return}
+  if(!cards.length){st.innerHTML='';return}
   const n=all.length;
-  let h=`<div class="wg${hidden?' gone':''}"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">Варианты для проверки совместимости</div></div><button class="hid" data-a="hide" title="Спрятать виджет"><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  let h=`<div class="wg"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">Варианты для проверки совместимости</div></div></div>
   <div class="totw"><div class="tot" data-a="unfold"><i></i><div class="tx"><div class="tl">Вы можете заработать</div><div class="tr"><b>${fmt(earn)} ₽</b><span class="pill">${n} ${plural(n,'совпадение','совпадения','совпадений')}</span></div></div></div></div>`;
   if(!folded)h+=gs.map((g,i)=>plateHTML(g,i)).join('');
   st.innerHTML=h+'</div>';
-  let tb=document.getElementById('wtab');if(!tb){tb=document.createElement('button');tb.id='wtab';tb.className='tab';tb.dataset.a='show';tb.title='Показать виджет';tb.innerHTML='<svg viewBox="0 0 8 13"><path d="M6.5 1.5 1.5 6.5l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(tb)}tb.classList.toggle('on',hidden);
 }
 function plateHTML(g,i){
   const c=g.c, P0=COL[i%COL.length], lvl=c.lvl, al=c.al;
@@ -707,7 +700,7 @@ function animRender(pinOf,fn){
 /* ---------- события ---------- */
 let pending=null;
 document.addEventListener('click',e=>{
-  if(anClosed||!e.target.closest('#stack,#wtab,.ov,#snd'))return;
+  if(anClosed||!e.target.closest('#stack,.ov,#snd'))return;
   // подсказка у галочки: открывается только нажатием, закрывается повторным нажатием или нажатием в любом месте
   const cr=e.target.closest('.cl.c .cr'), tk=(e.target.closest('.rf')||e.target.matches('input:not([readonly])'))?null:(e.target.closest('.tk,.tw')||(cr&&cr.querySelector('.tw'))) /* нажатие на редактируемую цифру — только правка, язычок — по пунктиру (Артём 19:57) */, was=tk&&tk.classList.contains('on');
   document.querySelectorAll('.tk.on,.tw.on').forEach(x=>x.classList.remove('on'));
@@ -715,8 +708,6 @@ document.addEventListener('click',e=>{
   if(e.target.closest('input,textarea,select,a'))return; // поля ввода не раскрывают и не закрывают плашки
   const b=e.target.closest('[data-a]'); if(!b)return; const a=b.dataset.a;
   if(a==='unfold'){unfold();return}
-  if(a==='hide'){hidden=true;ls.set('hidden',true);renderStack();return}
-  if(a==='show'){hidden=false;ls.set('hidden',false);renderStack();return}
   const ge=b.closest('[data-g]'); if(!ge)return; const grp=cards.filter(x=>gk(x)===ge.dataset.g); if(!grp.length)return;
   const ce=b.closest('[data-id]'), c=ce?cards.find(x=>x.id===ce.dataset.id):grp[0];
   const set=(k,v)=>grp.forEach(x=>x[k]=v);

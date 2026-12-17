@@ -158,7 +158,12 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 .fmItem{margin-bottom:7px;padding:5px 10px;border-radius:16px;background:#ffffffc9}
 .wp15 .fmItem>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:4px;padding:0 6px;min-height:64px}
 .wp15 .fmItem>summary::-webkit-details-marker{display:none}
-.wp15 .fmItem>summary:after{content:'+';font-size:23px;display:grid;place-items:center;flex:none;width:36px;font-weight:400}
+.wp15 .fmItem>summary:after{content:'+'}
+.wp15 .fmItem>summary:after,.wp15 #frWork>:is(#fmOffers,#frStock)>summary:after,
+.wp15 #stack .wpCalcHint:after,.wp15 #stack .wpVariants:after,.wp15 #stack .cl.sp[data-a="spec"] .ht:after{
+ display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+ font:500 31px/1 system-ui,sans-serif;color:#24496a;background:transparent
+}
 .wp15 .fmItem[open]>summary:after{content:'−'}
 .wp15 .fmItem>summary a,.wp15 .frDesk #fmOffers .fmItem button.wpPick{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--green);background:transparent}
 .wp15 .fmItem>summary:has(.wpPick:not([hidden])):after{display:none}
@@ -208,9 +213,6 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 #stack .wg{max-width:none;background:none;overflow:visible;padding:0}
 .wp15 #stack .wh{height:auto;min-height:44px;padding:0 2px}
 .wp15 #stack .wh .ttl,.wp15 #stack .wh .sub{display:none}
-.wp15 #stack .wh .hid{height:44px;width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--blue)}
-.wp15 #stack .wh .hid:before{content:'−';font-size:22px;font-weight:620}
-.wp15 #stack .wh .hid{width:auto;padding:0 10px}
 .wp15 #stack .wh:before{content:'Складские предложения';font-size:14px;color:var(--muted)}
 .wp15 #stack .totw{padding:0}
 .wp15 #stack .tot{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;margin:7px 0 13px;border-radius:22px;background:linear-gradient(100deg,#092d66ee,#0c4987bd 47%,#0a689131),url(panel/project-3.jpg) 52% 69%/155% auto;color:white;min-height:108px;padding:18px 23px;box-shadow:inset 0 0 0 1px #fff6,0 5px 16px #0e488b16;font-size:15px;font-weight:560;gap:6px;flex-wrap:wrap}
@@ -230,7 +232,10 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 #stack .nm{font:700 17px/1.35 Manrope,system-ui,sans-serif;letter-spacing:-.022em;color:var(--ink);min-width:0;overflow-wrap:anywhere;white-space:normal}
 .wp15 #stack .cl .sec,.wp15 #stack .art,.wp15 #stack .wpVariants{font-size:13px;font-weight:500;line-height:1.45;color:var(--muted);letter-spacing:normal;text-transform:none;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible}
 .wp15 #stack .cl .lbl,.wp15 #stack .wpCalcHint{font-size:14px;color:var(--blue);text-transform:none;font-weight:700}
-.wp15 #stack .wpCalcHint{padding:5px 8px;background:#e6eeff;border-radius:10px;white-space:nowrap}
+.wp15 #stack .wpCalcHint,.wp15 #stack .wpVariants{display:inline-flex;align-items:center;min-height:44px;color:#24496a;white-space:nowrap}
+.wp15 #stack .wpCalcHint:after,.wp15 #stack .wpVariants:after{content:'+'}
+.wp15 #stack .cl.av[aria-expanded="true"] .wpCalcHint:after,.wp15 #stack .cl.sp[data-a="spec"] .ht:after{content:'−'}
+.wp15 #stack .cl:is(.sp,.av)[role="button"]:focus-visible{outline:2px solid #246591;outline-offset:-3px}
 .wp15 #stack .pa,.wp15 #stack .pa b{color:var(--green);font-size:14px;font-weight:650;white-space:normal}
 .wp15 #stack .cl.c0{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
 .wp15 #stack .pf .cl.c0.wpPic{grid-template-columns:70px minmax(0,1fr) auto}
@@ -344,4 +349,3 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 .frDesk #frMail,.wp15 .frDesk #fmOffers .fmItem [hidden]{display:none!important}
 .wp15 .frDesk #fmFeedback{font-size:14px;line-height:1.4;color:#355675;margin:8px 0;overflow-wrap:anywhere}
 .wp15 #frWork summary:focus-visible{outline:3px solid #21699e;outline-offset:2px}
-.wp15 #stack .wh .hid svg{display:none}

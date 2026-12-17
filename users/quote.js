@@ -631,7 +631,6 @@ function decorate(){
   const pill=hero.querySelector('.pill');if(pill)hero.append(pill);
   hero.title='Показать все совпадения';
   const title=stack.querySelector('.wh .ttl');if(title)title.textContent='Варианты для проверки совместимости';
-  const hide=stack.querySelector('.hid');if(hide)hide.setAttribute('aria-label','Спрятать аналоги')
  }
  for(const tile of stack.querySelectorAll('.pf')){
    const group=typeof gk==='function'?cards.filter(c=>gk(c)===tile.dataset.g):[];
@@ -657,7 +656,7 @@ function decorate(){
      alt.querySelector('.ln')?.append(item('span','wpUnit','Розница 1С по выгрузке · '+num(x.r1)+' ₽'))
     }
     alt.setAttribute('aria-expanded',String(!!alt.parentElement.querySelector('.cl.c')));
-    alt.querySelector('.ht')?.append(item('span','wpCalcHint',alt.getAttribute('aria-expanded')==='true'?'Расчёт −':'Расчёт +'));
+    alt.querySelector('.ht')?.append(item('span','wpCalcHint','Расчёт'));
    }
    for(const box of tile.querySelectorAll('.cl.c')){
     const x=group.find(c=>c.id===box.dataset.id);
