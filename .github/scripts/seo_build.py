@@ -230,6 +230,15 @@ def about_text(x, gname, cond, sp):
     return ' '.join(t)
 
 
+USED_NOTE_JS = r""" var note=document.getElementById('used-base');
+ if(note){
+   var base=r&&r.rs_old;
+   if(r&&r.u&&p!=null&&(!('u' in s)||s.u)&&!(s.sa&&s.rp!=null)&&Number.isSafeInteger(base)&&base>=2&&
+      r.rs===Math.floor(base/2)&&Math.round(p)===r.rs)note.querySelector('s').textContent=rub(base);
+   else note.remove();
+ }
+"""
+
 PAGE_JS = r"""<script>
 /* цена и остаток живьём: та же розница, что в каталоге; остаток из 1С */
 (function(){var el=document.getElementById('live');if(!el)return;var id=el.dataset.id;
@@ -241,7 +250,7 @@ Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patc
  var mn=s.pr!=null?s.pr:(el.dataset.min?+el.dataset.min:null);
  if(r&&!r.off&&r.r){p=r.rs||r.r;if(r.pr>1&&p<r.pr)p=r.pr;if(mn!=null&&p<mn)p=mn}
  var pe=document.getElementById('ppr'),se=document.getElementById('pst'),bb=document.getElementById('pbuy');
- if(p!=null&&pe)pe.textContent=rub(p);
+__USED_NOTE__ if(p!=null&&pe)pe.textContent=rub(p);
  if(typeof q==='number'&&se){if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else{se.textContent='Нет в наличии';se.className='pstk no';if(bb)bb.hidden=true}}
  if(p==null&&pe){pe.textContent='Цена по запросу';pe.className='ppr none'}
 });})();
@@ -260,6 +269,16 @@ PAGE_CSS = """<style>
 .pcrumbs{font-size:14px;color:var(--muted);margin:18px 0 0}.pcrumbs a{color:var(--blue)}
 .ptext{max-width:75ch;padding-block:18px 4px}.ptext h2{font-size:20px;margin:16px 0 8px}.ptext p{margin:0 0 10px}
 </style>"""
+
+
+def used_comparison(x):
+    r = x['_r']
+    base = r.get('rs_old')
+    if not (used(x) and r.get('u') and type(base) is int and 2 <= base <= 2**53 - 1
+            and x['price'] == r.get('rs') == base // 2):
+        return ''
+    return (f'<span id="used-base" style="display:block;white-space:normal;font-size:13px;font-weight:500;line-height:1.45;color:#46586c;margin:4px 0">Расчётная цена без скидки '
+            f'<s style="white-space:nowrap;text-decoration:line-through solid #c52639 2px">{rub(base)}</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span></span>')
 
 
 def page(x, G):
@@ -320,7 +339,7 @@ def page(x, G):
             '<header class="mast"><div class="wrap"><a href="../"><img src="../logo.png" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
             '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
-            '<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p>'
+            '%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p>'
             '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и отправьте заказ: менеджер перезвонит и подтвердит наличие и цену. Или позвоните <a href="tel:%s">%s</a>, пн–сб 10:00–21:00, вс 10:00–20:00.</p>'
@@ -330,8 +349,9 @@ def page(x, G):
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
-        E(x['id']), (' data-min="%d"' % x['pr']) if x.get('pr') is not None else '', pic, E(n), rub(x['price']), stock, buy, TEL, TELH, rows,
-        ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, ADDR, PAGE_JS)
+        E(x['id']), (' data-min="%d"' % x['pr']) if x.get('pr') is not None else '', pic, E(n), used_comparison(x), rub(x['price']), stock, buy, TEL, TELH, rows,
+        ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, ADDR,
+        PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 
 
 def plural(n):

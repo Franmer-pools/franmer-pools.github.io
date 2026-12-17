@@ -102,8 +102,16 @@ function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
   return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
 }
+function usedComparison(x,p,unit=false){
+  const r=RT[x.id], base=r?.rs_old;
+  if(!FT.u(x)||!r?.u||!Number.isSafeInteger(base)||base<2||
+     r.rs!==Math.floor(base/2)||p!==r.rs)return '';
+  return '<span style="display:block;white-space:normal;font-size:13px;font-weight:500;line-height:1.45;color:#46586c;margin:4px 0">Расчётная цена без скидки'+(unit?' за шт.':'')+
+    ' <s style="white-space:nowrap;text-decoration:line-through solid #c52639 2px">'+rub(base)+'</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span>'+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
+}
 function prHtml(x,cls,big){
-  if(price(x)!=null)return '<p class="'+cls+'">'+rub(price(x))+'</p>';
+  const p=price(x);
+  if(p!=null)return '<p class="'+cls+'">'+usedComparison(x,p)+rub(p)+'</p>';
   return '<p class="'+cls+' none">Цена по запросу</p>';
 }
 function match(x){
@@ -189,7 +197,7 @@ function drawCart(){
   const L=lines(),t=totals();
   $('of').hidden=!L.length;
   if(!L.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
-  $('cbody').innerHTML='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+  $('cbody').innerHTML='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
 }
 function orderText(){
