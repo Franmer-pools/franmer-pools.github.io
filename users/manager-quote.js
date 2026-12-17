@@ -9,7 +9,7 @@ async function checkVersion(){
  try{
   const r=await fetch('manager-version.txt',{cache:'no-store',credentials:'omit'});
   const v=(await r.text()).trim();
-  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=2302)return;
+  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=Number(window.frQuote?.release||2302))return;
   const btn=by('frRefresh');btn.hidden=false;btn.textContent='Обновить до версии '+v;
   btn.onclick=()=>{
    if(!window.frQuote?.dirty()||confirm('Загрузить новую версию? Правки КП в этой вкладке будут сброшены.')){window.frNavigating=true;location.replace('mgr.html?v='+v)}
@@ -81,7 +81,7 @@ window.frReadDocument=(d,test,signal)=>new Promise((resolve,reject)=>{
 function connectOriginalList(){
  const state=by('status'),input=by('num'),release=by('frRelease')?.querySelector('span');
  if(!state||!input||!window.frQuote?.fromNumbers)return;
- if(release)release.textContent='Кабинет менеджера · 2300 · КП '+(window.frQuote.release||'обновляется');
+ if(release)release.textContent='Виджет менеджера · '+(window.frQuote.release||'обновляется');
  const originalPick=window.frChooseDocument;
  const label='База не подтверждена. КП недоступно';
  const replacement='Список без метки базы. Расчёт — только из исходного КП';

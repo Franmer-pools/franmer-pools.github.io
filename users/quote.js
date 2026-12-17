@@ -77,6 +77,106 @@ let req=null,isTest=false,checks=new Map();
 const modified=x=>!!x.swapped||x.on!==(!x.canceled&&x.base.q!==0)||['q','p','d'].some(k=>!Object.is(x[k],x.base[k]));
 const dirty=()=>[...drafts.values()].some(arr=>arr.some(modified));
 const numberLabel=by('fqNumber'),choose=by('fqSelect'),list=by('fqRows'),search=by('fqSearch'),warning=by('fqWaiting');
+/* Only the current employee's available list. No demo records or browser storage. */
+const work=by('frWork'),board=el('details',null,'frBlock'),cards=el('div'),offerRows=new Map();
+const counter=el('span','0','fmCount'),query=el('input'),more=el('button'),notice=el('p'),clearQuery=el('button','Сбросить'),openedOnly=el('button','Открытые');
+let take=5,justOpened=false;
+function setupBoard(){
+ if(!work)return;
+ // Use this release's stylesheet even if the entry page is in the browser cache.
+ const style=document.querySelector('link[rel=stylesheet][href^="quote.css"]');
+ if(style&&!getComputedStyle(document.documentElement).getPropertyValue('--fm2303')){
+   const css=el('link');css.rel='stylesheet';css.href='quote.css?v=2303';document.head.append(css)
+ }
+ board.id='fmOffers';board.open=true;
+ const top=work.closest('.frDesk').querySelector('.top'),brand=top.querySelector('strong');
+ const logo=el('img');logo.src='kp/logo.png';logo.alt='FRANMER';logo.width=90;logo.height=41;
+ logo.onerror=()=>{logo.remove();brand.textContent='FRANMER · Менеджер'};
+ brand.textContent='Менеджер';top.prepend(logo);
+ const ver=el('small','Виджет 2303','fmVer');brand.append(ver);
+ const label=el('summary','КП по спецификациям');label.append(counter);
+ const toolbar=el('div',null,'fmFind');query.type='search';query.id='fmQuery';query.placeholder='Номер КП';query.autocomplete='off';query.inputMode='numeric';query.setAttribute('aria-label','Найти КП по номеру');
+ for(const b of [more,clearQuery,openedOnly])b.type='button';
+ openedOnly.setAttribute('aria-pressed','false');openedOnly.title='КП, открытые в этой вкладке';
+ clearQuery.hidden=true;toolbar.append(query,clearQuery,openedOnly);cards.id='fmCards';
+ notice.setAttribute('role','status');notice.textContent='Получаю номера из 1С…';more.hidden=true;
+ board.append(label,toolbar,notice,cards,more);work.insertBefore(board,work.firstChild);
+ const stock=by('frStock');if(stock)stock.open=false;
+ const jump=el('button','К списку КП','fmJump');jump.type='button';
+ by('frTools').prepend(jump);jump.onclick=()=>{board.open=true;board.scrollIntoView({block:'start'});query.focus({preventScroll:true})};
+ const positionBoard=()=>jump.hidden=work.firstElementChild===board;
+ new MutationObserver(positionBoard).observe(work,{childList:true});positionBoard();
+ const add=el('button','К списку КП','fmBack');add.type='button';
+ add.onclick=()=>{board.open=true;board.scrollIntoView({block:'start'});query.focus({preventScroll:true})};
+ by('fqForm').insertBefore(add,by('fqForm').firstChild);
+ query.oninput=()=>{take=5;showAvailable()};
+ clearQuery.onclick=()=>{query.value='';query.oninput();query.focus()};
+ openedOnly.onclick=()=>{justOpened=!justOpened;openedOnly.setAttribute('aria-pressed',String(justOpened));take=5;showAvailable()};
+ more.onclick=()=>{take+=5;showAvailable()};
+}
+function showAvailable(){
+ if(!work)return;
+ const q=query.value.replace(/[№\s]/g,'');clearQuery.hidden=!query.value;
+ let count=0;
+ for(const [d,row] of offerRows){
+  const found=(!justOpened||row.seen)&&String(d.num).includes(q);
+  row.card.hidden=!found||++count>take
+ }
+ counter.textContent=String(offerRows.size);
+ const rest=count-Math.min(count,take);more.hidden=rest<1;more.textContent='Показать ещё '+Math.min(rest,5);
+ notice.textContent=!offerRows.size?'Выберите спецификацию в разделе 1С.':!count?(justOpened?'Нет открытых КП по этому запросу. Снимите фильтр «Открытые».':'Совпадений нет. Проверьте номер КП.'):(justOpened?'Открытые в этой вкладке':'Доступные номера из 1С')+' · '+Math.min(count,take)+' из '+count;
+}
+function boardUpdate(d){
+ const row=offerRows.get(d);if(!row)return;
+ const draft=drafts.get(d),isDirty=draft?.some(modified),check=checks.get(d);
+ const sums=draft?.length?summary(draft):null,valid=sums?.ok&&!check?.mismatch;
+ const exact=valid&&check?.message?.includes('совпал')&&!isDirty&&!sums.est;
+ const active=d===doc;row.card.classList.toggle('fmActive',active);
+ const read=check?.mismatch||isDirty?null:row.read;
+ row.total.textContent=valid&&(!sums.est||isDirty)?money(sums.net):read?money(read.net):'';
+ row.caption.textContent=check?.mismatch?'Проверьте итог':isDirty?'Черновик':exact?'Сверено':read?'Исходное КП':active?'Выбрано':'';
+ const n=valid?sums.active.length:read?.n;
+ row.info.textContent=row.busy?'Сверяю с исходным КП…':row.error?'Сумма недоступна. Откройте расчёт для повторной сверки.':check?.mismatch?'Суммы не совпали. Откройте состав для проверки.':n?'Позиций в расчёте · '+n+(isDirty?' · Правки в этой вкладке':''):'Откройте состав для проверки позиций.';
+ row.open.disabled=!!row.busy;
+}
+function boardReset(){
+ for(const row of offerRows.values())row.ctrl?.abort();
+ offerRows.clear();cards.replaceChildren();take=5;query.value='';justOpened=false;openedOnly.setAttribute('aria-pressed','false');showAvailable()
+}
+function buildBoard(){
+ if(!work)return;
+ boardReset();
+ for(const d of docs){
+  const id=cleanNum(d.num),card=el('details',null,'fmItem'),title=el('summary'),num=el('b','№ '+id),caption=el('span',null,'fmCaption'),total=el('strong'),info=el('span'),open=el('button','Открыть в редакторе'),inner=el('div');
+  open.type='button';open.setAttribute('aria-label','Открыть в редакторе КП № '+id);
+  title.append(num,caption,total);inner.append(info,open);card.append(title,inner);cards.append(card);
+  const row={card,total,caption,info,open,seen:false};offerRows.set(d,row);
+  open.onclick=()=>{
+   if(!offerRows.has(d)||choose.disabled||req||!docs.includes(d)){info.textContent='Дождитесь окончания сверки.';return}
+   row.seen=true;
+   if(d!==doc){choose.selectedIndex=docs.indexOf(d);choose.dispatchEvent(new Event('change'))}
+   root.open=true;root.scrollIntoView({block:'start'});root.querySelector('summary').focus({preventScroll:true});
+  };
+  card.ontoggle=async()=>{
+   if(!card.open||!offerRows.has(d))return;
+   row.seen=true;showAvailable();boardUpdate(d);
+   if(row.read||row.busy||checks.get(d)?.mismatch||drafts.get(d)?.some(modified)||!window.frReadDocument||choose.disabled||req||row.total.textContent)return;
+   row.ctrl=new AbortController();row.busy=true;row.error=false;boardUpdate(d);
+   try{
+    const response=await window.frReadDocument(d,isTest,row.ctrl.signal);
+    if(!offerRows.has(d)||row.ctrl.signal.aborted)return;
+    const s=summary(response.lines.map(mapLine));
+    if(!s.ok||s.est||s.net!==cents(response.total))throw Error();
+    row.read={net:s.net,n:s.active.length};
+   }catch{row.error=true}
+   finally{row.busy=false;boardUpdate(d)}
+  };
+  boardUpdate(d);
+ }
+ showAvailable()
+}
+setupBoard();
+
 function closePreview(){
  if(screen.hidden)return;
  screen.hidden=true;screen.replaceChildren();document.body.classList.remove('fqReading');
@@ -84,6 +184,7 @@ function closePreview(){
 }
 function preview(){
  const s=summary(lines);if(!doc||!s.ok||req||checks.get(doc)?.mismatch)return;
+ if(offerRows.has(doc)){offerRows.get(doc).seen=true;showAvailable()}
  position=window.scrollY;
  const bar=el('div',null,'fqActions'),back=el('button','К составу'),print=el('button','Печать / PDF','fqPrimary');
  back.onclick=closePreview;print.onclick=()=>window.print();bar.append(back,print);
@@ -121,6 +222,10 @@ function update(){
  const parts=by('fqParts');parts.hidden=!s.ok;const box=parts.querySelector('div');box.replaceChildren();
  for(const [key,val] of s.groups){const row=el('p',key);row.append(el('b',money(val)));box.append(row)}
  by('fqReset').disabled=!lines.some(modified);
+ if(offerRows.has(doc)){
+  if(checks.get(doc)?.message?.includes('совпал')||isDraft)offerRows.get(doc).seen=true;
+  boardUpdate(doc);showAvailable()
+ }
 }
 function filter(){
  const q=norm(search.value),need=q.split(' ');let count=0;
@@ -163,7 +268,7 @@ function pick(num){
  cancelRead();
  const id=cleanNum(num),i=docs.findIndex(d=>cleanNum(d.num)===id);closePreview();
  if(i<0){doc=null;lines=[];list.replaceChildren();choose.selectedIndex=-1;numberLabel.textContent='';by('fqForm').hidden=true;warning.hidden=false;warning.textContent='Выберите доступную спецификацию из списка.';return}
- choose.selectedIndex=i;doc=docs[i];numberLabel.textContent='№ '+id;
+ const old=doc;choose.selectedIndex=i;doc=docs[i];boardUpdate(old);numberLabel.textContent='№ '+id;
  warning.hidden=true;by('fqForm').hidden=false;
  const needsSource=doc.originalOnly&&!doc.lines.length;
  by('fqEditor').hidden=!!needsSource;
@@ -183,7 +288,7 @@ window.addEventListener('beforeunload',event=>{
  if(dirty()&&!window.frNavigating){event.preventDefault();event.returnValue=''}
 });
 function clear(){
- cancelRead();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
+ cancelRead();boardReset();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
  choose.replaceChildren();list.replaceChildren();search.value='';numberLabel.textContent='';by('fqForm').hidden=true;
  for(const id of ['fqOrigin','fqNote','fqCount','fqDiscount','fqTotal','fqResults','fqSpeech'])by(id).textContent='';
  by('fqParts').querySelector('div').replaceChildren();by('fqHints').querySelector('ul').replaceChildren();
@@ -193,7 +298,7 @@ function fromNumbers(nums,selected){
  clear();isTest=false;source='Исходное КП';
  docs=nums.filter(n=>/^\d{1,11}$/.test(n)&&+n>0).sort((a,b)=>+b-+a).map(num=>({num,originalOnly:true,lines:[]}));
  docs.forEach((d,i)=>choose.add(new Option('№ '+cleanNum(d.num),String(i))));
- if(docs.length)pick(selected)
+ buildBoard();if(docs.length)pick(selected)
 }
 root.addEventListener('toggle',()=>{
  if(root.open&&doc?.originalOnly&&!doc.lines.length&&!checks.has(doc)&&!req)verify.onclick()
@@ -203,7 +308,7 @@ function load(w){
  isTest=w.db==='t';source=isTest?'Тестовая 1С':'Рабочая 1С';
  docs=w.specs.filter(d=>d&&/^\d+$/.test(String(d.num))&&Array.isArray(d.lines)).sort((a,b)=>Number(b.num)-Number(a.num));
  docs.forEach((d,i)=>choose.add(new Option('№ '+cleanNum(d.num)+' · '+d.lines.length+' поз.',String(i))));
- if(docs.length)pick(docs[0].num);else warning.textContent='Нет доступных спецификаций.';
+ buildBoard();if(docs.length)pick(docs[0].num);else warning.textContent='Нет доступных спецификаций.';
 }
 const speak=by('fqTalk'),Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Speech){speak.hidden=false;speak.onclick=()=>{
@@ -248,5 +353,7 @@ function replace(c){
  lines[x.i]={...mapLine({k:c.ak,n:c.an,a:c.aa,sec:x.sec,q:x.q,p:c.P,d:0,unit:x.u},x.i),swapped:x,stockId:c.stockId};
  search.value='';draw();return true
 }
-window.frQuote={release:2302,load,fromNumbers,pick,clear,dirty,replace};
+window.addEventListener('pagehide',()=>{clear()});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+window.frQuote={release:2303,load,fromNumbers,pick,clear,dirty,replace};
 })();
