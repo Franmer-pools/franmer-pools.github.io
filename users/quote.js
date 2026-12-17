@@ -61,13 +61,13 @@ root.innerHTML=`<summary>Создать КП <small id="fqNumber"></small></summ
 <div id="fqForm" hidden>
 <label for="fqSelect">Спецификация из 1С</label><select id="fqSelect"></select>
 <p id="fqOrigin"></p><button id="fqVerify" type="button" hidden>Сверить с исходным КП</button><p id="fqStatus" role="status"></p><a id="fqOriginal" hidden target="_blank" rel="noopener noreferrer">Открыть исходное КП из 1С</a>
-<div class="fqValue"><span id="fqCount"></span><strong id="fqTotal"></strong><span id="fqDiscount"></span></div>
+<div id="fqEditor"><div class="fqValue"><span id="fqCount"></span><strong id="fqTotal"></strong><span id="fqDiscount"></span></div>
 <div class="fqActions"><button type="button" class="fqPrimary" id="fqShow">Предпросмотр КП</button><button type="button" id="fqReset">Сбросить правки</button></div>
 <p id="fqNote" role="status"></p>
 <details id="fqHints"><summary></summary><ul></ul></details>
 <details id="fqParts"><summary>Суммы по разделам</summary><div></div></details>
 <div class="fqSearch"><label for="fqSearch">Поиск по составу</label><div><input type="search" id="fqSearch" placeholder="Товар, артикул" autocomplete="off"><button type="button" hidden id="fqTalk">Диктовать</button></div><p role="status" id="fqSpeech"></p></div>
-<p id="fqResults" role="status"></p><div id="fqRows"></div>
+<p id="fqResults" role="status"></p><div id="fqRows"></div></div>
 </div></div>`;
 const screen=el('section',null,'fq fqPaper');screen.hidden=true;screen.id='fqPaper';screen.setAttribute('aria-label','Предпросмотр коммерческого предложения');
 document.body.append(screen);
@@ -165,12 +165,17 @@ function pick(num){
  if(i<0){doc=null;lines=[];list.replaceChildren();choose.selectedIndex=-1;numberLabel.textContent='';by('fqForm').hidden=true;warning.hidden=false;warning.textContent='Выберите доступную спецификацию из списка.';return}
  choose.selectedIndex=i;doc=docs[i];numberLabel.textContent='№ '+id;
  warning.hidden=true;by('fqForm').hidden=false;
+ const needsSource=doc.originalOnly&&!doc.lines.length;
+ by('fqEditor').hidden=!!needsSource;
+ verify.textContent=needsSource?'Загрузить исходное КП':'Сверить с исходным КП';
  const native=typeof window.frReadDocument==='function';
  verify.hidden=!native;original.hidden=!native;
  if(native)original.href='kp/?n='+encodeURIComponent(id)+(isTest?'&db=t':'');
  if(!drafts.has(doc))drafts.set(doc,doc.lines.map(mapLine));lines=drafts.get(doc);
  by('fqOrigin').textContent=source+' · '+docs.length+' спец. · Только чтение';
  search.value='';draw();
+ if(needsSource&&!checks.has(doc))msg.textContent='Из списка взят только номер. Состав и цены загрузятся из исходного КП.';
+ if(root.open&&needsSource&&!checks.has(doc))verify.onclick();
 }
 choose.onchange=()=>{if(docs[choose.selectedIndex]){pick(docs[choose.selectedIndex].num);if(by('dbSpec')){by('dbSpec').selectedIndex=choose.selectedIndex;by('dbSpec').dispatchEvent(new Event('change'))}else window.frChooseDocument?.(doc.num)}};
 by('fqReset').onclick=()=>{if(doc&&confirm('Вернуть состав и цены из 1С для № '+cleanNum(doc.num)+'? Правки этого КП будут потеряны.')){drafts.delete(doc);pick(doc.num)}};
@@ -184,6 +189,15 @@ function clear(){
  by('fqParts').querySelector('div').replaceChildren();by('fqHints').querySelector('ul').replaceChildren();
  warning.hidden=false;warning.textContent='Для расчёта загрузите спецификации из 1С.';
 }
+function fromNumbers(nums,selected){
+ clear();isTest=false;source='Исходное КП';
+ docs=nums.filter(n=>/^\d{1,11}$/.test(n)&&+n>0).sort((a,b)=>+b-+a).map(num=>({num,originalOnly:true,lines:[]}));
+ docs.forEach((d,i)=>choose.add(new Option('№ '+cleanNum(d.num),String(i))));
+ if(docs.length)pick(selected)
+}
+root.addEventListener('toggle',()=>{
+ if(root.open&&doc?.originalOnly&&!doc.lines.length&&!checks.has(doc)&&!req)verify.onclick()
+});
 function load(w){
  clear();if(!w?.ok||!w.live||!Array.isArray(w.specs)||!['t','p','prod','work','r','main','production'].includes(w.db))return;
  isTest=w.db==='t';source=isTest?'Тестовая 1С':'Рабочая 1С';
@@ -216,7 +230,7 @@ verify.onclick=async()=>{
   }else{
    doc.lines=response.lines;drafts.set(doc,exact);
    choose.options[choose.selectedIndex].textContent='№ '+cleanNum(doc.num)+' · '+exact.length+' поз.';
-   checks.set(doc,{message:'Строки и итог совпали с исходным КП в целых рублях · '+money(total.net)+'. Отменено строк — '+exact.filter(x=>x.canceled).length+'.'});
+   checks.set(doc,{message:doc.originalOnly?'Итог по строкам совпал с исходным КП · '+money(total.net)+'. Суммы в целых рублях.':'Строки и итог совпали с исходным КП в целых рублях · '+money(total.net)+'. Отменено строк — '+exact.filter(x=>x.canceled).length+'.'});
   }
  }catch{
   if(req===ac)checks.set(doc,{mismatch:checks.get(doc)?.mismatch,message:'Сверка недоступна. Состав не изменён. Проверьте исходное КП.'});
@@ -225,13 +239,14 @@ verify.onclick=async()=>{
 function replace(c){
  const stop=t=>{alert(t);return false};
  if(req||!doc||cleanNum(doc.num)!==cleanNum(c.spec)||c.aq<c.sq||!Number.isFinite(c.P)||c.P<0||!c.stockId||!c.sk||!c.ak)return stop('Сначала откройте нужную спецификацию и проверьте наличие.');
- const found=lines.filter(x=>x.on&&!x.canceled&&x.k===c.sk);
+ if(doc.originalOnly&&(!lines.length||!checks.has(doc)||checks.get(doc)?.mismatch))return stop('Откройте «Создать КП» и дождитесь сверки исходного документа.');
+ const found=lines.filter(x=>x.on&&!x.canceled&&(doc.originalOnly?(norm(x.n)===norm(c.sn)&&x.p===c.sp&&x.d===c.sd):x.k===c.sk));
  if(found.length!==1||found[0].q!==c.sq||modified(found[0]))return stop('Для замены нужна одна исходная строка с неизменённым количеством и ценой.');
- if(lines.some(x=>x.k===c.ak||x.stockId===c.stockId))return stop('Этот вариант уже есть в КП. Проверьте общее количество.');
+ if(lines.some(x=>x.k===c.ak||x.stockId===c.stockId||norm(x.n)===norm(c.an)))return stop('Этот вариант уже есть в КП. Проверьте общее количество.');
  const x=found[0],change=cents(x.q*c.P)-(amount(x)?.net??0);
  if(!confirm('Заменить «'+x.n+'» на «'+c.an+'» в черновике? '+(change>0?'Доплата ':change<0?'Экономия ':'Разница ')+money(Math.abs(change))+'. Проверьте совместимость перед согласованием.'))return false;
  lines[x.i]={...mapLine({k:c.ak,n:c.an,a:c.aa,sec:x.sec,q:x.q,p:c.P,d:0,unit:x.u},x.i),swapped:x,stockId:c.stockId};
  search.value='';draw();return true
 }
-window.frQuote={load,pick,clear,dirty,replace};
+window.frQuote={load,fromNumbers,pick,clear,dirty,replace};
 })();

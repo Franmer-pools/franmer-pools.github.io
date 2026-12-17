@@ -9,7 +9,7 @@ async function checkVersion(){
  try{
   const r=await fetch('manager-version.txt',{cache:'no-store',credentials:'omit'});
   const v=(await r.text()).trim();
-  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=2300)return;
+  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=2301)return;
   const btn=by('frRefresh');btn.hidden=false;btn.textContent='Обновить до версии '+v;
   btn.onclick=()=>{
    if(!window.frQuote?.dirty()||confirm('Загрузить новую версию? Правки КП в этой вкладке будут сброшены.')){window.frNavigating=true;location.replace('mgr.html?v='+v)}
@@ -31,8 +31,13 @@ function compare(d,page){
   const detail=row.querySelector('small')?.textContent||'';
   const m=detail.match(/^(.+?)\s*×\s*(.+?)(?:\s+Скидка\s+([\d.,]+)%)?$/i);
   if(!m)throw Error();
-  return {name:normalize(row.querySelector('div')?.firstChild?.textContent),q:parseAmount(m[1]),p:m[2]==='цена не указана'?0:parseAmount(m[2]),d:parseAmount(m[3]||'0'),sum:parseAmount(row.querySelector('b')?.textContent)};
+  const section=row.closest('details')?.querySelector(':scope > summary span')?.textContent||'';
+  const n=row.querySelector('div')?.firstChild?.textContent.trim();
+  return {n,section,name:normalize(n),q:parseAmount(m[1]),p:m[2]==='цена не указана'?0:parseAmount(m[2]),d:parseAmount(m[3]||'0'),sum:parseAmount(row.querySelector('b')?.textContent)};
  });
+ if(d.originalOnly){
+  return {total,lines:left.map(row=>({n:row.n,q:row.q,p:row.p,d:row.d,Сумма:row.sum,sec:row.section}))}
+ }
  const fail={lines:[],total};
  const lines=[];
  for(const line of d.lines){
@@ -71,4 +76,36 @@ window.frReadDocument=(d,test,signal)=>new Promise((resolve,reject)=>{
  frame.src='kp/?n='+String(+d.num)+(test?'&db=t':'');
  document.body.append(frame);
 });
+/* Backwards compatible view for old lists without a database identifier.
+   Import document numbers only. Item details come from the original offer. */
+function connectOriginalList(){
+ const state=by('status'),input=by('num'),release=by('frRelease')?.querySelector('span');
+ if(!state||!input||!window.frQuote?.fromNumbers)return;
+ if(release)release.textContent='Кабинет менеджера · 2300 · КП 2301';
+ const originalPick=window.frChooseDocument;
+ const label='База не подтверждена. КП недоступно';
+ const replacement='Список без метки базы. Расчёт — только из исходного КП';
+ let active=null;
+ const legacy=()=>typeof SNAP!=='undefined'&&Array.isArray(SNAP)&&!anConfirmed&&!anTest&&!anClosed;
+ function sync(){
+  if(!legacy()){active=null;return}
+  if(!state.textContent.startsWith(label))return;
+  const nums=SNAP.map(item=>String(item.num));
+  if(!nums.some(n=>+n===+input.value))return;
+  state.textContent=state.textContent.replace(label,replacement);
+  if(active===SNAP)return;
+  active=SNAP;
+  window.frQuote.fromNumbers(nums,input.value)
+ }
+ window.frChooseDocument=num=>{
+  if(!legacy())return originalPick?.(num);
+  if(active!==SNAP||!SNAP.some(d=>+d.num===+num))return;
+  anClearCards();
+  input.value=String(+num);
+  state.textContent='Выбрано КП №'+Number(num)+'. Чтобы обновить аналоги, нажмите «Проверить».';
+ };
+ new MutationObserver(sync).observe(state,{childList:true});
+ sync()
+}
+document.addEventListener('DOMContentLoaded',connectOriginalList,{once:true});
 })();
