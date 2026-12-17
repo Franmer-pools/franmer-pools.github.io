@@ -324,7 +324,7 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 }
 @media(prefers-reduced-motion:reduce){.wp15 .frDesk *{animation:none!important;transition:none!important}}
 /* Manager's read-only workspace. Keep bound editor fields out of visual and keyboard flow. */
-.wp15 .frDesk #frSpec,.wp15 .frDesk #wpEditor,.wp15 .frDesk #pmaiw,
+.wp15 .frDesk #frSpec,.wp15 .frDesk #wpEditor,
 .wp15 .frDesk #stack [data-a="toQuote"]{display:none!important}
 .wp15 #fmOffers .fmFind{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;margin:0}
 .wp15 #fmOffers .fmFind label{grid-column:1;grid-row:1}
@@ -337,6 +337,11 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 #frStock>summary{overflow-wrap:anywhere}
 .wp15 .frDesk #fmOffers #fmFeedback:empty,.wp15 .frDesk #frInbox:empty{display:none}
 .wp15 #frInbox #pmasw{margin:12px 0 0}
+.wp15 #frInbox #pmaiw{margin:12px 0 0}
+.wp15 #frInbox #pmaiw .wrap{padding:0;max-width:none}
+.wp15 #frInbox #pmaiw .aipl{overflow-wrap:anywhere}
+.wp15 #frInbox #pmaiw .ait>span:nth-child(2){min-width:0}
+.wp15 #frInbox #frAiRetry{display:block;margin:12px 0;padding:10px 0;background:none;border:0;color:#24496a;min-height:44px;text-align:left;font:inherit}
 .wp15 #frInbox #pmasw .wrap{padding:0;max-width:none}
 .wp15 #frInbox #pmasw .aipl{border-radius:20px;background:#ffffffbb;overflow-wrap:anywhere}
 .wp15 #fmOffers .wpDesc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -190,7 +190,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 #frTools input{width:128px}
 .frDesk :is(button,summary,input):focus-visible{outline:2px solid #286bb0;outline-offset:2px}
 @media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
-</style><link rel="stylesheet" href="quote.css?v=2316-switch1"></head>
+</style><link rel="stylesheet" href="quote.css?v=2316-ask1"></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -958,16 +958,20 @@ anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anS
 </script>
 <script>/* 08.12: окно «Спросить 1С» для менеджеров (плашка 1А над строкой состояния); код входа из кабинета */
 if(!window.__PM)window.__PM={get PU(){try{return JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){return null}},GAS:'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'};</script>
-<script src="ai.js?v=2291"></script>
+<script src="ai.js?v=2316-ask1"></script>
 <script>
 (()=>{
 const inbox=document.getElementById('frInbox'),messages=document.getElementById('pmasw')
-if(inbox&&messages&&!window.__PMview)inbox.append(messages)
+if(inbox&&!window.__PMview){
+ const ask=document.getElementById('pmaiw')
+ if(ask)inbox.append(ask)
+ if(messages)inbox.append(messages)
+}
 if(inbox&&window.__PMview){
  const heading=document.createElement('strong');heading.textContent='Сообщения помощника';inbox.append(heading);inbox.className='frViewInbox';
  if(messages)document.getElementById('frSpec').append(messages);
  const note=document.createElement('p');note.className='frExplain';
- note.textContent='Входящие закрыты в режиме просмотра сотрудника.';inbox.append(note)
+ note.textContent='Входящие закрыты в режиме просмотра сотрудника. Задать вопрос можно при личном входе.';inbox.append(note)
 }
 const statusNode=document.getElementById('status'), hint=document.getElementById('fmFeedback')
 if(statusNode&&hint){

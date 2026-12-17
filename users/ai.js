@@ -29,20 +29,44 @@ const fmt=t=>{const L=esc(t).split('\n'),o=[];let tb=null,ul=null;
     fu();o.push(x?fmt0(x)+'<br>':'<br>')}
   ft();fu();return o.join('').replace(/(<br>){3,}/g,'<br><br>')};
 const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return false}};
+// Bind local history, unsent questions and delayed replies to this personal session.
+function asUser(){
+  const u=M.PU;
+  if($('frInbox')&&(u?.r!=='m'||u.o||!u.s))return null;
+  if(window.__PMview||u?.vw||!u?.c||u.cl||u.c!==AIUser?.c||u.h!==AIUser.h||
+     u.r!==AIUser.r||u.e!==AIUser.e||!!u.o!==!!AIUser.o||db()!==aiDB)return null;
+  // On the owner page M.PU can outlive the session in another tab.
+  try{
+    const live=JSON.parse(localStorage.getItem('franmer-partner'));
+    if(live?.c===u.c&&live.h===u.h&&live.r===u.r&&live.e===u.e&&!!live.o===!!u.o&&!live.cl&&!live.vw)return u
+  }catch(e){}
+  return null
+}
+const AIUser=M.PU,aiDB=db();
+const aiScope=asUser()&&/^[0-9a-f]{64}$/i.test(AIUser.h||'')?
+  ':'+AIUser.h+':'+(Number.isSafeInteger(AIUser.e)?AIUser.e:'')+':'+(AIUser.r||'')+':'+(AIUser.o?'o':'u')+':'+(aiDB?'t':'p'):'';
+const yesAI=value=>value===true||value===1;
+const readyAI=state=>yesAI(state?.ok)&&yesAI(state?.has);
 let GD=null;   /* v2273 09.12 Артём «Да, делай»: что ответил наш сервер на проверку страны — для точной причины отказа */
-const ai=(b,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||200000);   // 08.12: не ждать вечно — через 200 с показать ошибку
-  return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))}).then(r=>r.json()).then(r=>{if(r&&r.ok===false&&r.geo&&r.message==='Окно доступно только из поддерживаемых стран.')r.message=gwhy();return r})
+const ai=(b,ms)=>{
+  if(b.a!=='inb'&&!asUser())return Promise.resolve({ok:false,ro:1});
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||200000);   // 08.12: не ждать вечно — через 200 с показать ошибку
+  return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))})
+  .then(r=>b.a==='state'&&!r.ok?{ok:false,http:r.status}:r.json()).then(r=>{
+    if(b.a!=='inb'&&!asUser())return {ok:false,ro:1};
+    if(b.a==='state'&&!yesAI(r?.ok))return {ok:false,message:'Доступ к вопросам не подтверждён.',http:r?.http};
+    if(r&&r.ok===false&&r.geo&&r.message==='Окно доступно только из поддерживаемых стран.')r.message=gwhy();return r})
   .catch(e=>({ok:false,net:1,message:c.signal.aborted?'Сервер не ответил за 3 минуты. Спроси ещё раз.':'Нет связи. Проверьте интернет.'})).finally(()=>clearTimeout(t))};
 const stt=async b=>{const g=await geo();return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||'',g},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}))};   /* v2168 08.12 21:40Z «Включи ей голос»: голос и генеральному директору, с меткой страны */
 const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
   return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
   .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером 1С.'}))};
-const SK='fr_ai';let MSG=[],SHOW=[],busy=false,ST=null,NQ=[];   // v2274: NQ — вопросы, заданные, пока окно думает (уходят следом)
-try{const s=JSON.parse(sessionStorage.getItem(SK)||'null');if(s){MSG=s.m||[];SHOW=s.s||[]}}catch(e){}
-const keep=()=>{try{sessionStorage.setItem(SK,JSON.stringify({m:MSG,s:SHOW}))}catch(e){}};
-const DK='fr_aiqd';let WEL=null;   // v2164: недописанный вопрос (a — поле окна, b — поле плашки) хранится на телефоне
-const drs=()=>{try{const o=JSON.parse(localStorage.getItem(DK)||'{}'),a=document.getElementById('aiq'),b=document.getElementById('pmaiq');if(a)o.a=a.value;if(b)o.b=b.value;localStorage.setItem(DK,JSON.stringify(o))}catch(e){}};
-const drg=k=>{try{return String(JSON.parse(localStorage.getItem(DK)||'{}')[k]||'')}catch(e){return ''}};
+const SK='fr_ai_v2'+aiScope;let MSG=[],SHOW=[],busy=false,ST=null,NQ=[];   // v2274: NQ — вопросы, заданные, пока окно думает (уходят следом)
+if(aiScope)try{const s=JSON.parse(sessionStorage.getItem(SK)||'null');if(s){MSG=s.m||[];SHOW=s.s||[]}}catch(e){}
+const keep=()=>{if(!aiScope||!asUser())return;try{sessionStorage.setItem(SK,JSON.stringify({m:MSG,s:SHOW}))}catch(e){}};
+const DK='fr_aiqd_v2'+aiScope;let WEL=null;   // v2164: недописанный вопрос (a — поле окна, b — поле плашки) хранится на телефоне
+const drs=()=>{if(!aiScope||!asUser())return;try{const o=JSON.parse(localStorage.getItem(DK)||'{}'),a=document.getElementById('aiq'),b=document.getElementById('pmaiq');if(a)o.a=a.value;if(b)o.b=b.value;localStorage.setItem(DK,JSON.stringify(o))}catch(e){}};
+const drg=k=>{if(!aiScope||!asUser())return '';try{return String(JSON.parse(localStorage.getItem(DK)||'{}')[k]||'')}catch(e){return ''}};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#aidlg{border:0;padding:0;width:min(720px,100vw);height:min(92vh,900px);max-height:none;border-radius:14px;background:#eef3f8;color:#0f1e2e;font:400 15px/1.45 "Exo 2",Arial,sans-serif;box-shadow:0 8px 40px rgba(15,31,46,.18)}'+
@@ -112,10 +136,21 @@ const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib" tabindex="-1" autofocus></div><div class="af" id="aif"></div></dialog>');
-const own=()=>{const P=M.PU;return !!(P&&P.o&&!P.cl)},gd=()=>{const P=M.PU;return !!(P&&P.c&&!P.o&&!P.cl)};let GOK=false,GT=null,GW=null;const may=()=>own()||(gd()&&GOK);   /* v2166 08.12 21:08Z, слово Артёма «Нет, за границей»: окно и генеральному директору (Ксения), после проверки страны сервером; v2167: кого пускать, решает Google (state), не флаг на телефоне */
+const own=()=>{const P=asUser();return !!(P&&P.o&&!P.cl)},gd=()=>{const P=asUser();return !!(P&&P.c&&!P.o&&!P.cl)};let GOK=false,GT=null,GW=null;const may=()=>own()||(gd()&&GOK);   /* v2166 08.12 21:08Z, слово Артёма «Нет, за границей»: окно и генеральному директору (Ксения), после проверки страны сервером; v2167: кого пускать, решает Google (state), не флаг на телефоне */
 const geo=async()=>{if(own()||!gd()){GD={s:'skip'};return ''}if(GT&&GT.e>Date.now()+60000)return GT.t;const c=new AbortController();setTimeout(()=>c.abort(),20000);let hs=0;const r=window.__FRF?await window.__FRF('/geo',{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal}).then(r=>{hs=r.status;return r.json().catch(()=>null)}).catch(()=>null):null;GD=!r?{s:'net',hs}:!r.ok?{s:'bad',hs,m:String(r.message||'')}:{s:'ok',cc:String(r.cc||''),allow:!!r.allow,db:r.db,t:!!r.t};if(r&&r.ok&&r.t){GT={t:r.t,e:+String(r.t).split('.')[1]*1000||0};return r.t}return ''};
 const gwhy=()=>{const d=GD||{};if(d.s==='net')return 'Наш сервер не ответил на проверку страны'+(d.hs?' (ошибка '+d.hs+')':'')+'.';if(d.s==='bad')return 'Наш сервер не подтвердил проверку страны'+(d.m?': '+d.m:d.hs?' (ошибка '+d.hs+')':'')+'.';if(d.s==='ok'&&!d.cc)return 'Наш сервер не определил страну по адресу'+(d.db===false?' (база стран не загружена)':'')+'.';if(d.s==='ok'&&!d.allow)return 'Сервер определил страну: '+d.cc+' (не разрешена).';if(d.s==='ok')return 'Сервер определил страну: '+d.cc+', но Google метку не принял.';if(d.s==='skip')return 'Проверка страны для этого кода не запускалась.';return 'Проверка страны ещё не запускалась.'};   /* v2273: одна понятная строка вместо «Окно доступно только из поддерживаемых стран.» */
-const gchk=()=>{if(GW||!gd())return;GW=1;try{sessionStorage.removeItem('fr_aig')}catch(e){}/* v2270.4 09.12, Артём «не запоминай отказ»: проверка Google + /geo заново при каждом открытии */ai({a:'state'},30000).then(async s=>{GOK=!!(s&&s.ok!==false);if(GOK){ST=s;wdu();if(s.tg)geo().then(g=>{if(g)ai({a:'tg',b:'geo',g},30000)})}/* v2272 09.12 Артём «Да, делай»: плашку решает только Google, страна проверяется при вопросе */const w=$('pmaiw');if(w)w.classList.toggle('ok',may())})};   /* 08.12 17:20Z, слово Артёма «Выключи»: окно только у владельца, пока нет проверки страны */   /* 08.12: владелец, генеральный, операторы, менеджеры; прибыль режет сервер */
+const gchk=()=>{if(GW||!gd())return;GW=1;try{sessionStorage.removeItem('fr_aig')}catch(e){}/* v2270.4 09.12, Артём «не запоминай отказ»: проверка Google + /geo заново при каждом открытии */ai({a:'state'},30000).then(async s=>{if(!asUser())return;
+    GOK=yesAI(s?.ok);const retry=$('frAiRetry');retry?.remove();
+    if(!GOK&&$('frInbox')){
+      const temporary=s?.net||s?.http===429||s?.http>=500;
+      const message=document.createElement(temporary?'button':'p');message.id='frAiRetry';
+      if(temporary){
+        message.type='button';message.textContent='«Спросить 1С» не загрузилось. Повторить';
+        message.onclick=()=>{if(gd()){message.disabled=true;GW=null;gchk()}}
+      }else{message.setAttribute('role','status');message.textContent='Доступ к «Спросить 1С» не подтверждён.'}
+      $('frInbox').prepend(message)
+    }
+    if(GOK){ST=s;wdu();if(s.tg)geo().then(g=>{if(g)ai({a:'tg',b:'geo',g},30000)})}/* v2272 09.12 Артём «Да, делай»: плашку решает только Google, страна проверяется при вопросе */const w=$('pmaiw');if(w)w.classList.toggle('ok',may())})};   /* 08.12 17:20Z, слово Артёма «Выключи»: окно только у владельца, пока нет проверки страны */   /* 08.12: владелец, генеральный, операторы, менеджеры; прибыль режет сервер */
 function low(){const b=$('aib');if(!b)return;b.scrollTop=b.scrollHeight;requestAnimationFrame(()=>{b.scrollTop=b.scrollHeight})}   // 08.12: лента сразу внизу, без анимации
 function add(cls,html){const d=document.createElement('div');d.className='p '+cls;d.innerHTML=html;$('aib').appendChild(d);low();return d}
 function draw(){const b=$('aib');b.innerHTML='';
@@ -148,7 +183,7 @@ function foot(){wdu();const f=$('aif');if(rec&&$('aicbx')&&ST&&ST.ok&&ST.has){co
   
   if(!ST){f.innerHTML='<p class="am">Проверяю ключ…</p>';return}
   if(!ST.ok){f.innerHTML='<p class="am">'+esc(ST.message||'Не получилось.')+'</p>';return}
-  if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p><p class="am"><button id="aibr">Мозг: ChatGPT или Claude</button></p><div class="aby" id="aibp" hidden></div>':'<p class="am">Ключ OpenAI ещё не введён владельцем.</p>';
+  if(!ST.has){f.innerHTML=own()?'<div class="p h" style="margin:0 0 8px"><b>Нужен ключ OpenAI.</b> Он хранится только в твоём Google и обратно не показывается, видны только 4 последних знака.</div><div class="ak"><input id="aikey" type="password" autocomplete="off" placeholder="sk-…"><button class="gk" id="aiks">Сохранить</button></div><p class="am" id="aikm"></p><p class="am"><button id="aibr">Мозг: ChatGPT или Claude</button></p><div class="aby" id="aibp" hidden></div>':'<p class="am">Готовность помощника к ответу не подтверждена.</p>';
     const s=$('aiks');if(s)s.onclick=saveKey;const b0=$('aibr');if(b0)b0.onclick=brp;return}
   f.className='af';f.innerHTML='<div class="aiwd">'+wd()+'</div>'+BOX({b:'aicbx',q:'aiq',x:'aicx',m:'aimic',s:'aics',g:'aigo'},'Вопрос по 1С')+'<p class="mm" id="aimm"></p><p class="aq" id="ainq"></p><p class="am"><span id="aiu">'+use()+'</span>'+(own()&&ST.aim?'<button id="airb">Правила</button>':'')+(own()?'<button id="aich">Сменить ключ</button>':'')+(own()&&ST.br?'<button id="aibr">Мозг</button>':'')+(own()&&ST.wzk?'<button id="aiwb">MAX</button>':'')+(ST.tg?'<button id="aitgb">Telegram</button>':'')+(own()&&ST.gem?'<button id="aigmb">Голос</button>':'')+'</p><label class="tgd" id="aitgd"'+(ST.tgme?'':' hidden')+'><input type="checkbox" id="aitgc"'+(ST.tgdup?' checked':'')+'>Дублировать в Telegram</label><div class="aby" id="aibp" hidden></div><div class="aby" id="aiby" hidden></div><div class="aby" id="airl" hidden></div><div class="aby wzf" id="aiwz" hidden></div><div class="aby wzf" id="aitg" hidden></div><div class="aby wzf" id="aigm" hidden></div>';
   const q=$('aiq');q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};if(!q.value){q.value=drg('a');if(q.value)q.oninput()}
@@ -325,7 +360,7 @@ async function saveKey(){const i=$('aikey'),m=$('aikm'),v=i.value.trim();if(!v){
   ST=await ai({a:'state'});foot()}
 function nqs(){const e=$('ainq');if(e)e.textContent=NQ.length?'Спрошу следом: '+NQ.map(x=>'«'+x+'»').join(', '):''}
 function nqx(){if(busy||!NQ.length)return;const n=NQ.shift();nqs();setTimeout(()=>ask(n),0)}   // v2274: ответ пришёл — следующий вопрос уходит сам
-async function ask(tx){if(tx==null&&rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=String(tx!=null?tx:((q&&q.value)||'')).trim();if(!t)return;
+async function ask(tx){if(!may()||!readyAI(ST))return;if(tx==null&&rec){try{rec.abort()}catch(e){}}{const m=$('aimm');if(m)m.textContent=''}const q=$('aiq'),t=String(tx!=null?tx:((q&&q.value)||'')).trim();if(!t)return;
   if(tx==null&&q){q.blur();q.value='';q.style.height='';drs();[0,300,900].forEach(ms=>setTimeout(()=>{const z=$('aiq');if(z&&z.value.trim()===t){z.value='';z.style.height='';drs()}},ms))}   // v2288 10.12 Артём «слово тест в поле так и осталось»: поле чистится при отправке; на iPhone клавиатура может вернуть слово после очистки — чистим ещё раз
   if(busy){NQ.push(t);nqs();return}   // v2274 (Артём 09.12): пока окно думает, вопрос можно задать — встаёт в очередь, текущий ответ не теряется
   busy=true;
@@ -373,7 +408,7 @@ async function runQ(Q,send){
   const i=SHOW.indexOf(Q),last=i===SHOW.length-1;SHOW.splice(i+1,0,...it);keep();   // ответ — на своём месте, сразу под вопросом
   if(last)it.forEach(x=>put(x));else draw();
   ai({a:'ack',qid:Q.id},30000)}
-async function resume(){if(busy||!ST||!ST.ok||!ST.run)return;
+async function resume(){if(busy||!may()||!readyAI(ST)||!ST.run)return;
   const Q=SHOW.find(x=>x.c==='q'&&x.id&&!x.d&&!x.x);if(!Q)return;
   busy=true;foot();if($('aidlg').open)draw();const z=await runQ(Q,false);end();if(z==='x')draw();resume()}
 function pend(L){(L||[]).forEach(p=>{if(!p||!p.qid||SHOW.some(x=>x.id===p.qid))return;   // ответ, который Google хранит, а телефон потерял (закрыли вкладку)
@@ -381,7 +416,13 @@ function pend(L){(L||[]).forEach(p=>{if(!p||!p.qid||SHOW.some(x=>x.id===p.qid))r
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drs();else resume()});
 window.addEventListener('pagehide',drs);
 async function open(q){if(!may())return;if(rec){try{rec.abort()}catch(e){}}if(!$('aidlg').open)$('aidlg').showModal();draw();low();
-  $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});if(ST&&ST.ok&&ST.run){const n=SHOW.length;pend(ST.pend);if(SHOW.length!==n)draw()}foot();resume();if(q)ask(q)}   // v2288: вопрос из плашки сразу в ленту (или в очередь, если окно думает), в поле не остаётся
+  $('aisub').textContent=(db()?'Тестовая 1С':'Рабочая 1С')+' · только чтение';foot();ST=await ai({a:'state'});
+  if(!asUser()){clearAssistant();return}
+  if(!readyAI(ST)){
+    if(q&&$('pmaiq')&&!$('pmaiq').value){$('pmaiq').value=q;drs()}
+    foot();return
+  }
+  if(ST.run){const n=SHOW.length;pend(ST.pend);if(SHOW.length!==n)draw()}foot();resume();if(q)ask(q)}   // v2288: вопрос из плашки сразу в ленту (или в очередь, если окно думает), в поле не остаётся
 $('aix').onclick=()=>{if(rec){try{rec.abort()}catch(e){}}$('aidlg').close()};
 $('ainew').onclick=()=>{if(busy)return;MSG=[];SHOW=[];keep();draw()};
 /* плашка 1А: карточка «Спросить 1С» с полем, микрофоном и кнопкой */
@@ -410,8 +451,19 @@ function plate(){
     const q=$('pmaiq'),say=t=>{$('pmaie').textContent=t},go=()=>{const v=q.value.trim();if(rec){try{rec.abort()}catch(e){}}say('');q.value='';q.style.height='';drs();q.blur();open(v)};
     /* v2181: плашка складывается — по умолчанию свёрнута, нажатие на заголовок плавно выдвигает и задвигает (Артём 09.12 «Она не всегда нужна»). Без фокуса в поле — экран не прыгает */const W=$('pmaiw'),tg=on=>{W.classList.toggle('opn',on);$('pmaio').setAttribute('aria-expanded',on)};$('pmaio').onclick=()=>tg(!W.classList.contains('opn'));tg(false);$('pmaig').onclick=()=>{if(rec&&rec.send){rec.send();return}go()};$('pmais').onclick=()=>{if(rec)rec.stop()};$('pmaix').onclick=()=>{if(rec)rec.abort()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();go()}};q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(200,Math.max(66,q.scrollHeight))+'px';drs()};q.value=drg('b');if(q.value){q.oninput();tg(true)}
     $('pmaim').onclick=()=>hear(q,ST8($('pmaicb')),say,go);wdu()}
-  $('pmaiw').classList.toggle('ok',may());gchk();if(own()&&!ST&&!OW){OW=1;ai({a:'state'},30000).then(s=>{if(s&&s.ok!==false&&!ST){ST=s;wdu()}})}}/* виджет расходов: владельцу цифры на плашке в «Админ» (чтение состояния, без вопроса) */
+  $('pmaiw').classList.toggle('ok',may());gchk();if(own()&&!ST&&!OW){OW=1;ai({a:'state'},30000).then(s=>{if(asUser()&&yesAI(s?.ok)&&!ST){ST=s;wdu()}})}}/* виджет расходов: владельцу цифры на плашке в «Админ» (чтение состояния, без вопроса) */
 var OW=0;
+function clearAssistant(){
+  GOK=false;ST=null;MSG=[];SHOW=[];NQ=[];
+  if(rec)try{rec.abort()}catch{}
+  $('frAiRetry')?.remove();$('pmaiw')?.classList.remove('ok','opn');
+  if($('aidlg')?.open)$('aidlg').close();
+  for(const id of ['aib','aif','pmaie'])$(id)?.replaceChildren();
+  if($('pmaiq'))$('pmaiq').value='';
+}
+window.addEventListener('storage',e=>{if((e.key===null||e.key==='franmer-partner'||e.key==='fr_db')&&!asUser())clearAssistant()});
+window.addEventListener('fr-db-change',clearAssistant);
+window.addEventListener('pageshow',()=>{if(!asUser())clearAssistant()});
 /* v2277 09.12 Артём «Да, начинай»: «Сообщения помощника» — под плашкой 1А. Помощник раз в час читает рабочую 1С (только чтение)
    и копит сообщения по каждому клиенту: просроченные напоминания с подсказкой, оплата пришла при открытом «оплатил?», одинаковые напоминания у двух людей.
    Владельцу — утренняя сводка и сообщения любого сотрудника (только просмотр). Модель не зовёт, никому ничего не отправляет. */
