@@ -1,0 +1,32 @@
+/* FRANMER cabinet: use one visual focal point per card. No logic overrides. */
+:root{--cb-paper:#fff;--cb-ink:#18283b;--cb-muted:#465a6e;--cb-line:#d8e2eb;--cb-focus:#124d88}
+.wg .cl.sp,.wg .cl.av,.oc,.zc{border:1px solid var(--cb-line);border-radius:14px}
+.wg .cl.sp .nm,.wg .cl.av .nm,.oc .ocn,.zc .zn{color:var(--cb-ink);font-weight:700;overflow-wrap:anywhere}
+.wg .cl.sp .ht,.wg .cl.av .ht,.oc .omt,.zc .zs{color:var(--cb-muted)}
+.wg .cl.sp .fs,.wg .cl.av .fs{gap:4px}
+.wg .cl.sp .w3,.wg .cl.av .w3,.wg .cw .cr:first-child,.oc .oit,.zc .zt,#grid .card .vpr{
+  background:var(--cb-paper);border:1px solid var(--cb-line);border-radius:10px;color:var(--cb-ink);
+  box-shadow:0 2px 6px #18283b0e;font-variant-numeric:tabular-nums
+}
+.wg .cl.sp .w3,.wg .cl.av .w3{font-weight:700}
+.wg .cw .cr:first-child{padding:10px;margin-bottom:5px;font-weight:700}
+.wg .cw .cr:first-child [data-f="P"]{color:var(--cb-ink);font-weight:750}
+.oc .oit,.zc .zt,#grid .card .vpr{padding:8px 10px}
+.oc .oit .opr,#grid .card .vpr{font-weight:750}
+.zc .zt{display:block;overflow-wrap:anywhere}
+.oc .oact,.zc .vsh{border-top:1px solid var(--cb-line);margin-top:8px;padding-top:10px}
+.wg button:focus-visible,.wg input:focus-visible,.oc button:focus-visible,.zc :is(button,[role=button],textarea):focus-visible,#grid .card button:focus-visible{outline:2px solid var(--cb-focus);outline-offset:2px}
+@media(max-width:430px){.wg .cw .cr:first-child{padding:8px}.wg .cl.sp .fs,.wg .cl.av .fs{gap:3px}.oc .oit,.zc .zt,#grid .card .vpr{padding:6px 8px}}
+@media(max-width:430px){
+ .wrap:has(>#stack){grid-template-columns:minmax(0,1fr)}
+ .wrap:has(>#stack)>div{min-width:0}
+ .wrap:has(>#stack) .top{flex-wrap:wrap}
+ .wg .cw .cr:first-child{padding:8px 6px}
+}
+.wg .cl.av .w3{font-weight:500;background:transparent;box-shadow:none;border-color:transparent}
+@media(max-width:370px){
+ .wg .cw .cr{flex-wrap:wrap;row-gap:3px}
+ .wg .cw .cr>.v,.wg .ln .fs{margin-left:auto}
+ .wg .ln{flex-wrap:wrap;row-gap:3px}
+ .wg .ln .art{min-width:68px;overflow-wrap:anywhere}
+}
