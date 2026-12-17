@@ -181,7 +181,7 @@ body{background:linear-gradient(140deg,#eff8ff,#dceaf6) fixed;color:#152f4c}
 body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizing:border-box}
 .frDesk .top{flex-wrap:wrap;gap:6px}
 .frDesk .top strong{margin-right:auto;font-size:17px}
-.frDesk .top button,.frDesk #go,.frDesk #snd,#frOrder{border-radius:12px;background:#d7edff;color:#113e65;min-height:44px;padding:8px 12px;border:0}
+.frDesk .top button,.frDesk #go,.frDesk #snd{border-radius:12px;background:#d7edff;color:#113e65;min-height:44px;padding:8px 12px;border:0}
 .frDesk #go{background:#a9dcff;font-weight:650}
 .frDesk #num{height:48px;min-width:0;max-width:100%;flex:1 1 152px;font-size:17px;border-radius:12px}
 .frDesk details.frBlock{background:#ffffffc9;border:1px solid white;margin-top:12px;padding:10px 12px;border-radius:19px;box-shadow:0 4px 18px #204a7210;min-width:0}
@@ -195,17 +195,6 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 #frTools label{display:flex;align-items:center;gap:8px}
 #frTools input{width:128px}
 .frDesk :is(button,summary,input):focus-visible{outline:2px solid #286bb0;outline-offset:2px}
-#frDialog{padding:18px;border:1px solid white;border-radius:22px;background:#f3f9ff;color:#193952;width:min(430px,94vw);box-sizing:border-box}
-#frDialog::backdrop{background:#17365550}
-#frDialog button{border:none;border-radius:12px;background:#dceeff;min-height:44px;padding:8px 12px}
-#frDialog .primary{background:#a9dcff}
-#frDialog .sortRow{display:flex;gap:4px;align-items:center;touch-action:none;user-select:none;cursor:grab;padding:5px 0}
-#frDialog .sortRow span{flex:1}
-#frDialog .sortRow:before{content:'⠿'}
-#frDialog .sortRow button{width:44px}
-#frDialog .moving{background:#c9e6ff}
-#frDialog .sortRow button:disabled{opacity:.35}
-#frDialog .full,#frDialog .primary{width:100%;margin-top:8px}
 @media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
 </style><link rel="stylesheet" href="quote.css?v=2300"></head>
 <body>
@@ -215,7 +204,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
       <button class="mout" id="mcab" type="button" hidden style="margin-left:0">В кабинет</button>
       <button class="mout" id="mout" type="button">Выйти</button>
     </div>
-    <div id="frTools"><button id="frOrder" type="button">Порядок разделов</button><label>Ширина<input id="frWidth" type="range" min="540" max="1100" value="760" step="10"></label></div>
+    <div id="frTools"><label>Ширина<input id="frWidth" type="range" min="540" max="1100" value="760" step="10"></label></div>
     <div id="frWork">
     <details class="frBlock" id="frSpec" open><summary>1С · Спецификации</summary>
     <div class="status" id="status">Загружаю…</div>
@@ -232,9 +221,8 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
     <div id="frRelease"><span>Кабинет менеджера · 2300</span><button type="button" id="frRefresh" hidden>Обновить кабинет</button></div>
   </div>
 </div>
-<dialog id="frDialog"><button type="button" id="frCancel">Закрыть</button><h2>Порядок разделов</h2><div id="frBody"></div></dialog>
 <script src="view.js?v=2285"></script>
-<script src="quote.js?v=2316-ui1"></script>
+<script src="quote.js?v=2316-ui2"></script>
 <script src="manager-quote.js?v=2300"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -981,33 +969,10 @@ if(!window.__PM)window.__PM={get PU(){try{return JSON.parse(localStorage.getItem
 <script src="ai.js?v=2291"></script>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),dialog=$('frDialog'),msg=t=>$('frNotice').textContent=t
-const pop=(_,s)=>{$('frBody').innerHTML=s;dialog.showModal()}
-$('frCancel').onclick=()=>dialog.close()
-const width=$('frWidth')
+const width=document.getElementById('frWidth')
 function size(){document.documentElement.style.setProperty('--desk',width.value+'px')}
 try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
 size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
-const work=$('frWork'), blocks=[...work.querySelectorAll(':scope > details.frBlock')],ids=blocks.map(b=>b.id), key='fr-desk-order-v1'
-const names=Object.fromEntries(blocks.map(b=>[b.id,b.querySelector('summary').firstChild.textContent.trim()]))
-let order=ids.slice()
-function apply(){order.forEach(id=>work.append($(id)))}
-try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)){order=[...new Set([...saved.filter(i=>ids.includes(i)),...ids])];apply()}}catch{}
-$('frOrder').onclick=()=>{
- let draft=order.slice(),drag
- pop('Порядок разделов','<p class="orderHelp">Перетащите плашку или нажмите стрелку. Порядок сохранится в этом браузере.</p><div id="sortList"></div><button id="saveOrder" class="primary">Сохранить</button><button id="resetOrder" class="full">Исходный порядок</button>')
- const list=$('sortList')
- function draw(){list.innerHTML=draft.map((id,i)=>'<div class="sortRow" data-key="'+id+'"><span>'+names[id]+'</span>'+[-1,1].map(d=>'<button aria-label="'+names[id]+(d<0?' вверх':' вниз')+'" data-d="'+d+'" '+(!draft[i+d]?'disabled':'')+'>'+(d<0?'↑':'↓')+'</button>').join('')+'</div>').join('')}
- function move(id,to){draft.splice(draft.indexOf(id),1);draft.splice(to,0,id);draw()}
- list.onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.parentNode.dataset.key;move(id,draft.indexOf(id)+Number(b.dataset.d));list.querySelector('[data-key="'+id+'"] button:not(:disabled)').focus()}
- list.onpointerdown=e=>{const row=e.target.closest('.sortRow');if(!row||e.target.closest('button')||e.button!==0||drag)return;drag={id:row.dataset.key,before:draft.slice()};list.setPointerCapture(e.pointerId);row.classList.add('moving')}
- list.onpointermove=e=>{if(!drag)return;const rows=[...list.children],to=rows.findIndex(r=>e.clientY<r.getBoundingClientRect().bottom);const i=to<0?rows.length-1:to;if(draft[i]!==drag.id){move(drag.id,i);list.children[i].classList.add('moving')}}
- list.onpointercancel=()=>{if(drag)draft=drag.before;drag=null;draw()}
- list.onpointerup=()=>{if(drag){drag=null;draw()}}
- $('resetOrder').onclick=()=>{draft=ids.slice();draw()}
- $('saveOrder').onclick=()=>{order=draft.slice();apply();dialog.close();try{localStorage.setItem(key,JSON.stringify(order));msg('Порядок сохранён')}catch{msg('Порядок изменён только до перезагрузки')}}
- draw()
-}
 })()
 
 </script></body>

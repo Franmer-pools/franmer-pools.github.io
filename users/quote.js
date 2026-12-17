@@ -166,17 +166,15 @@ function setupBoard(){
  const sizeRow=el('div',null,'wpSizes'),userActions=el('div',null,'wpUser'),width=by('frWidth');
  const show=(a,b)=>{a.hidden=!a.hidden;b.setAttribute('aria-expanded',String(!a.hidden))};
  const size=action('size','Ширина виджета',()=>show(sizeRow,size));
- const menu=action('profile','Действия профиля и настройки',()=>show(userActions,menu));
+ const menu=action('profile','Действия профиля',()=>show(userActions,menu));
  const restore=el('button','FRANMER · Менеджер','wpRestore');
  const hide=action('hide','Свернуть виджет',()=>{stopVoice();desk.hidden=true;restore.hidden=false;restore.focus()});
  restore.hidden=true;restore.onclick=()=>{desk.hidden=false;restore.hidden=true;hide.focus()};document.body.append(restore);
  sizeRow.hidden=userActions.hidden=true;
  for(const b of [size,menu])b.setAttribute('aria-expanded','false');
- const order=by('frOrder');
  userActions.id='wpProfile';menu.setAttribute('aria-controls',userActions.id);
- userActions.append(order,by('mcab'),by('mout'));sizeRow.append(width.parentElement);
+ userActions.append(by('mcab'),by('mout'));sizeRow.append(width.parentElement);
  const closeMenu=()=>{if(!userActions.hidden){show(userActions,menu);menu.focus({preventScroll:true})}};
- order.addEventListener('click',closeMenu);
  desk.addEventListener('keydown',e=>{if(e.key==='Escape'&&(e.target===menu||userActions.contains(e.target)))closeMenu()});
  const reset=el('button','Исходная ширина');reset.onclick=()=>{width.value=643;width.dispatchEvent(new Event('input'))};sizeRow.append(reset);
  top.append(menu,size,hide);top.after(userActions,sizeRow);
@@ -192,10 +190,6 @@ function setupBoard(){
   }
  },{once:true});
  const dbslot=el('div');dbslot.id='wpDbSlot';tools.before(dbslot);
- const nav=el('nav',null,'wpQuick');nav.setAttribute('aria-label','Разделы виджета');
- const stock=el('a','Аналоги со склада');stock.href='#frStock';
- stock.onclick=e=>{e.preventDefault();jump(by('frStock'))};nav.append(stock);
- tools.append(nav);
  // Keep the original form, its field bindings and the read-only verification.
  const content=root.querySelector('.fq');
  const editHead=el('summary','Состав и цены ');editHead.append(numberLabel);
@@ -230,15 +224,6 @@ function setupBoard(){
  drawings.id='frDrawings';heading.append(el('small','Позже'));
  drawings.append(heading,el('p','Здесь можно будет оформить чертёж как приложение к договору.','frExplain'));
  work.append(spec,root,mail,board,by('frStock'),drawings);
- // Upgrade the previous standard order only once. Keep managers' custom arrangements.
- try{
-  const key='fr-desk-order-v1',flag='fr-desk-order-2315',old=JSON.parse(localStorage.getItem(key));
-  if(!localStorage.getItem(flag)){
-   if(Array.isArray(old)&&['fmOffers,frSpec,frQuote,frStock,frMail','frSpec,frQuote,frStock,frMail'].includes(old.join(',')))
-     localStorage.setItem(key,JSON.stringify([spec,root,mail,board,by('frStock')].map(b=>b.id)));
-   localStorage.setItem(flag,'1')
-  }
- }catch{}
  const add=el('button','К списку КП','fmBack');add.type='button';add.onclick=()=>jump(board,query);
  by('fqForm').prepend(add);
  query.oninput=()=>{take=5;showAvailable()};
