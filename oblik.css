@@ -55,7 +55,7 @@ h1,h2,h3{letter-spacing:-.02em}
 .tile[aria-current=page],.tile[aria-pressed=true]{background:var(--soft);box-shadow:var(--sh);border:0}
 .tile .ti{border-radius:14px;background:var(--soft)}
 .tile .ti img{mix-blend-mode:multiply}
-.tile.all .ti{background:var(--acc)}
+.tile.all .ti{background:transparent;color:#345d89}
 .tile.sale,.tile.spa{border:0}
 .tile .cnt{color:var(--mut);font-weight:500}
 
@@ -67,7 +67,7 @@ h1,h2,h3{letter-spacing:-.02em}
 .search svg{color:var(--acc)}
 .pill{border:0;border-radius:100px;background:#fff;box-shadow:var(--sh)}
 .pill[aria-pressed=true]{background:var(--acc);color:#fff}
-.pill.grp{background:var(--ink);color:#fff}
+.pill.grp{background:#f1f7ff;color:#183c6a}
 select{border:0;border-radius:100px;box-shadow:var(--sh);padding:6px 14px}
 
 /* карточки товаров как у сайта бассейнов */
@@ -189,13 +189,12 @@ dialog{border-radius:30px 30px 0 0}
 }
 body .buy .add,body .more,body .obtn .go,body .rbox .rb,
 body .btn.main,body.storefront-home .store-hero .btn.main,
-body .pill[aria-pressed=true]:not(.sale),body .tile.all .ti,body .ppr,body .used.spa{
+body .pill[aria-pressed=true]:not(.sale),body .ppr,body .used.spa{
   background:var(--ice-fill);color:var(--ice-ink);border:1px solid #b9d2f0;box-shadow:var(--ice-edge);
   text-shadow:none;filter:none;font-weight:650;
 }
 body .buy .add,body .store-card>.buy>.add{min-height:44px;padding:6px 8px;line-height:1.2}
 body .mast .cartb b{background:#d7e9ff;color:#14396a;box-shadow:0 0 0 1px #b6ceef}
-body .tile.all .ti svg{fill:currentColor}
 body .info,body .foot{background:linear-gradient(146deg,#e8f3ff,#cddff6);color:#193554}
 body .foot{background:linear-gradient(135deg,#dceafb,#c6dcf5);box-shadow:0 -6px 24px #24456a0a}
 body .foot b,body .foot a,body .info h2{color:#193554}
@@ -256,4 +255,43 @@ body .qty button:focus-visible,body .buy .add:focus-visible,body #cartgo:focus-v
   #grid .store-card{grid-row:span 4}
   #grid .store-card>.open{grid-row:span 3}
   #grid .store-card .ph{align-self:start}
+}
+
+/* Выбор раздела: тонкая метка остаётся видна при наведении и с клавиатуры. */
+#tiles .tile:is([aria-current="page"],[aria-pressed="true"]) {
+  background:linear-gradient(105deg,#e6f1ffb8,#f8fbffde);
+  color:#183c6a;
+  box-shadow:inset 3px 0 #527dae,inset 0 0 0 1px #cadef3,var(--sh);
+}
+#tiles .tile:is([aria-current="page"],[aria-pressed="true"]) .cnt {color:#435a74}
+#tiles .tile.all .ti {
+  background:transparent;
+  color:#345d89;
+  border-color:transparent;
+  box-shadow:none;
+}
+#tiles .tile.all .ti svg {fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+#flags .pill.grp {
+  background:#f1f7ff;
+  color:#183c6a;
+  box-shadow:inset 0 0 0 1px #bcd3eb,var(--sh);
+}
+.storefront-home .store-menu[open]>summary,
+body:has(#tiles .tile.sale[aria-current="page"]) .mast nav a[href="bu-oborudovanie-dlya-basseyna.html"],
+body:has(#tiles .tile.all[aria-current="page"]) .mast nav a[href="./#cats"] {
+  background:#f1f7ff;
+  color:#183c6a;
+  box-shadow:inset 0 -2px #527dae;
+}
+#tiles .tile:focus-visible,#flags .pill:focus-visible,body:is(.storefront-home,[data-g],[data-f]) .mast nav a:focus-visible,.store-menu>summary:focus-visible {
+  outline:2px solid #215783;
+  outline-offset:2px;
+}
+@media(forced-colors:active) {
+  #tiles .tile[aria-current="page"],#flags .pill.grp,.store-menu[open]>summary,
+  body:has(#tiles .tile.sale[aria-current="page"]) .mast nav a[href="bu-oborudovanie-dlya-basseyna.html"],
+  body:has(#tiles .tile.all[aria-current="page"]) .mast nav a[href="./#cats"] {
+    text-decoration:underline;
+    text-underline-offset:.22em;
+  }
 }
