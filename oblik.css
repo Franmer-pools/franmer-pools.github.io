@@ -240,3 +240,20 @@ body #cartgo>span:last-child{background:#ffffffbf;box-shadow:0 1px 4px #203f660c
 }
 body .qty button:active,body .buy .add:active,body #cartgo:active{filter:brightness(.93)}
 body .qty button:focus-visible,body .buy .add:focus-visible,body #cartgo:focus-visible{outline:2px solid #20519b;outline-offset:-3px}
+
+/* Moving focus announces the results heading without drawing a control around it. */
+#catalog #ttl:focus, #catalog #ttl:focus-visible {outline:none;box-shadow:none}
+:where(button,a,summary,[role="button"]){-webkit-tap-highlight-color:transparent}
+:where(button,a,summary,[role="button"]):focus:not(:focus-visible){outline:none}
+
+/* Share the title, photo, price and action tracks within each product row. */
+#grid .store-card .open .ph{margin-block-start:0}
+#grid .store-card .card-value{flex:1 0 auto;justify-content:flex-end}
+@supports (grid-template-rows:subgrid){
+  #grid .store-card, #grid .store-card>.open{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0;min-width:0;
+  }
+  #grid .store-card{grid-row:span 4}
+  #grid .store-card>.open{grid-row:span 3}
+  #grid .store-card .ph{align-self:start}
+}
