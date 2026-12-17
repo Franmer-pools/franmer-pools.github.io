@@ -108,17 +108,27 @@ function idleMessage(){
  note.textContent=doc?'Основа — спецификация № '+cleanNum(doc.num)+(row?.read&&!row.changed?' · '+money(row.read.net):''):'Выберите спецификацию в 1С'
 }
 function stopVoice(){const r=dictation;dictation=null;if(r)try{r.abort()}catch{};by('wpVoice')?.classList.remove('wpListening');by('wpVoice')?.setAttribute('aria-pressed','false')}
+const micTimers=new WeakMap();
+function micUnavailable(field=note){
+ const message='Микрофон недоступен';
+ clearTimeout(micTimers.get(field));
+ field.textContent=message;
+ micTimers.set(field,setTimeout(()=>{
+   if(field.textContent!==message)return;
+   if(field===note)idleMessage();else field.textContent=''
+ },2400))
+}
 function speakTask(){
  if(dictation){try{dictation.stop()}catch{stopVoice()}return}
  const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Engine){note.textContent='Для диктовки используйте микрофон клавиатуры.';task.focus();return}
+ if(!Engine){micUnavailable();task.focus();return}
  try{
  const r=dictation=new Engine();r.lang='ru-RU';r.continuous=false;
  r.onresult=e=>{if(dictation!==r)return;task.value=(task.value+' '+e.results[0][0].transcript).trim().slice(0,800);note.textContent='Проверьте текст задания перед расчётом.'};
- r.onerror=()=>{if(dictation===r)note.textContent='Нет доступа к диктовке. Введите текст или используйте микрофон клавиатуры.'};
+ r.onerror=()=>{if(dictation===r)micUnavailable()};
  r.onend=()=>{if(dictation===r){stopVoice();if(note.textContent==='Слушаю…')idleMessage()}};
  note.textContent='Слушаю…';by('wpVoice').classList.add('wpListening');by('wpVoice').setAttribute('aria-pressed','true');r.start()
- }catch{stopVoice();note.textContent='Диктовка недоступна. Введите задание вручную.'}
+ }catch{stopVoice();micUnavailable()}
 }
 function selectDoc(d){
  if(!d||choose.disabled||req||!docs.includes(d))return false;
@@ -156,13 +166,18 @@ function setupBoard(){
  const sizeRow=el('div',null,'wpSizes'),userActions=el('div',null,'wpUser'),width=by('frWidth');
  const show=(a,b)=>{a.hidden=!a.hidden;b.setAttribute('aria-expanded',String(!a.hidden))};
  const size=action('size','Ширина виджета',()=>show(sizeRow,size));
- const menu=action('profile','Действия профиля',()=>show(userActions,menu));
+ const menu=action('profile','Действия профиля и настройки',()=>show(userActions,menu));
  const restore=el('button','FRANMER · Менеджер','wpRestore');
  const hide=action('hide','Свернуть виджет',()=>{stopVoice();desk.hidden=true;restore.hidden=false;restore.focus()});
  restore.hidden=true;restore.onclick=()=>{desk.hidden=false;restore.hidden=true;hide.focus()};document.body.append(restore);
  sizeRow.hidden=userActions.hidden=true;
  for(const b of [size,menu])b.setAttribute('aria-expanded','false');
- userActions.append(by('mcab'),by('mout'));sizeRow.append(width.parentElement);
+ const order=by('frOrder');
+ userActions.id='wpProfile';menu.setAttribute('aria-controls',userActions.id);
+ userActions.append(order,by('mcab'),by('mout'));sizeRow.append(width.parentElement);
+ const closeMenu=()=>{if(!userActions.hidden){show(userActions,menu);menu.focus({preventScroll:true})}};
+ order.addEventListener('click',closeMenu);
+ desk.addEventListener('keydown',e=>{if(e.key==='Escape'&&(e.target===menu||userActions.contains(e.target)))closeMenu()});
  const reset=el('button','Исходная ширина');reset.onclick=()=>{width.value=643;width.dispatchEvent(new Event('input'))};sizeRow.append(reset);
  top.append(menu,size,hide);top.after(userActions,sizeRow);
  window.addEventListener('DOMContentLoaded',()=>{
@@ -178,10 +193,8 @@ function setupBoard(){
  },{once:true});
  const dbslot=el('div');dbslot.id='wpDbSlot';tools.before(dbslot);
  const nav=el('nav',null,'wpQuick');nav.setAttribute('aria-label','Разделы виджета');
- nav.append(by('frOrder'));
- for(const [text,id] of [['Переписка','frMail'],['История КП','fmOffers'],['Аналоги со склада','frStock']]){
-  const a=el('a',text);a.href='#'+id;a.onclick=e=>{e.preventDefault();jump(by(id))};nav.append(a)
- }
+ const stock=el('a','Аналоги со склада');stock.href='#frStock';
+ stock.onclick=e=>{e.preventDefault();jump(by('frStock'))};nav.append(stock);
  tools.append(nav);
  // Keep the original form, its field bindings and the read-only verification.
  const content=root.querySelector('.fq');
@@ -510,10 +523,14 @@ if(Speech){speak.hidden=false;speak.onclick=()=>{
  try{
  const r=rec=new Speech();r.lang='ru-RU';r.continuous=false;
  r.onresult=e=>{if(rec!==r)return;search.value=e.results[0][0].transcript;filter()};
- r.onerror=()=>{if(rec===r)by('fqSpeech').textContent='Речь не распознана. Введите запрос вручную.'};
+ r.onerror=e=>{
+    if(rec!==r)return;
+    if(['not-allowed','service-not-allowed','audio-capture'].includes(e?.error))micUnavailable(by('fqSpeech'));
+    else by('fqSpeech').textContent='Речь не распознана. Введите запрос вручную.'
+  };
  r.onend=()=>{if(rec===r)rec=null;speak.textContent='Диктовать'};
  by('fqSpeech').textContent='';speak.textContent='Стоп';r.start();
- }catch{rec=null;speak.textContent='Диктовать';by('fqSpeech').textContent='Микрофон недоступен. Введите запрос вручную.'}
+ }catch{rec=null;speak.textContent='Диктовать';micUnavailable(by('fqSpeech'))}
 }}
 verify.onclick=async()=>{
  if(!doc||req||!window.frReadDocument)return;
