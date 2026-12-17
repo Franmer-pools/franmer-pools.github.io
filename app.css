@@ -260,3 +260,9 @@ s[style*="line-through"][style*="#c52639"] {
   font-weight: 600;
   line-height: 1.45;
 }
+
+/* Единая шапка старых страниц товаров и новых разделов */
+.mast img[src$="logo.png"][alt="FRANMER"]{content:url("franmer-shop-header.svg")}
+.mast img:is([src$="logo.png"],[src$="franmer-shop-header.svg"])[alt="FRANMER"]{height:32px;width:auto;object-fit:contain}
+html:has(#catalog):not(:has(.bar)){scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(max-width:480px){body:not(.storefront-home) .mast img[alt="FRANMER"]{max-width:62px;object-fit:contain}}
