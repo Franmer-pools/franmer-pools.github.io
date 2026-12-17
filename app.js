@@ -121,7 +121,7 @@ function match(x){
   return true;
 }
 function card(x,i){
-  return '<div class="card"><button class="open" data-i="'+i+'"><div class="ph">'+pic(x)+(x.u?'<span class="used">Б/у</span>':'')+'</div><div class="body"><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+'</div><div class="nm">'+esc(x.n)+'</div>'+prHtml(x,'pr')+stk(x,'stk')+'</div></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
+  return '<div class="card store-card"><button class="open" data-i="'+i+'"><div class="card-head"><div class="nm">'+esc(x.n)+'</div><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+(x.u?'<span class="card-condition">Б/у</span>':'')+'</div></div><div class="ph">'+pic(x)+'</div><div class="body card-value">'+prHtml(x,'pr')+stk(x,'stk')+'</div></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
 }
 function render(){
   list=D.items.filter(match);
@@ -148,7 +148,7 @@ function open(i){
   $('dpos').textContent=(i+1)+' из '+list.length;
   const ph=$('dph');ph.classList.remove('z');ph.innerHTML=pic(x,1);
   let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
-  $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2><div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div>'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div><p class="call">Вопросы по товару: <a href="tel:+74955454960">+7 (495) 545-49-60</a></p>';
+  $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2><div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div><div class="detail-value">'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+'</div>'+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div><p class="call">Вопросы по товару: <a href="tel:+74955454960">+7 (495) 545-49-60</a></p>';
   $('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
   const d=$('dlg');if(!d.open)d.showModal();fitD();
 }

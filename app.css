@@ -196,3 +196,59 @@ a.tile{text-decoration:none;color:inherit}
 .faq{max-width:75ch;margin:0}.faq dt{font-weight:700;margin-top:12px}.faq dd{margin:2px 0 0}
 
 .mast a.lkb{text-decoration:none}
+
+/* FRANMER product cards: orient, inspect, decide. Styling only. */
+.store-card .open{min-width:0}
+.store-card .open:focus-visible{outline:2px solid #264ec7;outline-offset:3px;border-radius:12px}
+.store-card .card-head{min-width:0;padding:4px 4px 9px;width:100%}
+.store-card .card-head .nm{margin:0 0 5px;line-height:1.26;overflow-wrap:anywhere;-webkit-line-clamp:3}
+.store-card .card-head .meta{flex-wrap:wrap;gap:3px 4px;margin:0;line-height:1.25}
+.store-card .card-condition{background:#ffedf1;color:#8e1e33;border-radius:99px;padding:1px 5px;font-weight:700;white-space:nowrap}
+.store-card .open .ph{margin-block-start:auto;width:100%;aspect-ratio:6/5}
+.store-card .open .card-value,.detail-value{background:#fff;border:1px solid #e8ebf3;border-radius:14px;box-shadow:0 3px 8px #1e30500d}
+.store-card .open .card-value{width:100%;padding:7px 8px;margin:7px 0;text-align:left;overflow-wrap:anywhere}
+.store-card .card-value .pr,.store-card .card-value .stk{margin:0}
+.store-card .card-value .stk{margin-top:3px}
+.store-card>.buy{margin-top:auto;padding:0 1px 1px}
+.store-card>.buy>.add,.store-card>.buy>.qty{min-height:44px}
+.detail-value{padding:9px 12px;margin:8px 0}
+.detail-value .dpr,.detail-value .ppr{margin-block:0 4px}
+.detail-value .dstk,.detail-value .pstk{margin-block:0}
+@media(max-width:370px){
+  .store-card .card-head .meta{font-size:11px}
+  .store-card .open .card-value{padding-inline:6px}
+  .store-card .card-value .pr{font-size:18px}
+  .store-card>.buy .qty button{width:32px}
+  .store-card>.buy .qty span{white-space:normal;text-align:center;font-size:12px}
+}
+
+.store-card .card-value{flex:0 0 auto}.store-card .open .ph{flex-shrink:0}
+/* Detail title, photo, price and primary action. */
+#dlg[open]:has(.detail-value){display:flex;flex-direction:column;overflow:auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#dlg:has(.detail-value) .dbody{display:contents}
+#dlg:has(.detail-value) :is(.dtop,.dph),#dlg .dbody>*{flex:none;min-width:0}
+#dlg .dbody>*{margin-inline:16px}
+#dlg .dbody h2{order:-2;margin-block:10px 6px}
+#dlg .dbody .chips{order:-1;margin-bottom:8px}
+#dlg:has(.detail-value) .dtop{order:-3}
+#dlg:has(.detail-value) .dph{height:clamp(130px,32dvh,340px);grid-template:100%/100%}
+#dlg .dbody .cap{margin-top:0}
+#dlg .dbody .call{background:none;font-size:13px;margin-block:8px 0;padding:0}
+#dlg .dbody .buy{padding-top:4px!important}
+@media(max-width:759px){
+ .pcard:has(.detail-value){grid-template-columns:minmax(0,1fr);gap:10px}
+ .pcard:has(.detail-value)>div:last-child{display:contents}
+ .pcard:has(.detail-value) h1{order:-1;margin:6px 8px 0;font-size:21px}
+ .pcard:has(.detail-value) .pimg{height:min(32dvh,285px);aspect-ratio:auto}
+ .pcard:has(.detail-value) .detail-value{margin:0}
+ .pcard:has(.detail-value) .ppr{font-size:clamp(20px,6.6vw,29px)}
+ .pcard:has(.detail-value) :is(.btn,dl){white-space:normal;overflow-wrap:anywhere;min-width:0}
+ body:not(.storefront-home):has(.store-card) .tiles .tile{flex-wrap:wrap;gap:4px;padding:8px;overflow-wrap:anywhere}
+ body:not(.storefront-home):has(.store-card) .tile .cnt{flex:none}
+}
+@media(max-width:470px){
+ body:not(.storefront-home):has(.store-card,.pcard .detail-value) .mast .wrap{gap:4px}
+ body:not(.storefront-home):has(.store-card,.pcard .detail-value) .mast img{height:25px}
+ body:not(.storefront-home):has(.store-card,.pcard .detail-value) .mast .tph{font-size:13px;margin:0}
+ body:not(.storefront-home):has(.store-card) .mast :is(.lkb,#cartb){width:34px;margin-left:0}
+}
