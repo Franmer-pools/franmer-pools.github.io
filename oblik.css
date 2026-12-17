@@ -180,3 +180,63 @@ dialog{border-radius:30px 30px 0 0}
 @media(min-width:760px){.dph{height:clamp(200px,calc(94dvh - var(--dr,0px) - 2px),460px);grid-template:100%/100%}}
 .hero .hsub{font-size:clamp(18px,1.6vw,24px);font-weight:600;line-height:1.25;margin:-4px 0 16px;max-width:none}
 .hero.hbg .hsub{color:#fff}
+
+/* Franmer Shop · лёгкие поверхности, отдельные области касания */
+:root {
+  --ice-ink:#193e78;
+  --ice-fill:linear-gradient(155deg,rgba(244,250,255,.97),rgba(211,231,255,.91));
+  --ice-edge:inset 0 1px 0 #ffffffeb,inset 0 -1px 2px #30579508,0 2px 6px #2c508407;
+}
+body .buy .add,body .more,body .obtn .go,body .rbox .rb,
+body .btn.main,body.storefront-home .store-hero .btn.main,
+body .pill[aria-pressed=true]:not(.sale),body .tile.all .ti,body .ppr,body .used.spa{
+  background:var(--ice-fill);color:var(--ice-ink);border:1px solid #b9d2f0;box-shadow:var(--ice-edge);
+  text-shadow:none;filter:none;font-weight:650;
+}
+body .buy .add,body .store-card>.buy>.add{min-height:44px;padding:6px 8px;line-height:1.2}
+body .mast .cartb b{background:#d7e9ff;color:#14396a;box-shadow:0 0 0 1px #b6ceef}
+body .tile.all .ti svg{fill:currentColor}
+body .info,body .foot{background:linear-gradient(146deg,#e8f3ff,#cddff6);color:#193554}
+body .foot{background:linear-gradient(135deg,#dceafb,#c6dcf5);box-shadow:0 -6px 24px #24456a0a}
+body .foot b,body .foot a,body .info h2{color:#193554}
+body .foot::after{color:#2957900b}
+body .buy>.qty,body .cl .qty{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;
+  background:linear-gradient(150deg,#f3f8fe,#e5effc);color:#173960;border:0;
+  border-radius:24px;box-shadow:inset 0 0 0 1px #ccddf2;min-height:44px;
+  font-variant-numeric:tabular-nums;overflow:visible;
+}
+body .cl .qty{width:158px;max-width:100%}
+body .store-card>.buy .qty button,body .buy .qty button,body .cl .qty button{
+  width:44px;min-width:0;height:44px;padding:0;display:grid;place-items:center;
+  background:radial-gradient(circle closest-side,#fff 60%,#ffffffc9 72%,#c5d8f1 76%,transparent 80%);
+  color:#225390;box-shadow:none;border:none;border-radius:50%;font:400 21px/1 system-ui;
+}
+body .store-card>.buy .qty span,body .buy .qty span,body .cl .qty span{
+  min-width:0;display:block;padding:0;text-align:center;font-size:15px;line-height:1.15;
+  white-space:normal;font-weight:650;overflow-wrap:anywhere;
+}
+body .buy .qty span[data-count]{font-size:16px}
+body .buy .qty span[data-count]::before{content:'В корзине: ';font-weight:500;font-size:14px}
+body .store-card .buy{container-type:inline-size}
+@container(max-width:199px){
+  body .store-card .buy .qty span[data-count]::before{content:none}
+}
+@media(max-width:700px){
+ body .store-card .buy .qty span[data-count]::before{content:none}
+}
+body .cartbar button{
+  background:linear-gradient(125deg,rgba(238,248,255,.96),rgba(209,229,252,.94));
+  color:#143866;font-size:15px;font-weight:650;border:1px solid #b7d0ed;
+  box-shadow:inset 0 1px 0 white,0 5px 22px #1b3e6724;gap:8px;padding:6px 7px 6px 16px;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+body #cartbt{min-width:0;text-align:left;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+body #cartgo>span:last-child{background:#ffffffbf;box-shadow:0 1px 4px #203f660c;border-radius:24px;white-space:nowrap;padding:9px 12px;color:#194884}
+@media(max-width:399px){body .cartbar button{font-size:14px;padding-left:12px}body #cartgo>span:last-child{padding-inline:10px}}
+@media(hover:hover){
+ body .buy .add:hover,body .more:hover,body .obtn .go:hover,body .btn.main:hover,body.storefront-home .store-hero .btn.main:hover,body .cartbar button:hover{background:#d2e6ff;filter:none}
+ body .qty button:hover{color:#0c3863;filter:brightness(.96)}
+}
+body .qty button:active,body .buy .add:active,body #cartgo:active{filter:brightness(.93)}
+body .qty button:focus-visible,body .buy .add:focus-visible,body #cartgo:focus-visible{outline:2px solid #20519b;outline-offset:-3px}

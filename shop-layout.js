@@ -49,3 +49,20 @@
   document.addEventListener('focusin',measure);
   document.getElementById('tiles')?.addEventListener('click',measure);
 })();
+/* Only shorten the visible counter. Keep the full label for assistive technology. */
+(() => {
+  function label(el) {
+    const match=/^В корзине:\s*(\d+)$/.exec(el.textContent.trim());
+    if(!match)return;
+    const group=el.parentElement;
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',el.textContent);
+    el.dataset.count=match[1];
+    el.textContent=match[1];
+  }
+  const selector='.buy .qty > span:not([data-count])';
+  const refresh=()=>document.querySelectorAll(selector).forEach(label);
+  refresh();
+  const observer=new MutationObserver(refresh);
+  for(const root of document.querySelectorAll('#grid,#dbody'))observer.observe(root,{subtree:true,childList:true});
+})();
