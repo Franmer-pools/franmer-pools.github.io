@@ -60,7 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const css = document.createElement('style');
   css.textContent = `
     .storefront-home .mast {position:sticky;top:0;z-index:20;box-shadow:0 3px 14px #15243c0d}
-    html:has(body.storefront-home #catalog) {scroll-padding-top:var(--store-offset,122px)}
+    html:has(body.storefront-home #catalog) {scroll-padding-top:0}
+    .storefront-home :is(#catalog,#cats,#contacts,#top) {scroll-margin-top:var(--store-offset,122px)}
     .storefront-home .store-menu > nav {z-index:2;max-height:calc(100dvh - var(--store-offset,122px));overflow:auto;overscroll-behavior:contain}
     .storefront-home .store-menu > summary:active {background:#dce6f2}
     html:has(.storefront-home :is(#dlg,#shop-help)[open]) {overflow:hidden}
