@@ -129,7 +129,7 @@ function render(){
   list.sort(s==='ph'?(a,b)=>(!!b.u&&!spec(b))-(!!a.u&&!spec(a))||spec(b)-spec(a)||hasPh(b)-hasPh(a)||(price(b)!=null)-(price(a)!=null)||by(a,b):s==='az'?by:(a,b)=>{const pa=price(a),pb=price(b);if(pa==null)return pb==null?by(a,b):1;if(pb==null)return -1;return s==='lo'?pa-pb:pb-pa});
   const v=list.slice(0,shown);
   $('grid').innerHTML=v.length?v.map(card).join(''):'<div class="empty">Ничего не нашлось. Попробуйте другое слово или снимите фильтры.</div>';
-  $('ttl').textContent=st.flags.has('u')&&st.g==='all'?'Б/у оборудование':st.flags.has('p')&&st.g==='all'?'Запчасти для бассейна':st.g==='all'?'Весь каталог':G[st.g];
+  $('ttl').textContent=st.flags.has('u')&&st.g==='all'?'Б/у оборудование':st.flags.has('p')&&st.g==='all'?'Запчасти для бассейна':st.g==='all'?(st.flags.has('s')?'Распродажа':'Весь каталог'):G[st.g];
   const left=list.length-v.length;$('more').hidden=left<=0;$('more').textContent='Показать ещё';
   ctrls();
 }
@@ -236,12 +236,80 @@ function liveNums(){ /* число позиций и «от … ₽» в тек�
   const n=L.length,a=n%10,b=n%100,w=a===1&&b!==11?'позиция':a>=2&&a<=4&&(b<12||b>14)?'позиции':'позиций',lo=rub(Math.min(...L.map(price)));
   document.querySelectorAll('.hero p,.seo p').forEach(p=>p.childNodes.forEach(t=>{if(t.nodeType===3)t.nodeValue=t.nodeValue.replace(/\d+ (позиция|позиции|позиций)/g,n+' '+w).replace(/от [\d\s]+₽/g,'от '+lo)}));
 }
+// Выбор раздела без перезагрузки. Прямые ссылки остаются обычными страницами.
+(() => {
+  const cat=$('catalog'), tabs=$('tiles');
+  if(!cat||!tabs)return;
+  const initial=B.f||B.g||'all';
+  const key=()=>new URLSearchParams(location.search).get('section')||initial;
+  const valid=k=>k==='all'||Object.hasOwn(SL,k);
+  let current=initial, pending=false, interrupted=false;
+  const nav=performance.getEntriesByType('navigation')[0];
+  const direct=(!nav||nav.type==='navigate')&&!location.hash&&(initial!=='all'||key()!==initial);
+  const stop=()=>{interrupted=true};
+  const ev=['wheel','touchstart','pointerdown','keydown','pagehide'];
+  ev.forEach(n=>window.addEventListener(n,stop,{passive:true}));
+  function show(){
+    const title=$('ttl');
+    title.tabIndex=-1;
+    title.focus({preventScroll:true});
+    cat.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  function mark(){
+    for(const a of tabs.querySelectorAll('a.tile')){
+      const on=current==='all'?a.classList.contains('all'):a.pathname==='/'+SL[current];
+      if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    }
+  }
+  function select(k){
+    if(!valid(k))return;
+    current=k;
+    clearTimeout(t);
+    $('q').value=st.q=''; $('qx').hidden=true;
+    st.flags.clear();st.g='all';
+    if(['u','p','s'].includes(k))st.flags.add(k);else st.g=k;
+    shown=PAGE;
+    if(D){render();mark()}
+  }
+  function choose(k){
+    const u=new URL(location.href);u.hash='';
+    if(k===initial)u.searchParams.delete('section');else u.searchParams.set('section',k);
+    if(u.href!==location.href)history.pushState(null,'',u.href);
+    select(k);
+    if(D)show();else {pending=true;interrupted=false}
+  }
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest('a[href]');
+    if(!a||a.target||a.hasAttribute('download')||a.origin!==location.origin)return;
+    let k=a.matches('.tile.all')?'all':Object.keys(SL).find(id=>a.pathname==='/'+SL[id]&&!a.hash&&!a.search);
+    if(!k&&a.getAttribute('href')==='#catalog'){
+      e.preventDefault();if(D)show();else {pending=true;interrupted=false}return;
+    }
+    if(!k)return;
+    e.preventDefault();
+    const menu=a.closest('details');if(menu)menu.open=false;
+    choose(k);
+  });
+  window.addEventListener('popstate',()=>{if(key()!==current)select(key())});
+  if(key()!==initial)select(key());
+  window.addEventListener('franmer:ready',()=>{
+    mark();
+    requestAnimationFrame(()=>{
+      ev.forEach(n=>window.removeEventListener(n,stop));
+      if(!interrupted&&!location.hash&&(pending||(direct&&scrollY<2)))show();
+    });
+  },{once:true});
+  $('flags').addEventListener('click',e=>{
+    if(e.target.closest('[data-g]')){e.stopImmediatePropagation();choose('all')}
+  },true);
+})();
 Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('montazh/retail.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,pt,rt])=>{RT=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
   /* 12.12: 1С режет «Наименование» на 100 знаках («…6,12м на»); полное — из «Полного наименования» (retail.json), без страны в конце */
   d.items.forEach(x=>{const r=RT[x.id];if(!r||!r.name||!x.n||x.n.length<94)return;let f=r.name.replace(/^б\/у\s+/i,'').trim();if(!f.startsWith(x.n.trim()))return;f=f.replace(/,?\s*\([А-ЯЁ][а-яёА-ЯЁ -]*\)\s*$/,'').replace(/[,\s]+$/,'');if(f.length>x.n.trim().length)x.n=f});
   d.items=d.items.filter(x=>price(x)!=null&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
-  tiles();render();syncCart();goHash();liveNums();
+  tiles();render();syncCart();goHash();liveNums();window.dispatchEvent(new Event('franmer:ready'));
 }).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
 }
