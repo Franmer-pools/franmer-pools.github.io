@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Аналоги со склада · FRANMER</title>
+<title>КП и аналоги · FRANMER</title>
+<meta name="referrer" content="no-referrer">
 <style>
 :root{--navy:#0e1226;--bg:#eef0f4;--line:#d9dde5;--muted:#7a8191;--text:#1b1f3b;--red:#e5294b}
 *{box-sizing:border-box}
@@ -206,7 +207,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 #frDialog .sortRow button:disabled{opacity:.35}
 #frDialog .full,#frDialog .primary{width:100%;margin-top:8px}
 @media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
-</style></head>
+</style><link rel="stylesheet" href="quote.css?v=2300"></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -224,13 +225,17 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
       <button class="gbtn" id="snd">Включить звук</button>
     </div>
     </details>
-    <details class="frBlock" id="frStock" open><summary>Аналоги со склада</summary><div id="stack"></div></details>
+    <details class="frBlock" id="frQuote"><summary>Создать КП</summary><p>Модуль расчёта не загрузился. Обновите страницу.</p></details>
+    <details class="frBlock" id="frStock" open><summary>Аналоги со склада</summary><p class="frExplain">Сверьте совместимость, резервы и склад отгрузки до подтверждения замены.</p><div id="stack"></div></details>
     <details class="frBlock" id="frMail"><summary>Переписка</summary><p>В разработке. Здесь появятся сообщения клиентов из КП и мессенджеров.</p></details>
     </div><span id="frNotice" role="status"></span>
+    <div id="frRelease"><span>Кабинет менеджера · 2300</span><button type="button" id="frRefresh" hidden>Обновить кабинет</button></div>
   </div>
 </div>
 <dialog id="frDialog"><button type="button" id="frCancel">Закрыть</button><h2>Порядок разделов</h2><div id="frBody"></div></dialog>
-<script src="view.js?v=2188"></script>
+<script src="view.js?v=2285"></script>
+<script src="quote.js?v=2300"></script>
+<script src="manager-quote.js?v=2300"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
 /* FRANMER 09.12 v2203: сервер — напрямую (443, затем 8443); если ни то ни другое не отвечает — через туннель Cloudflare (адрес даёт сервис кабинета ?p=tun). Данные везде только с личным кодом. */
@@ -270,7 +275,12 @@ document.head.appendChild(c);
 bar=document.createElement('div');bar.className='dbs'+(T?' t':'')+(S?' s':'');
 bar.innerHTML='<span class="l">'+(T?'<span class="d"></span><b>ТЕСТОВАЯ БАЗА 1С</b>':'База 1С')+'</span><span class="r"><span class="'+(T?'o':'a')+'">Рабочая</span><button type="button" role="switch" aria-checked="'+T+'" aria-label="Тестовая база 1С"><i></i></button><span class="'+(T?'a':'o')+'">Тестовая</span></span>';
 er=document.createElement('p');er.className='dbse';er.hidden=true;
-bar.querySelector('button').onclick=function(){try{if(T)localStorage.removeItem(K);else localStorage.setItem(K,'t')}catch(e){}location.reload()};
+bar.querySelector('button').onclick=function(){
+  if(window.frQuote?.dirty()&&!confirm('Сменить базу 1С? Правки КП в этой вкладке будут сброшены.'))return;
+  try{if(T)localStorage.removeItem(K);else localStorage.setItem(K,'t')}
+  catch(e){msg('Не удалось сменить базу. Проверьте разрешение на сохранение данных.');return}
+  window.dispatchEvent(new Event('fr-db-change'));location.reload()
+};
 var b=document.body;function up(){if(b.firstElementChild!==bar){b.insertBefore(er,b.firstChild);b.insertBefore(bar,er)}}up();try{new MutationObserver(up).observe(b,{childList:true})}catch(e){}
 })();
 
@@ -361,26 +371,52 @@ const $=id=>document.getElementById(id);
 const fmt=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('ru-RU').replace(/ /g,' ');
 const pct=n=>n==null||!isFinite(n)?'—':(Math.round(n*10)/10).toFixed(1).replace('.',',');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls={get(k,d){try{const v=localStorage.getItem('an_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('an_'+k,JSON.stringify(v))}catch(e){}}};
-const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
+// Храним только настройки и ручные поправки. Сами цены, карточки и остатки
+// получаем заново. Полный код входа и имена в ключи хранилища не попадают.
+function anProfile(){try{return JSON.parse(localStorage.getItem('franmer-partner'))}catch{return null}}
+function anTestMode(){try{return localStorage.getItem('fr_db')==='t'}catch{return false}}
+const anActor=anProfile(),anTest=anTestMode();
+const anUser=typeof anActor?.h==='string' && /^[a-f0-9]{64}$/i.test(anActor.h) ? anActor.h : null;
+const anBaseKey='fr-an-v5:',anMode=anTest?'t':'p';
+let anPrefix='',anClosed=false,anConfirmed=false,anLoading=false;
+let anRequest=null,anRun=0,anStockNote='',anNote='',anMissing=0,anIncomplete=false;
+const ls={
+  get(k,d){if(!anPrefix||anClosed)return d;try{return JSON.parse(sessionStorage.getItem(anPrefix+k))??d}catch{return d}},
+  set(k,v){if(anPrefix&&!anClosed)try{sessionStorage.setItem(anPrefix+k,JSON.stringify(v))}catch{}}
+};
+function anPurge(){
+  try{for(let i=sessionStorage.length-1;i>=0;i--){
+    const k=sessionStorage.key(i);if(k?.startsWith(anBaseKey))sessionStorage.removeItem(k)
+  }}catch{}
+}
+function anScope(confirmed){
+  const sameScope=anConfirmed===confirmed;
+  anConfirmed=confirmed;
+  if(!anUser&&sameScope)return;
+  anPrefix=anUser?anBaseKey+anUser+':'+(anActor.vw?'view:':'')+(confirmed?anMode:'legacy')+':':'';
+  const date=new Date().toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
+  if(ls.get('day','')!==date){ls.set('prices',[]);ls.set('day',date)}
+  const data=ls.get('prices',[]);
+  anPrices=new Map(Array.isArray(data)?data.filter(v=>Array.isArray(v)&&typeof v[0]==='string'&&Number.isFinite(v[1])&&v[1]>=0):[]);
+  const ignored=ls.get('rej',[]);rejected=new Set(Array.isArray(ignored)?ignored:[]);
+  hidden=!!ls.get('hidden',false);folded=!!ls.get('folded',false);
+}
+try{for(const k of ['cards','num','feed'])localStorage.removeItem('an_'+k)}catch{}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
-/* ---------- состояние ---------- */
-const CV=4; // версия плашек: старые плашки из кэша браузера (без галочек и источника цены) выбрасываем
-if(ls.get('cv',0)!==CV){ls.set('cards',[]);ls.set('cv',CV)}
-const keepP=fresh=>fresh.map(c=>{const o=cards.find(x=>x.id===c.id&&x.pm);if(o){c.P=c.M!=null?Math.max(o.P,c.M):o.P;c.pm=true}return c}); // ручная цена переживает перечитку 1С
+let anPrices=new Map(),cards=[],rejected=new Set(),shown=new Set(),feed=[];
+const rk=(m,sk,ak)=>sk+'|'+ak;
+const keepP=fresh=>fresh.map(c=>{
+  const price=anPrices.get(c.id);
+  if(price!=null){c.P=Math.max(price,c.M??0);c.pm=c.P!==c.R}
+  return c
+});
 const dedupe=a=>{const s=new Set();return a.filter(c=>!s.has(c.id)&&s.add(c.id))};
-const PUNY={}; // старые плашки из памяти браузера: xn-- → русский адрес (Артём 19:04)
-let cards=dedupe(ls.get('cards',[]).map(c=>{if(c&&typeof c.src==='string')for(const k in PUNY)c.src=c.src.split(k).join(PUNY[k]);return c}));
-setTimeout(()=>{cards.forEach(fillM)},0); // старые плашки без минимальной цены — пробная (Артём 19:24)          // активные плашки
-let rejected=new Set(ls.get('rej',[])); // менеджер|номенклатура|аналог — «Не подходит» скрывает только у этого менеджера (Артём 18:55)
-const rk=(m,sk,ak)=>(m||'')+'|'+sk+'|'+ak;
-let feed=[];try{localStorage.removeItem('an_feed')}catch(e){} // ленту убрали по слову Артёма
-let shown=new Set();                    // id плашек на экране
-const errText=e=>'Ошибка: '+((e&&e.message)||'не получилось')+'.';
-let SNAP=null, SNAP_NUMS='', STK={}, ME='', LIVE=null;
-let snap=null, mcp=null, busy=false, lastPoll=null, watched=0, errMsg='';
-const save=()=>{ls.set('cards',cards);ls.set('rej',[...rejected])};
+let SNAP=null,SNAP_NUMS='',STK={},ME='',LIVE=null;
+const save=()=>{
+  if(anClosed)return;
+  for(const c of cards){if(c.pm)anPrices.set(c.id,c.P);else anPrices.delete(c.id)}
+  ls.set('prices',[...anPrices]);ls.set('rej',[...rejected]);
+};
 
 /* ---------- звук ---------- */
 let ac=null;
@@ -394,17 +430,16 @@ const nmb=n=>fmt(n)+' ₽';
 /* цена аналога по «Своду правил»: 3 и 2 галочки — розница 1С (по курсу компании), интернет только повышает;
    1 галочка — мониторинг: поставщик, иначе среднее первых 3 сайтов (как на сайте) */
 // источник цены — мелким шрифтом справа, как в Figma
-const NET_D='05.12'; // дата проверки цен в интернете (ночная проверка сайта)
 const dm=d=>{const m=String(d||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?` на ${m[3]}.${m[2]}`:''};
 function priceOf(id,r1,tier,rd){
   const s=RT[id]||null, shops=(s&&s.shops)||[];
   const net=s&&s.net?s.net:(shops.length?Math.round(shops.reduce((a,b)=>a+b.p,0)/shops.length):null);
-  const sites=esc(shops.map(z=>z.s).join(', ')), N=shops.length, avg=`Средняя по ${N} ${plural(N,'сайту','сайтам','сайтам')} на ${NET_D}:`;
+  const sites=esc(shops.map(z=>z.s).join(', ')), N=shops.length, avg=`Средняя по ${N} ${plural(N,'сайту','сайтам','сайтам')}${dm(s?.at)}:`;
   if(tier>=2&&r1>0){
     if(net&&net>r1)return {R:net,src:`${avg} ${nmb(net)}<br>${sites} (выше розницы 1С ${nmb(r1)})`,net,r1};
     return {R:r1,src:`Розница из 1С${dm(rd)}`+(net?`<br>в интернете ниже: ${nmb(net)}`:''),net,r1};
   }
-  if(s&&s.plan==='A'&&shops[0])return {R:(s.pr>1&&s.r<s.pr?Math.round(s.pr):s.r),src:`Цена поставщика: ${esc(shops[0].s)}, ${NET_D}`,net:s.r,r1:r1>0?r1:null};
+  if(s&&s.plan==='A'&&shops[0])return {R:(s.pr>1&&s.r<s.pr?Math.round(s.pr):s.r),src:`Цена поставщика: ${esc(shops[0].s)}${dm(s?.at)}`,net:s.r,r1:r1>0?r1:null};
   if(s&&s.r&&N)return {R:(s.pr>1&&s.r<s.pr?Math.round(s.pr):s.r),src:`${avg}<br>${sites}`,net:s.r,r1:r1>0?r1:null};
   if(r1>0)return {R:r1,src:`Розница из 1С${dm(rd)}`,net:null,r1};
   return null;
@@ -412,13 +447,35 @@ function priceOf(id,r1,tier,rd){
 const secName=s=>String(s||'').replace(/([а-яё])([А-ЯЁ])/g,'$1 $2');
 
 /* ---------- обработка спецификации ---------- */
-async function processSpec(num,src){
-  const s=(SNAP||[]).find(x=>x.num===num); if(!s)return null;
-  const lm={};s.lines.forEach(l=>{const o=lm[l.k];if(!o){lm[l.k]=Object.assign({},l);return}const q=o.q+l.q;o.p=Math.round((o.p*o.q+l.p*l.q)/q);o.d=(o.d*o.q+l.d*l.q)/q;o.q=q});
-  const lines=Object.values(lm), need={};lines.forEach(l=>need[l.k]=l.q);
+async function processSpec(s,run){
+  const lm=new Map(),need=new Map();
+  anMissing=0;anIncomplete=false;
+  for(const l of s.lines){
+    const flags=['cancelled','canceled','Отменено'].filter(k=>Object.hasOwn(l||{},k)).map(k=>l[k]);
+    if(flags.some(f=>![true,false,1,0].includes(f))||new Set(flags.map(Boolean)).size>1){
+      throw new Error('Проверьте отметки отменённых строк в 1С.')
+    }
+    if(flags.some(Boolean))continue;
+    if(!l||!Number.isFinite(l.q)||l.q<=0||typeof l.k!=='string'||!l.k){
+      anIncomplete=true;continue
+    }
+    need.set(l.k,(need.get(l.k)||0)+l.q);
+    const d=l.d??0;
+    if(!Number.isFinite(l.p)||l.p<0||!Number.isFinite(d)||d<0||d>100||!l.n){anIncomplete=true;continue}
+    const o=lm.get(l.k);
+    if(!o){lm.set(l.k,{...l,d});continue}
+    const q=o.q+l.q,amount=o.p*o.q+l.p*l.q;
+    o.d=amount?(o.p*o.q*o.d+l.p*l.q*d)/amount:0;o.p=amount/q;o.q=q
+  }
+  const lines=[...lm.values()];
   const fresh=[];
   lines.forEach(l=>{const cl=classify(l.n);if(!cl)return;
-    const fr=x=>Math.max(0,(STK[x.id]!=null?STK[x.id]:((RT[x.id]&&RT[x.id].q)||0))-(need[x.k]||0));
+    const fr=x=>{
+      const stock=STK[x.id];
+      if(!Number.isFinite(stock)){anMissing++;return 0}
+      const allocated=[...new Set(RT[x.id].ref)].reduce((q,k)=>q+(need.get(k)||0),0);
+      return Math.max(0,stock-allocated)
+    };
     const av=SHOP.filter(x=>x.k!==l.k&&!(RT[x.id].ref||[]).includes(l.k)&&compatible(cl,x.c)&&fr(x)>0&&!rejected.has(rk(ME,l.k,x.k))&&(x.pz=priceOf(x.id,RT[x.id].r1c>0?RT[x.id].r1c:null,RT[x.id].tier||1,null)));
     if(!av.length)return;
     const v=cl.v, lower=Math.max(...av.map(x=>x.c.v).filter(z=>z<v),-Infinity), upper=Math.min(...av.map(x=>x.c.v).filter(z=>z>v),Infinity);
@@ -428,20 +485,35 @@ async function processSpec(num,src){
       let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr; /* закупка в приоритете над интернетом (Артём 08.12) */
       fresh.push({id,spec:s.num,num:s.num,mgr:ME,off:s.off,at:Date.now(),
         sec:secName(l.sec),sn:l.n,sa:l.a,sq:l.q,sp:l.p,sd:l.d,sk:l.k,
-        an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
+        stockId:x.id,an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
     });
   });
   cards=dedupe(keepP(fresh)); shown.clear(); save(); renderTop();
   if(fresh.length)setFolded(false);
   // монетка на каждое открытие спецификации: один звон на позицию (Артём, 7 декабря)
-  for(const g of [...new Set(fresh.map(gk))]){fresh.filter(c=>gk(c)===g).forEach(c=>shown.add(c.id));renderStack();ding();await sleep(700)}
+  const groups=[...new Set(fresh.map(gk))];
+  for(const [i,g] of groups.entries()){
+    if(run!==anRun||anClosed)return;
+    fresh.filter(c=>gk(c)===g).forEach(c=>shown.add(c.id));renderStack();ding();
+    if(ac?.state==='running'&&i<groups.length-1)await sleep(350)
+  }
+  if(run!==anRun||anClosed)return;
   renderStack();
   return fresh.length;
 }
 
-const curNum=()=>String($('num').value||'').replace(/\D/g,'').padStart(11,'0');
-function renderStatus(){
-  $('status').innerHTML=(errMsg?`<span class="err">${esc(errMsg)}</span> · `:'')+(LIVE&&LIVE.live?`${LIVE.db==='t'?'Тестовая':'Рабочая'} 1С, ${esc(LIVE.at||'')}: последние спецификации №${esc(SNAP_NUMS)}. Аналоги — с сайта, остатки — со склада сейчас.`:'');  /* без красной строки «Рабочая 1С не подключена…» (Артём 18:46) */
+const anNumber=value=>{
+  const raw=String(value??'').trim();
+  return /^\d{1,11}$/.test(raw)&&+raw>0?raw.padStart(11,'0'):''
+};
+function renderStatus(note=''){
+  const source=anConfirmed?(anTest?'Тестовая 1С':'Рабочая 1С'):'База не подтверждена. КП недоступно';
+  const entries=[source,LIVE?.at, SNAP?.length?'Спецификации №'+SNAP_NUMS:'Нет доступных спецификаций',anStockNote];
+  if(anMissing)entries.push('Позиции без данных об остатке пропущены');
+  if(anIncomplete)entries.push('Есть неполные строки. Сверьте спецификацию в 1С');
+  if(anNote)entries.push(anNote);
+  if(note)entries.push(note);
+  $('status').textContent=entries.filter(Boolean).join(' · ')
 }
 
 /* ---------- отрисовка ---------- */
@@ -464,7 +536,7 @@ function trialM(r1,net){r1=r1>0?r1:null;net=net>0?net:null;
   return null}
 function netOf(ak){const s=SHOP.find(z=>z.k===ak), rt=s&&RT[s.id], sh=(rt&&rt.shops)||[];return rt&&rt.net?rt.net:(sh.length?Math.round(sh.reduce((a,b)=>a+b.p,0)/sh.length):null)}
 function fillM(c){if(!c||c.M!=null||c.ms0)return c; const r1=c.r1!=null?c.r1:(c.R1!=null?c.R1:(/^Розница/.test(plain(c.src))?c.R:null)), t=trialM(r1,c.pn!=null?c.pn:netOf(c.ak)); if(t){c.M=Math.round(t.M);c.mt=t.mt;c.r1=t.r1;c.pn=t.net} return c}
-const shopsTxt=x=>{const s=SHOP.find(z=>z.k===x.ak), rt=s&&RT[s.id], sh=(rt&&rt.shops)||[];return sh.map(z=>{let n=String(z.s);for(const k in PUNY)n=n.split(k).join(PUNY[k]);return n+' — '+fmt(z.p)+' ₽'}).join('; ')};
+const shopsTxt=x=>{const s=SHOP.find(z=>z.k===x.ak), rt=s&&RT[s.id], sh=(rt&&rt.shops)||[];return sh.map(z=>{return String(z.s)+' — '+fmt(z.p)+' ₽'}).join('; ')};
 const numIn=(t,re)=>{const m=t.match(re);return m?m[1].trim():''};
 const whyR=x=>{ // откуда цена аналога, простыми словами, с исходными цифрами
   const t=plain(x.src), list=shopsTxt(x);
@@ -531,8 +603,8 @@ let earn=0, folded=ls.get('folded',false); let hidden=ls.get('hidden',false);
 function setFolded(v){folded=v;ls.set('folded',v)}
 function renderTop(){
   // «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций
-  const cand=cards.map(c=>({c,u:c.M==null?0:Math.max(0,c.R-c.M)})).sort((a,b)=>b.u-a.u), done=new Set(), left={};
-  earn=0;cand.forEach(({c,u})=>{const k=gk(c),sk=c.spec+'|'+c.ak;if(done.has(k))return;if(!(sk in left))left[sk]=c.aq;const n=Math.min(c.sq,left[sk]);if(n<=0)return;done.add(k);left[sk]-=n;earn+=u*n});
+  const cand=cards.map(c=>({c,u:c.M==null?0:Math.max(0,c.P-c.M)})).sort((a,b)=>b.u-a.u), done=new Set(), left={};
+  earn=0;cand.forEach(({c,u})=>{const k=gk(c),sk=c.spec+'|'+c.stockId;if(done.has(k))return;if(!(sk in left))left[sk]=c.aq;const n=Math.min(c.sq,left[sk]);if(n<=0)return;done.add(k);left[sk]-=n;earn+=u*n});
   if($('bsum')){$('bsum').textContent=cards.length?fmt(earn)+' ₽':'';$('alost').hidden=!cards.length}
   renderStack();
 }
@@ -559,9 +631,9 @@ const ARW_UP=`<svg viewBox="0 0 10 8"><path d="M1.5 5.5 5 2l3.5 3.5" fill="none"
 function fd(v,u,w,red,q){return `<span class="fw"><span class="fd ${w}${red?' red':''}${q?' tw':''}"${q?` data-tip="${esc(q)}"`:''}>${q?`<span class="ul">${esc(v)}</span><i class="hs"></i>`:esc(v)}</span><span class="u">${u}</span></span>`}
 function renderStack(){
   const st=$('stack'), all=groupsOf(false), gs=groupsOf(true);
-  if(!cards.length){st.innerHTML='';return}
+  if(!cards.length){st.innerHTML='';$('wtab')?.remove();return}
   const n=all.length;
-  let h=`<div class="wg${hidden?' gone':''}"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">FRANMER · виджет для 1С</div></div><button class="hid" data-a="hide" title="Спрятать виджет"><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  let h=`<div class="wg${hidden?' gone':''}"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">Варианты для проверки совместимости</div></div><button class="hid" data-a="hide" title="Спрятать виджет"><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="totw"><div class="tot" data-a="unfold"><i></i><div class="tx"><div class="tl">Вы можете заработать</div><div class="tr"><b>${fmt(earn)} ₽</b><span class="pill">${n} ${plural(n,'совпадение','совпадения','совпадений')}</span></div></div></div></div>`;
   if(!folded)h+=gs.map((g,i)=>plateHTML(g,i)).join('');
   st.innerHTML=h+'</div>';
@@ -580,7 +652,7 @@ function plateHTML(g,i){
     <div class="ln"><span class="art">арт. ${esc(c.sa||'—')}</span><span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(fmt(spd(c)),'₽','w3')}</span></div>
     <div class="bt">${ticks(c.stk)}<span class="pa">Бонус менеджера до ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—'})()}</span></div></div>`;
   const rows=!al?'':g.a.filter(x=>shown.has(x.id)).map(x=>{const k=calcOf(x), open=x.open;
-    const an=`<div class="cl av" data-id="${esc(x.id)}" data-a="acalc" title="${open?'Нажми — закрыть расчёт':'Нажми — расчёт'}"><div class="ht"><span class="lbl">Аналог со склада</span></div>
+    const an=`<div class="cl av" data-id="${esc(x.id)}" data-a="acalc" title="${open?'Нажми — закрыть расчёт':'Нажми — расчёт'}"><div class="ht"><span class="lbl">${x.aq<x.sq?'Частичная замена · '+fmt(x.aq)+' из '+fmt(x.sq)+' шт.':'Аналог со склада'}</span></div>
       <div class="nr"><div class="nm">${esc(bare(x.an))}</div>${isBU(x.an)?'<span class="bu">Б/у</span>':''}</div>
       <div class="ln"><span class="art">арт. ${esc(x.aa||'—')}</span><span class="fs">${fd(fmt(x.aq),'шт','w1',x.aq<x.sq)}${fd(pct(k.Dp).replace(/,0$/,''),'%','w2')}${fd(fmt(x.R),'₽','w3',false,tipR(x))}</span></div>
       <div class="bt">${ticks(x.tk)}<span class="pa">Бонус менеджера ${k.profit==null?'—':'<b>'+fmt(k.profit)+' ₽</b>'}</span></div></div>`; /* бонус менеджера сразу на плашке, зелёным тонким (Артём 20:47) */
@@ -591,8 +663,9 @@ function plateHTML(g,i){
       <div class="cr"><span>Минимальная цена компании</span>${isBU(x.an)?'<button class="rq" data-a="rq" title="Пока не работает">Запросить скидку</button>':''}<span class="v"><span class="pw"><input class="fld" value="${fmt(x.M)}" readonly tabindex="-1"></span><span class="u">₽</span></span></div>
       <div class="cr"><span>Скидка клиенту</span><span class="v"><input class="fld p${mk?' mk':''}${(mk?'+':'').concat(pct(Math.abs(k.Dp))).length>4?' wd':''}" data-f="Dp" value="${k.Dp==null?'—':(mk?'+':'')+pct(Math.abs(k.Dp))}" inputmode="decimal"><span class="u">%</span><input class="fld${mk?' mk':''}" data-f="D" value="${(mk?'+':'')+fmt(Math.abs(k.D))}" inputmode="numeric"><span class="u">₽</span></span></div>
       <div class="cr"><span>Бонус менеджера <span class="pu1">(за 1 ед.)</span></span><span class="v"><input class="fld p${pct(k.Bp).length>4?' wd':''}" data-f="Bp"${ro} value="${pct(k.Bp)}" inputmode="decimal"><span class="u">%</span><input class="fld" data-f="B"${ro} value="${fmt(k.B)}" inputmode="numeric"><span class="u">₽</span></span></div>
-      <div class="cr"><span>Экономия клиента</span><span class="v">${k.ov?`<input class="fld p mk" value="${k.ovp==null?'—':'+'+pct(k.ovp)}" readonly tabindex="-1"><span class="u">%</span><input class="fld mk" value="+${fmt(k.ov)}" readonly tabindex="-1">`:`<input class="fld grn" value="${fmt(k.eco)}" readonly tabindex="-1">`}<span class="u">₽</span></span></div>
-      <div class="prof"><span>Бонус менеджера за ${k.n} шт</span><b>${k.profit==null?'—':fmt(k.profit)} ₽</b></div></div></div></div>`;
+      <div class="cr"><span>${k.ov?'Доплата клиента':'Экономия клиента'}</span><span class="v">${k.ov?`<input class="fld p mk" value="${k.ovp==null?'—':'+'+pct(k.ovp)}" readonly tabindex="-1"><span class="u">%</span><input class="fld mk" value="+${fmt(k.ov)}" readonly tabindex="-1">`:`<input class="fld grn" value="${fmt(k.eco)}" readonly tabindex="-1">`}<span class="u">₽</span></span></div>
+      <div class="prof"><span>Бонус менеджера за ${k.n} шт</span><b>${k.profit==null?'—':fmt(k.profit)} ₽</b></div>
+      ${anConfirmed&&x.sq<=x.aq?'<button type="button" class="frReplace" data-a="toQuote">Предложить замену в КП</button>':''}</div></div></div>`;
   }).join('');
   return `<div class="lb" data-g="${esc(g.k)}"><button class="no" data-a="no">✕&nbsp; Не подходит</button><button class="coll" data-a="coll">Свернуть</button></div>
   <div class="pf" data-g="${esc(g.k)}"><div class="pc${an0}" ${vars}><div class="pos">${spec}${rows}
@@ -645,7 +718,7 @@ function animRender(pinOf,fn){
 /* ---------- события ---------- */
 let pending=null;
 document.addEventListener('click',e=>{
-  initAudio();
+  if(anClosed||!e.target.closest('#stack,#wtab,.ov,#snd'))return;
   // подсказка у галочки: открывается только нажатием, закрывается повторным нажатием или нажатием в любом месте
   const cr=e.target.closest('.cl.c .cr'), tk=(e.target.closest('.rf')||e.target.matches('input:not([readonly])'))?null:(e.target.closest('.tk,.tw')||(cr&&cr.querySelector('.tw'))) /* нажатие на редактируемую цифру — только правка, язычок — по пунктиру (Артём 19:57) */, was=tk&&tk.classList.contains('on');
   document.querySelectorAll('.tk.on,.tw.on').forEach(x=>x.classList.remove('on'));
@@ -667,6 +740,10 @@ document.addEventListener('click',e=>{
   else if(a==='alist'){const v=!grp[0].al;if(v)shut();set('al',v);if(!v)set('open',false)}
   else if(a==='acalc'&&ce&&c){const o=!c.open;if(o)shut();cards.forEach(x=>x.open=false);c.open=o} // открыт только один калькулятор: открыл следующий — предыдущий закрылся (Артём 19:52)
   else if(a==='coll'){set('lvl',0);set('al',false);set('open',false);grp.forEach(x=>shown.delete(x.id));save();renderStack();renderTop();return} /* «Свернуть»: только этот товар прячется в полоску «Вы можете заработать», остальные на месте; нажатие на полоску возвращает (Артём 18:52) */
+  else if(a==='toQuote'&&c){
+    if(anSession()&&anConfirmed&&window.frQuote?.replace(c)){$('frQuote').open=true;$('frQuote').scrollIntoView({block:'start'})}
+    return
+  }
   else if(a==='reset'&&c){c.P=c.R;c.pm=false}
   else if(a==='no'){pending=grp[0];openDlg();return}
   else if(a==='rq'){return} /* «Запросить скидку»: куда шлёт письмо — ещё не решено */
@@ -678,13 +755,13 @@ document.addEventListener('click',e=>{
 function unfold(){setFolded(false);cards.forEach(c=>shown.add(c.id));renderStack()}
 if($('abtn'))$('abtn').onclick=()=>unfold(); // только показывает все плашки, случайным нажатием ничего не прячется
 document.addEventListener('change',e=>{
-  const f=e.target.dataset.f;const ce=e.target.closest('[data-id]');if(!f||!ce)return;
+  const f=e.target.dataset.f;const ce=e.target.closest('#stack [data-id]');if(!f||!ce||anClosed)return;
   const c=cards.find(x=>x.id===ce.dataset.id);if(!c)return;
-  let v=parseFloat(String(e.target.value).replace(/\s/g,'').replace(',','.')); if((f==='D'||f==='Dp')&&!isNaN(v)&&/^\s*\+/.test(e.target.value))v=-Math.abs(v); /* «+» — наценка */ if(isNaN(v)){renderStack();return}
+  const raw=String(e.target.value).replace(/\s/g,'').replace(',','.');let v=/^[+-]?\d+(?:\.\d+)?$/.test(raw)?Number(raw):NaN; if((f==='D'||f==='Dp')&&!isNaN(v)&&/^\s*\+/.test(e.target.value))v=-Math.abs(v); /* «+» — наценка */ if(!Number.isFinite(v)||(f==='Bp'&&v>=100)){renderStack();$('frNotice').textContent='Проверьте введённое число. Цена не изменена.';return}
   let P=c.P;
   if(f==='P')P=v; else if(f==='D')P=c.R-v; else if(f==='Dp')P=c.R*(1-v/100);
   else if(f==='B'&&c.M!=null)P=c.M+v; else if(f==='Bp'&&c.M!=null&&v<100)P=c.M/(1-v/100);
-  if(c.M!=null)P=Math.max(P,c.M); else P=Math.max(P,0); /* без минимальной цены скидку всё равно можно дать */ P=Math.round(P); c.P=P; c.pm=P!==Math.round(c.R); save(); /* цену можно и выше расчётной — ввод менеджера не затирается (Артём 19:26) */
+  if(c.M!=null)P=Math.max(P,c.M); else P=Math.max(P,0); /* без минимальной цены скидку всё равно можно дать */ P=Math.round(P); if(!Number.isSafeInteger(P)){renderStack();return} c.P=P; c.pm=P!==Math.round(c.R); save(); /* цену можно и выше расчётной — ввод менеджера не затирается (Артём 19:26) */
   // перерисовываем после того, как фокус перешёл в следующее поле, и возвращаем его туда
   setTimeout(()=>{const a=document.activeElement, f2=a&&a.dataset&&a.dataset.f, ce2=a&&a.closest&&a.closest('[data-id]'), id2=ce2&&ce2.dataset.id;
     renderTop();
@@ -698,47 +775,205 @@ function openDlg(){const o=document.createElement('div');o.className='ov';o.inne
   o.querySelector('.yes').onclick=()=>{if(pending){const g=gk(pending);cards.filter(c=>gk(c)===g).forEach(c=>rejected.add(rk(c.mgr,c.sk,c.ak)));cards=cards.filter(c=>gk(c)!==g);save();renderStack();renderTop()}pending=null;o.remove()};
   o.querySelector('.nob').onclick=()=>{pending=null;o.remove()};
 }
-async function manual(){
-  let n=$('num').value.replace(/\D/g,'');if(!n)return;ls.set('num',n);n=n.padStart(11,'0'); // последняя открытая спецификация открывается снова после перезагрузки (Артём 19:42)
-  $('go').disabled=true;$('go').textContent='Ищу…';
-  try{const k=await processSpec(n,'открытие');if(k===null){$('status').innerHTML=`<span class="err">Спецификации №${esc(+n)} нет среди последних спецификаций рабочей 1С. Есть: №${esc(SNAP_NUMS)}.</span>`}else if(k===0){renderStatus();$('status').insertAdjacentHTML('beforeend',` <b>В №${esc(+n)} аналогов на складе нет.</b>`)}else renderStatus()}
-  catch(e){errMsg=errText(e);renderStatus()}
-  $('go').disabled=false;$('go').textContent='Проверить';
+// Разделы КП и аналогов получают данные только текущего входа.
+const anField=$('num'),anButton=$('go'),anStatus=$('status');
+anStatus.setAttribute('role','status');
+anField.setAttribute('aria-describedby','status');
+anField.setAttribute('aria-label','Номер спецификации');
+function anClearCards(){
+  cards=[];shown.clear();drawn.clear();pending=null;hideTip();renderTop();
+  anStockNote=anNote='';anMissing=0;anIncomplete=false
 }
-$('num').value=ls.get('num','24035'); // по умолчанию 24025 (Артём 19:42)
-$('num').addEventListener('input',()=>ls.set('num',$('num').value));
-$('go').onclick=manual;$('num').onkeydown=e=>{if(e.key==='Enter')manual()};
-
-async function pour(){}
-/* ---------- старт ---------- */
-// ночью всё обнуляется: утром чисто (Артём, 7 декабря)
-{const day=new Date().toLocaleDateString('ru-RU');if(ls.get('day','')!==day){cards=[];ls.set('cards',[]);ls.set('day',day)}}
-renderTop();
-{const sy=ls.get('sy',0);if(sy>0){requestAnimationFrame(()=>window.scrollTo(0,sy));setTimeout(()=>window.scrollTo(0,sy),300)}
- let tm=0;window.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>ls.set('sy',Math.round(window.scrollY)),200)},{passive:true})}
+window.frChooseDocument=function(num){
+  const n=anNumber(num);
+  if(!n||!anSession()||anLoading||!anConfirmed)return;
+  const sel=SNAP?.find(d=>d.num===n);if(!sel)return;
+  anField.value=String(+n);anField.removeAttribute('aria-invalid');ls.set('num',n);anClearCards();
+  if(!SHOP.length||!Object.keys(STK).length){renderStatus('Нажмите «Проверить», чтобы обновить цены и склад');return}
+  const run=++anRun;
+  anBusy(true);
+  processSpec(sel,run).then(count=>{if(!anClosed&&run===anRun)renderStatus(count?'Варианты для №'+Number(n)+' · '+count:'В доступных остатках нет вариантов для №'+Number(n))})
+  .catch(()=>{if(!anClosed&&run===anRun){anClearCards();renderStatus('Не удалось проверить аналоги.')}})
+  .finally(()=>{if(!anClosed&&run===anRun)anBusy(false)})
+}
+function anClearQuote(){try{window.frQuote?.clear?.()}catch{}}
+function anDepart(purge=false){
+  if(purge)anPurge();
+  if(anClosed)return;
+  anClosed=true;anRun++;anRequest?.abort();anClearQuote();anClearCards();
+  SNAP=LIVE=null;STK={};RT={};SHOP=[];anPrices.clear();rejected.clear();
+  anField.value='';anField.disabled=anButton.disabled=true;anStatus.textContent='';
+  document.body.hidden=true
+}
+function anSession(){
+  const profile=anProfile();
+  if(!profile?.c||profile.c!==anActor?.c||profile.h!==anActor?.h||profile.r!==anActor?.r||anTestMode()!==anTest){
+    anDepart(true);location.replace('./');return false
+  }
+  return !anClosed
+}
+function anLogout(){
+  if(!anClosed&&window.frQuote?.dirty()&&!confirm("Выйти из кабинета? Правки КП в этой вкладке будут сброшены."))return;
+  anDepart(true);
+  if(window.__PMviewOut){window.__PMviewOut();return}
+  try{
+    if(anProfile()?.c===anActor?.c)localStorage.removeItem('franmer-partner');
+    sessionStorage.removeItem('franmer-pmode')
+  }catch{}
+  location.replace('./')
+}
+window.addEventListener('fr-db-change',()=>anDepart());
+window.addEventListener('storage',e=>{
+  if(e.key==='fr_db'||e.key==='franmer-partner'||e.key===null){
+    anDepart(e.key!=='fr_db');location.reload()
+  }
+});
+window.addEventListener('pagehide',()=>anDepart());
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.addEventListener('visibilitychange',()=>{
+  if(!anClosed&&document.visibilityState==='visible'&&anSession()&&LIVE&&!anLoading)
+    renderStatus('Нажмите «Проверить», чтобы обновить данные')
+});
+function anBusy(value){
+  const sel=$('fqSelect');if(sel)sel.disabled=value;
+  const quote=$('fqForm');if(quote)quote.inert=value;
+  anLoading=value;anButton.disabled=value;anField.readOnly=value;
+  anButton.textContent=value?'Проверяю…':'Проверить';
+  anStatus.setAttribute('aria-busy',String(value))
+}
+// Запросы завершаются по тайм-ауту и при выходе, без повторного использования предыдущего ответа.
+async function anFetch(url,ms,signal,options={}){
+  const ctl=new AbortController(),abort=()=>ctl.abort();
+  if(signal.aborted)return null;
+  signal.addEventListener('abort',abort,{once:true});
+  const timer=setTimeout(abort,ms);
+  try{
+    const service=url.startsWith('/')?window.__FRF:window.fetch.bind(window);
+    const r=await service(url,{...options,signal:ctl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+    if(!r.ok)return r.status===401||r.status===403?{denied:true}:null;
+    const data=await r.json();return ctl.signal.aborted?null:data
+  }catch{return null}
+  finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+}
+function anValidate(W){
+  if(![true,1].includes(W?.ok)||![true,1].includes(W.live)||!Array.isArray(W.specs))return false;
+  const legacy=!anTest&&(W.db==null||W.db==='');
+  if(!legacy&&!(anTest?W.db==='t':['p','prod','work','r','main','production'].includes(W.db)))return false;
+  const seen=new Set();
+  for(const s of W.specs){
+    const number=anNumber(s?.num);
+    if(!number||seen.has(number)||!Array.isArray(s.lines))return false;
+    s.num=number;seen.add(number)
+  }
+  anScope(!legacy);return true
+}
+async function manual(first=false){
+  if(anClosed||anLoading||anButton.disabled||!anSession())return;
+  let number=anNumber(anField.value);
+  anClearCards();
+  if(!first&&!number){
+    anClearQuote();
+    anField.setAttribute('aria-invalid','true');anStatus.textContent='Введите номер спецификации от 1 до 11 цифр.';
+    anField.focus();return
+  }
+  anField.removeAttribute('aria-invalid');
+  anClearQuote();
+  const run=++anRun,req=anRequest=new AbortController();
+  const valid=()=>!anClosed&&anRun===run&&anSession();
+  anBusy(true);anStatus.textContent='Получаю спецификации из 1С…';
+  LIVE=SNAP=null;STK={};RT={};SHOP=[];
+  try{
+    const W=await anFetch('/an',90000,req.signal,{headers:{'X-Code':anActor.c}});
+    if(!valid())return;
+    if(!anValidate(W)){
+      anClearQuote();
+      if(W?.denied||W?.message==='Неверный код.'){
+        anStatus.textContent='Вход отклонён. Войдите заново.';
+        anPurge();setTimeout(()=>{if(!anClosed&&anSession())anLogout()},1600);return
+      }
+      anStatus.textContent=W?'Источник 1С не подтверждён. Данные скрыты. Проверьте базу и повторите запрос.':'Нет ответа 1С. Проверьте соединение и нажмите «Проверить».';
+      anButton.dataset.retry='1';return
+    }
+    delete anButton.dataset.retry;
+    LIVE=W;SNAP=W.specs;
+    const ns=SNAP.map(x=>+x.num);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';
+    if(first){
+      const remembered=anNumber(ls.get('num',''));
+      number=SNAP.some(x=>x.num===remembered)?remembered:(ns.length?anNumber(Math.max(...ns)):'');
+      anField.value=number?String(+number):'';
+    }
+    const s=SNAP.find(x=>x.num===number);
+    if(!s){
+      anClearQuote();
+      if(!SNAP.length){anButton.dataset.retry='1';renderStatus('Нажмите «Проверить», чтобы обновить список')}
+      else{anField.setAttribute('aria-invalid','true');renderStatus('№'+Number(number)+' нет среди загруженных документов')}
+      return
+    }
+    ls.set('num',number);
+    if(anConfirmed){
+      try{window.frQuote?.load(W);window.frQuote?.pick(s.num)}
+      catch{anClearQuote();anNote='КП не загрузилось. Проверьте исходные строки в 1С'}
+    }else anClearQuote();
+    renderStatus('Проверяю цены и остатки…');
+    const [rt,q]=await Promise.all([
+      anFetch('../montazh/retail.json',18000,req.signal),
+      anFetch('/q.json',9000,req.signal)
+    ]);
+    if(!valid())return;
+    if(!rt||typeof rt!=='object'||Array.isArray(rt)||!Object.values(rt).some(o=>Array.isArray(o?.ref))){
+      renderStatus('Нет реестра цен. Для подбора аналогов повторите проверку');return
+    }
+    if(!q||('ok' in Object(q)&&![1,true].includes(q.ok))||('live' in Object(q)&&![1,true].includes(q.live))||!q.q||typeof q.q!=='object'||Array.isArray(q.q)||!Object.values(q.q).some(Number.isFinite)){
+      renderStatus('Остатки не подтверждены. Для подбора аналогов повторите проверку');return
+    }
+    STK=q.q;RT=rt;
+    const stamp=typeof q.at==='string'&&q.at.trim()?' · '+q.at:'';
+    anStockNote='Склад сайта'+stamp+' · запрос в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    for(const [id,o] of Object.entries(RT)){
+      if(!o||o.off||!(o.r>0)||!o.name||!Array.isArray(o.ref))continue;
+      const c=classify(o.name);if(!c)continue;
+      for(const k of o.ref)if(k)SHOP.push({id,k,n:o.name,c})
+    }
+    const count=await processSpec(s,run);
+    if(!valid())return;
+    renderStatus(count?'Варианты для №'+Number(number)+' · '+count:'В доступных остатках нет вариантов для №'+Number(number));
+  }catch{
+    if(!valid())return;
+    anClearCards();
+    if(!LIVE)anClearQuote();
+    anStatus.textContent='Не удалось проверить позиции. Сверьте строки в 1С и повторите проверку.'
+  }finally{
+    if(!anClosed&&anRun===run){anBusy(false);anRequest=null}
+  }
+}
+function anSubmit(){
+  if(anButton.disabled||anLoading)return;
+  if(window.frQuote?.dirty()&&!confirm('Загрузить данные заново? Правки КП в этой вкладке будут сброшены.'))return;
+  if(!anButton.disabled&&!anLoading)manual(!!anButton.dataset.retry&&!anField.value.trim())
+}
+anField.addEventListener('input',()=>{
+  if(anLoading||anClosed)return;
+  anField.removeAttribute('aria-invalid');anClearCards();
+  if(!window.frQuote?.dirty())anClearQuote();
+  anStatus.textContent='Нажмите «Проверить», чтобы открыть спецификацию.'
+});
+anButton.onclick=anSubmit;
+anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anSubmit()}};
 (async()=>{
-  let PU=null;try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
-  if(!PU||!PU.c){location.replace('./');return}
-  $('mout').onclick=()=>{try{localStorage.removeItem('franmer-partner');sessionStorage.removeItem('franmer-pmode')}catch(e){}location.replace('./')};
-  if(PU.cl||PU.r!=='m'){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}   /* код «Для Клода»: назад в кабинет */
+  const PU=anActor;
+  if(!PU?.c){anDepart(true);location.replace('./');return}
+  $('mout').onclick=anLogout;
+  if(PU.cl||PU.r!=='m'){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}
   ME=PU.n||'';
   /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
   {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
    $('status').insertAdjacentHTML('beforebegin','<div id="pmdisk" role="alert">На сервере осталось '+String(g).replace('.',',')+' ГБ. При 5 ГБ фото из кабинета перестанут приниматься. Нужно докупить место на nic.ru или удалить старые фото.</div>');
    document.head.insertAdjacentHTML('beforeend','<style>#pmdisk{margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:#d63b3b;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#fff}</style>')}).catch(()=>{})}
-  const go=$('go');go.disabled=true;
-  const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-  /* v153: спецификации живьём из 1С через наш сервер (маршрут /an, код в X-Code), без Google */
-  const anGet=()=>{const ac=new AbortController();setTimeout(()=>ac.abort(),90000);return window.__FRF('/an',{headers:{'X-Code':PU.c},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)};
-  const [W,rt]=await Promise.all([anGet(),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
-  if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&W.message==='Неверный код.')setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
-  if(!rt){$('status').innerHTML='<span class="err">Не загрузился реестр цен сайта. Обновите страницу.</span>';return}
-  LIVE=W;SNAP=W.specs||[];{const ns=SNAP.map(x=>+x.num).filter(Boolean);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';if(ns.length&&!ns.includes(+$('num').value)){$('num').value=Math.max(...ns);ls.set('num',$('num').value)}}RT=rt;
-  SHOP=[];Object.keys(RT).forEach(id=>{const o=RT[id];if(!o||o.off||!(o.r>0)||!o.name)return;(o.ref||[]).forEach(k=>SHOP.push({k,id,n:o.name}))});
-  SHOP.forEach(s=>s.c=classify(s.n));SHOP=SHOP.filter(s=>s.c);
-  try{const q=await window.__FRF('/q.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json());if(q&&q.q)STK=q.q}catch(e){}
-  renderStatus();go.disabled=false;
-  if(cards.length&&cards[0].num===curNum()){cards.forEach(c=>shown.add(c.id));renderStack()}else{cards=[];save();manual()}
+  await manual(true);
+  const sy=ls.get('sy',0);
+  if(sy>0&&!anClosed)requestAnimationFrame(()=>window.scrollTo(0,sy));
+  let tm=0;
+  window.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>ls.set('sy',Math.round(window.scrollY)),200)},{passive:true})
 })();
 </script>
 <script>/* 08.12: окно «Спросить 1С» для менеджеров (плашка 1А над строкой состояния); код входа из кабинета */
