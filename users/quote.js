@@ -7,7 +7,7 @@ const number=x=>typeof x==='number'?x:typeof x==='string'&&/^\d+(?:[.,]\d+)?$/.t
 const cents=x=>Math.round((x+Math.abs(x)*Number.EPSILON)*100);
 const yes=x=>x===true||x===1||['1','да','true'].includes(norm(x));
 function mapLine(item,i){
- const l=item||{},n=String(l.n||'').trim(),q=number(l.q),p=number(l.p),d=l.d===undefined?0:number(l.d);
+ const l=item||{},n=String(l.n||'').trim(),q=number(l.q),p=number(l.p),d=l.d===undefined?0:typeof l.d==='string'&&l.d.startsWith('-')?-number(l.d.slice(1)):number(l.d);
  const canceled=['cancelled','canceled','cancel','отменено','Отменено','Отменена','Отменен','isCancelled','isCanceled','deleted','ПометкаУдаления'].some(k=>yes(l[k]))||l.active===false;
  const final=number(l.Сумма??l.sumAfterDiscount);
  const x={i,n,k:l.k,a:String(l.a||''),sec:String(l.sec||'').replace(/([а-яё])([А-ЯЁ])/g,'$1 $2').trim(),u:String(l.unit||l.ЕдиницаИзмеренияНаименование||''),q,p,d,final,canceled};
@@ -16,21 +16,21 @@ function mapLine(item,i){
 function amount(x){
  const {q,p,d,n,base}=x;
  if(x.swapped&&(q!==base.q||p!==base.p||d!==base.d))return null;
- if(!n||!(q>0&&p>=0&&d>=0&&d<=100)||![q,p,d].every(Number.isFinite))return null;
+ if(!n||!(q>0&&p>=0&&d<=100&&(d>=0||(d===base.d&&Number.isFinite(x.final))))||![q,p,d].every(Number.isFinite))return null;
  const gross=cents(q*p),fixed=[q,p,d].every((v,i)=>v===[base.q,base.p,base.d][i])&&Number.isFinite(x.final);
  const net=fixed?cents(x.final):cents(q*p*(100-d)/100);
- if(![net,gross].every(Number.isSafeInteger)||net<0||net>gross)return null;
+ if(![net,gross].every(Number.isSafeInteger)||net<0||(net>gross&&d>=0)||(net<gross&&d<0))return null;
  return {net,gross,fixed};
 }
 function summary(lines){
  const active=lines.filter(x=>x.on&&!x.canceled),errors=[],groups=new Map();
- let gross=0,net=0,est=false;
+ let gross=0,net=0,discount=0,markup=0,est=false;
  active.forEach(x=>{
    const a=amount(x);if(!a){errors.push(x.i);return}
-   gross+=a.gross;net+=a.net;if(!a.fixed)est=true;
+   gross+=a.gross;net+=a.net;discount+=Math.max(0,a.gross-a.net);markup+=Math.max(0,a.net-a.gross);if(!a.fixed)est=true;
    const section=x.sec||'Прочие позиции';groups.set(section,(groups.get(section)||0)+a.net);
  });
- return {active,errors,groups,gross,net,est,ok:!!active.length&&!errors.length&&[gross,net].every(Number.isSafeInteger)};
+ return {active,errors,groups,gross,net,discount,markup,est,ok:!!active.length&&!errors.length&&[gross,net].every(Number.isSafeInteger)};
 }
 function hints(lines){
  const names=lines.filter(x=>x.on&&!x.canceled).map(x=>norm(x.n)),has=re=>names.some(n=>re.test(n)),items=[];
@@ -94,12 +94,12 @@ function preview(){
    const h=el('h2',section);h.append(el('span',money(value)));screen.append(h);
    for(const x of s.active.filter(l=>(l.sec||'Прочие позиции')===section)){
      const row=el('div',null,'fqItem'),info=el('div',x.n);
-     info.append(el('small',[x.a?'Арт. '+x.a:'',display(x.q)+' '+x.u+' × '+nf.format(x.p)+' ₽',x.d?'скидка '+display(x.d)+' %':''].filter(Boolean).join(' · ')));
+     info.append(el('small',[x.a?'Арт. '+x.a:'',display(x.q)+' '+x.u+' × '+nf.format(x.p)+' ₽',x.d?(x.d<0?'наценка ':'скидка ')+display(Math.abs(x.d))+' %':''].filter(Boolean).join(' · ')));
      row.append(info,el('b',money(amount(x).net)));screen.append(row);
    }
  }
  const total=el('h2','Итого');total.append(el('span',money(s.net)));screen.append(total);
- if(s.gross!==s.net)screen.append(el('p','Скидка учтена в итоге · '+money(s.gross-s.net)));
+ if(s.discount||s.markup)screen.append(el('p','Скидки '+money(s.discount)+(s.markup?' · Наценки '+money(s.markup):'')+'. Учтены в итоге.'));
  screen.hidden=false;document.body.classList.add('fqReading');window.scrollTo(0,0);back.focus();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()});
@@ -108,7 +108,7 @@ function update(){
  const s=summary(lines),tips=hints(s.active);
  by('fqTotal').textContent=s.ok?money(s.net):'Итог не рассчитан';
  by('fqCount').textContent='Выбрано '+s.active.length+' из '+lines.length;
- by('fqDiscount').textContent=s.ok?'До скидки '+money(s.gross)+' · Скидка '+money(s.gross-s.net):'';
+ by('fqDiscount').textContent=s.ok?'Базовая сумма '+money(s.gross)+' · Скидки '+money(s.discount)+(s.markup?' · Наценки '+money(s.markup):''):'';
  by('fqShow').disabled=!s.ok||!!req||!!checks.get(doc)?.mismatch;
  const isDraft=lines.some(modified);
  msg.textContent=req?'Сверяю с исходным КП…':checks.get(doc)?.message||'Проверьте отменённые позиции и итог по исходному документу.';
@@ -143,11 +143,11 @@ function draw(){
    head.append(info,price);edit.append(head,fields);row.append(label,edit);list.append(row);
    function refresh(){
      const val=amount(x);price.textContent=x.canceled?'Отменено':!x.on?'Не включено':val?money(val.net):'Проверить';
-     info.textContent=x.canceled?'Строка 1С':[display(x.q)+' '+x.u+' × '+(display(x.p)?nf.format(x.p)+' ₽':'—'),x.d?'−'+display(x.d)+' %':''].filter(Boolean).join(' · ');
+     info.textContent=x.canceled?'Строка 1С':[display(x.q)+' '+x.u+' × '+(display(x.p)?nf.format(x.p)+' ₽':'—'),x.d?(x.d<0?'Наценка +':'−')+display(Math.abs(x.d))+' %':''].filter(Boolean).join(' · ');
      row.classList.toggle('fqOff',!x.on);row.classList.toggle('fqError',x.on&&!val);
    }
-   for(const [key,title] of [['q','Количество'],['p','Цена, ₽'],['d','Скидка, %']]){
-     const lab=el('label',title),input=el('input');input.type='text';input.inputMode='decimal';input.value=display(x[key]);input.disabled=x.canceled||!!x.swapped;
+   for(const [key,title] of [['q','Количество'],['p','Цена, ₽'],['d',x.base.d<0?'Наценка, %':'Скидка, %']]){
+     const lab=el('label',title),input=el('input');input.type='text';input.inputMode='decimal';const markup=key==='d'&&x.base.d<0;input.value=display(markup?-x[key]:x[key]);input.disabled=x.canceled||!!x.swapped||markup;
      input.setAttribute('aria-label',title+' · '+x.n);input.autocomplete='off';lab.append(input);fields.append(lab);
      input.oninput=()=>{x[key]=number(input.value);refresh();update()};
      input.onblur=()=>input.setAttribute('aria-invalid',String(x.on&&!amount(x)));
@@ -248,5 +248,5 @@ function replace(c){
  lines[x.i]={...mapLine({k:c.ak,n:c.an,a:c.aa,sec:x.sec,q:x.q,p:c.P,d:0,unit:x.u},x.i),swapped:x,stockId:c.stockId};
  search.value='';draw();return true
 }
-window.frQuote={load,fromNumbers,pick,clear,dirty,replace};
+window.frQuote={release:2302,load,fromNumbers,pick,clear,dirty,replace};
 })();

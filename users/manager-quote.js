@@ -9,7 +9,7 @@ async function checkVersion(){
  try{
   const r=await fetch('manager-version.txt',{cache:'no-store',credentials:'omit'});
   const v=(await r.text()).trim();
-  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=2301)return;
+  if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=2302)return;
   const btn=by('frRefresh');btn.hidden=false;btn.textContent='Обновить до версии '+v;
   btn.onclick=()=>{
    if(!window.frQuote?.dirty()||confirm('Загрузить новую версию? Правки КП в этой вкладке будут сброшены.')){window.frNavigating=true;location.replace('mgr.html?v='+v)}
@@ -29,11 +29,11 @@ function compare(d,page){
  if(!Number.isFinite(total)||!positions.length||positions.length>=500)throw Error();
  const left=positions.map(row=>{
   const detail=row.querySelector('small')?.textContent||'';
-  const m=detail.match(/^(.+?)\s*×\s*(.+?)(?:\s+Скидка\s+([\d.,]+)%)?$/i);
+  const m=detail.match(/^(.+?)\s*×\s*(.+?)(?:\s+Скидка\s+(-?[\d.,]+)%)?$/i);
   if(!m)throw Error();
   const section=row.closest('details')?.querySelector(':scope > summary span')?.textContent||'';
   const n=row.querySelector('div')?.firstChild?.textContent.trim();
-  return {n,section,name:normalize(n),q:parseAmount(m[1]),p:m[2]==='цена не указана'?0:parseAmount(m[2]),d:parseAmount(m[3]||'0'),sum:parseAmount(row.querySelector('b')?.textContent)};
+  return {n,section,name:normalize(n),q:parseAmount(m[1]),p:m[2]==='цена не указана'?0:parseAmount(m[2]),d:m[3]?.startsWith('-')?-parseAmount(m[3].slice(1)):parseAmount(m[3]||'0'),sum:parseAmount(row.querySelector('b')?.textContent)};
  });
  if(d.originalOnly){
   return {total,lines:left.map(row=>({n:row.n,q:row.q,p:row.p,d:row.d,Сумма:row.sum,sec:row.section}))}
@@ -81,7 +81,7 @@ window.frReadDocument=(d,test,signal)=>new Promise((resolve,reject)=>{
 function connectOriginalList(){
  const state=by('status'),input=by('num'),release=by('frRelease')?.querySelector('span');
  if(!state||!input||!window.frQuote?.fromNumbers)return;
- if(release)release.textContent='Кабинет менеджера · 2300 · КП 2301';
+ if(release)release.textContent='Кабинет менеджера · 2300 · КП '+(window.frQuote.release||'обновляется');
  const originalPick=window.frChooseDocument;
  const label='База не подтверждена. КП недоступно';
  const replacement='Список без метки базы. Расчёт — только из исходного КП';
