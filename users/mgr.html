@@ -196,7 +196,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 #frTools input{width:128px}
 .frDesk :is(button,summary,input):focus-visible{outline:2px solid #286bb0;outline-offset:2px}
 @media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
-</style><link rel="stylesheet" href="quote.css?v=2300"></head>
+</style><link rel="stylesheet" href="quote.css?v=2316-ui3"></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -206,23 +206,24 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
     </div>
     <div id="frTools"><label>Ширина<input id="frWidth" type="range" min="540" max="1100" value="760" step="10"></label></div>
     <div id="frWork">
-    <details class="frBlock" id="frSpec" open><summary>1С · Спецификации</summary>
+    <details class="frBlock" id="frSpec" hidden inert><summary>1С · Спецификации</summary>
     <div class="status" id="status">Загружаю…</div>
     <div class="row">
       <input class="inp" id="num" inputmode="numeric" placeholder="Номер спецификации">
-      <button class="pbtn" id="go">Проверить</button>
+      <button class="pbtn" id="go" aria-label="Обновить историю КП">Обновить</button>
       <button class="gbtn" id="snd">Включить звук</button>
     </div>
     </details>
     <details class="frBlock" id="frQuote"><summary>Создать КП</summary><p>Модуль расчёта не загрузился. Обновите страницу.</p></details>
     <details class="frBlock" id="frStock" open><summary>Аналоги со склада</summary><p class="frExplain">Сверьте совместимость, резервы и склад отгрузки до подтверждения замены.</p><div id="stack"></div></details>
-    <details class="frBlock" id="frMail"><summary>Переписка</summary><p>В разработке. Здесь появятся сообщения клиентов из КП и мессенджеров.</p></details>
+    <details class="frBlock" id="frMail" hidden inert><summary>Переписка</summary><p>В разработке. Здесь появятся сообщения клиентов из КП и мессенджеров.</p></details>
+    <div id="frInbox"></div>
     </div><span id="frNotice" role="status"></span>
     <div id="frRelease"><span>Кабинет менеджера · 2300</span><button type="button" id="frRefresh" hidden>Обновить кабинет</button></div>
   </div>
 </div>
 <script src="view.js?v=2285"></script>
-<script src="quote.js?v=2316-ui2"></script>
+<script src="quote.js?v=2316-ui3"></script>
 <script src="manager-quote.js?v=2300"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -826,7 +827,7 @@ function anBusy(value){
   const sel=$('fqSelect');if(sel)sel.disabled=value;
   const quote=$('fqForm');if(quote)quote.inert=value;
   anLoading=value;anButton.disabled=value;anField.readOnly=value;
-  anButton.textContent=value?'Проверяю…':'Проверить';
+  anButton.textContent='Обновить';
   anStatus.setAttribute('aria-busy',String(value))
 }
 // Запросы завершаются по тайм-ауту и при выходе, без повторного использования предыдущего ответа.
@@ -969,6 +970,29 @@ if(!window.__PM)window.__PM={get PU(){try{return JSON.parse(localStorage.getItem
 <script src="ai.js?v=2291"></script>
 <script>
 (()=>{
+const inbox=document.getElementById('frInbox'),messages=document.getElementById('pmasw')
+if(inbox&&messages&&!window.__PMview)inbox.append(messages)
+if(inbox&&window.__PMview){
+ const heading=document.createElement('strong');heading.textContent='Сообщения помощника';inbox.append(heading);inbox.className='frViewInbox';
+ if(messages)document.getElementById('frSpec').append(messages);
+ const note=document.createElement('p');note.className='frExplain';
+ note.textContent='Входящие закрыты в режиме просмотра сотрудника.';inbox.append(note)
+}
+const statusNode=document.getElementById('status'), hint=document.getElementById('fmFeedback')
+if(statusNode&&hint){
+ const syncHint=()=>{
+  const raw=statusNode.textContent
+  const disk=document.getElementById('pmdisk')
+  if(disk&&disk.closest('#frSpec'))hint.before(disk)
+  hint.textContent=/Вход отклонён/.test(raw)?'Войдите заново.':
+   /Нет ответа|не удалось проверить позиции/i.test(raw)?'Не удалось получить данные. Обновите историю.':
+   /без метки базы|база не подтверждена|источник 1С не подтверждён/i.test(raw)?'База списка не подтверждена. Сверьте КП в 1С.':
+   /Нет доступных спецификаций/.test(raw)?'Нет доступных КП.':
+   /Нет реестра|Остатки не подтверждены|без данных об остатке|неполные строки/i.test(raw)?'Данные склада неполные. Сверьте остатки.':''
+ }
+ new MutationObserver(syncHint).observe(statusNode.parentNode,{childList:true,subtree:true})
+ syncHint()
+}
 const width=document.getElementById('frWidth')
 function size(){document.documentElement.style.setProperty('--desk',width.value+'px')}
 try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}

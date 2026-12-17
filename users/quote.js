@@ -104,8 +104,7 @@ function openEditor(){
  jump(editor);
 }
 function idleMessage(){
- const row=offerRows.get(doc);
- note.textContent=doc?'Основа — спецификация № '+cleanNum(doc.num)+(row?.read&&!row.changed?' · '+money(row.read.net):''):'Выберите спецификацию в 1С'
+ note.textContent='Задание останется в этой вкладке. Запись в 1С не подключена.'
 }
 function stopVoice(){const r=dictation;dictation=null;if(r)try{r.abort()}catch{};by('wpVoice')?.classList.remove('wpListening');by('wpVoice')?.setAttribute('aria-pressed','false')}
 const micTimers=new WeakMap();
@@ -124,7 +123,7 @@ function speakTask(){
  if(!Engine){micUnavailable();task.focus();return}
  try{
  const r=dictation=new Engine();r.lang='ru-RU';r.continuous=false;
- r.onresult=e=>{if(dictation!==r)return;task.value=(task.value+' '+e.results[0][0].transcript).trim().slice(0,800);note.textContent='Проверьте текст задания перед расчётом.'};
+ r.onresult=e=>{if(dictation!==r)return;task.value=(task.value+' '+e.results[0][0].transcript).trim().slice(0,800);idleMessage()};
  r.onerror=()=>{if(dictation===r)micUnavailable()};
  r.onend=()=>{if(dictation===r){stopVoice();if(note.textContent==='Слушаю…')idleMessage()}};
  note.textContent='Слушаю…';by('wpVoice').classList.add('wpListening');by('wpVoice').setAttribute('aria-pressed','true');r.start()
@@ -157,12 +156,12 @@ function setupBoard(){
  document.documentElement.classList.add('wp15');
  const style=document.querySelector('link[rel=stylesheet][href^="quote.css"]');
  if(style&&!getComputedStyle(document.documentElement).getPropertyValue('--wp15')){
-   const css=el('link');css.rel='stylesheet';css.href='quote.css?v=2315';document.head.append(css)
+   const css=el('link');css.rel='stylesheet';css.href='quote.css?v=2316-ui3';document.head.append(css)
  }
  const desk=work.closest('.frDesk'),top=desk.querySelector('.top'),brand=top.querySelector('strong'),tools=by('frTools');
  const logo=el('img');logo.src='panel/logo.svg';logo.alt='FRANMER';logo.width=104;logo.height=48;
  logo.onerror=()=>{logo.remove();brand.textContent='FRANMER · 2316'};
- brand.textContent='v2316';brand.title='Виджет менеджера';top.prepend(logo);
+ brand.textContent='v2316.3';brand.title='Виджет менеджера';top.prepend(logo);
  const sizeRow=el('div',null,'wpSizes'),userActions=el('div',null,'wpUser'),width=by('frWidth');
  const show=(a,b)=>{a.hidden=!a.hidden;b.setAttribute('aria-expanded',String(!a.hidden))};
  const size=action('size','Ширина виджета',()=>show(sizeRow,size));
@@ -173,7 +172,7 @@ function setupBoard(){
  sizeRow.hidden=userActions.hidden=true;
  for(const b of [size,menu])b.setAttribute('aria-expanded','false');
  userActions.id='wpProfile';menu.setAttribute('aria-controls',userActions.id);
- userActions.append(by('mcab'),by('mout'));sizeRow.append(width.parentElement);
+ userActions.append(by('snd'),by('mcab'),by('mout'));sizeRow.append(width.parentElement);
  const closeMenu=()=>{if(!userActions.hidden){show(userActions,menu);menu.focus({preventScroll:true})}};
  desk.addEventListener('keydown',e=>{if(e.key==='Escape'&&(e.target===menu||userActions.contains(e.target)))closeMenu()});
  const reset=el('button','Исходная ширина');reset.onclick=()=>{width.value=643;width.dispatchEvent(new Event('input'))};sizeRow.append(reset);
@@ -196,34 +195,28 @@ function setupBoard(){
  editor.id='wpEditor';editor.append(editHead,content);memo.className='wpMemo';memo.hidden=true;content.querySelector('#fqForm').prepend(memo);
  const composer=el('div',null,'wpComposer'),bar=el('div',null,'wpAction'),foot=el('footer',null,'wpFoot');
  const mic=action('mic','Диктовать задание',speakTask);mic.id='wpVoice';mic.setAttribute('aria-pressed','false');
- task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='Номер КП или задание менеджера';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
- task.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();makeDraft()}};
- composer.append(task,mic);note.setAttribute('role','status');note.textContent='Загружаю спецификации…';make.onclick=makeDraft;make.id='wpMake';bar.append(note,make);
- const ask=el('button');ask.append(icon('mic'),'Поиск и вопросы');ask.onclick=()=>{
-  const btn=by('pmaio');
-  const spec=by('frSpec');spec.open=true;
-  if(btn&&btn.getClientRects().length){if(btn.getAttribute('aria-expanded')!=='true')btn.click();btn.scrollIntoView({block:'start'});by('pmaiq')?.focus({preventScroll:true})}
-  else {jump(board,query);notice.textContent='Доступен поиск по номеру КП. Помощник 1С недоступен.'}
- };
- manual.id='wpManual';manual.append(icon('doc'),'Собрать вручную');manual.onclick=openEditor;foot.append(ask,manual);
- root.append(composer,bar,foot,editor);root.open=true;
- const spec=by('frSpec');spec.open=false;by('frStock').open=true;
- const mail=by('frMail');const later=el('small','В разработке');mail.querySelector('summary').append(later);
+ task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='Опишите задачу для нового КП';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
+ composer.append(task,mic);note.setAttribute('role','status');idleMessage();bar.append(note);
+ editor.hidden=true;editor.inert=true;
+ root.append(composer,bar,editor);root.open=false;
+ root.addEventListener('toggle',()=>{if(!root.open)stopVoice()});
+ const spec=by('frSpec'),mail=by('frMail');
  board.id='fmOffers';board.open=true;
  const label=el('summary','История КП ');label.append(counter);
  const toolbar=el('div',null,'fmFind'),cap=el('label','Найти КП');cap.htmlFor='fmQuery';
  query.type='search';query.id='fmQuery';query.placeholder='Номер КП или модель';query.autocomplete='off';query.setAttribute('aria-label','Найти КП по номеру');
  for(const b of [more,clearQuery,openedOnly,compare])b.type='button';
  openedOnly.setAttribute('aria-pressed','false');openedOnly.title='КП, открытые в этой вкладке';
- clearQuery.hidden=true;toolbar.append(cap,query,compare);cards.id='fmCards';
- notice.setAttribute('role','status');notice.textContent='Получаю номера из 1С…';more.hidden=true;
+ clearQuery.hidden=true;toolbar.append(cap,query,by('go'));cards.id='fmCards';
+ notice.setAttribute('role','status');notice.textContent='Загружаю историю…';more.hidden=true;
  const filters=el('div',null,'wpFilters');filters.append(notice,clearQuery,openedOnly);
  compared.setAttribute('aria-live','polite');compared.hidden=true;
- board.append(label,toolbar,filters,compared,cards,more);
+ const feedback=el('p');feedback.id='fmFeedback';feedback.setAttribute('role','status');
+ board.append(label,toolbar,feedback,filters,compared,cards,more);
  const drawings=el('details',null,'frBlock'),heading=el('summary','Редактор чертежей ');
  drawings.id='frDrawings';heading.append(el('small','Позже'));
  drawings.append(heading,el('p','Здесь можно будет оформить чертёж как приложение к договору.','frExplain'));
- work.append(spec,root,mail,board,by('frStock'),drawings);
+ work.append(spec,mail,board,by('frStock'),by('frInbox'),drawings,root);
  const add=el('button','К списку КП','fmBack');add.type='button';add.onclick=()=>jump(board,query);
  by('fqForm').prepend(add);
  query.oninput=()=>{take=5;showAvailable()};
@@ -257,7 +250,7 @@ function showAvailable(){
  }
  counter.textContent=String(offerRows.size);queueVisible();
  const rest=count-Math.min(count,take);more.hidden=rest<1;more.textContent='Показать ещё '+Math.min(rest,5);
- notice.textContent=!offerRows.size?'Выберите спецификацию в разделе 1С.':!count?(justOpened?'Нет совпадений. Снимите фильтр «Открытые».':'Проверьте номер. Поиск по модели доступен для загруженных КП.'):(justOpened?'Открытые в этой вкладке':'Спецификации 1С')+' · '+Math.min(count,take)+' из '+count;
+ notice.textContent=!offerRows.size?'':!count?(justOpened?'Нет совпадений. Снимите фильтр «Открытые».':'Проверьте номер. Поиск по модели доступен для загруженных КП.'):(justOpened?'Открытые в этой вкладке':'Показано')+' · '+Math.min(count,take)+' из '+count;
 }
 function drawCompare(){
  compare.textContent=comparing?'Закончить сравнение':'Сравнить КП';compare.setAttribute('aria-pressed',String(comparing));
@@ -296,9 +289,8 @@ function boardUpdate(d){
  row.count=valid?sums.active.length:read?.n;
  row.total.textContent=row.net!=null?money(row.net):'';
  const where=isTest?'Тестовая 1С':'1С';
- row.caption.textContent=check?.mismatch?'Проверьте итог':isDirty?'Черновик':row.net!=null?where+' · '+row.count+' поз.':row.busy?'Сверка с 1С…':row.error?'Итог не подтверждён':'Ожидание данных '+where;
- const n=row.count;
- row.info.textContent=row.busy?'Сверяю с исходным КП…':row.error&&row.net==null?'Сумма недоступна. Откройте расчёт для повторной сверки.':check?.mismatch?'Суммы не совпали. Откройте состав для проверки.':n?'Позиций в расчёте · '+n+(isDirty?' · Правки в этой вкладке':''):'Откройте состав для проверки позиций.';
+ row.caption.textContent=check?.mismatch?'Проверьте итог':isDirty?'Черновик':row.net!=null?where+' · '+row.count+' поз.':row.busy?'Загружаю сумму…':row.error?'Итог не подтверждён':'';
+ row.info.textContent=check?.mismatch?'Суммы не совпали. Сверьте КП в 1С.':row.error?'Сумма не подтверждена.':'Изменения вносятся в 1С.';
  row.open.disabled=!!row.busy;
  if(active&&note.textContent.startsWith('Основа —'))idleMessage();
  if(comparing)drawCompare()
@@ -332,7 +324,7 @@ function buildBoard(){
  boardReset();
  for(const d of docs){
   const id=cleanNum(d.num),card=el('details',null,'fmItem'),label=el('summary'),title=el('b'),caption=el('span',null,'fmCaption'),total=el('strong'),info=el('span'),open=el('button','Открыть в редакторе'),inner=el('div'),desc=el('span',null,'wpDesc'),meta=el('small'),pickButton=el('button','+','wpPick');
-  open.type='button';open.setAttribute('aria-label','Открыть в редакторе КП № '+id);
+  open.hidden=true;open.inert=true;open.type='button';open.setAttribute('aria-label','Открыть в редакторе КП № '+id);
   pickButton.type='button';pickButton.hidden=true;pickButton.setAttribute('aria-label','Сравнение КП № '+id);
   const link=el('a');link.append(icon('doc'));link.href='kp/?n='+encodeURIComponent(id)+(isTest?'&db=t':'');
   link.target='_blank';link.rel='noopener noreferrer';link.title='Исходное КП № '+id;link.setAttribute('aria-label',link.title);
@@ -480,7 +472,7 @@ window.addEventListener('beforeunload',event=>{
  if(dirty()&&!window.frNavigating){event.preventDefault();event.returnValue=''}
 });
 function clear(){
- cancelRead();stopVoice();task.value='';briefs.clear();memo.textContent='';memo.hidden=true;note.textContent='Выберите спецификацию в 1С';boardReset();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
+ cancelRead();stopVoice();task.value='';briefs.clear();memo.textContent='';memo.hidden=true;idleMessage();boardReset();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
  choose.replaceChildren();list.replaceChildren();search.value='';numberLabel.textContent='';by('fqForm').hidden=true;
  for(const id of ['fqOrigin','fqNote','fqCount','fqDiscount','fqTotal','fqResults','fqSpeech'])by(id).textContent='';
  by('fqParts').querySelector('div').replaceChildren();by('fqHints').querySelector('ul').replaceChildren();
@@ -665,7 +657,7 @@ function decorate(){
      alt.querySelector('.ln')?.append(item('span','wpUnit','Розница 1С по выгрузке · '+num(x.r1)+' ₽'))
     }
     alt.setAttribute('aria-expanded',String(!!alt.parentElement.querySelector('.cl.c')));
-    alt.querySelector('.ht')?.append(item('span','wpCalcHint',alt.getAttribute('aria-expanded')==='true'?'Скрыть расчёт −':'Расчёт +'));
+    alt.querySelector('.ht')?.append(item('span','wpCalcHint',alt.getAttribute('aria-expanded')==='true'?'Расчёт −':'Расчёт +'));
    }
    for(const box of tile.querySelectorAll('.cl.c')){
     const x=group.find(c=>c.id===box.dataset.id);

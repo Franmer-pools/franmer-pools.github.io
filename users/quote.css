@@ -209,7 +209,7 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 #stack .wh{height:auto;min-height:44px;padding:0 2px}
 .wp15 #stack .wh .ttl,.wp15 #stack .wh .sub{display:none}
 .wp15 #stack .wh .hid{height:44px;width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--blue)}
-.wp15 #stack .wh .hid:before{content:'Скрыть';font-weight:620}
+.wp15 #stack .wh .hid:before{content:'−';font-size:22px;font-weight:620}
 .wp15 #stack .wh .hid{width:auto;padding:0 10px}
 .wp15 #stack .wh:before{content:'Складские предложения';font-size:14px;color:var(--muted)}
 .wp15 #stack .totw{padding:0}
@@ -318,3 +318,30 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
  .wp15 #stack .cr .v{column-gap:3px}
 }
 @media(prefers-reduced-motion:reduce){.wp15 .frDesk *{animation:none!important;transition:none!important}}
+/* Manager's read-only workspace. Keep bound editor fields out of visual and keyboard flow. */
+.wp15 .frDesk #frSpec,.wp15 .frDesk #wpEditor,.wp15 .frDesk #pmaiw,
+.wp15 .frDesk #stack [data-a="toQuote"]{display:none!important}
+.wp15 #fmOffers .fmFind{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;margin:0}
+.wp15 #fmOffers .fmFind label{grid-column:1;grid-row:1}
+.wp15 #fmOffers #fmQuery{grid-column:1/-1;grid-row:2}
+.wp15 .frDesk #fmOffers #go{grid-column:2;grid-row:1;min-height:44px;padding:6px 4px;border:0;color:#184973;font-size:14px;background:transparent;box-shadow:none}
+.wp15 #frInbox.frViewInbox{padding:16px;margin-top:12px;border:1px solid white;background:#ffffffa8;border-radius:20px}
+.wp15 #frInbox.frViewInbox .frExplain{margin:4px 0 0}
+.wp15 #fmOffers .wpFilters p{min-width:9em}
+.wp15 #fmOffers .wpFilters{min-height:46px}
+.wp15 #frStock>summary{overflow-wrap:anywhere}
+.wp15 .frDesk #fmOffers #fmFeedback:empty,.wp15 .frDesk #frInbox:empty{display:none}
+.wp15 #frInbox #pmasw{margin:12px 0 0}
+.wp15 #frInbox #pmasw .wrap{padding:0;max-width:none}
+.wp15 #frInbox #pmasw .aipl{border-radius:20px;background:#ffffffbb;overflow-wrap:anywhere}
+.wp15 #fmOffers .wpDesc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp15 #fmOffers .fmItem small{min-height:1.5em}
+.wp15 #fmOffers .fmItem small strong{white-space:nowrap}
+.wp15 #fmOffers .fmItem[open] .wpDesc b{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .wp15 #fmOffers .fmItem small{min-height:3em;align-content:start}
+}
+.wp15 .frDesk #frMail,.wp15 .frDesk #fmOffers .fmItem [hidden]{display:none!important}
+.wp15 .frDesk #fmFeedback{font-size:14px;line-height:1.4;color:#355675;margin:8px 0;overflow-wrap:anywhere}
+.wp15 #frWork summary:focus-visible{outline:3px solid #21699e;outline-offset:2px}
+.wp15 #stack .wh .hid svg{display:none}
