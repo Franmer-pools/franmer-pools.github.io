@@ -186,7 +186,11 @@ const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z
 let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
 const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
-const stk=(x,cls)=>x.q?'<p class="'+cls+'">В наличии: '+x.q+' шт</p>':'';
+const stk=(x,cls)=>{
+  if(!Number.isFinite(x.q))return '<p class="'+cls+'" style="color:var(--muted)">Наличие уточняется</p>';
+  if(x.q<=0)return '<p class="'+cls+'" style="color:var(--red)">Нет в наличии</p>';
+  return '<p class="'+cls+'">В наличии: '+x.q+' шт</p>';
+};
 function buyHtml(x){const n=C[x.id]||0;return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В корзине: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В корзину</button>'}
 function setQ(id,n){if(!byId[id])return;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];save();syncCart()}
 function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;

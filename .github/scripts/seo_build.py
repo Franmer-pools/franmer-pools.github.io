@@ -3,7 +3,7 @@
 - список товаров со ссылками прямо в коде главной и разделов (робот видит его без скриптов);
 - sitemap.xml со всеми страницами и llms.txt для нейросетей.
 Цена — та же формула, что price() в app.js: розница из реестра, не ниже закупки. Запуск: python3 .github/scripts/seo_build.py"""
-import json, re, os, html, datetime, glob
+import json, re, os, html, datetime, glob, math
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
@@ -204,7 +204,15 @@ ROLE = {"pump": "Насос гонит воду из бассейна через
         "spare": "Запасная часть для оборудования бассейна"}
 
 
-def about_text(x, gname, cond, sp):
+def in_stock(x):
+    """Для показа на странице товара. Отсутствие числа не доказывает нулевой остаток."""
+    q = x.get('q')
+    if type(q) not in (int, float) or not math.isfinite(q):
+        return None
+    return q > 0
+
+
+def about_text(x, gname, cond, sp, *, show_warehouse=True):
     """Свой текст у каждого товара: собран из его же данных (наименование 1С, характеристики, страна, цена, остаток)."""
     n = x['n'] + (' (б/у)' if used(x) else '')
     d = dict(sp)
@@ -223,7 +231,7 @@ def about_text(x, gname, cond, sp):
     tech = ['%s — %s' % (k.lower(), v) for k, v in sp if k not in ('Бренд', 'Артикул')]
     if tech:
         t.append('Характеристики: ' + '; '.join(tech) + '.')
-    t.append('Новый товар со склада в Москве.' if cond == 'Новый' else 'Б/у товар со склада в Москве.')   # цену и остаток показывает блок выше, они меняются
+    t.append(cond + (' товар со склада в Москве.' if show_warehouse else ' товар.'))
     fn = full_name(x)
     if len(no_country(fn)) > len(no_country(x['n'])):
         t.append('Полное наименование: %s.' % no_country(fn))
@@ -289,18 +297,27 @@ def page(x, G):
     n = x['n'] + (' (б/у)' if used(x) else '')
     title = '%s — купить в Москве, цена %s | FRANMER' % (n, rub(x['price']).replace(' ', ' '))
     q = x.get('q')
-    stock = ('В наличии: %d шт' % q) if isinstance(q, (int, float)) and q > 0 else 'Есть на складе'
+    available = in_stock(x)
+    if available is None:
+        # Живой числовой ответ заменит весь текст #pst вместе с нейтральным цветом.
+        stock = '<span style="color:var(--muted)">Наличие уточняется</span>'
+    elif available:
+        stock = 'В наличии: %s шт' % q
+    else:
+        stock = '<span style="color:var(--red)">Нет в наличии</span>'
     sp = specs(x)
     d = dict(sp)
-    desc = '%s со склада в Москве.%s %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз из салона. Тел. %s.' % (
-        n, (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '', rub(x['price']).replace(' ', ' '), TELH)
-    text = about_text(x, gname, cond, sp)
+    desc = '%s%s.%s %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз из салона. Тел. %s.' % (
+        n, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '', rub(x['price']).replace(' ', ' '), TELH)
+    # Только карточка. Выгрузка YML использует прежнее описание по умолчанию.
+    text = about_text(x, gname, cond, sp, show_warehouse=available is True)
     img = (SITE + x['img']) if x.get('img') else SITE + 'hero.jpg'
     url = SITE + x['url']
     ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "url": url, "image": img, "description": text,
           "category": hname,
           "offers": {"@type": "Offer", "url": url, "priceCurrency": "RUB", "price": x['price'],
-                     "availability": "https://schema.org/InStock",
+                     **({"availability": "https://schema.org/" + ("InStock" if available else "OutOfStock")}
+                        if available is not None else {}),
                      "itemCondition": "https://schema.org/UsedCondition" if used(x) else "https://schema.org/NewCondition",
                      "seller": {"@type": "Organization", "name": "FRANMER"}}}
     if x.get('c'):
