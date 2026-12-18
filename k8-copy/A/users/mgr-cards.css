@@ -1,0 +1,334 @@
+/* K6 · Only loaded by the manager widget after quote.css. */
+html.wp15 .frDesk{
+ --mc-ink:#223641;--mc-dim:#586c77;--mc-link:#226373;--mc-hair:#38545c1f;
+ --mc-paper:rgba(255,255,255,.92);--mc-green:#286652;--mc-focus:#205b65;
+ --mc-pad:18px;--mc-radius:16px;
+}
+html.wp15 body:not(.fqReading):after{
+ background:linear-gradient(130deg,#f6f9faec,#e7f2f4b8 70%,#deeff2ce);
+ backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)
+}
+html.wp15 body>.wrap.frDesk{
+ background:linear-gradient(135deg,#fafcfce8,#f1f7f8e0 55%,#f6fafaea);
+ border:1px solid #ffffffac;box-shadow:0 12px 50px #1937400b;
+ border-radius:25px;padding:18px 22px 24px;font-weight:450;color:var(--mc-ink)
+}
+html.wp15 .frDesk .top{gap:2px}
+html.wp15 .frDesk .top img{width:88px;margin:0 auto 0 1px}
+html.wp15 .frDesk .top strong{font-weight:450;font-size:12px;color:var(--mc-dim);letter-spacing:0}
+html.wp15 .frDesk .top button{
+ width:44px;min-height:44px;border:0;background:transparent;box-shadow:none;
+ color:#475e69;border-radius:12px
+}
+html.wp15 .frDesk .top button svg{width:20px;height:20px}
+html.wp15 .frDesk #wpDbSlot{margin:0;justify-content:flex-start;gap:12px;color:var(--mc-dim);font-size:13px;font-weight:430}
+html.wp15 .frDesk #wpDbSlot:not(.wpTest) button{font-weight:560;font-size:14px;color:#405862;padding:0;gap:5px}
+html.wp15 .frDesk #frWork>.frBlock,html.wp15 .frDesk #frWork>#frQuote{
+ margin:7px 0 0;padding:7px 0;background:none;box-shadow:none;border:0;border-top:1px solid var(--mc-hair);border-radius:0
+}
+html.wp15 .frDesk #frWork :is(#fmOffers,#frStock){container:mc / inline-size}
+html.wp15 .frDesk #frWork>.frBlock>summary{
+ color:var(--mc-ink);font-weight:600;letter-spacing:-.025em;font-size:20px;
+ min-height:46px;gap:10px;justify-content:flex-start;padding:0 2px
+}
+html.wp15 .frDesk #frWork>.frBlock>summary:after,html.wp15 .frDesk #fmOffers .fmItem>summary:after{
+ content:'';width:9px;height:9px;max-width:9px;max-height:9px;min-height:0;min-width:0;align-self:center;justify-self:end;padding:0;flex:0 0 9px;border:0 solid #5b737c;border-width:0 1.4px 1.4px 0;
+ background:none;border-radius:0;transform:rotate(45deg);margin:0 9px 5px auto;box-sizing:border-box
+}
+html.wp15 .frDesk #frWork>.frBlock[open]>summary:after,html.wp15 .frDesk #fmOffers .fmItem[open]>summary:after{
+ transform:rotate(225deg);margin-top:5px;margin-bottom:0
+}
+html.wp15 .frDesk #frWork #fmOffers .fmCount{
+ color:var(--mc-dim);font-size:15px;letter-spacing:0;font-weight:430;
+ background:none;padding:0;align-self:baseline;line-height:46px
+}
+html.wp15 .frDesk #fmOffers .fmFind{position:relative;gap:10px;margin:7px 1px 5px;align-items:center}
+html.wp15 .frDesk #fmOffers .fmFind label{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+}
+html.wp15 .frDesk #fmOffers #fmQuery{
+ grid-column:1;grid-row:1;width:100%;height:46px;border:1px solid #475f681f;
+ border-radius:13px;font-weight:420;color:var(--mc-ink);padding:0 9px 0 37px;
+ background:#ffffffc9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23587079' fill='none' stroke-linecap='round' stroke-width='1.6'%3E%3Ccircle cx='10.2' cy='10.2' r='7'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 11px 50%/18px no-repeat
+}
+html.wp15 .frDesk #fmOffers #fmQuery::placeholder{color:#60717a;opacity:1}
+html.wp15 .frDesk #fmOffers #go,html.wp15 .frDesk #fmOffers .wpFilters button,
+html.wp15 .frDesk #fmOffers>button,html.wp15 .frDesk #fmOffers .fmItem>div .mcRetry{
+ padding:0 4px;box-shadow:none;background:none;border:0;color:var(--mc-link);font-weight:540;
+ font-size:14px;min-height:44px;border-radius:9px
+}
+html.wp15 .frDesk #fmOffers .wpFilters button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px;font-weight:650}
+html.wp15 .frDesk #fmOffers #fmFeedback:not(:empty),html.wp15 .frDesk #frStock .frExplain{
+ font-size:13px;line-height:1.48;font-weight:430;color:var(--mc-dim);margin:10px 3px 1px;max-width:65ch
+}
+html.wp15 .frDesk #fmOffers .wpFilters{margin:0 1px 3px 3px;gap:1px 9px}
+html.wp15 .frDesk #fmOffers .wpFilters p{font-size:13px;color:var(--mc-dim);font-weight:470}
+html.wp15 .frDesk #fmOffers .fmItem,html.wp15 .frDesk #stack .pf .pc,html.wp15 .frDesk #stack .pf .pc:has(.blk){
+ margin:0 0 11px;padding:0;background:var(--mc-paper);border:0;border-radius:var(--mc-radius);
+ box-shadow:0 2px 6px #19323d04;min-width:0;overflow:visible;font-variant-numeric:tabular-nums
+}
+html.wp15 .frDesk #fmOffers .fmItem,html.wp15 .frDesk #stack .pf .pc:not(:has(.blk)){
+ --mc-base:#eff2f4;--mc-action:#d2e8e8;--mc-action-ink:#174952;--mc-inset:10px;
+ background:var(--mc-base);border-radius:20px;margin-bottom:15px;
+ box-shadow:inset 0 0 0 1px #283e4510,0 1px 3px #162b3705
+}
+/* K6. The grey header toggles details. The white face is one document link. */
+html.wp15 .frDesk #fmOffers .fmItem {
+ background:#eef2f4;border-radius:20px;box-shadow:none;margin:0 0 3px;
+}
+html.wp15 .frDesk #fmOffers .fmItem>summary{
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto auto;
+ padding:0 7px 5px;gap:0;min-height:0;align-items:center;color:var(--mc-ink);
+ border-radius:20px;cursor:pointer
+}
+html.wp15 .frDesk #fmOffers .fmItem .wpDesc{display:contents}
+html.wp15 .frDesk #fmOffers .fmItem .wpDesc b.mcHeader{
+ grid-area:1/1;display:flex;align-items:center;min-height:32px;
+ font-size:14px;letter-spacing:.005em;line-height:1.36;min-width:0;margin:0 0 0 11px;
+ font-weight:550;overflow-wrap:anywhere;color:#49616d
+}
+html.wp15 .frDesk #fmOffers .mcNumber{font:inherit;display:inline-flex;align-items:center;gap:8px}
+html.wp15 .frDesk #fmOffers .mcNumber:before{
+ content:'';flex:none;width:15px;height:17px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20' fill='none' stroke='%23536f7b' stroke-linejoin='round' stroke-linecap='round' stroke-width='1.45'%3E%3Cpath d='M4 1.75H10.5L15.5 6.75V16.25Q15.5 18.25 13.5 18.25H4Q2 18.25 2 16.25V3.75Q2 1.75 4 1.75ZM10.5 2V6.75H15M5.5 10H12M5.5 13.5H10'/%3E%3C/svg%3E")
+}
+html.wp15 .frDesk #fmOffers .fmItem>summary:after{
+ grid-area:1/2;align-self:center;justify-self:center;pointer-events:none;margin:0 0 4px;
+ width:8px;height:8px;color:#59737c;content:'';border-color:currentColor
+}
+html.wp15 .frDesk #fmOffers .fmItem[open]>summary:after{margin:4px 0 0;content:''}
+html.wp15 .frDesk #fmOffers .fmItem>summary .wpPick{grid-area:1/2;align-self:center;justify-self:end}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{
+ display:flex;align-items:center;justify-content:space-between;grid-area:2/1/3/-1;
+ color:#1e3038;background:#fff;border:0;border-radius:12px;width:100%;height:auto;
+ box-sizing:border-box;min-width:0;min-height:60px;margin:0;padding:13px 15px;gap:14px;
+ font:500 16px/1.35 Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:none;
+ white-space:normal;overflow-wrap:anywhere;box-shadow:0 1px 2px #172f3908,0 3px 6px -2px #1a34411e;
+}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{
+ min-width:0;display:block;font:610 22px/1.3 Manrope,system-ui,sans-serif;
+ letter-spacing:-.025em;color:#1d333e;overflow-wrap:anywhere;text-align:left;white-space:normal
+}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel.mcPlain .mcSurname{font-size:16px;font-weight:510;color:#2e5863}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow{
+ flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+ color:#215963;background:#e6f2f2
+}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow:after{
+ content:'';width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23215963' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14 14 4M5 4H14V13'/%3E%3C/svg%3E")
+}
+@media (hover:hover){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel:hover .mcArrow{background-color:#cfe6e6}
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel:hover .mcSurname{color:#15576a}
+}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel:active{background:#f7fbfb}
+@container mc (max-width:330px){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{font-size:20px}
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{padding:12px;gap:8px}
+}
+@media print{
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{box-shadow:none}
+}
+html.wp15 .frDesk #stack .mcStockPanel{
+ grid-area:2/1/3/-1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;
+ gap:5px;padding:12px 14px 14px;min-width:0;
+ background:#fff;border-radius:12px;
+ box-shadow:0 1px 2px #20323808,0 6px 12px -4px #20323824;
+ line-height:1.42;white-space:normal;overflow-wrap:anywhere;font-weight:450
+}
+html.wp15 .frDesk #stack .wpVariants,
+html.wp15 .frDesk #stack .wpCalcHint,html.wp15 .frDesk #stack button.mcClose{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;
+ font:540 14px/1.35 Manrope,system-ui,sans-serif;letter-spacing:0;color:var(--mc-link);
+ padding:0;background:none;border:0;box-shadow:none;border-radius:5px;white-space:normal;width:auto;height:auto;
+ text-decoration:none;cursor:pointer
+}
+html.wp15 .frDesk #stack .wpVariants{
+ color:var(--mc-action-ink);font-weight:580;font-size:14px;border:solid transparent;
+ border-width:4px 0;background:var(--mc-action) padding-box;
+ border-radius:21px;padding:0 14px;min-height:44px;box-sizing:border-box;white-space:nowrap;margin-right:3px
+}
+@media (hover:hover){
+ html.wp15 .frDesk #stack .cl.c0:hover .wpVariants{
+  background-color:#c3dfdf;color:#163f46;text-decoration:none
+ }
+}
+html.wp15 .frDesk #stack .cl.c0:active .wpVariants{background-color:#b6d7d7}
+@container mc (max-width:330px){
+ html.wp15 .frDesk #stack .wpVariants{padding:0 10px;font-size:13px}
+}
+
+html.wp15 .frDesk #fmOffers .fmItem>div{padding:0 var(--mc-pad) 12px;color:var(--mc-dim);font-size:14px;font-weight:430;line-height:1.5}
+html.wp15 .frDesk #fmOffers .fmItem>div .mcRetry{width:auto;padding:0}
+html.wp15 .frDesk #stack .cl:active :is(.wpCalcHint,.wpVariants){color:#113743;text-decoration:underline;text-underline-offset:4px}
+@media (hover:hover){
+ html.wp15 .frDesk #stack .cl:hover :is(.wpCalcHint,.wpVariants),html.wp15 .frDesk #stack button.mcClose:hover,
+ html.wp15 .frDesk #fmOffers button:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px;color:#174e5b;box-shadow:none}
+}
+html.wp15 .frDesk :is(#fmOffers,#frStock) :is(a,summary,button,input,[role=button]):focus-visible{
+ outline:2px solid var(--mc-focus);outline-offset:2px
+}
+@media(max-width:580px){
+ html.wp15 body:not(.fqReading){padding:0}
+ html.wp15 body>.wrap.frDesk{min-height:100vh;min-height:100svh;padding:10px 14px 20px;--mc-pad:16px;border-radius:0;border:0;box-shadow:none}
+ html.wp15 .frDesk .top img{width:80px}
+ html.wp15 .frDesk #frWork>.frBlock>summary{font-size:19px}
+ 
+}
+@media(max-width:350px){
+ html.wp15 body>.wrap.frDesk{padding:8px 10px 16px;--mc-pad:13px}
+ html.wp15 .frDesk .top img{width:68px}
+ html.wp15 .frDesk .top strong{font-size:11px}
+ html.wp15 .frDesk #fmOffers #fmQuery{padding-left:29px;background-position:6px 50%}
+ html.wp15 .frDesk #fmOffers .fmFind{gap:4px}
+ 
+}
+
+/* Stock K3 */
+html.wp15 .frDesk #stack .wh:not(:has(button,a)){display:none}
+html.wp15 .frDesk #stack .wh:before{content:none}
+html.wp15 .frDesk #frStock .frExplain{margin:8px 3px 14px}
+html.wp15 .frDesk #stack .tot{
+ background:linear-gradient(100deg,#f9fcfcff 0%,#f9fcfcf6 39%,#f5fbfbce 70%,#e0f0ef75),url(panel/project-3.jpg) center 68%/cover;
+ border-radius:var(--mc-radius);padding:16px var(--mc-pad);gap:8px 12px;min-height:0;
+ color:var(--mc-ink);box-shadow:none;border:0;margin:0 0 11px
+}
+html.wp15 .frDesk #stack .tot .tx{flex:1 1 152px}
+html.wp15 .frDesk #stack .tot .tl{color:#344f58;font-size:14px;font-weight:470}
+html.wp15 .frDesk #stack .tot b{color:#224c44;font-size:26px;font-weight:600;letter-spacing:-.025em}
+html.wp15 .frDesk #stack .tot .wpLegend{color:#485e67;line-height:1.42;font-size:12.5px;font-weight:450}
+html.wp15 .frDesk #stack .tot .pill{color:#304f57;font-size:13px;font-weight:490;border:0;background:#ffffffc9;border-radius:10px;padding:6px 9px}
+html.wp15 .frDesk #stack .pf{margin:0;padding:0}
+html.wp15 .frDesk #stack .pf .cl:is(.sp,.av){border:0;gap:6px 12px;padding:16px var(--mc-pad) 13px;grid-template-columns:minmax(0,1fr)}
+html.wp15 .frDesk #stack .pf .cl:is(.sp,.av).wpPic{grid-template-columns:66px minmax(0,1fr)}
+html.wp15 .frDesk #stack .pf .cl:is(.sp,.av) .nm{color:var(--mc-ink);font-size:17px;font-weight:580;letter-spacing:-.012em;line-height:1.38;white-space:normal;overflow-wrap:anywhere;display:block;max-height:none;overflow:visible}
+html.wp15 .frDesk #stack .pf .cl.c0 .sec{display:none}
+html.wp15 .frDesk #stack .pf .cl.c0 .wpGear{grid-row:1/3;grid-column:1}
+html.wp15 .frDesk #stack .pf .cl.c0 .ln{grid-column:-2;grid-row:2;gap:6px 12px;margin:0;justify-content:flex-start}
+html.wp15 .frDesk #stack .pf .cl.c0 .ln .art{font-size:14px}
+html.wp15 .frDesk #stack .pf .cl.c0 .pmr{grid-column:1/-1;grid-row:auto;padding:0;flex-direction:row;align-items:center;text-align:left;justify-content:flex-start}
+html.wp15 .frDesk #stack .pf .cl .pa{color:var(--mc-green);font-weight:460;white-space:normal;font-size:14px}
+html.wp15 .frDesk #stack .pf .cl .pa b{color:var(--mc-green);font-weight:590}
+html.wp15 .frDesk #stack .mcBottom,html.wp15 .frDesk #stack .mcResult{
+ grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;
+ border-top:1px solid var(--mc-hair);padding:9px 0 0;margin-top:4px
+}
+html.wp15 .frDesk #stack .mcTotal,html.wp15 .frDesk #stack .mcResult .wpAmount{
+ display:block;color:var(--mc-dim);text-align:left;line-height:1.35;font-size:13px;font-weight:460;min-width:0
+}
+html.wp15 .frDesk #stack .mcBottom .wpRowPrice,html.wp15 .frDesk #stack .mcResult .wpAmount strong{
+ display:block;color:var(--mc-ink);font-size:21px;font-weight:605;letter-spacing:-.025em;margin-top:2px;white-space:normal;line-height:1.27
+}
+html.wp15 .frDesk #stack :is(.wpCalcHint,.wpVariants):after{
+ display:inline-grid;place-items:center;flex:none;width:16px;height:16px;min-height:0;min-width:0;color:inherit;font-size:18px;font-weight:440
+}
+html.wp15 .frDesk #stack .pf .pc:has(.blk){background:#f9fbfb}
+html.wp15 .frDesk #stack .pf .blk{background:white;border:1px solid var(--mc-hair);border-radius:15px;box-shadow:none}
+html.wp15 .frDesk #stack .cl.av .bt{border-top:1px solid var(--mc-hair);padding-top:10px;margin-top:4px}
+html.wp15 .frDesk #stack .cl:not(.c0) .fs{gap:9px 14px}
+html.wp15 .frDesk #stack .cl:not(.c0) .wpUnit{font-size:13px;color:var(--mc-dim);line-height:1.4}
+html.wp15 .frDesk #stack .pf .cl.c{background:#fff;border-radius:0 0 16px 16px}
+html.wp15 .frDesk #stack .cl.c .cr:first-child{margin:0;padding:0;border:0;box-shadow:none}
+html.wp15 .frDesk #stack .cl.c .wpLine4{background:#f1f6f6}
+html.wp15 .frDesk #stack .pf .cl.c .prof{font-size:15px;padding:3px 0}
+html.wp15 .frDesk #stack .mcResult .wpAmount{flex:1 1 145px}
+html.wp15 .frDesk #stack .mcResult{margin-top:0}
+@container mc (max-width:455px){
+ html.wp15 .frDesk #stack .pf .cl.c{grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}
+ html.wp15 .frDesk #stack .tot{padding:15px 13px;gap:5px 8px}
+ html.wp15 .frDesk #stack .tot .pill{font-size:12px;padding:7px}
+ html.wp15 .frDesk #stack .tot .tx{flex-basis:142px}
+ html.wp15 .frDesk #stack .pf .cl:is(.sp,.av).wpPic{grid-template-columns:48px minmax(0,1fr)}
+ html.wp15 .frDesk #stack .pf .cl:not(.c0) :is(.ln,.bt){grid-column:1/-1}
+ html.wp15 .frDesk #stack .pf .cl:not(.c0) .wpGear{grid-row:1/3}
+ html.wp15 .frDesk #stack .pf .cl:is(.sp,.av) .nm{font-size:16px}
+}
+html.wp15 .frDesk #stack .cl:not(.c0) .fd{background:none;box-shadow:none;border:0}
+html.wp15 .frDesk #stack .pf .cl .bt .pa{margin:0 auto 0 0;text-align:left;flex:1 1 124px}
+html.wp15 .frDesk #stack .pf .cl .bt .pa b{white-space:nowrap}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw{display:flex;flex-flow:row wrap;align-items:baseline;gap:3px;max-width:100%}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw .wpUnit{flex-basis:100%}
+html.wp15 .frDesk #stack .cl:not(.c0) .fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw:last-child{justify-content:flex-end;text-align:right}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw:nth-child(2){justify-content:center;text-align:center}
+html.wp15 .frDesk #stack .cl.sp:not(.c0) .ht{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+html.wp15 .frDesk #stack .cl.sp:not(.c0) .ht:after{grid-column:2;grid-row:1/3}
+@container mc (max-width:370px){
+ html.wp15 .frDesk #stack .cl:not(.c0) .fs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.wp15 .frDesk #stack .cl:not(.c0) .fw:nth-child(2){justify-content:flex-end;text-align:right}
+ html.wp15 .frDesk #stack .cl:not(.c0) .fw:last-child{grid-column:1/-1;justify-content:flex-start;text-align:left}
+ html.wp15 .frDesk #stack .cl:not(.c0) .fw:last-child .wpUnit{flex:1}
+}
+
+html.wp15 .frDesk #stack .pf .cl.sp:not(.c0) .ht:after{
+ width:18px;min-width:0;height:18px;min-height:0;font-size:20px;align-self:center;color:var(--mc-link)
+}
+html.wp15 .frDesk #stack .pf .cl .ln,html.wp15 .frDesk #stack .pf .cl .ln .art{font-size:13px;font-weight:440;color:var(--mc-dim)}
+html.wp15 .frDesk #stack .pf .cl.c .rf,html.wp15 .frDesk #stack .lb button{
+ background:none;color:var(--mc-link);border:0;text-decoration:none;box-shadow:none;font-weight:520
+}
+html.wp15 .frDesk #stack .pf .cl.c .fld{background:#fcfdfd;border:1px solid #9fafb58c;color:var(--mc-ink);box-shadow:none;border-radius:10px}
+html.wp15 .frDesk #stack .pf .cl.c .fld:focus-visible{outline:2px solid var(--mc-focus);outline-offset:1px}
+html.wp15 .frDesk #stack .pf .cl.c .wpLine4{border:0;color:var(--mc-ink);box-shadow:none}
+html.wp15 .frDesk #stack .cl.c .mcResult button.mcClose{font-weight:520;border:0;box-shadow:none;background:none;min-height:44px}
+@container mc (max-width:310px){
+ html.wp15 .frDesk #stack .mcBottom .wpRowPrice{font-size:18px}
+ html.wp15 .frDesk #stack .mcResult button.mcClose{width:100%}
+}
+html.wp15 .frDesk #stack .pf .cl .lbl{color:var(--mc-link);font-weight:560}
+html.wp15 .frDesk #stack .pf .cl .sec,html.wp15 .frDesk #stack .pf .cl .u{color:var(--mc-dim)}
+html.wp15 .frDesk #stack .pf .cl:not(.c0) .fd{font-weight:590}
+html.wp15 .frDesk #stack .pf .cl.c{border-top-color:var(--mc-hair)}
+html.wp15 .frDesk #stack .pf .cl.c .fld.mk{color:#984024}
+html.wp15 .frDesk #frQuote .wpComposer{
+ background:var(--mc-paper);box-shadow:none;padding:7px 10px 7px 6px;border-radius:var(--mc-radius)
+}
+html.wp15 .frDesk #frQuote .wpComposer:focus-within{box-shadow:0 0 0 1px var(--mc-focus)}
+html.wp15 .frDesk #frQuote #wpVoice:not(.wpListening){
+ width:46px;height:46px;background:#eaf3f2;color:#255864;box-shadow:none
+}
+html.wp15 .frDesk #frQuote .wpAction span,html.wp15 .frDesk #frQuote #wpTask::placeholder{color:var(--mc-dim)}
+html.wp15 .frDesk .wpFoot button,html.wp15 .frDesk .wpFoot button:first-child{
+ background:none;color:var(--mc-link);font-weight:520;min-height:44px;border:0
+}
+html.wp15 .frDesk #fmOffers .wpComparison{color:var(--mc-ink);background:var(--mc-paper)}
+html.wp15 .frDesk #fmOffers .fmItem>summary:has(.wpPick:not([hidden])) .wpDesc b{padding-right:44px}
+html.wp15 .frDesk #fmOffers .fmItem>summary button.wpPick{margin-top:0;color:var(--mc-link);font-size:21px;font-weight:450}
+html.wp15 .frDesk #stack .pf .cl.sp.c0{padding:13px var(--mc-inset) 7px;gap:9px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .nm{margin:0 6px;font-size:15px;font-weight:590}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcStockPanel{grid-column:1/-1;grid-row:auto;gap:4px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcStockPanel .ln{grid-column:1;grid-row:auto;align-items:center}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .wpGear{grid-row:1}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcTotal{font-size:12.5px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .wpRowPrice{color:#1e3038;font-size:23px;display:block;font-weight:640;letter-spacing:-.03em}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom{padding:0 0 0 6px;margin:0;border:0;gap:5px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom .pmr{flex:1 1 124px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom .pa{font-size:13px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom .pa b{white-space:nowrap}
+html.wp15 .frDesk #fmOffers .fmItem .wpDesc b.mcHeader{justify-content:space-between;gap:5px;margin:0 3px 0 8px;font-size:14px;flex-wrap:wrap}
+html.wp15 .frDesk #fmOffers .mcWhen{font-size:11px;font-weight:420;color:#5a6b74;white-space:nowrap;letter-spacing:0}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;padding:8px 12px;min-height:48px}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{font-size:20px;justify-self:start}
+html.wp15 .frDesk #fmOffers .mcAmount{font-size:17px;color:#284753;font-weight:570;white-space:nowrap;letter-spacing:-.02em;justify-self:end}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow{width:26px;height:26px;grid-column:3}
+@container mc (max-width:420px){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{font-size:18px}
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{gap:6px;padding:8px 10px}
+ html.wp15 .frDesk #fmOffers .mcAmount{font-size:15px}
+}
+@container mc (max-width:345px){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow{display:none}
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{grid-template-columns:minmax(0,1fr) auto}
+ html.wp15 .frDesk #fmOffers .mcWhen{font-size:11px}
+}
+html.wp15 .frDesk #fmOffers #fmCards{margin-inline:-10px}
+@media(max-width:580px){html.wp15 .frDesk #fmOffers #fmCards{margin-inline:-8px}}
+@media(max-width:350px){html.wp15 .frDesk #fmOffers #fmCards{margin-inline:-6px}}
+html.wp15 .frDesk #fmOffers .fmItem>summary{padding-inline:4px}
+html.wp15 .frDesk #fmOffers .mcAddress{grid-column:1/-1;font-size:12px;line-height:1.4;color:#526671;overflow-wrap:anywhere;white-space:normal;text-align:left;font-weight:450}
+html.wp15 .frDesk #fmOffers .mcAddress:empty{display:none}
+html.wp15 .frDesk #frDrawings iframe{display:block;width:100%;border:0;border-radius:16px;background:#eff4f5;height:760px}
+html.wp15 .frDesk #frDrawings summary small{color:#33656e;font-size:12px;font-weight:500}
+
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{row-gap:2px}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel .mcAddress{white-space:normal;overflow-wrap:anywhere;line-height:1.45;justify-self:start;text-align:left;color:#586c77;font-size:12px}
