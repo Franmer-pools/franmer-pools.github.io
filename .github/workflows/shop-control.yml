@@ -49,3 +49,16 @@ jobs:
             fi
           done
           exit "$fail"
+  package:
+    name: Shop / build release archive
+    needs: [checks, release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: |
+          git archive --format=zip --output="$RUNNER_TEMP/shop.zip" HEAD
+          sha256sum "$RUNNER_TEMP/shop.zip" >> "$GITHUB_STEP_SUMMARY"

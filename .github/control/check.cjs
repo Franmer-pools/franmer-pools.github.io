@@ -46,6 +46,14 @@ async function render(browser,dir,tag,width){
   await pic('contacts')
   await page.getByRole('button',{name:'Закрыть',exact:true}).click()
   check(!await page.locator('#shop-help').isVisible(),prefix+' contacts open and close')
+  const imageSafe=await page.evaluate(()=>{
+    const original=document.querySelector('#grid img[onerror]')
+    if(!original)return 'no test image'
+    const removed=original.cloneNode(false)
+    try{removed.onerror.call(removed,new Event('error'));return 'safe'}catch(e){return e.name}
+  })
+  if(tag==='reference')console.log('Reference detached image',imageSafe)
+  else check(imageSafe==='safe',prefix+' detached image '+imageSafe)
   if(tag==='reference'){console.log('Reference errors',errs.length)}else check(!errs.length,prefix+' no script errors '+errs.join(','))
  }finally{await page.close()}
 }
