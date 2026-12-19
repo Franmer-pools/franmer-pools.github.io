@@ -1,0 +1,51 @@
+name: Shop quality control
+on:
+  push:
+    branches: ['control/franmer-shop-20261219']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: read
+jobs:
+  checks:
+    name: Shop / regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: bce6c3b00c3f51935aea81a7f27e26f2c62459ed
+          path: reference
+          persist-credentials: false
+      - run: |
+          npm install --ignore-scripts --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: bash candidate/.github/control/regression.sh reference candidate proofs
+      - run: node candidate/.github/control/check.cjs reference candidate proofs/valid
+  release:
+    name: Shop / live evidence
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require independent evidence for precisely this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REV: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/commits/$REV/status" > "$RUNNER_TEMP/status.json"
+          fail=0
+          for name in live/1c live/ai review/owner; do
+            if ! jq -e --arg key "$name" 'any(.statuses[]; .context == $key and .state == "success")' "$RUNNER_TEMP/status.json" >/dev/null; then
+              echo "::error::Missing independent confirmation $name for $REV"
+              fail=1
+            fi
+          done
+          exit "$fail"

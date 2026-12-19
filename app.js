@@ -100,7 +100,7 @@ let RT={};
 const price=x=>{const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py */let v=r.rs||r.r;if(r.pr>1&&v<r.pr)v=r.pr;/* ниже закупки никогда (Артём 04.12) */if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
 function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
-  return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
+  return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="if(this.parentNode)this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
 }
 function usedComparison(x,p,unit=false){
   const r=RT[x.id], base=r?.rs_old;
