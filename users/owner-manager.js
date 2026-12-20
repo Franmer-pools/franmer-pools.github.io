@@ -17,8 +17,6 @@
  #kdlg #ownerManager{margin:0 0 16px}
  #kdlg #ownerManager h3{margin:0 0 6px;font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#273e53}
  #kdlg #ownerManager h4{margin:12px 0 5px;color:#506376;font:600 14px/1.4 "Exo 2",Arial,sans-serif}
- #kdlg #ownerManager #officeDirector{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;background:#fff;color:#142c40;text-align:left;border:0;font:500 15px/1.35 "Exo 2",Arial,sans-serif;padding:9px 14px;border-radius:14px;cursor:pointer}
- #officeDirector span{color:#718494;font-size:21px}
  #ownerManager ul{list-style:none;padding:0;margin:0;background:#fff;border-radius:14px;box-shadow:0 1px 6px #0f1f2e10}
  #ownerManager li{margin:0;padding:0 14px}
  #ownerManager li+li a{border-top:1px solid #e8edf1}
@@ -42,8 +40,8 @@
      if(!active()){by('ownerManager')?.remove();return}
      if(by('ownerManager')||!body.querySelector('.kf [data-r="a"]')||!body.querySelector('.stf'))return;
      const b=document.createElement('section');b.id='ownerManager';
-     b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><button id="officeDirector" type="button">Ксения <span aria-hidden="true">›</span></button><p role="status" hidden></p>';
-     for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh']]){
+     b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><ul id="directorList"></ul><p role="status" hidden></p>';
+     for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh'],['Ксения','gendir']]){
        const row=document.createElement('li'),link=document.createElement('a');
        link.href='/'+slug;
        link.innerHTML='<span>'+title+'<small>franmer-shop.ru/'+slug+'</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
@@ -54,14 +52,24 @@
            note.textContent='Выбрана тестовая база. Переключитесь на рабочую 1С.';
          }
        };
-       row.append(link);b.querySelector('ul').append(row);
+       row.append(link);b.querySelector(slug==='gendir'?'#directorList':'ul').append(row);
      }
-     b.querySelector('#officeDirector').onclick=()=>{
-       const staff=by('adst'),panel=by('admbody'),dlg=by('kdlg');
-       if(!active()||!staff||!panel||!dlg.open)return;
-       dlg.close();staff.click();
+     body.prepend(b);
+   };
+   new MutationObserver(refresh).observe(body,{childList:true});
+   window.addEventListener('storage',refresh);
+   window.addEventListener('pageshow',refresh);
+   refresh();
+   if(new URLSearchParams(location.search).get('entry')==='gendir'){
+     history.replaceState(null,'',location.pathname);
+     const viewDirector=()=>{
+       if(!active())return;
+       if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
+       const staff=by('adst'),panel=by('admbody');
+       if(!active()||!staff||!panel||localStorage.getItem('fr_db')==='t')return;
+       staff.click();
        const find=()=>{
-         if(!active()||!by('adsm'))return false;
+         if(!active()||!by('pv-adm')?.classList.contains('on')||!by('adsm'))return false;
          let group='',targets=[];
          for(const el of panel.children){
            if(el.classList.contains('adg'))group=el.textContent.trim();
@@ -70,19 +78,16 @@
          if(targets.length===1&&!targets[0].disabled)targets[0].click();
          else by('adsm').textContent='Выберите сотрудника вручную. Не удалось однозначно определить доступный экран генерального директора.';
          return true
+  
        };
        if(!find()){
          const watch=new MutationObserver(()=>{watch.disconnect();find()});
          watch.observe(panel,{childList:true});setTimeout(()=>watch.disconnect(),15000)
        }
      };
-
-     body.prepend(b);
-   };
-   new MutationObserver(refresh).observe(body,{childList:true});
-   window.addEventListener('storage',refresh);
-   window.addEventListener('pageshow',refresh);
-   refresh();
+     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',viewDirector,{once:true});
+     else viewDirector();
+   }
    if(location.hash==='#owner-codes'||location.hash==='#owner-ask'){
      const codes=location.hash==='#owner-codes';
      history.replaceState(null,'',location.pathname+location.search);
