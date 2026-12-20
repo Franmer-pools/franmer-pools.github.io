@@ -897,6 +897,8 @@ document.addEventListener('frQuoteTotals',reconcile);
 
 function decorate(){
  if(typeof cards==='undefined'||!Array.isArray(cards))return;
+ const OFC=document.documentElement.classList.contains('ofc1b'); /* 20.12 Артём: в офисах плашки по макету, без перестройки (фото, подписи, «Расчёт +», «Свернуть −») */
+ if(!OFC){
  const hero=stack.querySelector('.tot');
  if(hero){
   const name=hero.querySelector('.tl');if(name)name.textContent='Ваш возможный бонус';
@@ -973,6 +975,7 @@ function decorate(){
       box.insertBefore(bar,box.querySelector('[data-a=toQuote]'));
     }
    }
+ }
  }
  reconcile();
  for(const node of stack.querySelectorAll('.tk,.tw,.sp[data-a],.av[data-a],.tot')){
