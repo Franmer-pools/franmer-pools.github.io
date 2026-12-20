@@ -340,6 +340,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const loadCalls=async()=>{
     if(!window.frClientCalls){cst.textContent='Звонки недоступны.';return}
     let r;try{r=await window.frClientCalls(d.num)}catch{r=null}
+    if(r?.denied){cst.textContent='Звонки клиента видит только владелец кабинета.';return}
     if(!r||r.ok===false){cst.textContent=r?.message||'Сервер пока не отдаёт звонки клиента.';return}
     const its=r.items||[];
     cst.textContent=its.length?'Звонков: '+its.length+', с расшифровкой: '+its.filter(x=>x.tr).length+'.':(r.message||(r.idx?'Звонков с этим клиентом не найдено.':'Собираю список записей, откройте через минуту.'));
