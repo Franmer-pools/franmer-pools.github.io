@@ -190,10 +190,11 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 #frTools input{width:128px}
 .frDesk :is(button,summary,input):focus-visible{outline:2px solid #286bb0;outline-offset:2px}
 @media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
-</style><link rel="stylesheet" href="quote.css?v=2316-ask1"><link rel="stylesheet" href="mgr-cards.css?v=mc8">
+</style><link rel="stylesheet" href="quote.css?v=manager81"><link rel="stylesheet" href="mgr-cards.css?v=manager81">
 <style id="fr-manager-design-patch">
 .frDesk #frStock .wg{border-radius:19px}
 </style>
+<link rel="stylesheet" href="cabinet-clarity.css?v=manager81"><link rel="stylesheet" href="manager-layout-v81.css?v=1">
 </head>
 <body>
 <div class="wrap frDesk">
@@ -221,7 +222,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
   </div>
 </div>
 <script src="view.js?v=2285"></script>
-<script src="mgr-only-quote.js?v=2316-cards9"></script>
+<script src="mgr-only-quote.js?v=manager81"></script>
 <script src="manager-quote.js?v=2300"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -972,7 +973,7 @@ anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anS
 </script>
 <script>/* 08.12: окно «Спросить 1С» для менеджеров (плашка 1А над строкой состояния); код входа из кабинета */
 if(!window.__PM)window.__PM={get PU(){try{return JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){return null}},GAS:'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'};</script>
-<script src="mgr-only-ai.js?v=2316-ask2-inbox"></script>
+<script src="mgr-only-ai.js?v=manager81"></script>
 <script>
 (()=>{
 const inbox=document.getElementById('frInbox'),messages=document.getElementById('pmasw')
@@ -1008,5 +1009,5 @@ try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
 size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
 })()
 
-</script></body>
+</script><script src="manager-layout-v81.js?v=1" defer></script></body>
 </html>

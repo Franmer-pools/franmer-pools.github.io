@@ -95,6 +95,7 @@ function action(k,title,run){
  const b=el('button');b.type='button';b.setAttribute('aria-label',title);b.title=title;b.append(icon(k));b.onclick=run;return b
 }
 function jump(panel,focus){
+ document.dispatchEvent(new CustomEvent('frManagerOpenPanel',{detail:panel?.id}));
  panel.open=true;panel.scrollIntoView({block:'start'});(focus||panel.querySelector('summary'))?.focus({preventScroll:true})
 }
 function openEditor(){
@@ -166,10 +167,10 @@ function setupBoard(){
  document.documentElement.classList.add('wp15');
  const style=document.querySelector('link[rel=stylesheet][href^="quote.css"]');
  if(style&&!getComputedStyle(document.documentElement).getPropertyValue('--wp15')){
-   const css=el('link');css.rel='stylesheet';css.href='quote.css?v=2316-ui3';document.head.append(css)
+   const css=el('link');css.rel='stylesheet';css.href='quote.css?v=manager81';document.head.append(css)
  }
  const desk=work.closest('.frDesk'),top=desk.querySelector('.top'),brand=top.querySelector('strong'),tools=by('frTools');
- const logo=el('img');logo.src='panel/logo.svg';logo.alt='FRANMER';logo.width=104;logo.height=48;
+ const logo=el('img');logo.src='panel/logo.svg';logo.alt='FRANMER';logo.width=83;logo.height=38;
  logo.onerror=()=>{logo.remove();brand.hidden=false;brand.textContent='FRANMER'};
  brand.replaceChildren();brand.hidden=true;brand.title='Виджет менеджера';top.prepend(logo);
  const sizeRow=el('div',null,'wpSizes'),userActions=el('div',null,'wpUser'),width=by('frWidth');
@@ -208,7 +209,7 @@ function setupBoard(){
  const composer=el('div',null,'wpComposer'),bar=el('div',null,'wpAction'),foot=el('footer',null,'wpFoot');
  const mic=action('mic','Диктовать задание',speakTask);mic.id='wpVoice';mic.setAttribute('aria-pressed','false');
  task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='Опишите задачу для нового КП';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
- composer.append(task,mic);note.setAttribute('role','status');idleMessage();bar.append(note);
+ const taskLabel=el('label','Задание для КП','fr80-label');taskLabel.htmlFor=task.id;root.append(taskLabel);composer.append(task,mic);note.setAttribute('role','status');idleMessage();bar.append(note);
  editor.hidden=true;editor.inert=true;
  root.append(composer,bar,editor);root.open=false;
  root.addEventListener('toggle',()=>{if(!root.open)stopVoice()});
@@ -227,9 +228,9 @@ function setupBoard(){
  // Show actionable failures, never transport diagnostics or totals in the history.
  const cleanFeedback=()=>{
    const value=feedback.textContent.trim();
-   const safe=/войдите заново/i.test(value)?'Войдите заново.':
-    /не удалось получить|обновите историю/i.test(value)?'Обновите историю.':
-    /нет доступных КП/i.test(value)&&!offerRows.size?'Нет доступных КП.':'';
+   const safe=/войдите заново/i.test(value)?'Не удалось подтвердить вход. Войдите заново.':
+    /не удалось получить|обновите историю|история КП не загрузилась/i.test(value)?'История КП не загрузилась. Нажмите «Обновить».':
+    /нет доступных КП/i.test(value)&&!offerRows.size?'Нет доступных КП. Нажмите «Обновить», чтобы проверить список.':'';
    if(feedback.textContent!==safe)feedback.textContent=safe;
  };
  new MutationObserver(cleanFeedback).observe(feedback,{childList:true,subtree:true,characterData:true});
@@ -323,7 +324,7 @@ function showAvailable(){
   if(!waiting&&count)notice.textContent+=' Не все КП доступны.';
   return
  }
- notice.textContent=!count?(justOpened?'Нет совпадений. Снимите фильтр «Открытые».':models?'Нет совпадений.':'Нет совпадений по номеру.'):(justOpened?'Открытые в этой вкладке':'Показано')+' · '+Math.min(count,take)+' из '+count;
+ notice.textContent=!count?(justOpened?'Нет совпадений. Снимите фильтр «Открытые».':models?'КП не найдены. Проверьте фамилию или попробуйте номер КП.':'КП с таким номером не найдены. Проверьте цифры или введите фамилию клиента.'):(justOpened?'Открытые в этой вкладке':'Показано')+' · '+Math.min(count,take)+' из '+count;
 }
 function drawCompare(){
  compare.textContent=comparing?'Закончить сравнение':'Сравнить КП';compare.setAttribute('aria-pressed',String(comparing));
@@ -773,7 +774,12 @@ window.addEventListener('storage',e=>{if(e.key===null||e.key==='franmer-partner'
 window.addEventListener('fr-db-change',closeSearchPage);
 window.addEventListener('pagehide',()=>{searchPageClosed=true;clear()});
 window.addEventListener('pageshow',e=>{if(e.persisted){closeSearchPage();location.reload()}});
-window.frQuote={release:2316,sourceTotal,load,fromNumbers,pick,clear,dirty,replace};
+function reviewContext(){
+ if(!doc||by('fqForm').hidden)return null;
+ const num=cleanNum(doc.num),row=offerRows.get(doc),s=summary(lines);
+ return {num,label:row?.mc?.label||'',total:lines.length&&s.ok?money(s.net):'',canPrint:!!lines.length&&!by('fqShow').disabled};
+}
+window.frQuote={release:2316,sourceTotal,load,fromNumbers,pick,clear,dirty,replace,reviewContext};
 })();
 
 /* Adapt the existing calculator in place. All original action and price bindings stay on their elements. */

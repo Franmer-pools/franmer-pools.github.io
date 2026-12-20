@@ -100,7 +100,7 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 .frDesk :is(.top,.wpFoot,.wpComposer,#fmOffers,#wpDbSlot) i{display:inline-flex;flex-shrink:0}
 .wp15 .frDesk :is(.top,.wpFoot,.wpComposer,#fmOffers,#wpDbSlot) svg{width:21px;height:21px;flex-shrink:0;vertical-align:middle}
 .wp15 .frDesk .top{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;margin:0}
-.wp15 .frDesk .top img{display:block;width:104px;height:auto;margin-right:5px}
+.wp15 .frDesk .top img{display:block;width:83.2px;height:auto;margin-right:5px}
 .wp15 .frDesk .top strong{color:#3e5874;letter-spacing:.02em;font-size:14px;font-weight:500;white-space:nowrap;margin-right:auto}
 .wp15 .frDesk .top button{width:44px;height:44px;padding:0;border-radius:50%;background:#ffffff80;border:1px solid #fff;color:#29425f}
 .wp15 .wpUser,.wp15 .wpSizes,.wp15 .wpSizes label{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:14px;margin:6px 0}
@@ -177,7 +177,7 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 @media(max-width:580px){
  .wp15 body:not(.fqReading){padding:8px 5px}
  .wp15 body>.wrap.frDesk{padding:14px 12px 15px;border-radius:24px}
- .wp15 .frDesk .top img{width:82px;margin:0}
+ .wp15 .frDesk .top img{width:65.6px;margin:0}
  .wp15 .frDesk .top{gap:5px}
  .wp15 .frDesk .wpFoot button{font-size:14px;padding:0 7px;gap:6px}
  .wp15 #frSpec #num{flex-basis:100%}
@@ -201,7 +201,7 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
  .wp15 .fmItem .wpDesc b{font-size:15px}
 }
 @media(max-width:365px){
- .wp15 .frDesk .top img{width:64px}
+ .wp15 .frDesk .top img{width:51.2px}
  .wp15 .frDesk .top strong{font-size:12px}
  .wp15 .frDesk .wpFoot svg{width:17px;height:17px}
  .wp15 .wpQuick{gap:0 8px}
@@ -354,3 +354,17 @@ html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;backgroun
 .wp15 .frDesk #frMail,.wp15 .frDesk #fmOffers .fmItem [hidden]{display:none!important}
 .wp15 .frDesk #fmFeedback{font-size:14px;line-height:1.4;color:#355675;margin:8px 0;overflow-wrap:anywhere}
 .wp15 #frWork summary:focus-visible{outline:3px solid #21699e;outline-offset:2px}
+
+.frOrderDialog{box-sizing:border-box;width:min(28rem,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #cad7e4;border-radius:20px;padding:20px;background:#fcfdff;color:#173451;font:inherit}
+.frOrderDialog::backdrop{background:#142c465c}
+.frOrderDialog h2{margin:0 0 8px;font-size:1.3rem}
+.frOrderDialog p{margin:8px 0}
+.frOrderDialog ol{margin:16px 0;padding-inline-start:24px}
+.frOrderDialog li:not(:last-child){border-bottom:1px solid #dfe7ef}
+.frOrderDialog li span{display:inline-block;width:calc(100% - 102px);padding:10px 0;vertical-align:middle;overflow-wrap:anywhere}
+.frOrderDialog button{min-width:44px;min-height:44px;padding:6px;border:1px solid #788fa6;background:transparent;border-radius:12px;color:inherit;font:inherit;cursor:pointer}
+.frOrderDialog li button{margin-inline-start:4px;vertical-align:middle}
+.frOrderDialog button:disabled{opacity:.42;cursor:default}
+.frOrderDialog button:focus-visible{outline:2px solid #175983;outline-offset:2px}
+.frOrderStatus{min-height:1.3em}
+.frOrderFoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}

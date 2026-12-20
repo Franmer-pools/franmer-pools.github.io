@@ -1,0 +1,27 @@
+/* UX 80: local candidate; preserve role-specific routes and interactions. */
+.fr80-label,.fr80-hint{display:block;color:#334454;font:500 14px/1.35 "Exo 2",Arial,sans-serif}
+.fr80-label{margin:0 0 6px}
+.fr80-hint{margin:0 0 8px}
+#frQuote>.fr80-label{margin:8px 0 6px}
+#plog #pf #pcode{box-sizing:border-box;width:100%;margin:0 0 12px;min-height:44px}
+#plog #pf [aria-invalid=true]{outline:2px solid #a13221}
+#tbody .fr80-retry,#tlist .fr80-retry{min-width:44px;min-height:44px;padding-inline:14px}
+.fr80-skeleton{display:grid;gap:8px;margin:6px 0 12px}
+.fr80-skeleton i{display:block;min-height:44px;border-radius:12px;background:linear-gradient(100deg,#e7edf3 25%,#f2f5f8 50%,#e7edf3 75%);background-size:230% 100%;animation:fr80-loading 1.8s linear infinite}
+.fr80-skeleton i:nth-child(2){width:85%}
+@keyframes fr80-loading{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.fr80-skeleton i{animation:none}}
+html body #pmaiw .aicr button,html body #aidlg .aicr button{min-width:44px;min-height:44px}
+html body #pmaiw .aicr :is(.m,.g),html body #aidlg .aicr :is(.m,.g){width:auto;padding-inline:11px;gap:5px;border-radius:12px;font:600 13px "Exo 2",Arial,sans-serif}
+html body #pmaiw .aicr button:focus-visible,html body #aidlg .aicr button:focus-visible{outline:2px solid #1e5171;outline-offset:1px}
+html body #aidlg #aix{min-width:44px;min-height:44px}
+html.wp15 body .frDesk #fmOffers .fmFind label{position:static;clip-path:none;width:auto;height:auto;grid-column:1/-1;grid-row:1;overflow:visible}
+html.wp15 body .frDesk #fmOffers #fmQuery,html.wp15 body .frDesk #fmOffers #go{grid-row:2}
+
+html body #tlist .fr80-load {padding-block:3px}
+html body #tlist .fr80-load .tnote{position:static;inset:auto;min-height:0;height:auto;display:block;margin:0 0 10px;text-align:left;transform:none}
+html body #tlist .fr80-skeleton i{background-color:#dbe5ed;background-image:linear-gradient(100deg,#dbe5ed 25%,#edf3f7 50%,#dbe5ed 75%)}
+html body :is(#tbody,#tlist) .fr80-retry{border:1px solid #acc1ca;border-radius:12px;background:transparent;color:#244b5a;font:600 14px "Exo 2",Arial,sans-serif}
+
+#pcodeHelp a{color:#1261a0;font-weight:700;text-decoration:underline;text-underline-offset:.16em}
+#pcodeHelp a:focus-visible{outline:2px solid #1261a0;outline-offset:3px;border-radius:2px}

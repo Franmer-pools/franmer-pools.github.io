@@ -14,7 +14,7 @@ html.wp15 body>.wrap.frDesk{
  border-radius:25px;padding:18px 22px 24px;font-weight:450;color:var(--mc-ink)
 }
 html.wp15 .frDesk .top{gap:2px}
-html.wp15 .frDesk .top img{width:88px;margin:0 auto 0 1px}
+html.wp15 .frDesk .top img{width:70.4px;margin:0 auto 0 1px}
 html.wp15 .frDesk .top strong{font-weight:450;font-size:12px;color:var(--mc-dim);letter-spacing:0}
 html.wp15 .frDesk .top button{
  width:44px;min-height:44px;border:0;background:transparent;box-shadow:none;
@@ -171,13 +171,13 @@ html.wp15 .frDesk :is(#fmOffers,#frStock) :is(a,summary,button,input,[role=butto
 @media(max-width:580px){
  html.wp15 body:not(.fqReading){padding:0}
  html.wp15 body>.wrap.frDesk{min-height:100vh;min-height:100svh;padding:10px 14px 20px;--mc-pad:16px;border-radius:0;border:0;box-shadow:none}
- html.wp15 .frDesk .top img{width:80px}
+ html.wp15 .frDesk .top img{width:64px}
  html.wp15 .frDesk #frWork>.frBlock>summary{font-size:19px}
  
 }
 @media(max-width:350px){
  html.wp15 body>.wrap.frDesk{padding:8px 10px 16px;--mc-pad:13px}
- html.wp15 .frDesk .top img{width:68px}
+ html.wp15 .frDesk .top img{width:54.4px}
  html.wp15 .frDesk .top strong{font-size:11px}
  html.wp15 .frDesk #fmOffers #fmQuery{padding-left:29px;background-position:6px 50%}
  html.wp15 .frDesk #fmOffers .fmFind{gap:4px}

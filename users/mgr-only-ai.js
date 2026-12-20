@@ -124,12 +124,12 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.aiwd .b{margin-top:3px;height:2px;border-radius:2px;background:rgba(15,31,46,.08);overflow:hidden}.aiwd .b i{display:block;height:100%;border-radius:2px;background:var(--wc)}'+
 '</style>');
 const BARS=Array.from({length:40},(x,i)=>'<b style="animation-delay:-'+((40-i)*.06).toFixed(2)+'s"></b>').join('');
-const BOX=(id,ph)=>'<div class="aicb" id="'+id.b+'"><textarea id="'+id.q+'" rows="3" enterkeyhint="send" autocomplete="off" placeholder="'+ph+'"></textarea><div class="aicr">'+
+const BOX=(id,ph)=>'<label class="fr80-label" for="'+id.q+'">'+ph+'</label><div class="aicb" id="'+id.b+'"><textarea id="'+id.q+'" rows="3" enterkeyhint="send" autocomplete="off" placeholder="'+ph+'"></textarea><div class="aicr">'+
   '<button class="x" id="'+id.x+'" type="button" aria-label="Отменить запись"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+
   '<i class="d">'+BARS+'</i><span class="sp"></span>'+
-  '<button class="m" id="'+id.m+'" type="button" aria-label="Сказать голосом"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>'+
+  '<button class="m" id="'+id.m+'" type="button" aria-label="Сказать голосом"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Голос</span></button>'+
   '<button class="s" id="'+id.s+'" type="button" aria-label="Закончить запись"><svg width="12" height="12" viewBox="0 0 12 12"><rect width="12" height="12" rx="2" fill="currentColor"/></svg></button>'+
-  '<button class="g" id="'+id.g+'" type="button" aria-label="Спросить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>';
+  '<button class="g" id="'+id.g+'" type="button" aria-label="Спросить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Спросить</span></button></div></div>';
 const HG='<svg class="hg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 1.5h6M3 10.5h6M3.5 1.5c0 2.6 2.5 3 2.5 4.5S3.5 7.9 3.5 10.5M8.5 1.5c0 2.6-2.5 3-2.5 4.5s2.5 1.9 2.5 4.5"/><path d="M4.4 10.1 6 8.6l1.6 1.5z" fill="currentColor" stroke="none"/></svg>';   // 08.12: песочные часы вместо счёта шагов
 const ST8=b=>v=>{b.classList.toggle('on',v===true);b.classList.toggle('wt',v==='wt')};
 const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5873e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m13.5 7.5 3 3"/><path d="M17 2.5v3M15.5 4h3M20.5 8v2.4M19.3 9.2h2.4M9.5 3v2M8.5 4h2"/></svg>';
@@ -147,7 +147,7 @@ const gchk=()=>{if(GW||!gd())return;GW=1;try{sessionStorage.removeItem('fr_aig')
       if(temporary){
         message.type='button';message.textContent='«Спросить 1С» не загрузилось. Повторить';
         message.onclick=()=>{if(gd()){message.disabled=true;GW=null;gchk()}}
-      }else{message.setAttribute('role','status');message.textContent='Доступ к «Спросить 1С» не подтверждён.'}
+      }else{message.setAttribute('role','status');message.textContent='Доступ к «Спросить 1С» не подтверждён. Если вход выполнен под вашим кодом, обратитесь к администратору.'}
       $('frInbox').prepend(message)
     }
     if(GOK){ST=s;wdu();if(s.tg)geo().then(g=>{if(g)ai({a:'tg',b:'geo',g},30000)})}/* v2272 09.12 Артём «Да, делай»: плашку решает только Google, страна проверяется при вопросе */const w=$('pmaiw');if(w)w.classList.toggle('ok',may())})};   /* 08.12 17:20Z, слово Артёма «Выключи»: окно только у владельца, пока нет проверки страны */   /* 08.12: владелец, генеральный, операторы, менеджеры; прибыль режет сервер */
