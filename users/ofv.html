@@ -593,7 +593,7 @@ if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
   tipEl.addEventListener('mouseenter',()=>clearTimeout(tipHold));tipEl.addEventListener('mouseleave',()=>{if(!document.querySelector('.tw.on,.tk.on'))hideTip()})}
 tipEl.addEventListener('click',e=>e.stopPropagation());
 addEventListener('scroll',e=>{if(e.target!==tipEl&&tipEl.style.display==='block'&&!tipEl.matches(':hover')&&!(e.target===document&&Math.abs(window.scrollY-tipY)<40)){hideTip();document.querySelectorAll('.tk.on,.tw.on').forEach(x=>x.classList.remove('on'))}},{capture:true,passive:true});
-function ticks(n){return n?`<div class="tks">${[0,1,2].map(i=>`<span class="tk" data-tip="${esc(TIPS[i])}">${i<n?TICK:''}</span>`).join('')}</div>`:''}
+function ticks(n){return ''} /* 20.12 Артём: «убери квадратики с галочками, больше я в них не нуждаюсь» */
 // «Б/у» в начале названия — красными буквами в тонком кружке; цена спецификации со скидкой 1С
 const BU=/^\s*б\/у\s*/i;
 const isBU=n=>BU.test(n), bare=n=>String(n).replace(BU,'');
