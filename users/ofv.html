@@ -195,7 +195,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 .frDesk #frStock .wg{border-radius:19px}
 </style>
 <link rel="stylesheet" href="cabinet-clarity.css?v=manager81"><link rel="stylesheet" href="manager-layout-v81.css?v=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=4"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=5"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -605,6 +605,11 @@ function anSourcePrice(c){
   if(!base||!Number.isSafeInteger(base.value)||base.value<0||!Number.isFinite(base.q)||base.q<=0)return '—';
   return anSourceFormatter.format(base.value/(100*base.q))
 }
+function ofEco(c){ /* 20.12 офисы, Figma О3г: «Экономия клиента» = цена позиции в КП за ед. − цена аналога */
+  const base=window.frQuote?.sourceTotal?.(c);const U=base&&Number.isSafeInteger(base.value)&&base.q>0?base.value/(100*base.q):null;
+  const e=U==null?null:Math.round(U-c.P),ep=U?e/U*100:null;
+  return `<div class="cr ofEco"><span>Экономия клиента</span><span class="v"><span class="ofN">${ep==null?'—':pct(ep)}</span><span class="u">%</span><span class="ofGap"></span><span class="ofN">${e==null?'—':fmt(e)}</span><span class="u">₽</span></span></div>`
+}
 function anComparisonPending(c){
   return c.aq<c.sq?'Частичная замена. Разница за весь объём не рассчитывается.':'Для сравнения нужна подтверждённая сумма из 1С.'
 }
@@ -675,7 +680,7 @@ function plateHTML(g,i){
       <div class="cr"><span>Минимальная цена компании</span>${isBU(x.an)?'<button class="rq" data-a="rq" title="Пока не работает">Запросить скидку</button>':''}<span class="v"><span class="pw"><input class="fld" value="${fmt(x.M)}" readonly tabindex="-1"></span><span class="u">₽</span></span></div>
       <div class="cr"><span>Скидка клиенту</span><span class="v"><input class="fld p${mk?' mk':''}${(mk?'+':'').concat(pct(Math.abs(k.Dp))).length>4?' wd':''}" data-f="Dp" value="${k.Dp==null?'—':(mk?'+':'')+pct(Math.abs(k.Dp))}" inputmode="decimal"><span class="u">%</span><input class="fld${mk?' mk':''}" data-f="D" value="${(mk?'+':'')+fmt(Math.abs(k.D))}" inputmode="numeric"><span class="u">₽</span></span></div>
       <div class="cr"><span>Бонус менеджера <span class="pu1">(за 1 ед.)</span></span><span class="v"><input class="fld p${pct(k.Bp).length>4?' wd':''}" data-f="Bp"${ro} value="${pct(k.Bp)}" inputmode="decimal"><span class="u">%</span><input class="fld" data-f="B"${ro} value="${fmt(k.B)}" inputmode="numeric"><span class="u">₽</span></span></div>
-      <div class="cr"><span>${anComparisonPending(x)}</span></div>
+      ${OFC()?ofEco(x):`<div class="cr"><span>${anComparisonPending(x)}</span></div>`}
       <div class="prof"><span>Бонус менеджера за ${k.n} шт</span><b>${k.profit==null?'—':fmt(k.profit)} ₽</b></div>
       ${anConfirmed&&x.sq<=x.aq?'<button type="button" class="frReplace" data-a="toQuote">Предложить замену в КП</button>':''}</div></div></div>`;
   }).join('');
@@ -740,6 +745,9 @@ document.addEventListener('click',e=>{
   if(a==='unfold'){unfold();return}
   const ge=b.closest('[data-g]'); if(!ge)return; const grp=cards.filter(x=>gk(x)===ge.dataset.g); if(!grp.length)return;
   const ce=b.closest('[data-id]'), c=ce?cards.find(x=>x.id===ce.dataset.id):grp[0];
+  /* 20.12 Артём «всё дёргается»: плашка, на которую нажали, остаётся на том же месте экрана после перерисовки */
+  const pinEl=(()=>{const k=ge.dataset.g,id=ce&&ce.dataset.id;if(a==='acalc'&&id)return()=>[...document.querySelectorAll('#stack .cl.av[data-id]')].find(x=>x.dataset.id===id);return()=>{const pf=pfOf(k),pos=pf&&pf.querySelector('.pos');return pos&&pos.firstElementChild}})();
+  const pinY0=pinEl()?.getBoundingClientRect().top;
   const set=(k,v)=>grp.forEach(x=>x[k]=v);
   const shut=()=>cards.forEach(x=>{if(gk(x)!==ge.dataset.g){x.lvl=0;x.al=false;x.open=false}}); // гармошка по позициям: открыл одну — остальные закрылись, ручные цены остаются (Артём 20:46)
   if(a==='exp'){shut();set('lvl',1);set('al',true);set('open',false)} /* стрелка вниз сразу открывает все аналоги (Артём 18:27) */
@@ -759,7 +767,7 @@ document.addEventListener('click',e=>{
   else if(a==='rq'){return} /* «Запросить скидку»: куда шлёт письмо — ещё не решено */
   if(['exp','spec','tog','up','dn','alist','acalc'].includes(a)){const k=ge.dataset.g,id=ce&&ce.dataset.id;
     const pinOf=a==='acalc'&&id?()=>[...document.querySelectorAll('#stack .cl.av[data-id]')].find(x=>x.dataset.id===id&&!x.closest('.cwx')):()=>{const pf=pfOf(k),pos=pf&&pf.querySelector('.pos');return pos&&pos.firstElementChild};
-    save();renderTop();return} /* без анимации: открывается/закрывается сразу, обычным HTML (Артём 20:05) */
+    save();renderTop();const p1=pinEl();if(p1&&pinY0!=null){const d=p1.getBoundingClientRect().top-pinY0;if(Math.abs(d)>1)window.scrollBy(0,d)}return} /* без анимации: открывается/закрывается сразу, обычным HTML (Артём 20:05) */
   save();renderTop();
 });
 function unfold(){setFolded(false);cards.forEach(c=>shown.add(c.id));renderStack()}
