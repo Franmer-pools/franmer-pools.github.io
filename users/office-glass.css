@@ -146,3 +146,33 @@ html.ofc1b #stack#stack .fld,html.ofc1b #stack#stack .fld.p,html.ofc1b #stack#st
 html.ofc1b #stack#stack .fld{width:80px}
 html.ofc1b #stack#stack .fld.p,html.ofc1b #stack#stack .fld.p.wd{width:46px}
 html.ofc1b #stack#stack .cr:first-child [data-f="P"]{font-weight:500;color:#1c1c1c}
+
+/* 20.12 Артём «Обнови сайт по последним макетам» — Figma 538-75 кадры 1–6 (только новая разметка, класс ofc2) */
+html.ofc2.wp15 body .frDesk #frManagerCurrent.officePane{background:#fcfdfd!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:18px!important;box-shadow:0 1px 6px #1229910f!important;padding:12px!important;margin:0 0 10px!important}
+html.ofc2 .officeBody form{gap:8px!important}
+html.ofc2 .officeBody label{font-size:13px!important;font-weight:600!important;color:#1c1c1c!important}
+html.ofc2 .officeBody form input{min-height:38px!important;height:38px;border-radius:20px!important;font-size:14px!important;font-weight:500;padding:0 14px!important;box-shadow:0 1px 6px #1229910f!important}
+html.ofc2 .officeBody form button.primary{min-height:38px!important;height:38px;border-radius:20px!important;border:0!important;background:#eef5fe!important;color:#193e78!important;font-size:14px!important;font-weight:600!important;padding:0 18px!important;box-shadow:0 1px 6px #1229910f!important;min-width:0}
+html.ofc2 .officeBody .foot{font-size:13px!important;font-weight:600!important;color:#384bd2!important;padding:2px 0 0!important;min-height:0!important;display:block!important}
+html.ofc2 .officeBody .ofCard{background:#eef2fd;border-radius:14px;padding:9px 12px 10px;margin:8px 0 6px}
+html.ofc2 .officeBody .ofCardTop{display:flex;align-items:baseline;gap:8px}
+html.ofc2 .officeBody .ofCardTop b{font-size:15px;font-weight:600;color:#1c1c1c;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ofc2 .officeBody .ofCardTop span{font-size:14px;font-weight:700;color:#1c1c1c;white-space:nowrap}
+html.ofc2 .officeBody .ofCard small{display:block;font-size:12px!important;font-weight:400!important;color:#6b6b6b!important;margin-top:3px}
+html.ofc2 .ofSec{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+html.ofc2 .ofSec[hidden]{display:none!important}
+html.ofc2 .ofSec .ofSecHead{display:flex!important;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:6px 6px 2px 4px!important;min-height:0!important;font:inherit;font-size:16px!important;font-weight:600!important;color:#1c1c1c!important;cursor:pointer;width:max-content}
+html.ofc2 .ofSec .ofEmpty{background:#fcfdfd;border-radius:14px;box-shadow:0 1px 6px #1229910f;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#6b6b6b;padding:8px 12px;text-align:center}
+html.ofc2 .ofSec .ofCallCard{position:relative;background:#fcfdfd;border-radius:14px;box-shadow:0 1px 6px #1229910f;padding:10px 30px 11px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.ofc2 .ofSec .ofCallCard:active{background:#eef5fe}
+html.ofc2 .ofSec .ofCallTop{display:flex;align-items:baseline;gap:8px}
+html.ofc2 .ofSec .ofCallTop b{font-size:13px;font-weight:600;color:#1c1c1c;flex:1 1 auto}
+html.ofc2 .ofSec .ofCallTop span{font-size:11.5px;color:#6b6b6b;white-space:nowrap}
+html.ofc2 .ofSec .ofCallWho{font-size:11.5px;line-height:15px;color:#6b6b6b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ofc2 .ofSec .ofCallSum{margin:0;font-size:12.5px;line-height:18px;color:#1c1c1c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ofc2 .ofSec .ofCallCard.open .ofCallSum{white-space:normal}
+html.ofc2 .ofSec .ofCallAr{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;line-height:0}
+html.ofc2 .ofSec .ofMore{align-self:flex-start;background:#eef5fe!important;color:#193e78!important;border:0!important;border-radius:14px!important;box-shadow:0 1px 6px #1229910f!important;padding:5px 14px 6px!important;min-height:0!important;font:inherit;font-size:12.5px!important;font-weight:600!important;margin-top:2px;cursor:pointer}
+html.ofc2 .ofSec .ofFullTx hr{border:0;height:1px;background:#e4ecff;margin:0 0 4px}
+html.ofc2 .ofSec .ofFullLb{display:block;font-size:11px;font-weight:600;color:#6b6b6b}
+html.ofc2 .ofSec .ofFullTx p{margin:4px 0 0;font-size:12px;line-height:17px;color:#3a3a3a;white-space:pre-line}
