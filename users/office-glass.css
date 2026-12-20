@@ -18,7 +18,7 @@ html.ofc1b.wp15 body .frDesk #frManagerLaunch>button{display:grid!important;grid
 html.ofc1b #frManagerLaunch>button svg{grid-row:1/3;width:40px!important;height:40px!important;padding:9px;box-sizing:border-box;border-radius:14px;background:var(--og-soft);stroke:#345d89!important}
 html.ofc1b #frManagerLaunch>button .ofSub{grid-column:2;font-size:12px;font-weight:500;color:var(--og-mut)}
 html.ofc1b #frManagerLaunch>button .ofSub:empty{display:none}
-html.ofc1b.wp15 body .frDesk #frManagerLaunch>button[aria-pressed=true]{background:var(--og-soft)!important;color:var(--og-ice)!important;box-shadow:var(--og-sh)!important}
+html.ofc1b.wp15 body .frDesk #frManagerLaunch>button[aria-pressed=true]{background:linear-gradient(110deg,#e4ecff,#f3f7ff)!important;color:var(--og-ice)!important;box-shadow:inset 3px 0 0 #3d5f99,var(--og-sh)!important}
 html.ofc1b #frManagerLaunch>button[aria-pressed=true] svg{background:#fff;stroke:var(--og-acc)!important}
 /* карточка КП — стекло, r30 как карточки товара */
 html.ofc1b #frManagerCurrent.officePane{background:var(--og-glass)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:0!important;border-radius:30px!important;box-shadow:var(--og-sh),var(--og-edge)!important;padding:16px!important}
@@ -52,3 +52,4 @@ html.ofc1b .officeBody .line{border-top:1px solid #eef2f6!important}
 html.ofc1b .officeBody:has(.ofChips)>.foot{display:none!important}
 html.ofc1b .officeBody .foot{color:var(--og-acc)!important;background:none!important;box-shadow:none!important}
 html.ofc1b .officeBody #officeMatches button{background:#fff!important;border-radius:16px!important;margin:6px 0!important;box-shadow:var(--og-sh)!important;color:var(--og-ink)!important;text-align:left!important}
+html.ofc1b .officeBody form button.primary{min-width:84px;white-space:nowrap}
