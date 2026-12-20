@@ -21,6 +21,8 @@ function start(){
  ];
  /* 20.12 Артём: «почему нет отдельно кнопки звонки?» — плитка «Звонки» в офисах */
  if(window.frOffice)paths.splice(paths.findIndex(x=>x[0]==='inbox'),0,['calls','Звонки','M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z'],['chats','Сообщения','M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5']);
+ /* 20.12 Артём «Обнови сайт по последним макетам» (Figma 538-75): плитки «Текущее КП» нет, поиск КП наверху */
+ if(window.frOffice){const i=paths.findIndex(x=>x[0]==='current');if(i>=0)paths.splice(i,1);document.documentElement.classList.add('ofc2')}
  const nav=el('nav');nav.id='frManagerLaunch';nav.setAttribute('aria-label','Разделы менеджера');
  const position=el('p',null,'frManagerAnnounce');position.setAttribute('role','status');position.hidden=true;
  const context=el('section',null,'frManagerContext');
@@ -31,6 +33,8 @@ function start(){
  const ribbon=el('div',null,'frManagerRibbon');ribbon.hidden=true;
  const rbText=el('span'),rbSum=el('strong');ribbon.append(rbText,rbSum);
  work.before(nav,position,context,ribbon);work.classList.add('frManagerTabs');
+ const sec=el('section',null,'ofSec');sec.hidden=true;
+ if(window.frOffice){nav.before(context);nav.after(sec)}
  const buttons=new Map(),labels=new Map(paths.map(([id,label])=>[id,label]));
  const byTab={history:'fmOffers',quote:'frQuote',stock:'frStock',ask:'pmaiw',inbox:'pmasw',draw:'frDrawings'};
  let current='current';
@@ -46,18 +50,14 @@ function start(){
   rbText.textContent=d?.num?(d.label?d.label+' · ':'')+'№ '+d.num:'';
   rbSum.textContent=total;
   {const cs=buttons.get('current')?.querySelector('.ofSub');if(cs)cs.textContent=d?.num?'№ '+d.num:'';}
-  ribbon.hidden=current==='current'||!d?.num;
+  ribbon.hidden=!!window.frOffice||current==='current'||!d?.num;
  }
  function choose(k, focus=false, open=true){
-  /* 20.12 Артём: «кнопку сделай сообщения из мессенджеров» — источника переписки пока нет, говорим честно */
-  if(k==='chats'){position.hidden=false;position.textContent='Мессенджеры пока не подключены.';for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id==='chats'));return}
-  if(k==='calls'){
-   const d=window.frQuote?.reviewContext?.()??null,cb=buttons.get('calls'),cy=cb?cb.getBoundingClientRect().top:null;
-   if(!d?.num){position.hidden=false;position.textContent='Сначала откройте КП.';return}
+  if(k==='calls'||k==='chats'){ /* 20.12 Figma 538-75 кадры 3–6: раздел под плитками */
+   const cb=buttons.get(k),cy=cb?cb.getBoundingClientRect().top:null;
    choose('current',false,false);
-   const chip=[...document.querySelectorAll('#frManagerCurrent .ofChips button')].find(b=>b.textContent.trim()==='Звонки');
-   if(chip&&chip.getAttribute('aria-pressed')!=='true')chip.click();
-   for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id==='calls'));
+   for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id===k));
+   window.frOfficeSection?.(k);
    if(cb&&cy!=null){const dd=cb.getBoundingClientRect().top-cy;if(Math.abs(dd)>1)window.scrollBy(0,dd)}
    return;
   }
@@ -71,7 +71,7 @@ function start(){
   position.hidden=true;position.textContent='';
   if(window.frOffice&&k!=='current')document.dispatchEvent(new Event('officeEndFind'));
   if(window.frOffice&&k!=='history'&&!by('officeMatches')?.children.length)by('fmOffers').open=false;
-  current=k;work.dataset.managerTab=k;context.hidden=k!=='current';
+  current=k;work.dataset.managerTab=k;context.hidden=!window.frOffice&&k!=='current';if(window.frOffice)sec.hidden=true;
   for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id===(k==='history'?'current':k)));
   if(open&&k!=='current'){
    const target=by(byTab[k]);
@@ -167,7 +167,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
  .officeBody .warn{margin:8px 0;color:#934416}
  .officeBody button:active{transform:translateY(1px)}
   `);document.head.append(style);
-  const wrap=el('div',null,'officeBody'),form=el('form'),input=el('input'),label=el('label','Номер КП, фамилия или модель'),load=el('button','Найти','primary'),state=el('div',null,'status'),body=el('div');
+  const wrap=el('div',null,'officeBody'),form=el('form'),input=el('input'),label=el('label','Номер КП, фамилия, телефон или модель'),load=el('button','Найти','primary'),state=el('div',null,'status'),body=el('div');
   context.classList.add('officePane');context.append(wrap);
   label.htmlFor=input.id='officeNumber';input.type='search';input.maxLength=100;input.autocomplete='off';input.placeholder='Поиск КП';input.enterKeyHint='search';
   state.id='officeState';state.setAttribute('role','status');input.setAttribute('aria-describedby',state.id);
@@ -296,97 +296,80 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   };
   const oldTried=new Set();
   officeUI=d=>{
-   if(!d){forgetQuestion();body.replaceChildren();prev=lastKey='';return}
+   if(!d){forgetQuestion();body.replaceChildren();prev=lastKey='';if(!sec.hidden&&secKind)window.frOfficeSection(secKind);return}
    if(anClosed||!SNAP?.some(x=>+x.num===+d.num&&matchOffice(x.off)===officeNo))return;
    if(prev!==d.num){forgetQuestion();body.replaceChildren();input.value=d.num;prev=d.num;requested=anNumber(d.num);say('')}
    const key=JSON.stringify(d);if(key===lastKey)return;lastKey=key;
-   const opened=new Set([...body.querySelectorAll('details[open]')].map(t=>t.dataset.key));
-   const head=el('div',null,'cardHead');
-   head.append(el('div',['КП № '+d.num,d.date?.split(' · ')[0]].filter(Boolean).join(' · '),'muted'),
-    el('h2',d.client||(d.pending?'Загружаю клиента…':'Имя клиента недоступно')));
-   if(d.address)head.append(el('div',d.address,'muted'));
-   if(d.model)head.append(el('div',d.model,'model'));
-   body.replaceChildren(head);
-   const s=d.stats,box=el('div',null,'price'),draft=d.draft;
-   const mismatch=false; /* 20.12 Артём: без сверок */
-   if(s.ok&&!mismatch&&s.gross>s.net){
-    const full=el('div',null,'ofFull'),old=el('s',price(s.gross));full.append(el('span','Полная стоимость'),old);box.append(full);
-    const save=el('div',null,'ofSave');save.append(el('b','−'+Math.round((s.gross-s.net)/s.gross*100)+'%','ofPct'),el('span','экономия '+price(s.gross-s.net),'ofEco'));box.append(save);
-   }
-   box.append(el('small',draft?'Итого в черновике':d.sourceAmount?'Сумма по 1С':'Итого по позициям'),el('strong',!draft&&d.sourceAmount||d.total||'Сумма недоступна'));
-   if(s.ok&&!mismatch&&(s.markup||s.est))box.append(el('small',[s.markup?'Наценка '+price(s.markup):'',s.est?'Расчёт по строкам':''].filter(Boolean).join(' · ')));
-   if(draft&&d.sourceAmount)box.append(el('small','В 1С '+d.sourceAmount));
-   if(mismatch)box.append(el('div','По строкам '+d.total+'. Сверьте с исходным КП перед печатью.','warn'));
-   body.append(box);
-   if(!s.ok)body.append(el('div',d.reading?'Загружаю состав…':d.issue||(!d.items.length?'Состав не получен. Откройте исходное КП.':'Проверьте цены и количество в редакторе.'),'warn'));
-   const actions=el('div',null,'actions'),pdf=button('Печать / PDF',()=>by('fqShow').click()),edit=button('Изменить КП',()=>window.frQuote.openEditor());
-   /* 20.12 Артём: «Изменить КП» и «Печать» не нужны — это делается в самой 1С */
-   const orig=el('a','Исходное КП');orig.href='kp/?n='+encodeURIComponent(d.num);orig.target='_blank';orig.rel='noopener noreferrer';
-   body.append(actions);
-   const group=fold('Состав КП · '+s.active.length,'items'),groups=new Map();
-   for(const x of d.items.filter(x=>x.on&&!x.canceled)){
-    const name=x.sec||'Прочие позиции';
-    if(!groups.has(name)){
-     const section=fold(name+(s.ok?' · '+price(s.groups.get(name)):''),'g'+groups.size);groups.set(name,section);group.append(section)
-    }
-    const row=el('div',x.n,'line');
-    row.append(el('small',Number.isFinite(x.q)&&Number.isFinite(x.p)?x.q+' '+x.u+' × '+x.p.toLocaleString('ru-RU')+' ₽'+(x.d?' · '+(x.d>0?'скидка ':'наценка ')+Math.abs(x.d)+'%':'')+' · '+price(x.cost):'Проверьте позицию'));
-    groups.get(name).append(row)
-   }
-   /* 20.12 Артём: вкладка «Состав» не нужна — это видно в самом КП */
-   const changes=fold('Изменения КП','changes');
-   if(d.date)changes.append(el('div','Дата спецификации · '+d.date));
-   for(const x of d.items.filter(x=>x.changed)){
-    const detail=[];
-    if(!x.on)detail.push('Исключено');
-    if(x.swapped)detail.push('Замена');
-    for(const [k,t] of [['q','Количество'],['p','Цена'],['d','Скидка, %']])if(x[k]!==x.base[k])detail.push(t+' '+x.base[k]+' → '+(Number.isFinite(x[k])?x[k]:'—'));
-    const row=el('div',x.n,'line');row.append(el('small',detail.join(' · ')));changes.append(row)
-   }
-   changes.append(el('small',draft?'Правки только в этой вкладке.':'В этой вкладке правок нет.'),el('small','Журнал версий 1С недоступен.'),orig);
-   const calls=fold('Договорённости по звонкам','calls');
-   /* 20.12 Артём: во «Звонках» — все звонки клиента за всё время (сервер №73, /clcalls), без расшифровки тоже */
-   const EXN={'101':'Огнева Наталья','102':'Кожевникова Ксения','104':'Ивашкин Антон / Полосков Александр','105':'Панасюк Ирина','106':'Андреев Илья','107':'Козырев Игорь','112':'Кочковая Таисия','113':'Еркебаев Руслан / Ивашкин Роман'};
-   const KN={out:'исходящий',in:'входящий',ext:'внешний',int:'внутренний',external:'внешний',internal:'внутренний'};
-   const cst=el('small','Загружаю звонки клиента…'),clist=el('div',null,'ofCalls');calls.append(cst,clist);
-   const dtf=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+' '+m[4]+':'+m[5]:''};
-   const durf=v=>{v=Math.round(+v||0);return v<60?v+' с':Math.floor(v/60)+' мин'+(v%60?' '+v%60+' с':'')};
-   const loadCalls=async()=>{
-    if(!window.frClientCalls){cst.textContent='Звонки недоступны.';return}
-    let r;try{r=await window.frClientCalls(d.num)}catch{r=null}
-    if(r?.denied){cst.textContent='Звонки клиента видит только владелец кабинета.';return}
-    if(!r||r.ok===false){cst.textContent=r?.message||'Сервер пока не отдаёт звонки клиента.';return}
-    const its=r.items||[];
-    cst.textContent=its.length?'Звонков: '+its.length+', с расшифровкой: '+its.filter(x=>x.tr).length+'.':(r.message||(r.idx?'Звонков с этим клиентом не найдено.':'Собираю список записей, откройте через минуту.'));
-    clist.replaceChildren();
-    for(const x of its){
-     const row=el('div',null,'ofCall'),who=(x.ex||[]).map(e=>EXN[e]||('внутр. '+e)).join(', ')||'менеджер не определён';
-     row.append(el('b',dtf(x.dt)+' · '+(KN[x.k]||'звонок')+' · '+durf(x.dur)),el('small',who));
-     if(x.tr){
-      if(x.sum)row.append(el('p',x.sum));
-      if(x.id){const more=button('Полный текст',async()=>{more.disabled=true;let t;try{t=await window.frCallText(x.id)}catch{t=null}const p=el('p',t?.text||'Текст не получен.');p.className='ofCallText';more.replaceWith(p)});row.append(more)}
-     }else row.append(el('small','Записи нет.'));
-     clist.append(row)
-    }
-   };
-   calls.addEventListener('toggle',()=>{if(calls.open&&!calls.dataset.loaded){calls.dataset.loaded='1';loadCalls()}});
-   body.append(calls); /* 20.12 Артём: вкладка «Изменения» не нужна */
-   for(const t of body.querySelectorAll('details'))t.open=opened.has(t.dataset.key);
-   const chips=el('div',null,'ofChips');
-   for(const [t,key] of [['Звонки','calls']] /* 20.12 Артём: «История» не нужна */){
-    const b=button(t,()=>{
-     if(key==='history'){historyLink.click();return}
-     const f=body.querySelector('details[data-key="'+key+'"]');if(!f)return;
-     const on=!f.open;for(const x of body.querySelectorAll(':scope>details'))x.open=false;f.open=on;
-     for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b&&on));
-     if(on)f.scrollIntoView({block:'nearest',behavior:'smooth'})
-    });
-    b.setAttribute('aria-pressed',String(key!=='history'&&!!body.querySelector(':scope>details[data-key="'+key+'"][open]')));
-    chips.append(b)
-   }
-   chips.style.gridTemplateColumns='repeat('+chips.children.length+',minmax(0,1fr))';
-   actions.after(chips);
+   /* 20.12 Figma 538-75 кадр 2: под поиском — только карточка найденного клиента */
+   const card=el('div',null,'ofCard'),top=el('div',null,'ofCardTop');
+   top.append(el('b',d.client||(d.pending?'Загружаю клиента…':'Имя клиента недоступно')),el('span',!d.draft&&d.sourceAmount||d.total||''));
+   card.append(top,el('small',['КП '+d.num,d.date?'от '+d.date.split(' · ')[0]:'','· офис '+({1:'Р',2:'Ш'}[officeNo]||'')].filter(Boolean).join(' ')));
+   body.replaceChildren(card);
+   if(!sec.hidden&&secKind)window.frOfficeSection(secKind,true);
   };
+  /* 20.12 Figma 538-75 кадры 3–6: «Звонки клиента» и «Сообщения из мессенджеров» под плитками */
+  const EXN={'101':'Огнева Наталья','102':'Кожевникова Ксения','104':'Ивашкин Антон / Полосков Александр','105':'Панасюк Ирина','106':'Андреев Илья','107':'Козырев Игорь','112':'Кочковая Таисия','113':'Еркебаев Руслан / Ивашкин Роман'};
+  const KN={out:'исходящий',in:'входящий',ext:'внешний',int:'внутренний',external:'внешний',internal:'внутренний'};
+  const dtf=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+' · '+m[4]+':'+m[5]:''};
+  const durf=v=>{v=Math.round(+v||0);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
+  const AR='<svg class="ofAr" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const AD='<svg class="ofAr" width="12" height="7" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let secKind='',callsFor='',callsRes=null;
+  function secHead(t){
+   const h=button(null,()=>{sec.hidden=true;secKind='';for(const [,n] of buttons)n.setAttribute('aria-pressed','false')});
+   h.className='ofSecHead';h.innerHTML='<svg width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M6.5 1.5l-5 5 5 5" fill="none" stroke="#193e78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';h.append(el('span',t));h.setAttribute('aria-label','Назад: '+t);return h
+  }
+  function callCard(x){
+   const c=el('div',null,'ofCallCard'),hd=el('div',null,'ofCallTop');
+   hd.append(el('b',dtf(x.dt)),el('span',(KN[x.k]||'звонок')+' · '+durf(x.dur)));
+   const who=(x.ex||[]).map(e=>e+' '+(EXN[e]||'')).join(', ').trim()||'менеджер не определён';
+   const sum=el('p',x.tr?(x.sum||'Краткого пересказа нет.'):'Записи нет.','ofCallSum'),ar=el('i',null,'ofCallAr');ar.innerHTML=AR;
+   c.append(hd,el('small',who,'ofCallWho'),sum,ar);
+   let open=false;
+   const toggle=()=>{open=!open;c.classList.toggle('open',open);ar.innerHTML=open?AD:AR;
+    if(open&&x.tr&&x.id&&!c.querySelector('.ofMore,.ofFullTx')){
+     const more=button('Подробнее',async e=>{e.stopPropagation();more.disabled=true;let t;try{t=await window.frCallText(x.id)}catch{t=null}
+      const full=el('div',null,'ofFullTx');full.append(el('hr'),el('small','Полный пересказ','ofFullLb'),el('p',t?.text||'Текст не получен.'));more.replaceWith(full)});
+     more.className='ofMore';c.append(more)}
+    if(!open)c.querySelector('.ofMore')?.remove()};
+   c.tabIndex=0;c.setAttribute('role','button');c.onclick=e=>{if(e.target.closest('.ofMore,.ofFullTx'))return;toggle()};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}};
+   return c
+  }
+  window.frOfficeSection=async(k,refresh)=>{
+   const d=window.frQuote?.reviewContext?.()??null;
+   secKind=k;sec.hidden=false;sec.replaceChildren(secHead(k==='calls'?'Звонки клиента':'Сообщения из мессенджеров'));
+   const empty=t=>{const e=el('div',null,'ofEmpty');e.append(el('span',t));sec.append(e)};
+   if(!d?.num){empty('Сначала откройте КП.');return}
+   if(k==='chats'){empty('Сообщения не загружены');return}
+   const qb=el('div',null,'ofAsk'),qf=el('form'),qi=el('input'),qs=el('button','Найти'),qa=el('div',null,'ofAns');
+   qi.type='search';qi.placeholder='Спросите о звонках своими словами';qi.enterKeyHint='search';qi.maxLength=300;qi.setAttribute('aria-label','Вопрос о звонках клиента');qa.hidden=true;
+   qf.append(qi,qs);qb.append(qf,qa);sec.append(qb);
+   const st=el('div',null,'ofEmpty');st.append(el('span','Загружаю звонки…'));sec.append(st);
+   let r=callsFor===d.num?callsRes:null;
+   if(!r){try{r=await window.frClientCalls(d.num)}catch{r=null}if(r&&r.ok!==false&&!r.denied){callsFor=d.num;callsRes=r}}
+   if(secKind!=='calls'||(window.frQuote?.reviewContext?.()?.num)!==d.num)return;
+   st.remove();
+   if(r?.denied){empty('Звонки клиента видит только владелец кабинета.');return}
+   const its=r&&r.ok!==false?r.items||[]:[];
+   if(!its.length){empty('Звонки не загружены');qb.remove();return}
+   const cards=new Map();for(const x of its){const c=callCard(x);cards.set(x,c);sec.append(c)}
+   const tr=its.filter(x=>x.tr);
+   if(!tr.length||!window.frAskCalls){qb.remove();return}
+   qf.onsubmit=async e=>{
+    e.preventDefault();const q=qi.value.trim();if(!q)return;qi.blur();qs.disabled=true;qa.hidden=false;qa.className='ofAns ofWait';qa.textContent='Читаю расшифровки…';
+    let ctx='';for(const x of tr.slice(0,8)){let t=null;if(x.id){try{t=await window.frCallText(x.id)}catch{}}
+     ctx+='\n\n### Звонок '+dtf(x.dt)+' ('+(KN[x.k]||'звонок')+', '+durf(x.dur)+')\nКратко: '+(x.sum||'')+(t?.text?'\nРасшифровка: '+String(t.text).slice(0,6000):'');if(ctx.length>30000)break}
+    const prompt='Ответь коротко (2–3 предложения) на вопрос о разговорах с клиентом. Используй ТОЛЬКО расшифровки ниже, ничего не придумывай и не обращайся к 1С. Если ответа в расшифровках нет, так и напиши. Последней строкой напиши «Звонок: ДД.ММ.ГГГГ · ЧЧ:ММ» того звонка, где это сказано.\n\nВопрос: '+q+'\n\nРасшифровки звонков клиента:'+ctx;
+    let r;try{r=await window.frAskCalls(prompt)}catch{r=null}
+    qs.disabled=false;qa.className='ofAns';qa.replaceChildren();
+    if(!r?.ok||!r.text){qa.append(el('p',r?.message||'Не получилось. Спросите ещё раз.'));return}
+    const m=r.text.match(/Звонок:\s*(\d\d\.\d\d\.\d{4}\s*·\s*\d\d:\d\d)\s*$/);
+    qa.append(el('p',m?r.text.slice(0,m.index).trim():r.text));
+    const hit=m&&its.find(x=>dtf(x.dt)===m[1].replace(/\s*·\s*/,' · '));
+    if(hit){const ln=button(null,()=>{const c=cards.get(hit);if(!c)return;if(!c.classList.contains('open'))c.click();c.scrollIntoView({block:'nearest',behavior:'smooth'})});ln.className='ofAnsLink';ln.append(el('span','Звонок '+dtf(hit.dt)),el('b','›'));qa.append(ln)}
+   };
+  };
+
   document.addEventListener('frClearSheet',()=>{body.replaceChildren();input.value='';say('');prev=lastKey=requested=''});
  }
 
