@@ -316,7 +316,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     row.append(el('small',Number.isFinite(x.q)&&Number.isFinite(x.p)?x.q+' '+x.u+' × '+x.p.toLocaleString('ru-RU')+' ₽'+(x.d?' · '+(x.d>0?'скидка ':'наценка ')+Math.abs(x.d)+'%':'')+' · '+price(x.cost):'Проверьте позицию'));
     groups.get(name).append(row)
    }
-   if(groups.size)body.append(group);
+   /* 20.12 Артём: вкладка «Состав» не нужна — это видно в самом КП */
    const changes=fold('Изменения КП','changes');
    if(d.date)changes.append(el('div','Дата спецификации · '+d.date));
    for(const x of d.items.filter(x=>x.changed)){
@@ -336,10 +336,10 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     prepared=q.value='По спецификации № '+d.num+' проверь клиента в 1С и найди последние договорённости по расшифровкам звонков. Сопоставляй только по подтверждённому телефону или ID. Укажи даты, обязательства и сроки. Если доступа к звонкам или точного совпадения нет, сообщи об этом.';
     q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()
    }));
-   body.append(changes,calls);
+   body.append(calls); /* 20.12 Артём: вкладка «Изменения» не нужна */
    for(const t of body.querySelectorAll('details'))t.open=opened.has(t.dataset.key);
    const chips=el('div',null,'ofChips');
-   for(const [t,key] of [['Состав','items'],['Изменения','changes'],['Звонки','calls'],['История','history']]){
+   for(const [t,key] of [['Звонки','calls'],['История','history']]){
     const b=button(t,()=>{
      if(key==='history'){historyLink.click();return}
      const f=body.querySelector('details[data-key="'+key+'"]');if(!f)return;
@@ -348,9 +348,9 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
      if(on)f.scrollIntoView({block:'nearest',behavior:'smooth'})
     });
     b.setAttribute('aria-pressed',String(key!=='history'&&!!body.querySelector(':scope>details[data-key="'+key+'"][open]')));
-    if(key==='items'&&!group.children.length)b.disabled=true;
     chips.append(b)
    }
+   chips.style.gridTemplateColumns='repeat('+chips.children.length+',minmax(0,1fr))';
    actions.after(chips);
   };
   document.addEventListener('frClearSheet',()=>{body.replaceChildren();input.value='';say('');prev=lastKey=requested=''});
