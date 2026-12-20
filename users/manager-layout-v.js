@@ -155,7 +155,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   label.htmlFor=input.id='officeNumber';input.type='search';input.maxLength=100;input.autocomplete='off';input.placeholder='Поиск КП';input.enterKeyHint='search';
   state.id='officeState';state.setAttribute('role','status');input.setAttribute('aria-describedby',state.id);
   form.append(label,input,load);wrap.append(form,state,body);
-  const say=(t,err=false)=>{state.textContent=t;state.classList.toggle('error',err)};
+  const say=(t,err=false)=>{state.textContent=t;state.classList.toggle('error',err);state.classList.toggle('ofWait',!err&&/…$/.test(t))}; /* 20.12 Артём: песочные часы, пока идёт поиск */
   const price=v=>Number.isSafeInteger(v)?(v/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':'Не рассчитано';
   const fold=(title,id)=>{const a=el('details');a.dataset.key=id;a.append(el('summary',title));return a};
   const historyLink=button('История КП',async()=>{

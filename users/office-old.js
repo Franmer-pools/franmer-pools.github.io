@@ -1,6 +1,7 @@
 /* 20.12 Артём «клиента Вайно так и не нашел»: офис получает только 30 последних КП. Здесь поиск по фамилии и номеру
    прямо в 1С по всем КП (через /oq), найденное старое КП добавляется к списку офиса и открывается как обычное. */
 (()=>{
+ {const st=document.createElement('style');st.textContent='#officeState.ofWait{display:flex;align-items:center;gap:8px}#officeState.ofWait::before{content:\'\';flex:none;width:18px;height:18px;background:url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23334cdb\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M6 2h12M6 22h12\'/><path d=\'M7 2c0 5 10 6 10 10S7 17 7 22\'/><path d=\'M17 2c0 5-10 6-10 10s10 5 10 10\'/><path d=\'M9 19h6\' stroke-width=\'3\'/></svg>") center/contain no-repeat;animation:ofHour 1.6s ease-in-out infinite}@keyframes ofHour{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}@media (prefers-reduced-motion:reduce){#officeState.ofWait::before{animation-duration:4s}}';document.head.append(st)}
  const SEC=['Рециркуляция','ПодогревВоды','Обеззараживание','Электрооборудование','Аксессуары'];
  const OFN={1:'Р',2:'Ш'};
  const store=window.frOld=window.frOld||[];
