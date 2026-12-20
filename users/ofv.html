@@ -796,10 +796,26 @@ window.frChooseDocument=function(num){
   if(!n||!anSession()||anLoading||!anConfirmed)return;
   const sel=SNAP?.find(d=>d.num===n);if(!sel)return;
   anField.value=String(+n);anField.removeAttribute('aria-invalid');ls.set('num',n);anClearCards();
-  if(!SHOP.length||!Object.keys(STK).length){renderStatus('Нажмите «Проверить», чтобы обновить цены и склад');return}
   const run=++anRun;
   anBusy(true);
-  processSpec(sel,run).then(count=>{if(!anClosed&&run===anRun)renderStatus(count?'Варианты для №'+Number(n)+' · '+count:'В доступных остатках нет вариантов для №'+Number(n))})
+  /* 20.12 Артём «Аналоги… ничего не работает»: в офисах склад и цены не загружались при выборе КП — загружаем здесь */
+  const stockReady=SHOP.length&&Object.keys(STK).length?Promise.resolve(true):(async()=>{
+    renderStatus('Проверяю цены и остатки…');
+    const [rt,q]=await Promise.all([anFetch('../montazh/retail.json',18000,new AbortController().signal),anFetch('/q.json',9000,new AbortController().signal)]);
+    if(run!==anRun||anClosed)return false;
+    if(!rt||typeof rt!=='object'||Array.isArray(rt)||!Object.values(rt).some(o=>Array.isArray(o?.ref))){renderStatus('Нет реестра цен. Для подбора аналогов повторите проверку');return false}
+    if(!q||('ok' in Object(q)&&![1,true].includes(q.ok))||('live' in Object(q)&&![1,true].includes(q.live))||!q.q||typeof q.q!=='object'||Array.isArray(q.q)||!Object.values(q.q).some(Number.isFinite)){renderStatus('Остатки не подтверждены. Для подбора аналогов повторите проверку');return false}
+    STK=q.q;RT=rt;SHOP=[];
+    const stamp=typeof q.at==='string'&&q.at.trim()?' · '+q.at:'';
+    anStockNote='Склад сайта'+stamp+' · запрос в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    for(const [id,o] of Object.entries(RT)){
+      if(!o||o.off||!(o.r>0)||!o.name||!Array.isArray(o.ref))continue;
+      const c=classify(o.name);if(!c)continue;
+      for(const k of o.ref)if(k)SHOP.push({id,k,n:o.name,c})
+    }
+    return true
+  })();
+  stockReady.then(ok=>ok?processSpec(sel,run):'skip').then(count=>{if(count!=='skip'&&!anClosed&&run===anRun)renderStatus(count?'Варианты для №'+Number(n)+' · '+count:'В доступных остатках нет вариантов для №'+Number(n))})
   .catch(()=>{if(!anClosed&&run===anRun){anClearCards();renderStatus('Не удалось проверить аналоги.')}})
   .finally(()=>{if(!anClosed&&run===anRun)anBusy(false)})
 }
