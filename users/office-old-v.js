@@ -58,11 +58,33 @@
   return true
  }
  window.frOldSearch={find,byNumber,load}
+ /* 20.12 Артём «Смотри в продаже тогда, а не в КП»: аналоги подбираем к тому, что клиенту реально продано
+    (проведённые расходные накладные по клиенту этого КП, только товары, без услуг) */
+ const soldCache=new Map();
+ async function sold(num,signal){
+  const n=pad(clean(num));if(soldCache.has(n))return soldCache.get(n);
+  const sp=(await q("Document_ЛФБ_СпецификацияНаБассейн?$filter=Number eq '"+n+"'&$select=Контрагент_Key&$top=1",signal))[0];
+  const ck=sp?.Контрагент_Key;if(!ck||/^0{8}-/.test(ck))return [];
+  const docs=await q("Document_РасходнаяНакладная?$filter=Контрагент_Key eq guid'"+ck+"' and Posted eq true and DeletionMark eq false&$select=Ref_Key&$top=500",signal);
+  const agg=new Map();
+  for(let i=0;i<docs.length;i+=15){
+   const part=docs.slice(i,i+15).map(d=>"Ref_Key eq guid'"+d.Ref_Key+"'").join(' or ');
+   for(const r of await q("Document_РасходнаяНакладная_Запасы?$filter=("+part+") and ТипНоменклатурыЗапас eq true&$select=Номенклатура_Key,Количество,Цена,Сумма&$top=2000",signal)){
+    const k=r.Номенклатура_Key;if(!k||/^0{8}-/.test(k)||!(+r.Количество>0))continue;
+    const o=agg.get(k)||{q:0,g:0,s:0};o.q+=+r.Количество;o.g+=(+r.Цена||0)*(+r.Количество);o.s+=+r.Сумма||0;agg.set(k,o)
+   }
+  }
+  const nm=await names('Catalog_Номенклатура',[...agg.keys()],signal,'Ref_Key,Description,Артикул');
+  const out=[...agg].map(([k,o])=>({sec:'Продано клиенту',k,n:(nm[k]?.Description||'').trim(),a:(nm[k]?.Артикул||'').trim(),q:o.q,
+   p:o.q?Math.round(o.g/o.q*100)/100:0,d:o.g>0?Math.max(0,Math.min(100,Math.round((1-o.s/o.g)*10000)/100)):0})).filter(l=>l.n);
+  soldCache.set(n,out);return out
+ }
+ window.frSoldLines=sold;
  /* 20.12 Артём «Аналоги… ничего не работает»: что происходит с подбором, пишем прямо в блоке «Аналоги со склада» */
  const stockNote=()=>{const box=document.getElementById('frStock'),st=document.getElementById('status'),stack=document.getElementById('stack');if(!window.frOffice||!box||!st||!stack)return;
   let n=document.getElementById('ofStockNote');if(!n){n=document.createElement('p');n.id='ofStockNote';n.className='frExplain';stack.before(n)}
   const t=(st.textContent||'').trim(),num=(document.getElementById('num')?.value||'').trim();box.querySelectorAll(':scope>p.frExplain:not(#ofStockNote)').forEach(x=>x.hidden=true); /* 20.12: заглушку «Сверьте совместимость…» убрать */
-  n.textContent=stack.children.length?'':(!num||!t||/^Загружаю/.test(t)?'Сначала откройте КП в «Текущее КП», тогда здесь появятся аналоги.':/нет вариантов/.test(t)?'Аналогов на складе нет':/Проверяю|Получаю/.test(t)?'Подбираю аналоги…':/Не удалось|Нет реестра|не подтверждены/.test(t)?'Не удалось загрузить склад. Откройте КП ещё раз.':'')}; /* 20.12: без служебной строки, одна простая фраза */
+  n.textContent=stack.children.length?'':(!num||!t||/^Загружаю/.test(t)?'Сначала откройте КП в «Текущее КП», тогда здесь появятся аналоги.':/нет вариантов/.test(t)?'Аналогов на складе нет':/Проверяю|Получаю|Смотрю/.test(t)?'Подбираю аналоги…':/Не удалось|Нет реестра|не подтверждены/.test(t)?'Не удалось загрузить склад. Откройте КП ещё раз.':'')}; /* 20.12: без служебной строки, одна простая фраза */
  /* 20.12 Артём: «Спросить 1С» не открывалось — в офисах блок окна переименован в pmadmai, а показ вкладки знал только frInbox */
  {const st=document.createElement('style');st.textContent='html.wp15 body .frDesk #frWork.frManagerTabs:is([data-manager-tab=ask],[data-manager-tab=inbox])>#pmadmai:not([hidden]){display:block!important}html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=ask] #pmadmai #pmasw,html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=inbox] #pmadmai #pmaiw{display:none!important}';document.head.append(st)}
  const hook=()=>{const st=document.getElementById('status'),stack=document.getElementById('stack');if(!st||!stack)return;const o=new MutationObserver(stockNote);o.observe(st,{childList:true,characterData:true,subtree:true});o.observe(stack,{childList:true});document.getElementById('num')?.addEventListener('input',stockNote);setInterval(stockNote,1500);stockNote()};
