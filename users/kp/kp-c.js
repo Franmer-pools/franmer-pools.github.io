@@ -11,7 +11,7 @@ const DB=Q.get('db')==='t'||(()=>{try{return localStorage.getItem('fr_db')==='t'
 function oq(p){return window.__FRF('/oq?p='+encodeURIComponent(p)+(DB?'&db=t':''),{headers:{'X-Code':PU.c},cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error(j&&j.message||'Нет ответа 1С');return j.rows})}
 function fail(t){$('kpmsg').textContent=t}
 let rows=[[],[],[],[],[],[],[],[],[],[]],fees=[],totals=[];
-function lines(i){return '<div class="lines">'+rows[i].map(([t,q,p,d,s])=>'<div class="pos"><div>'+esc(t)+'<small>'+num(q)+' × '+(p?money(p):'цена не указана')+(d>0?'　Скидка '+num(d)+'%':d<0?'　Наценка '+num(-d)+'%':'') /* 20.12: минус — это наценка */+'</small></div><b>'+money(s)+'</b></div>').join('')+'</div>'}
+function lines(i){return '<div class="lines">'+rows[i].map(([t,q,p,d,s])=>'<div class="pos"><div>'+esc(t)+'<small>'+num(q)+' × '+(p?money(p):'цена не указана')+(d>0?'　Скидка '+num(d)+'%':'') /* 20.12 Артём: «Наценку убирай» — клиенту наценку не показываем */+'</small></div><b>'+money(s)+'</b></div>').join('')+'</div>'}
 function disclosure(t,c,body,id,k=''){return '<details '+k+' id="'+id+'"><summary><span>'+t+'</span><b>'+money(c)+'</b></summary>'+body+'</details>'}
 function sync(){$('expand').textContent=document.querySelector('#blocks details:not([open])')?'Раскрыть всё':'Свернуть всё'}
 function expandAll(){let open=!!document.querySelector('#blocks details:not([open])');all('#blocks details').forEach(d=>d.open=open);sync()}
