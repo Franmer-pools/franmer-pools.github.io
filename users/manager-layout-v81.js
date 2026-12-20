@@ -43,6 +43,7 @@ function start(){
   print.hidden=!d?.canPrint;
   rbText.textContent=d?.num?(d.label?d.label+' · ':'')+'№ '+d.num:'';
   rbSum.textContent=total;
+  {const cs=buttons.get('current')?.querySelector('.ofSub');if(cs)cs.textContent=d?.num?'№ '+d.num:'';}
   ribbon.hidden=current==='current'||!d?.num;
  }
  function choose(k, focus=false, open=true){
@@ -73,6 +74,7 @@ function start(){
   const path=document.createElementNS(svg.namespaceURI,'path');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
   path.setAttribute('d',p);svg.append(path);n.append(svg,document.createTextNode(label));
+  if(window.frOffice){const sub=el('span',{current:'',quote:'по заданию',stock:'со склада',ask:'вопрос в 1С',inbox:'от помощника',draw:'PDF и фото'}[id]||'','ofSub');n.append(sub)}
   n.dataset.tab=id;n.setAttribute('aria-controls', id==='current'?'frManagerCurrent':byTab[id]);buttons.set(id,n);
  }
  context.id='frManagerCurrent';
@@ -241,8 +243,12 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    body.replaceChildren(head);
    const s=d.stats,box=el('div',null,'price'),draft=d.draft;
    const mismatch=!draft&&s.ok&&d.sourceAmount&&s.net!==d.sourceNet;
+   if(s.ok&&!mismatch&&s.gross>s.net){
+    const full=el('div',null,'ofFull'),old=el('s',price(s.gross));full.append(el('span','Полная стоимость'),old);box.append(full);
+    const save=el('div',null,'ofSave');save.append(el('b','−'+Math.round((s.gross-s.net)/s.gross*100)+'%','ofPct'),el('span','экономия '+price(s.gross-s.net),'ofEco'));box.append(save);
+   }
    box.append(el('small',draft?'Итого в черновике':d.sourceAmount?'Сумма по 1С':'Итого по позициям'),el('strong',!draft&&d.sourceAmount||d.total||'Сумма недоступна'));
-   if(s.ok&&!mismatch)box.append(el('small','Скидка '+price(s.discount)+(s.markup?' · Наценка '+price(s.markup):'')+(s.est?' · Расчёт по строкам':'')));
+   if(s.ok&&!mismatch&&(s.markup||s.est))box.append(el('small',[s.markup?'Наценка '+price(s.markup):'',s.est?'Расчёт по строкам':''].filter(Boolean).join(' · ')));
    if(draft&&d.sourceAmount)box.append(el('small','В 1С '+d.sourceAmount));
    if(mismatch)box.append(el('div','По строкам '+d.total+'. Сверьте с исходным КП перед печатью.','warn'));
    body.append(box);
@@ -284,6 +290,20 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    }));
    body.append(changes,calls);
    for(const t of body.querySelectorAll('details'))t.open=opened.has(t.dataset.key);
+   const chips=el('div',null,'ofChips');
+   for(const [t,key] of [['Состав','items'],['Изменения','changes'],['Звонки','calls'],['История','history']]){
+    const b=button(t,()=>{
+     if(key==='history'){historyLink.click();return}
+     const f=body.querySelector('details[data-key="'+key+'"]');if(!f)return;
+     const on=!f.open;for(const x of body.querySelectorAll(':scope>details'))x.open=false;f.open=on;
+     for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b&&on));
+     if(on)f.scrollIntoView({block:'nearest',behavior:'smooth'})
+    });
+    b.setAttribute('aria-pressed',String(key!=='history'&&!!body.querySelector(':scope>details[data-key="'+key+'"][open]')));
+    if(key==='items'&&!group.children.length)b.disabled=true;
+    chips.append(b)
+   }
+   actions.after(chips);
   };
   document.addEventListener('frClearSheet',()=>{body.replaceChildren();input.value='';say('');prev=lastKey=requested=''});
  }

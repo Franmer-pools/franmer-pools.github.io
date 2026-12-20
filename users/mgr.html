@@ -195,7 +195,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 .frDesk #frStock .wg{border-radius:19px}
 </style>
 <link rel="stylesheet" href="cabinet-clarity.css?v=manager81"><link rel="stylesheet" href="manager-layout-v81.css?v=1">
-</head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=2"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -365,7 +365,7 @@ function anProfile(){try{return JSON.parse(localStorage.getItem('franmer-partner
 function anTestMode(){try{return localStorage.getItem('fr_db')==='t'}catch{return false}}
 const anActor=anProfile(),anTest=anTestMode();
 const officeParam=new URLSearchParams(location.search).get('office');
-const personalOffice=!!(anActor?.o&&anActor.s&&anActor.c&&anActor.h&&!anActor.vw&&!anActor.cl&&!window.__PMview&&!sessionStorage.getItem('franmer-pseen'));
+const personalOffice=!!(anActor?.o&&anActor.s&&anActor.c&&anActor.h&&!anActor.vw&&!window.__PMview&&!sessionStorage.getItem('franmer-pseen')); /* 20.12 Артём «Да, делай»: вход «Для Клода» тоже открывает имитации офисов (только просмотр, проба) */
 const officeNo=personalOffice&&/^[12]$/.test(officeParam)?Number(officeParam):0;
 window.frOffice=officeNo;
 function officeNotice(t){
@@ -1050,5 +1050,5 @@ try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
 size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
 })()
 
-</script><script src="manager-layout-v81.js?v=6" defer></script><script src="owner-manager.js?v=10" defer></script></body>
+</script><script src="manager-layout-v81.js?v=7" defer></script><script src="owner-manager.js?v=10" defer></script></body>
 </html>

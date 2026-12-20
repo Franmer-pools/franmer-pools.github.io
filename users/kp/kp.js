@@ -11,7 +11,7 @@ const DB=Q.get('db')==='t'||(()=>{try{return localStorage.getItem('fr_db')==='t'
 function oq(p){return window.__FRF('/oq?p='+encodeURIComponent(p)+(DB?'&db=t':''),{headers:{'X-Code':PU.c},cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error(j&&j.message||'Нет ответа 1С');return j.rows})}
 function fail(t){$('kpmsg').textContent=t}
 let rows=[[],[],[],[],[],[],[],[],[],[]],fees=[],totals=[];
-function lines(i){return '<div class="lines">'+rows[i].map(([t,q,p,d,s])=>'<div class="pos"><div>'+esc(t)+'<small>'+num(q)+' × '+(p?money(p):'цена не указана')+(d?'　Скидка '+num(d)+'%':'')+'</small></div><b>'+money(s)+'</b></div>').join('')+'</div>'}
+function lines(i){return '<div class="lines">'+rows[i].map(([t,q,p,d,s])=>'<div class="pos"><div>'+esc(t)+'<small>'+num(q)+' × '+(p?money(p):'цена не указана')+(d>0?'　Скидка '+num(d)+'%':d<0?'　Наценка '+num(-d)+'%':'') /* 20.12: минус — это наценка */+'</small></div><b>'+money(s)+'</b></div>').join('')+'</div>'}
 function disclosure(t,c,body,id,k=''){return '<details '+k+' id="'+id+'"><summary><span>'+t+'</span><b>'+money(c)+'</b></summary>'+body+'</details>'}
 function sync(){$('expand').textContent=document.querySelector('#blocks details:not([open])')?'Раскрыть всё':'Свернуть всё'}
 function expandAll(){let open=!!document.querySelector('#blocks details:not([open])');all('#blocks details').forEach(d=>d.open=open);sync()}
@@ -37,7 +37,7 @@ async function main(){
  L.forEach(x=>{const s=SEC[x.Раздел]??6,t=NM[x.Номенклатура]||x.Содержание||'Позиция';rows[s].push([t,x.Количество,x.Цена,x.ПроцентСкидкиНаценки,x.Сумма]);full+=x.Цена*x.Количество;sum+=x.Сумма});
  const grand=H.СуммаДокумента||sum,bowl=(rows[0][0]||[''])[0],mm=bowl.match(/Чаша\s+([^«,(]+?)\s*(«([^»]+)»|,|\(|$)/i),model=mm?mm[1].trim():'Ваш бассейн',color=(bowl.match(/«([^»]+)»/)||[])[1]||'';
  const d=new Date(H.Date),dt=d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(),nn=String(+H.Number);
- const p=cl.trim().split(/\s+/),first=/^(ООО|ИП|АО|ЗАО|ПАО)$/i.test(p[0]||'')||p.length<2?'':p[1];
+ const p=cl.trim().split(/\s+/),org=/^(ООО|ИП|АО|ЗАО|ПАО)$/i.test(p[0]||''),pat=/(вич|вна|ична|оглы|кызы)$/i,first=org||p.length<2?'':pat.test(p[p.length-1])&&p.length===2?p[0]:p[1]; /* 20.12: «Алексей Владимирович» → «Алексей», не отчество */
  document.title=model+' · Персональный проект FRANMER';
  $('num1').textContent=$('num2').textContent=nn;$('model').textContent=model;$('sub').textContent='Композитный бассейн'+(color?' · '+color:'');
  $('cost').textContent=$('grand').textContent=money(grand);$('full').textContent=full>grand?money(full):'';$('date').textContent=dt;
