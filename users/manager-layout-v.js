@@ -48,6 +48,8 @@ function start(){
  }
  function choose(k, focus=false, open=true){
   if(k!=='current'&&!Object.hasOwn(byTab,k))return;
+  /* 20.12 Артём: «при нажатии на кнопку аналоги сразу происходит сдвиг экрана вверх… Нужно, чтобы ничего не дергалось» — нажатая кнопка остаётся под пальцем */
+  const pinB=window.frOffice?buttons.get(k==='history'?'current':k):null,pinY=pinB?pinB.getBoundingClientRect().top:null;
   if(k==='ask'||k==='inbox'){
    const target=by(byTab[k]);
    if(!shown(target)){position.hidden=false;position.textContent='Этот раздел недоступен для текущего профиля.';return;}
@@ -63,10 +65,11 @@ function start(){
    if((k==='ask'||k==='inbox')&&!target.classList.contains('opn'))(k==='ask'?by('pmaio'):target.querySelector('.ast'))?.click();
    if(focus){
     (target?.querySelector('summary, button, h2')||target)?.focus({preventScroll:true});
-    nav.scrollIntoView({block:'nearest'});
+    if(!window.frOffice)nav.scrollIntoView({block:'nearest'});
    }
   }
   contextRefresh();
+  if(pinB&&pinY!=null){const d=pinB.getBoundingClientRect().top-pinY;if(Math.abs(d)>1)window.scrollBy(0,d)}
  }
  for(const [id,label,p] of paths){
   const n=button(null,()=>choose(id,true));

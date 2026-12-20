@@ -195,7 +195,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 .frDesk #frStock .wg{border-radius:19px}
 </style>
 <link rel="stylesheet" href="cabinet-clarity.css?v=manager81"><link rel="stylesheet" href="manager-layout-v81.css?v=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=3"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=4"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -222,7 +222,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
   </div>
 </div>
 <script src="view.js?v=isolated1"></script>
-<script src="mgr-only-quote-v.js?v=2"></script>
+<script src="mgr-only-quote-v.js?v=3"></script>
 <script src="manager-quote-v.js?v=3"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -670,7 +670,7 @@ function plateHTML(g,i){
       <div class="bt">${ticks(x.tk)}<span class="pa">Бонус менеджера ${k.profit==null?'—':'<b>'+fmt(k.profit)+' ₽</b>'}</span></div></div>`; /* бонус менеджера сразу на плашке, зелёным тонким (Артём 20:47) */
     if(!open)return `<div class="blk">${an}</div>`;
     const ro=x.M==null?' readonly':'', mk=k.D<0; // цена выше расчётной — наценка: «+», алым (Артём 19:32)
-    return `<div class="blk">${an}<div class="cw" data-cw="${esc(x.id)}"><div class="cl c" data-id="${esc(x.id)}">
+    return `<div class="blk">${an}<div class="cw" data-cw="${esc(x.id)}"><div class="cl c" data-id="${esc(x.id)}">${OFC()?'<button class="ofBack" data-a="acalc">‹ Назад</button>':''}
       <div class="cr"><span>Цена аналога для клиента</span><span class="v"><span class="pw"><input class="fld" data-f="P" value="${fmt(x.P)}" inputmode="numeric"><button class="rf" data-a="reset" title="Розничная цена">↻</button></span><span class="u">₽</span></span></div>
       <div class="cr"><span>Минимальная цена компании</span>${isBU(x.an)?'<button class="rq" data-a="rq" title="Пока не работает">Запросить скидку</button>':''}<span class="v"><span class="pw"><input class="fld" value="${fmt(x.M)}" readonly tabindex="-1"></span><span class="u">₽</span></span></div>
       <div class="cr"><span>Скидка клиенту</span><span class="v"><input class="fld p${mk?' mk':''}${(mk?'+':'').concat(pct(Math.abs(k.Dp))).length>4?' wd':''}" data-f="Dp" value="${k.Dp==null?'—':(mk?'+':'')+pct(Math.abs(k.Dp))}" inputmode="decimal"><span class="u">%</span><input class="fld${mk?' mk':''}" data-f="D" value="${(mk?'+':'')+fmt(Math.abs(k.D))}" inputmode="numeric"><span class="u">₽</span></span></div>
@@ -679,7 +679,7 @@ function plateHTML(g,i){
       <div class="prof"><span>Бонус менеджера за ${k.n} шт</span><b>${k.profit==null?'—':fmt(k.profit)} ₽</b></div>
       ${anConfirmed&&x.sq<=x.aq?'<button type="button" class="frReplace" data-a="toQuote">Предложить замену в КП</button>':''}</div></div></div>`;
   }).join('');
-  return `<div class="lb" data-g="${esc(g.k)}"><button class="no" data-a="no">✕&nbsp; Не подходит</button><button class="coll" data-a="coll">Свернуть</button></div>
+  return `<div class="lb" data-g="${esc(g.k)}">${OFC()?'<button class="ofBack" data-a="spec">‹ Назад</button>':''}<button class="no" data-a="no">✕&nbsp; Не подходит</button><button class="coll" data-a="coll">Свернуть</button></div>
   <div class="pf" data-g="${esc(g.k)}"><div class="pc${an0}" ${vars}><div class="pos">${spec}${rows}
   </div></div></div>`;
 }
@@ -1074,5 +1074,5 @@ size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.v
 })()
 
 </script><script src="office-old-v.js?v=8"></script>
-<script src="manager-layout-v.js?v=12" defer></script><script src="owner-manager.js?v=10" defer></script></body>
+<script src="manager-layout-v.js?v=13" defer></script><script src="owner-manager.js?v=10" defer></script></body>
 </html>
