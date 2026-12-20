@@ -194,14 +194,16 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     b.append(el('small',['№ '+h.num,h.date.split('-').reverse().join('.'),h.mgr].filter(Boolean).join(' · ')));add(b)
    }
    for(const h of other)add(el('div',(h.client||'Клиент')+' — КП № '+h.num+' в офисе '+h.offName+'.','muted'));
-   const found=(last?.count||0)+mine.length;
+   const found=(last?.count||0)+mine.length,more=last?.waiting||!last?' · Поиск продолжается…':'';
+   if(found&&!deep.err){say('Найдено КП · '+found+more);return}
+   if(more&&!deep.err&&!other.length){say('Ищу КП…');return}
    say(deep.err?(found?'Найдено КП · '+found+'. ':'')+'1С не ответила. Повторите поиск.':found?'Найдено КП · '+found:other.length?'В этом офисе КП не найдены.':'КП не найдены. Проверьте фамилию или номер.',deep.err&&!found)
   }
   async function openOld(h){
    const id=runFind;say('Получаю КП № '+h.num+' из 1С…');
    try{
     if(!await window.frOldSearch.load(h)){if(id===runFind)say('В КП № '+h.num+' нет оборудования для расчёта.',true);return}
-   }catch(e){if(id===runFind)say('1С не ответила. Повторите. ['+String(e?.message||e).slice(0,120)+']',true);return}
+   }catch{if(id===runFind)say('1С не ответила. Повторите.',true);return}
    if(id!==runFind)return;
    input.value=h.num;form.requestSubmit()
   }
@@ -209,6 +211,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    stopFind();input.blur();input.removeAttribute('aria-invalid');
    body.hidden=true;const id=runFind;last=null;deep=null;deepStarted=false;
    say('Ищу КП…');
+   if(/[а-яёa-z]/i.test(term))deepFind(term,id); /* 20.12: поиск в 1С сразу, не ждём список офиса */
    if(!by('fmCards').children.length){
     if(window.frQuote.dirty()){body.hidden=false;say('Сначала завершите редактирование КП.',true);return}
     await manual(true,true)
@@ -219,7 +222,6 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     if(runFind!==id||anClosed)return;
     const prefix=count?'Найдено КП · '+count:'';
     last={count,unknown,waiting,nums:new Set(rows.map(r=>String(+r.num)))};
-    if(!waiting&&!deepStarted&&/[а-яёa-z]/i.test(term))deepFind(term,id);
     if(deep)drawDeep(id);
     else say(waiting?(prefix?prefix+' · Поиск продолжается…':'Ищу КП…'):unknown?(prefix?prefix+'. ':'')+'Ищу в 1С…':prefix||'КП не найдены. Проверьте фамилию или модель.');
     const focused=document.activeElement?.dataset?.result;
@@ -260,7 +262,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     body.replaceChildren();
     if(LIVE&&!SNAP?.some(x=>x.num===n)&&!oldTried.has(n)){ /* старое КП: ищем номер прямо в 1С */
      oldTried.add(n);say('Ищу КП № '+Number(n)+' в 1С…');
-     let h=null,why='';try{h=await window.frOldSearch.byNumber(n)}catch(e){why=' ['+String(e?.message||e).slice(0,120)+']'}
+     let h=null,why='';try{h=await window.frOldSearch.byNumber(n)}catch{why=' 1С не ответила, повторите.'}
      if(requested!==n||anClosed)return;
      if(h&&h.office===officeNo){
       let ok=false;try{ok=await window.frOldSearch.load(h)}catch{}
