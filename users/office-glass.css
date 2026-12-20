@@ -121,3 +121,18 @@ html.ofc1b #stack#stack .prof,html.ofc1b #stack#stack .pf .cl.c .prof{display:fl
 html.ofc1b #stack#stack .prof>span{font-weight:500}
 html.ofc1b #stack#stack .prof b,html.ofc1b #stack#stack .pf .cl.c .prof b{font-size:13px;font-weight:700;color:#2e7d32}
 html.ofc1b #stack#stack .frReplace{margin-top:2px}
+/* 21:58 МСК (снимок v=20): всё внутри плашек — от левого края до правого, по левому краю текст, суммы прижаты вправо; ничего не сжимается к середине */
+html.ofc1b #stack#stack .wg,html.ofc1b #stack#stack .pf,html.ofc1b #stack#stack .pc,html.ofc1b #stack#stack .pos,html.ofc1b #stack#stack .blk,html.ofc1b #stack#stack .cw,html.ofc1b #stack#stack .pf .cl,html.ofc1b #stack#stack .pf .cl.c{text-align:left}
+html.ofc1b #stack#stack .pos,html.ofc1b #stack#stack .pos>.blk,html.ofc1b #stack#stack .pf .cl,html.ofc1b #stack#stack .pf .cl.sp,html.ofc1b #stack#stack .pf .cl.av,html.ofc1b #stack#stack .pf .cl.c{align-items:stretch;justify-content:flex-start}
+html.ofc1b #stack#stack .pf .cl>*,html.ofc1b #stack#stack .pf .cl.c>*{align-self:stretch;width:auto;max-width:none;margin-left:0;margin-right:0;box-sizing:border-box}
+html.ofc1b #stack#stack .pf .cl>.ofAr{align-self:auto}
+html.ofc1b #stack#stack .pf .cl.c>.ofBack{align-self:flex-start}
+html.ofc1b #stack#stack .ht,html.ofc1b #stack#stack .nr,html.ofc1b #stack#stack .ln,html.ofc1b #stack#stack .bt,html.ofc1b #stack#stack .pmr,html.ofc1b #stack#stack .cr,html.ofc1b #stack#stack .prof{width:100%;justify-content:flex-start}
+html.ofc1b #stack#stack .ln .art{text-align:left}
+html.ofc1b #stack#stack .fs{margin-left:auto;flex:none}
+html.ofc1b #stack#stack .bt,html.ofc1b #stack#stack .pmr{justify-content:flex-end}
+html.ofc1b #stack#stack .cr,html.ofc1b #stack#stack .prof{justify-content:space-between}
+html.ofc1b #stack#stack .cr>span:first-child{flex:1 1 auto;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ofc1b #stack#stack .cr .v{flex:none;margin-left:auto}
+html.ofc1b #stack#stack .prof>span{text-align:left}
+html.ofc1b #stack#stack .prof b{margin-left:auto;white-space:nowrap}
