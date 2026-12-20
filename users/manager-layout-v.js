@@ -201,7 +201,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const id=runFind;say('Получаю КП № '+h.num+' из 1С…');
    try{
     if(!await window.frOldSearch.load(h)){if(id===runFind)say('В КП № '+h.num+' нет оборудования для расчёта.',true);return}
-   }catch{if(id===runFind)say('1С не ответила. Повторите.',true);return}
+   }catch(e){if(id===runFind)say('1С не ответила. Повторите. ['+String(e?.message||e).slice(0,120)+']',true);return}
    if(id!==runFind)return;
    input.value=h.num;form.requestSubmit()
   }
@@ -260,7 +260,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     body.replaceChildren();
     if(LIVE&&!SNAP?.some(x=>x.num===n)&&!oldTried.has(n)){ /* старое КП: ищем номер прямо в 1С */
      oldTried.add(n);say('Ищу КП № '+Number(n)+' в 1С…');
-     let h=null;try{h=await window.frOldSearch.byNumber(n)}catch{}
+     let h=null,why='';try{h=await window.frOldSearch.byNumber(n)}catch(e){why=' ['+String(e?.message||e).slice(0,120)+']'}
      if(requested!==n||anClosed)return;
      if(h&&h.office===officeNo){
       let ok=false;try{ok=await window.frOldSearch.load(h)}catch{}
@@ -268,7 +268,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
       if(ok){form.requestSubmit();return}
       say('В КП № '+Number(n)+' нет оборудования для расчёта.',true);return
      }
-     say(h?'КП № '+Number(n)+' относится к офису '+h.offName+'.':'КП № '+Number(n)+' в 1С не найдено. Проверьте номер.',true);return
+     say(h?'КП № '+Number(n)+' относится к офису '+h.offName+'.':'КП № '+Number(n)+' в 1С не найдено. Проверьте номер.'+why,true);return
     }
     say(!LIVE?'Не удалось получить данные 1С. Повторите загрузку.':!SNAP?.some(x=>x.num===n)?'КП № '+Number(n)+' нет среди доступных этому офису. Проверьте номер.':'Не удалось открыть состав КП. Повторите загрузку.',true)
    }
