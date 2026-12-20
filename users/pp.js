@@ -1,0 +1,234 @@
+/* FRANMER 20.12: раздел «Проекты бассейнов» (Артём 20.12 «Да, собирай», макет Maket_razdel_Proekty.png).
+   Чаша (каталог franmer.ru) + КП из 1С → фото плана от руки → анкета (читает Claude по ключу «Мозга», Google kind:'pp') →
+   «Собрать проект» (сервер /pp/build: PDF и DXF по шаблону + проверка листов). Пока только у владельца (PU.o, не «Для Клода», не просмотр).
+   Анкета ничего не угадывает: пустое поле = «нет на фото — впиши», без них кнопка «Собрать проект» не горит. */
+(function(){
+if(window.__frPp)return;window.__frPp=1;
+const M=window.__PM;if(!M||!M.GAS||!window.__FRF)return;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const me=()=>{const u=M.PU;return u&&u.o&&!u.cl&&!u.vw&&u.c?u:null};
+const BOWLS_URL='pp-bowls.json?v=1';
+const SK=()=>'fr_pp_v1:'+((me()||{}).h||'');
+let S={step:1,bowl:null,kp:null,imgs:[],form:null,edit:{},job:null,res:null},BW=null,busy='',err='';
+const save=()=>{try{const o=Object.assign({},S,{imgs:S.imgs.map(i=>({mt:i.mt,b64:i.b64.length<1.2e6?i.b64:''})).filter(i=>i.b64)});localStorage.setItem(SK(),JSON.stringify(o))}catch(e){try{localStorage.setItem(SK(),JSON.stringify(Object.assign({},S,{imgs:[]})))}catch(e2){}}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(SK())||'null');if(o)S=Object.assign(S,o)}catch(e){}};
+
+/* ---------- данные ---------- */
+const gas=b=>fetch(M.GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'pp',k:(me()||{}).c||''},b))})
+  .then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверь интернет.'}));
+const srv=(p,o)=>window.__FRF(p,Object.assign({cache:'no-store'},o||{},{headers:Object.assign({'X-Code':(me()||{}).c||''},(o||{}).headers||{})}))
+  .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером.'}));
+const oq=p=>srv('/oq?'+new URLSearchParams({p}));
+const bowls=()=>BW?Promise.resolve(BW):fetch(BOWLS_URL).then(r=>r.json()).then(j=>(BW=j.bowls||[])).catch(()=>(BW=[]));
+const KPT={cf:/^противоток/i,sk:/^скиммер/i,jet:/^форсунка возвратная/i,lt:/^прожектор/i,p63:/^труба.*\b63/i,p50:/^труба.*\b50/i};
+async function kpLoad(no){
+  no=String(no||'').replace(/\D/g,'');if(!no)return {ok:false,message:'Впиши номер КП.'};
+  const N=no.padStart(11,'0');
+  const r=await oq("Document_ЛФБ_СпецификацияНаБассейн?$filter=Number eq '"+N+"'&$select=Number,Date,МодельЧаши_Key,Запасы/Номенклатура,Запасы/Количество,Запасы/Отменено,Запасы/Раздел&$top=1");
+  if(!r||r.ok===false)return {ok:false,message:(r&&r.message)||'1С не ответила.'};
+  const d=(r.rows||[])[0];if(!d)return {ok:false,message:'КП № '+no+' в 1С не нашёл.'};
+  const lines=(d['Запасы']||[]).filter(x=>!x['Отменено']);
+  const keys=[...new Set(lines.map(x=>x['Номенклатура']).concat([d['МодельЧаши_Key']]).filter(k=>k&&!/^0{8}-/.test(k)))];
+  const names={};
+  for(let i=0;i<keys.length;i+=25){
+    const q=await oq('Catalog_Номенклатура?$filter='+keys.slice(i,i+25).map(k=>"Ref_Key eq guid'"+k+"'").join(' or ')+'&$select=Ref_Key,Description,Артикул,ЕдиницаИзмерения_Key,ТипНоменклатуры&$top=25');
+    if(!q||q.ok===false)return {ok:false,message:(q&&q.message)||'1С не ответила.'};
+    (q.rows||[]).forEach(x=>names[x.Ref_Key]=x)}
+  const uk=[...new Set(Object.values(names).map(x=>x['ЕдиницаИзмерения_Key']).filter(k=>k&&!/^0{8}-/.test(k)))],un={};
+  if(uk.length){const q=await oq('Catalog_КлассификаторЕдиницИзмерения?$filter='+uk.map(k=>"Ref_Key eq guid'"+k+"'").join(' or ')+'&$select=Ref_Key,Description&$top=25');
+    if(q&&q.ok!==false)(q.rows||[]).forEach(x=>un[x.Ref_Key]=x.Description)}
+  const cnt={sk:0,jet:0,lt:0,cf:0,p63:0,p50:0};
+  const items=lines.map(x=>{const c=names[x['Номенклатура']]||{};return {n:c.Description||'?',a:c['Артикул']||'',u:un[c['ЕдиницаИзмерения_Key']]||'',t:c['ТипНоменклатуры']||'',q:x['Количество'],r:x['Раздел']}});
+  items.forEach(it=>{for(const k in KPT)if(KPT[k].test(it.n))cnt[k]+=+it.q||0});
+  return {ok:true,kp:{no:no,date:String(d.Date||'').slice(0,10),bowl:(names[d['МодельЧаши_Key']]||{}).Description||'',items,cnt}}}
+function bowlByName(n){if(!BW||!n)return null;const s=n.replace(/^Чаша\s+/i,'').toLowerCase();
+  return BW.slice().sort((a,b)=>b.n.length-a.n.length).find(b=>s.startsWith(b.n.toLowerCase()))||null}
+function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no('Фото не открылось.');fr.onload=()=>{const im=new Image();
+  im.onerror=()=>no('Фото не открылось (нужен JPG, PNG или HEIC с телефона).');im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  ok({mt:'image/jpeg',b64:c.toDataURL('image/jpeg',.85).split(',')[1]})};im.src=fr.result};fr.readAsDataURL(file)})}
+
+/* ---------- анкета ---------- */
+const NEED=['place','deep_end','tech_side','tech_dist','tech_shift','anchors'];
+const SIDES=['глубокий торец','мелкий торец','длинная сторона слева','длинная сторона справа'];   // без них проект не собрать
+const LAB={place:'Где стоит чаша',deep_end:'Глубокий торец',tech_room:'Техпомещение',tech_side:'Техпомещение со стороны',tech_shift:'Смещение вдоль стороны, м (0 — напротив середины)',tech_shift_dir:'Куда смещение',tech_level:'Техпомещение по высоте',tech_dist:'От чаши до техпомещения, м',
+  tech_size:'Место под оборудование',power:'Электропитание',drain:'Куда сброс воды',ground:'Грунт и вода',coping:'Бордюрный камень',season:'Круглый год или сезон',notes:'Другие надписи на листе'};
+const val=k=>{const e=S.edit[k];if(e!==undefined)return e;const f=S.form||{};if(k==='tech_shift'&&f[k]!=null)return String(f[k]).replace('.',',');if(k==='tech_dist')return f.tech_dist&&f.tech_dist.m!=null?String(f.tech_dist.m).replace('.',','):'';return f[k]==null?'':String(f[k])};
+const sideSel=(attr,v)=>'<select '+attr+'><option value="">— сторона чаши —</option>'+SIDES.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')+'</select>';
+const srcOf=k=>S.edit[k]!==undefined?['вписано','g']:(val(k)?['с фото','b']:['нет на фото','r']);
+const anchors=()=>S.edit.anchors||((S.form||{}).anchors||[]);
+function missing(){const m=[];NEED.forEach(k=>{if(k==='anchors'){const A=anchors().filter(a=>a.mm);if(!A.length)m.push('привязка чаши');else if(A.some(a=>!a.side))m.push('сторона чаши у привязки')}else if(!val(k).trim())m.push(LAB[k].toLowerCase())});
+  const d=parseFloat(val('tech_dist').replace(',','.'));if(val('tech_dist')&&!(d>0&&d<200))m.push('расстояние до техпомещения — число в метрах');
+  const sh=parseFloat(val('tech_shift').replace(',','.'));if(val('tech_shift')&&!(sh>=0&&sh<200))m.push('смещение — число в метрах');else if(sh>0&&!val('tech_shift_dir'))m.push('куда смещение');return m}
+
+/* ---------- экран ---------- */
+const CSS='#pv-pp{padding-bottom:110px}#pv-pp .pph{margin:6px 0 2px;font-weight:800;font-size:22px;color:#0f1e2e}#pv-pp .pps{color:#5b6b7c;font-size:13px;margin-bottom:10px}'+
+'#pv-pp .st{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}#pv-pp .st b{font-size:12px;font-weight:700;padding:5px 10px;border-radius:12px;background:#fff;color:#8a96a3;box-shadow:0 1px 4px rgba(15,31,46,.06)}#pv-pp .st b.on{background:#0f1e2e;color:#fff}'+
+'#pv-pp .c{background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 0 2px rgba(15,31,46,.03),0 2px 10px rgba(15,31,46,.06)}'+
+'#pv-pp .l{font-size:12px;color:#5b6b7c;font-weight:500}#pv-pp .v{font-size:16px;font-weight:700;color:#0f1e2e}#pv-pp .s2{font-size:12px;color:#5b6b7c;font-weight:500}'+
+'#pv-pp .row{display:flex;align-items:center;justify-content:space-between;gap:10px}#pv-pp .ln{padding:8px 0;border-top:1px solid #f0f3f6}#pv-pp .ln:first-of-type{border-top:0}'+
+'#pv-pp .tg{font-size:11px;font-weight:600;padding:3px 7px;border-radius:10px;white-space:nowrap}#pv-pp .tg.b{background:#e7f0fb;color:#2f6fbf}#pv-pp .tg.s{background:#e6f4ea;color:#2e8b4e}#pv-pp .tg.k{background:#fdefe3;color:#c46824}#pv-pp .tg.r{background:#fdecec;color:#c93a3a}#pv-pp .tg.g{background:#eef1f4;color:#5b6b7c}'+
+'#pv-pp input,#pv-pp select,#pv-pp textarea{width:100%;box-sizing:border-box;border:0;background:#eef2f6;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;color:#0f1e2e;margin-top:4px}'+
+'#pv-pp .miss input{background:#fdecec}#pv-pp .a{color:#f5893f;font-weight:700;font-size:13px;background:none;border:0;padding:0;cursor:pointer}'+
+'#pv-pp .bt{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px;background:#f5893f;color:#fff;cursor:pointer;margin:6px 0}'+
+'#pv-pp .bt.s{background:#eef2f6;color:#0f1e2e}#pv-pp .bt:disabled{background:#d6dce3;color:#8c96a2;cursor:default}#pv-pp .hint{text-align:center;font-size:12px;color:#5b6b7c;margin:2px 0 10px}'+
+'#pv-pp .ph{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#pv-pp .ph div{position:relative}#pv-pp .ph img{width:96px;height:72px;object-fit:cover;border-radius:10px;display:block}#pv-pp .ph button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(15,30,46,.6);color:#fff;cursor:pointer}'+
+'#pv-pp .bw{display:flex;gap:10px;align-items:center}#pv-pp .bw img{width:92px;height:50px;object-fit:contain;border-radius:8px;background:#f5f8fb}'+
+'#pv-pp .er{background:#fdecec;color:#c93a3a;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}#pv-pp .wn{background:#fff7e6;color:#8a5a00;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13px}'+
+'#pv-pp .pb{height:10px;border-radius:5px;background:#e6ebf1;overflow:hidden;margin:8px 0 4px}#pv-pp .pb i{display:block;height:100%;background:#2e8b4e;border-radius:5px;transition:width .4s}'+
+'#pv-pp .ck{background:#f7f9fb;border-radius:12px;padding:10px 12px;margin:8px 0}#pv-pp .ck b{font-weight:700}#pv-pp .sec{font-size:11px;font-weight:700;color:#5b6b7c;letter-spacing:.04em;margin:14px 4px 6px}'+
+'#pmnav.n5{grid-template-columns:repeat(5,1fr)!important}#pmnav.n5 button>span:last-child{font-size:12px!important}';
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h10M9 9.5h6M9 14.5h6"/></svg>';
+function steps(){return '<div class="st">'+['1 Чаша и КП','2 Фото','3 Анкета','4 Проект'].map((t,i)=>'<b class="'+(i<S.step?'on':'')+'">'+t+'</b>').join('')+'</div>'}
+function bowlCard(){const b=S.bowl;
+  return '<div class="c"><div class="row"><span class="l">Чаша</span><button class="a" data-a="bw">'+(b?'Сменить':'Выбрать')+'</button></div>'+
+  (b?'<div class="bw" style="margin-top:6px">'+(b.img?'<img src="'+esc(b.img)+'" alt="">':'')+'<div><div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div>'+
+    (b.gen?'<span class="tg s">с сайта</span>':'<span class="tg r">чертежи этой чаши ещё не размечены</span>')+'</div></div>':'<div class="s2" style="margin-top:4px">Модели с franmer.ru</div>')+
+  (S.pick?'<input id="ppbq" placeholder="Название чаши" autocomplete="off"><div id="ppbl"></div>':'')+'</div>'}
+function kpCard(){const k=S.kp;
+  return '<div class="c"><div class="row"><span class="l">КП из 1С</span>'+(k?'<button class="a" data-a="kpx">Сменить</button>':'')+'</div>'+
+  (k?'<div class="row" style="margin-top:4px"><div class="v">№ '+esc(k.no)+(k.date?' от '+esc(k.date.split('-').reverse().join('.')):'')+'</div><span class="tg k">'+k.items.length+' позиций</span></div>'+
+     '<div class="s2">Скиммеры '+k.cnt.sk+' · форсунки '+k.cnt.jet+' · прожекторы '+k.cnt.lt+'</div>':
+     '<div class="row"><input id="ppkp" inputmode="numeric" placeholder="Номер КП, например 23551"><button class="a" data-a="kp" style="margin-left:8px">Найти</button></div>')+'</div>'}
+function photoCard(){
+  return '<div class="c"><div class="row"><span class="l">Фото плана от руки</span><span class="s2">с привязками</span></div>'+
+  (S.imgs.length?'<div class="ph">'+S.imgs.map((x,i)=>'<div><img src="data:'+x.mt+';base64,'+x.b64+'" alt=""><button data-a="rm" data-i="'+i+'">×</button></div>').join('')+'</div>':
+    '<div class="s2" style="margin:6px 0 8px">Сфоткай лист целиком, сверху, чтобы были видны все цифры. Можно 2–3 фото.</div>')+
+  (S.imgs.length<3?'<div class="row"><label class="bt s" style="margin:0">Сделать фото<input type="file" accept="image/*" capture="environment" data-a="add" hidden></label>'+
+    '<label class="bt s" style="margin:0">Из галереи<input type="file" accept="image/*" multiple data-a="add" hidden></label></div>':'')+'</div>'}
+function s1(){const can=S.bowl&&S.bowl.gen&&S.imgs.length&&!busy;
+  return steps()+bowlCard()+kpCard()+photoCard()+
+  '<button class="bt" data-a="read"'+(can?'':' disabled')+'>'+(busy==='read'?'Claude читает фото…':'Прочитать фото')+'</button>'+
+  '<div class="hint">'+(S.bowl&&!S.bowl.gen?'Для этой чаши проект пока не собрать: ступени и дно ещё не размечены по схеме':'Читает Claude по ключу из «Мозга»')+'</div>'}
+function fld(k,ta){const s=srcOf(k),miss=NEED.includes(k)&&!val(k).trim();
+  if(k==='tech_shift_dir'){const o=/торец/.test(val('tech_side'))?['влево','вправо']:['к глубокому торцу','к мелкому торцу'];
+    return '<div class="ln"><div class="row"><span class="l">'+LAB[k]+' <span class="s2">(стоя у мелкого торца лицом к глубокому)</span></span><span class="tg '+s[1]+'">'+s[0]+'</span></div><select data-f="tech_shift_dir"><option value="">—</option>'+o.map(x=>'<option'+(x===val(k)?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'}
+  if(k==='tech_side')return '<div class="ln'+(miss?' miss':'')+'"><div class="row"><span class="l">'+LAB[k]+'</span><span class="tg '+s[1]+'">'+s[0]+'</span></div>'+sideSel('data-f="tech_side"',val(k))+'</div>';
+  return '<div class="ln'+(miss?' miss':'')+'"><div class="row"><span class="l">'+LAB[k]+'</span><span class="tg '+s[1]+'">'+s[0]+'</span></div>'+
+  (ta?'<textarea rows="2" data-f="'+k+'">'+esc(val(k))+'</textarea>':'<input data-f="'+k+'" value="'+esc(val(k))+'"'+(k==='tech_dist'?' inputmode="decimal"':'')+' placeholder="'+(miss?'Впиши':'—')+'">')+'</div>'}
+function s2(){const b=S.bowl,k=S.kp,f=S.form||{},A=anchors(),m=missing();
+  const r=(l,v,t,c)=>'<div class="ln row"><div><div class="l">'+l+'</div><div class="v">'+esc(v)+'</div></div><span class="tg '+c+'">'+t+'</span></div>';
+  return steps()+'<div class="pph">Анкета проекта</div><div class="pps">Claude прочитал фото. Проверь и поправь</div>'+
+  ((f.unreadable||[]).length||(f.conflicts||[]).length?'<div class="wn">'+(f.unreadable||[]).map(x=>'Не прочитал: '+esc(x)).concat((f.conflicts||[]).map(x=>'На листе не сходится: '+esc(x))).join('<br>')+'</div>':'')+
+  '<div class="sec">ЧАША И ОБОРУДОВАНИЕ</div><div class="c">'+r('Модель',b.n,'с сайта','s')+r('Размер',b.L+' × '+b.W+' мм','с сайта','s')+
+   (k?r('Скиммеры · форсунки · прожекторы',k.cnt.sk+' · '+k.cnt.jet+' · '+k.cnt.lt,'из КП','k')+r('Труба ø63 / ø50',k.cnt.p63+' м / '+k.cnt.p50+' м','из КП','k'):'<div class="ln"><span class="tg r">КП не выбрано — оборудование не из чего взять</span></div>')+'</div>'+
+  '<div class="sec">С ПЛАНА ОТ РУКИ</div><div class="c">'+fld('place')+fld('deep_end')+
+   '<div class="ln'+(A.filter(a=>a.mm).length?'':' miss')+'"><div class="row"><span class="l">Привязки чаши, мм</span><button class="a" data-a="anc">+ ещё</button></div>'+
+   (A.length?A.map((a,i)=>'<div class="row" style="gap:6px"><input data-an="'+i+'" data-k="from" value="'+esc(a.from)+'" placeholder="от чего"><input data-an="'+i+'" data-k="to" value="'+esc(a.to)+'" placeholder="до чего"><input data-an="'+i+'" data-k="mm" inputmode="numeric" value="'+(a.mm||'')+'" placeholder="мм" style="max-width:90px"></div>'+sideSel('data-an="'+i+'" data-k="side"',a.side||'')+(a.as_written?'<div class="s2">на листе: '+esc(a.as_written)+'</div>':'')).join(''):'<div class="s2"><span class="tg r">нет на фото</span> Впиши хотя бы одну</div>')+'</div>'+
+   fld('tech_room')+fld('tech_side')+fld('tech_dist')+fld('tech_shift')+fld('tech_shift_dir')+fld('tech_level')+fld('tech_size')+fld('power')+fld('drain')+fld('ground')+fld('coping')+fld('season')+fld('notes',1)+'</div>'+
+  '<button class="bt" data-a="build"'+(m.length||busy?' disabled':'')+'>Собрать проект</button>'+
+  '<div class="hint">'+(m.length?'Заполни: '+esc(m.join(', ')):'Кнопка собирает PDF и DXF по шаблону')+'</div><button class="bt s" data-a="back">Назад к фото</button>'}
+function s3(){const j=S.job||{},R=S.res,p=R?100:Math.max(3,Math.min(97,j.pct||0));
+  return steps()+'<div class="pph">'+(R&&R.ok?'Проект готов':'Собираю проект')+'</div><div class="pps">'+esc(S.bowl.n)+(S.kp?' · КП № '+esc(S.kp.no):'')+(R&&R.shifr?' · шифр '+esc(R.shifr):'')+'</div>'+
+  '<div class="c"><div class="row"><b>Сборка листов</b><b>'+p+'%</b></div><div class="pb"><i style="width:'+p+'%"></i></div><div class="s2">'+esc(R?(R.sheets||0)+' листов':(j.msg||'Начинаю…'))+'</div></div>'+
+  (R&&R.ok?'<div class="c"><div class="row" style="justify-content:flex-start;gap:12px"><span class="tg r" style="font-size:12px;padding:10px 8px">PDF</span><div><div class="v">'+esc(R.name||'Проект.pdf')+'</div><div class="s2">'+(R.sheets||0)+' листов</div></div></div>'+
+    '<div class="row" style="gap:8px"><a class="bt" href="'+esc(R.pdf)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Открыть PDF</a>'+(R.dxf?'<a class="bt s" href="'+esc(R.dxf)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;max-width:110px">DXF</a>':'')+'</div></div>'+
+    '<div class="c"><div class="row"><b style="font-size:16px">Проверка листов</b><span class="tg '+((R.checks||[]).length?'r':'s')+'">'+((R.checks||[]).length?(R.checks.length+' замеч.'):'без замечаний')+'</span></div><div class="s2">Программа сверила листы между собой</div>'+
+    (R.checks||[]).map((c,i)=>'<div class="ck"><b>'+(i+1)+'. '+esc(c.where||'')+'</b><div class="s2">'+esc(c.text||'')+'</div></div>').join('')+'</div>'+
+    '<div class="hint">Исправь в анкете — проект соберётся заново</div><button class="bt s" data-a="back2">Назад к анкете</button><button class="bt s" data-a="new">Новый проект</button><div class="hint">Проект сохранён в «Истории проектов»</div>':
+   R&&!R.ok?'<div class="er">'+esc(R.message||'Не собралось.')+'</div><button class="bt s" data-a="back2">Назад к анкете</button>':'')}
+function draw(){const P=$('pv-pp');if(!P)return;
+  P.innerHTML=(err?'<div class="er">'+esc(err)+'</div>':'')+(S.step===1&&S.hid?histView():S.step===1?'<div class="pph">Проекты бассейнов</div><div class="pps">Новый проект по шаблону FRANMER</div>'+histCard()+'<div class="sec">НОВЫЙ ПРОЕКТ</div>'+s1():S.step===2?s2():s3());
+  if(S.pick)bwList('')}
+function bwList(q){const L=$('ppbl');if(!L||!BW)return;q=q.trim().toLowerCase();
+  L.innerHTML=BW.filter(b=>!q||b.n.toLowerCase().includes(q)).slice(0,30).map(b=>'<div class="ln row" data-a="bwp" data-id="'+b.id+'" style="cursor:pointer"><div><div class="v" style="font-size:15px">'+esc(b.n)+'</div><div class="s2">'+(b.L||'?')+' × '+(b.W||'?')+' мм'+(b.gen?'':' · чертежи не размечены')+'</div></div><span class="tg '+(b.gen?'s':'g')+'">'+(b.gen?'можно':'позже')+'</span></div>').join('')}
+
+
+/* ---------- архив ---------- */
+async function root(){let b=null;try{b=await window.__FRbase()}catch(e){}   /* файлы отдаёт сервер кабинета: через туннель, если он включён, иначе порт 8443 */
+  return b&&/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(b)?b:'https://vm2612045462.vds.ru:8443'}
+async function abs(o){const r=await root();['pdf','dxf','photo'].forEach(k=>{if(o[k]&&/^\/pp\/a\/[0-9a-f]{24}\/(out\.pdf|out\.dxf|photo\.jpg)$/.test(o[k]))o[k]=r+o[k];else if(o[k]&&!/^https:/.test(o[k]))o[k]=''});return o}
+let HL=null,HI=null;   // список архива и открытый проект (не храним на телефоне — всегда свежие с сервера)
+async function histLoad(){const r=await srv('/pp/hist');if(r&&r.ok){for(const x of r.items||[])await abs(x);HL=r.items||[]}else HL={err:(r&&r.message)||'Архив не открылся.'};if(S.step===1&&!S.hid)draw()}
+async function histOpen(id){S.hid=id;HI=null;draw();const r=await srv('/pp/hist?'+new URLSearchParams({id}));
+  if(r&&r.ok){await abs(r.item);HI=r}else HI={err:(r&&r.message)||'Проект не открылся.'};draw();window.scrollTo&&window.scrollTo(0,0)}
+function histCard(){
+  if(HL===null){histLoad();return '<div class="c"><div class="row"><b style="font-size:16px">История проектов</b><span class="s2">загружаю…</span></div></div>'}
+  if(HL.err)return '<div class="c"><b style="font-size:16px">История проектов</b><div class="er" style="margin-top:6px">'+esc(HL.err)+'</div></div>';
+  return '<div class="c"><div class="row"><b style="font-size:16px">История проектов</b><span class="s2">'+HL.length+'</span></div>'+
+   (HL.length?HL.slice(0,S.hall?200:5).map(x=>'<div class="ln row" data-a="ho" data-id="'+esc(x.id)+'" style="cursor:pointer;justify-content:flex-start;gap:10px">'+
+     (x.photo?'<img src="'+esc(x.photo)+'" alt="" style="width:54px;height:40px;object-fit:cover;border-radius:8px;flex:none">':'')+
+     '<div style="flex:1;min-width:0"><div class="v" style="font-size:15px">'+esc(x.bowl)+(x.shifr?' · '+esc(x.shifr):'')+'</div><div class="s2">КП № '+esc(x.kp)+' · '+esc(x.at)+'</div></div><span class="a">Открыть</span></div>').join('')+
+     (HL.length>5&&!S.hall?'<button class="a" data-a="hall" style="margin-top:6px">Показать все</button>':''):'<div class="s2">Пока пусто. Собранные проекты попадают сюда сами.</div>')+'</div>'}
+function histView(){const h=HI;
+  if(!h)return '<button class="bt s" data-a="hback">← К списку</button><div class="c"><span class="s2">Открываю проект…</span></div>';
+  if(h.err)return '<button class="bt s" data-a="hback">← К списку</button><div class="er">'+esc(h.err)+'</div>';
+  const x=h.item;
+  return '<button class="bt s" data-a="hback">← К списку</button><div class="pph">'+esc(x.bowl)+'</div><div class="pps">КП № '+esc(x.kp)+(x.shifr?' · шифр '+esc(x.shifr):'')+' · '+esc(x.at)+'</div>'+
+   (x.note?'<div class="wn">'+esc(x.note)+'</div>':'')+
+   (x.photo?'<div class="c"><div class="row"><span class="l">Вид сверху (план объекта)</span><a class="a" href="'+esc(x.photo)+'" target="_blank" rel="noopener">Открыть</a></div><a href="'+esc(x.photo)+'" target="_blank" rel="noopener"><img src="'+esc(x.photo)+'" alt="" style="width:100%;border-radius:10px;margin-top:6px;display:block"></a></div>':'')+
+   '<div class="c"><div class="row" style="justify-content:flex-start;gap:12px"><span class="tg r" style="font-size:12px;padding:10px 8px">PDF</span><div><div class="v">'+esc(x.name||'Проект.pdf')+'</div><div class="s2">'+(x.sheets||0)+' листов</div></div></div>'+
+   '<div class="row" style="gap:8px">'+(x.pdf?'<a class="bt" href="'+esc(x.pdf)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Открыть PDF</a>':'')+(x.dxf?'<a class="bt s" href="'+esc(x.dxf)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;max-width:110px">DXF</a>':'')+'</div></div>'+
+   ((x.checks||[]).length?'<div class="c"><div class="row"><b style="font-size:16px">Проверка листов</b><span class="tg r">'+x.checks.length+' замеч.</span></div>'+x.checks.map((c,i)=>'<div class="ck"><b>'+(i+1)+'. '+esc(c.where||'')+'</b><div class="s2">'+esc(c.text||'')+'</div></div>').join('')+'</div>':'')+
+   (h.job?'<button class="bt s" data-a="hedit">Открыть анкету и поправить</button><div class="hint">Проект в архиве не меняется: после правки соберётся новый</div>':'')}
+async function histEdit(){const j=HI&&HI.job;if(!j)return;await bowls();
+  const b=BW.find(x=>x.id===(j.bowl||{}).id)||null;if(!b){err='Чаши этого проекта нет в каталоге.';draw();return}
+  let imgs=[];const ph=HI.item.photo;
+  if(ph){try{const bl=await (await fetch(ph)).blob();const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(bl)});imgs=[{mt:'image/jpeg',b64}]}catch(e){}}
+  const F=Object.assign({},j.form||{});F.tech_dist={m:F.tech_dist,as_written:null};
+  let kp=j.kp&&j.kp.cnt&&Array.isArray(j.kp.items)?j.kp:null;if(!kp&&j.kp&&j.kp.no){const r=await kpLoad(j.kp.no);if(r&&r.ok)kp=r.kp}
+  S={step:2,bowl:b,kp,imgs,form:Object.assign(F,{unreadable:j.unreadable||[],conflicts:j.conflicts||[]}),edit:{},job:null,res:null};
+  Object.keys(j.src||{}).forEach(k=>{if(j.src[k]==='вписано'&&j.form&&j.form[k]!=null)S.edit[k]=k==='tech_dist'?String(j.form[k]).replace('.',','):String(j.form[k])});
+  save();draw();window.scrollTo&&window.scrollTo(0,0)}
+
+/* ---------- действия ---------- */
+async function act(a,el,ev){err='';
+  if(a==='bw'){await bowls();S.pick=!S.pick;draw();const q=$('ppbq');if(q)q.focus();return}
+  if(a==='bwp'){S.bowl=BW.find(b=>b.id===+el.dataset.id)||null;S.pick=false;save();draw();return}
+  if(a==='kp'){const v=($('ppkp')||{}).value;busy='kp';el.textContent='Ищу…';const r=await kpLoad(v);busy='';
+    if(!r.ok){err=r.message}else{S.kp=r.kp;await bowls();if(!S.bowl){const b=bowlByName(r.kp.bowl);if(b)S.bowl=b}save()}draw();return}
+  if(a==='kpx'){S.kp=null;save();draw();return}
+  if(a==='ho'){histOpen(el.dataset.id);return}
+  if(a==='hback'){S.hid=null;HI=null;save();draw();return}
+  if(a==='hall'){S.hall=1;draw();return}
+  if(a==='hedit'){await histEdit();return}
+  if(a==='rm'){S.imgs.splice(+el.dataset.i,1);save();draw();return}
+  if(a==='read'){busy='read';draw();
+    const r=await gas({a:'read',bowl:{name:S.bowl.n,L:S.bowl.L,W:S.bowl.W},imgs:S.imgs});busy='';
+    if(!r.ok){err=r.message||'Не прочиталось.';draw();return}
+    S.form=r.form;S.edit={};S.step=2;save();draw();window.scrollTo(0,0);return}
+  if(a==='anc'){const A=anchors().slice();A.push({from:'',to:'',mm:null,as_written:''});S.edit.anchors=A;save();draw();return}
+  if(a==='back'){S.step=1;save();draw();return}
+  if(a==='back2'){S.step=2;S.res=null;S.job=null;save();draw();return}
+  if(a==='new'){if(!confirm('Начать новый проект? Текущая анкета сотрётся.'))return;S={step:1,bowl:null,kp:null,imgs:[],form:null,edit:{},job:null,res:null};HL=null;save();draw();return}
+  if(a==='build'){if(missing().length)return;busy='build';S.step=3;S.res=null;S.job={pct:2,msg:'Отправляю анкету на сервер…'};draw();window.scrollTo(0,0);
+    const r=await srv('/pp/build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload())});
+    if(!r.ok){busy='';S.res={ok:false,message:r.message||'Сервер не принял анкету.'};save();draw();return}
+    S.job={id:r.id,pct:5,msg:'В очереди'};save();poll();return}}
+function payload(){const f=S.form||{},n=x=>{const d=parseFloat(String(x).replace(',','.'));return isFinite(d)?d:null};
+  const F={};Object.keys(LAB).forEach(k=>F[k]=val(k).trim()||null);F.tech_dist=n(val('tech_dist'));F.tech_shift=n(val('tech_shift'));
+  F.anchors=anchors().filter(a=>a.mm).map(a=>({from:a.from,to:a.to,mm:+a.mm,side:a.side||''}));
+  return {v:1,bowl:{id:S.bowl.id,n:S.bowl.n},photo:S.imgs[0]||null,kp:S.kp?{no:S.kp.no,date:S.kp.date,items:S.kp.items,cnt:S.kp.cnt}:null,form:F,
+    src:Object.fromEntries(Object.keys(LAB).map(k=>[k,srcOf(k)[0]])),unreadable:f.unreadable||[],conflicts:f.conflicts||[]}}
+async function poll(){const j=S.job;if(!j||!j.id)return;
+  const r=await srv('/pp/job?'+new URLSearchParams({id:j.id}));
+  if(r&&r.ok&&r.done){busy='';const R=r.res||{ok:false,message:'Пустой ответ сервера.'};
+    if(R.ok)await abs(R);
+    S.res=R;S.job=null;HL=null;save();draw();return}
+  if(r&&r.ok===false&&!r.net){busy='';S.res={ok:false,message:r.message||'Сборка остановилась.'};S.job=null;save();draw();return}
+  if(r&&r.ok){j.pct=r.pct||j.pct;j.msg=r.msg||j.msg;save()}draw();setTimeout(poll,2500)}
+
+/* ---------- встраивание: вкладка «Проекты» у владельца ---------- */
+function mount(){
+  if(!me()||$('pv-pp'))return !!$('pv-pp');
+  const V=$('pmview'),N=$('pmnav');if(!V||!N)return false;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+  V.insertAdjacentHTML('beforeend','<section id="pv-pp" class="wrap"></section>');
+  N.classList.add('n5');N.insertAdjacentHTML('beforeend','<button data-v="pp"><span class="nic">'+ICON+'</span><span>Проекты</span></button>');
+  load();
+  const P=$('pv-pp');
+  P.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(t.closest('label'))return;e.preventDefault();act(t.dataset.a,t,e)});
+  P.addEventListener('change',async e=>{const t=e.target;if(t.dataset.a!=='add')return;
+    for(const f of [...t.files].slice(0,3-S.imgs.length)){try{S.imgs.push(await shrink(f))}catch(x){err=String(x)}}save();draw()});
+  const onIn=e=>{const t=e.target;
+    if(t.id==='ppbq'){bwList(t.value);return}
+    if(t.dataset.f){S.edit[t.dataset.f]=t.value;save();if(t.dataset.f==='tech_side'||(t.dataset.f==='tech_shift'&&e.type==='change')){draw();return}const b=P.querySelector('[data-a="build"]'),h=b&&b.nextElementSibling,m=missing();if(b){b.disabled=!!m.length;h.textContent=m.length?'Заполни: '+m.join(', '):'Кнопка собирает PDF и DXF по шаблону'}return}
+    if(t.dataset.an!=null){const A=anchors().map(a=>Object.assign({},a)),a=A[+t.dataset.an];a[t.dataset.k]=t.dataset.k==='mm'?(parseInt(t.value.replace(/\D/g,''),10)||null):t.value;S.edit.anchors=A;save();
+      const b=P.querySelector('[data-a="build"]'),h=b&&b.nextElementSibling,m=missing();if(b){b.disabled=!!m.length;h.textContent=m.length?'Заполни: '+m.join(', '):'Кнопка собирает PDF и DXF по шаблону'}}};
+  P.addEventListener('input',onIn);P.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onIn(e)});
+  new MutationObserver(()=>{if(P.classList.contains('on')&&!P.dataset.d){P.dataset.d=1;draw();if(S.job&&S.job.id)poll()}if(!P.classList.contains('on'))delete P.dataset.d}).observe(P,{attributes:true,attributeFilter:['class']});
+  return true}
+if(!mount()){const t=setInterval(()=>{if(mount())clearInterval(t)},400);setTimeout(()=>clearInterval(t),120000)}
+window.__frPpTest={get S(){return S},set S(v){S=v},kpLoad,missing,payload,bowlByName,draw,act,bowls};
+})();
