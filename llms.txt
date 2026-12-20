@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с фото, ценой и наличием.
 
-- Сейчас в продаже: 286 позиций (обновлено 2026-12-19)
+- Сейчас в продаже: 286 позиций (обновлено 2026-12-20)
 - Телефон: +7 (495) 545-49-60, пн–сб 10:00–21:00, вс 10:00–20:00
 - Салон продаж: Москва, БЦ «Румянцево», Киевское ш., 22-й км, корпус Г, этаж 2, павильон 308Г
 - Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.
@@ -141,7 +141,7 @@
 - [Массажный душ, насос серии Victoria Plus 26/400, 1,5 кВт, 26 м.куб/час, D63/63, 380 В](https://franmer-shop.ru/tovar/massazhnyy-dush-nasos-serii-victoria-plus-26-400-1-5-kvt-26-m-kub-chas-b480c9.html): 59 214 ₽, Испания
 - [Механический регулятор уровня Euro](https://franmer-shop.ru/tovar/mehanicheskiy-regulyator-urovnya-euro-4451f7.html): 10 287 ₽, Испания
 - [Многофункциональный клапан с кронштейном MFKTS/VPVDF+FP4х6/4X8+ST](https://franmer-shop.ru/tovar/mnogofunkcionalnyy-klapan-s-kronshteynom-mfkts-vpvdf-fp4h6-4x8-st-68fca9.html): 7 532 ₽, Италия
-- [Модуль WiFi Fairland для насосов серии BPNR](https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html): 8 991 ₽, Китай
+- [Модуль WiFi Fairland для насосов серии BPNR](https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html): 9 002 ₽, Китай
 - [Накладка водозабора 5031-2](https://franmer-shop.ru/tovar/nakladka-vodozabora-5031-2-8b1d1f.html): 303 ₽, Австрия
 - [Насос 1,5 кВт 400 Вт 42 м3/час](https://franmer-shop.ru/tovar/nasos-1-5-kvt-400-vt-42-m3-chas-098e77.html): 141 078 ₽, Германия
 - [Насос BETTAR / BADU Top 14, 14 м3/час, 220 В](https://franmer-shop.ru/tovar/nasos-bettar-badu-top-14-14-m3-chas-220-v-baduto.html): 53 260 ₽, Германия
@@ -242,7 +242,7 @@
 - [Теплоизолирующее покрытие Geo Bubble с воздушными пузырьками на чашу "Драммен", размер: 7,5м на 3,5м](https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-geo-bubble-s-vozdushnymi-puzyrkami-na-cha-39984f.html): 42 042 ₽
 - [Теплоизолирующее покрытие Geo Bubble с воздушными пузырьками на чашу "Корсика", размер: 6,12м на (б/у)](https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-geo-bubble-s-vozdushnymi-puzyrkami-na-cha-ae7594.html): 22 331 ₽
 - [Теплоизолирующее покрытие Triangle Bubble Silver/Blue с воздушными пузырьками на чашу "Драммен",](https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-triangle-bubble-silver-blue-s-vozdushnymi-9e1fef.html): 41 381 ₽
-- [Теплообменник Elecro SST 36 kw Titanium (спиральный)](https://franmer-shop.ru/tovar/teploobmennik-elecro-sst-36-kw-titanium-spiralnyy-31308b.html): 51 971 ₽, Великобритания
+- [Теплообменник Elecro SST 36 kw Titanium (спиральный)](https://franmer-shop.ru/tovar/teploobmennik-elecro-sst-36-kw-titanium-spiralnyy-31308b.html): 52 015 ₽, Великобритания
 - [Теплообменник Q-WT 20, 20 кВт](https://franmer-shop.ru/tovar/teploobmennik-q-wt-20-20-kvt-a10273.html): 32 612 ₽, Германия
 - [Титановый теплообменник KSTwT 200-20 кВт](https://franmer-shop.ru/tovar/titanovyy-teploobmennik-kstwt-200-20-kvt-8a3668.html): 38 156 ₽, Германия
 - [Трансформатор 1400 Вт (2 x 700 Вт)](https://franmer-shop.ru/tovar/transformator-1400-vt-2-x-700-vt-74af7b.html): 42 197 ₽, Германия

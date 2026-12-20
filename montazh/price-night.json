@@ -1,16 +1,16 @@
 {
- "start": "2026-12-19T07:21:13Z",
- "finish": "2026-12-19T07:29:30Z",
- "last_ok": "2026-12-19T07:29:30Z",
+ "start": "2026-12-20T07:25:42Z",
+ "finish": "2026-12-20T08:01:43Z",
+ "last_ok": "2026-12-20T08:01:43Z",
  "event": "schedule",
  "total": 233,
  "sites": [
-  558,
-  11,
-  97,
-  19,
-  324,
-  152
+  545,
+  24,
+  99,
+  17,
+  310,
+  166
  ],
  "plans": {
   "B": 73,
@@ -18,14 +18,14 @@
   "A": 22,
   "R_интернет": 13
  },
- "when": "2026-12-19 07:29 UTC",
+ "when": "2026-12-20 08:01 UTC",
  "checked": 233,
  "status": {
-  "same": 103,
-  "updated": 59,
-  "review": 71
+  "same": 152,
+  "review": 72,
+  "updated": 9
  },
- "changed": 76,
+ "changed": 10,
  "cheaper_than_1c": [
   "032e022cfd75cc",
   "062e856129b45c",
@@ -149,309 +149,45 @@
   "ff5b8d61975c40"
  ],
  "changes": {
-  "7c3f37824fc98d": [
-   14871,
-   14909
-  ],
-  "2244ff4c63a1b2": [
-   238005,
-   238620
-  ],
   "237ff49708663b": [
-   74261,
-   73674
-  ],
-  "34f24438dcd3e5": [
-   56764,
-   56653
-  ],
-  "06dbb69e4a39c0": [
-   99268,
-   99342
-  ],
-  "caa5960525713a": [
-   45391,
-   45468
-  ],
-  "17c91bb6846bc6": [
-   50992,
-   51049
-  ],
-  "1ae3bc67dff89d": [
-   14600,
-   14638
-  ],
-  "f80c7188f9e957": [
-   28802,
-   28876
-  ],
-  "915aedf44dc3e4": [
-   15421,
-   15461
-  ],
-  "41dc2ae88eb85a": [
-   8817,
-   8839
-  ],
-  "420d151a19c21d": [
-   81355,
-   81565
-  ],
-  "808dea3c55e323": [
-   107984,
-   108263
-  ],
-  "ac622777dc4acc": [
-   86222,
-   86444
-  ],
-  "a14cc437bcfab9": [
-   20134,
-   20156
-  ],
-  "6627a59300831d": [
-   28138,
-   28162
-  ],
-  "100dd5321ecde6": [
-   35260,
-   35351
-  ],
-  "47beec97a4c4c2": [
-   39576,
-   39678
-  ],
-  "e0d7641b094ad0": [
-   85120,
-   85340
-  ],
-  "c03d53914e14b1": [
-   96598,
-   96847
-  ],
-  "04837b08273be6": [
-   8010,
-   8021
-  ],
-  "03983eca5b56e6": [
-   11311,
-   11339
+   73674,
+   73864
   ],
   "eb1e6291e2cd1a": [
-   8570,
-   8524
+   8524,
+   8541
   ],
   "755e73d3db50b8": [
-   7466,
-   7427
+   7427,
+   7442
   ],
   "1d938975b9e8f2": [
-   7092,
-   7055
-  ],
-  "98c55e3013f227": [
-   12215,
-   12246
-  ],
-  "a54c85ab2e3b9b": [
-   16190,
-   16200
-  ],
-  "9afab67c54beb1": [
-   19032,
-   19063
-  ],
-  "07c3acb52a889d": [
-   33815,
-   33850
-  ],
-  "0e3a2dafbefe79": [
-   51801,
-   51802
-  ],
-  "1c27cc460f91b7": [
-   447,
-   448
-  ],
-  "da694d177374ea": [
-   7096,
-   7102
-  ],
-  "ec81ba5192df13": [
-   23139,
-   23199
-  ],
-  "8197e7441bf376": [
-   26812,
-   26882
-  ],
-  "b12d2c21589b53": [
-   24884,
-   24948
-  ],
-  "92ef9cdb10b79d": [
-   33791,
-   33878
-  ],
-  "40c142fe34f46f": [
-   38107,
-   38205
+   7055,
+   7068
   ],
   "31308bd52f153b": [
-   68243,
-   67703
+   67703,
+   67878
   ],
   "a126bf34304ebd": [
-   56880,
-   56430
-  ],
-  "717489807b75ec": [
-   19862,
-   19883
-  ],
-  "0aa3484898b065": [
-   6449,
-   6465
-  ],
-  "e67bfb5ec776e0": [
-   33169,
-   33230
-  ],
-  "e8cadde27555c3": [
-   2112,
-   2117
-  ],
-  "953685d63c8810": [
-   11127,
-   11150
-  ],
-  "6caba09efffb8e": [
-   22129,
-   22186
-  ],
-  "ceec3b18143e0f": [
-   29403,
-   29465
+   56430,
+   56576
   ],
   "502cdfc40f642a": [
-   11808,
-   11746
-  ],
-  "ef47c9fc366439": [
-   1653,
-   1657
-  ],
-  "55c616b5ea9d8d": [
-   1102,
-   1105
-  ],
-  "2dfdf8f6f89485": [
-   22951,
-   22890
-  ],
-  "136ba74747b03b": [
-   20293,
-   20345
-  ],
-  "e5d341e125e8f0": [
-   21946,
-   22002
-  ],
-  "3ae18835b398ea": [
-   206418,
-   206951
-  ],
-  "1711fd97aecc3d": [
-   222212,
-   222786
-  ],
-  "3fcdbc91849772": [
-   81355,
-   81565
-  ],
-  "9ac1427c71d7e2": [
-   1636,
-   1638
-  ],
-  "10d904530ae1f7": [
-   115234,
-   115531
+   11746,
+   11769
   ],
   "08ee6614df1caf": [
-   10985,
-   10928
+   10928,
+   10949
   ],
   "4a3f11d5c579f9": [
-   4404,
-   4380
-  ],
-  "e686fbb2069ca5": [
-   18089,
-   18105
-  ],
-  "afd8fffe30bfd7": [
-   7433,
-   7452
+   4380,
+   4388
   ],
   "934b479964d83e": [
-   19576,
-   19422
-  ],
-  "dafc78e176c8e9": [
-   5450,
-   5459
-  ],
-  "302200a184b942": [
-   32689,
-   32747
-  ],
-  "6c8721c259b23e": [
-   19644,
-   19694
-  ],
-  "638c2e3f7254d0": [
-   17722,
-   17735
-  ],
-  "b1c4e41a188aff": [
-   1921,
-   1924
-  ],
-  "223a05cceef61a": [
-   40310,
-   40414
-  ],
-  "247ab507d5940f": [
-   36837,
-   36932
-  ],
-  "f5b67bc5e63a35": [
-   3410,
-   3418
-  ],
-  "2b411878ab8a0b": [
-   3051,
-   3058
-  ],
-  "ad5e167ac7001b": [
-   10199,
-   10224
-  ],
-  "a0e7febc372a92": [
-   8841,
-   8864
-  ],
-  "bdd345a83e03cb": [
-   11198,
-   11226
-  ],
-  "cb89e142457d93": [
-   3857,
-   3867
-  ],
-  "0d87ee2863dab7": [
-   18293,
-   18340
+   19422,
+   19472
   ]
  },
  "review": {
@@ -499,6 +235,7 @@
   "9ddbf197d30cb2": "ни один магазин сегодня не открылся; spa-components.com: цена в евро, не рубли",
   "a452dc2b3e1894": "цена 4737 → 7088 — больше трети, оставлена прежняя; bassein24.ru: сайт не пускает роботов",
   "aa16582ef1a43c": "ни один магазин сегодня не открылся; kupibas.ru: страница удалена (код 404)",
+  "aca857f906e563": "ни один магазин сегодня не открылся",
   "ae0ee76f7b9bd2": "solmarpools.ru: защита от роботов",
   "ae759468d50b1f": "formulabas.ru: другое название",
   "b0a8b296a3718a": "poolplanet.ru: другое название",
@@ -1469,11 +1206,11 @@
    ],
    [
     "novopool.ru",
-    200,
-    2588,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/v-20-verhnee-udlinenie-skimmera-seryj-cvet-mts.html",
+    "transient_ok",
+    1
    ]
   ],
   "278f719385428e": [
@@ -1489,10 +1226,10 @@
   "283f581093544c": [
    [
     "novopool.ru",
-    200,
-    26356,
-    "",
-    "ok",
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/filtrovalnaya-emkost-novumcristal-flo-6-diam-430-mm-s-poddonom-s-6-ti-poz-",
+    "transient_ok",
     0
    ],
    [
@@ -1700,7 +1437,7 @@
    [
     "poolmarket.ru",
     200,
-    60928,
+    61085,
     "",
     "ok",
     0
@@ -2336,7 +2073,7 @@
    [
     "poolmarket.ru",
     200,
-    10571,
+    10591,
     "",
     "ok",
     0
@@ -2344,7 +2081,7 @@
    [
     "prudtorg.ru",
     200,
-    10571,
+    10591,
     "",
     "ok",
     0
@@ -2459,11 +2196,11 @@
    ],
    [
     "novopool.ru",
-    200,
-    25341,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/filtrovalnaya-emkost-novumcristal-flo-5-diam-380-mm-s-poddnom-s-6-ti-poz-k",
+    "transient_ok",
+    1
    ],
    [
     "vse-bas.ru",
@@ -2835,7 +2572,7 @@
     972,
     "",
     "ok",
-    0
+    1
    ],
    [
     "basseinexpert.ru",
@@ -2963,11 +2700,11 @@
    ],
    [
     "novopool.ru",
-    200,
-    7254,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/donnyj-stok-dlya-sbornogo-i-plnochnogo-bassejna-seryj-cvet-mts.html",
+    "transient_ok",
+    1
    ]
   ],
   "69b8097456adb0": [
@@ -3199,11 +2936,11 @@
    ],
    [
     "poseidon31.ru",
-    200,
-    12180,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://poseidon31.ru/forsunka-podachi-vody-stenovaja-kompozit-aisi-316l",
+    "transient_ok",
+    1
    ]
   ],
   "6f13a1da7017b0": [
@@ -3251,10 +2988,10 @@
    ],
    [
     "novopool.ru",
-    200,
-    10209,
-    "",
-    "ok",
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/fonar-spl-iii-50-vt-h-12-v-ramka-iz-belogo-plastika-mts.html",
+    "transient_ok",
     0
    ],
    [
@@ -3289,7 +3026,7 @@
     6697,
     "",
     "ok",
-    1
+    0
    ]
   ],
   "75a12d9ed5bc43": [
@@ -3303,10 +3040,10 @@
    ],
    [
     "alexpool.ru",
-    200,
+    "нет ответа",
     null,
-    "другое название",
-    "other",
+    "Address unavailable: https://alexpool.ru/magazin/product/forsunka-s-regulirovkoy-hugo-lahme-allfit-3820000",
+    "transient_ok",
     0
    ],
    [
@@ -3337,10 +3074,10 @@
    ],
    [
     "novopool.ru",
-    200,
-    12902,
-    "",
-    "ok",
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/lampa-led-belaya-par-56-20-vt-12-v-270-leds-1000-lm-3500-k-120-grad-steklo",
+    "transient_ok",
     0
    ],
    [
@@ -3355,10 +3092,10 @@
   "7ab8338255f648": [
    [
     "novopool.ru",
-    200,
-    1089,
-    "",
-    "ok",
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/dyuza-korpus-40-mm-2-vnutrennee-podklyuchenie-1-12-mts.html",
+    "transient_ok",
     0
    ]
   ],
@@ -3435,10 +3172,10 @@
   "808dea3c55e323": [
    [
     "novopool.ru",
-    200,
-    34119,
-    "",
-    "ok",
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/filtrovalnaya-emkost-koln-500-bez-klapana-1-12-behncke.html",
+    "transient_ok",
     0
    ],
    [
@@ -3809,11 +3546,11 @@
   "9836fa298091f1": [
    [
     "novopool.ru",
-    200,
-    1010,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/flanec-v-komplekte-s-6-samorezami-i-uplotneniem-dlya-dyuz-serii-novum-i-fo",
+    "transient_ok",
+    1
    ],
    [
     "bas.ru",
@@ -4413,11 +4150,11 @@
   "aca857f906e563": [
    [
     "novopool.ru",
-    200,
-    889,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/dyuza-vstavka-reguliruemaya-reshetka-mts1.html",
+    "transient_ok",
+    1
    ]
   ],
   "ad5e167ac7001b": [
@@ -5029,11 +4766,11 @@
    ],
    [
     "novopool.ru",
-    200,
-    16722,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/lampa-led-rgb-par-56-17-vt12-v-315-leds-1250-lm-120-grad-v4asteklo-rabotae",
+    "transient_ok",
+    1
    ]
   ],
   "cf58e934b77b23": [
@@ -5049,11 +4786,11 @@
   "cf6e19a4d406de": [
    [
     "novum.ru",
-    "нет ответа",
-    null,
-    "Address unavailable: https://novum.ru/catalog/obrabotka_i_ukhod_za_vodoy/obrabotka_uf_elektrolizom_magnitnaya_obrabotka/",
-    "transient_ok",
-    1
+    200,
+    5753,
+    "",
+    "ok",
+    0
    ]
   ],
   "cf99d763d15dec": [
@@ -5153,11 +4890,11 @@
   "d9418d8246f708": [
    [
     "novum.ru",
-    "нет ответа",
-    null,
-    "Address unavailable: https://novum.ru/catalog/filtrovalnoe_oborudovanie/klapany_dlya_filtr_emkostey_ruchnye/klapan_6_ti_",
-    "transient_ok",
-    1
+    200,
+    18052,
+    "",
+    "ok",
+    0
    ]
   ],
   "da1a77f0dd1b5e": [
@@ -5223,11 +4960,11 @@
    ],
    [
     "novopool.ru",
-    200,
-    3444,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/donnyj-stok-dlya-sbornogo-i-plnochnogo-bassejna-mts.html",
+    "transient_ok",
+    1
    ]
   ],
   "df5e4fb664d164": [
@@ -5593,11 +5330,11 @@
    ],
    [
     "novopool.ru",
-    200,
-    19591,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://novopool.ru/shop/fonar-spl-iii-lu-5-vt-h-12-v-led-ramka-iz-belogo-plastika-mts1.html",
+    "transient_ok",
+    1
    ]
   ],
   "f9996dfb3740c9": [
@@ -5728,7 +5465,7 @@
   ]
  },
  "c1": {
-  "t": "2026-12-19T10:06:37",
+  "t": "2026-12-20T10:06:36",
   "err": "",
   "apply": true,
   "ticked": 1968,
@@ -5786,7 +5523,7 @@
    ],
    "08ee6614df1caf": [
     10940,
-    10928
+    10949
    ],
    "0a0f1c838f84a6": [
     null,
@@ -5826,7 +5563,7 @@
    ],
    "1d938975b9e8f2": [
     7063,
-    7055
+    7068
    ],
    "1fef102e691d0c": [
     1901,
@@ -5858,7 +5595,7 @@
    ],
    "237ff49708663b": [
     null,
-    73674
+    73864
    ],
    "275ae9cd61ae0d": [
     null,
@@ -5878,7 +5615,7 @@
    ],
    "31308bd52f153b": [
     null,
-    67703
+    67878
    ],
    "3357d523b5a136": [
     null,
@@ -5934,7 +5671,7 @@
    ],
    "4a3f11d5c579f9": [
     4385,
-    4380
+    4388
    ],
    "4c259ee9a591e5": [
     6757,
@@ -5942,7 +5679,7 @@
    ],
    "502cdfc40f642a": [
     11759,
-    11746
+    11769
    ],
    "5165fd6073c675": [
     5445,
@@ -6006,7 +5743,7 @@
    ],
    "755e73d3db50b8": [
     7435,
-    7427
+    7442
    ],
    "77b573e3c9d647": [
     27127,
@@ -6050,7 +5787,7 @@
    ],
    "934b479964d83e": [
     19666,
-    19422
+    19472
    ],
    "95203834bf193d": [
     null,
@@ -6082,7 +5819,7 @@
    ],
    "a126bf34304ebd": [
     57141,
-    56430
+    56576
    ],
    "a755e732734166": [
     null,
@@ -6162,7 +5899,7 @@
    ],
    "eb1e6291e2cd1a": [
     8534,
-    8524
+    8541
    ],
    "eb7795e99f67ae": [
     2835,
