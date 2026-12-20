@@ -100,9 +100,13 @@ function photoCard(){
   (S.imgs.length<3?'<div class="row"><label class="bt s" style="margin:0">Сделать фото<input type="file" accept="image/*" capture="environment" data-a="add" hidden></label>'+
     '<label class="bt s" style="margin:0">Из галереи<input type="file" accept="image/*" multiple data-a="add" hidden></label></div>':'')+'</div>'}
 function s1(){const can=S.bowl&&S.bowl.gen&&S.imgs.length&&!busy;
+  /* 20.12 Артём «куда дальше нажимать»: причина, почему кнопка не горит, — одной строкой над кнопкой */
+  const ok=(BW||[]).filter(b=>b.gen).map(b=>b.n),okt=ok.length?ok.join(', '):'Орлеан';
+  const why=busy?'':!S.bowl?'Выбери чашу или открой КП из 1С':!S.bowl.gen?'Проект пока собирается только для чаши '+okt+'. Чаша «'+S.bowl.n+'» ещё не размечена по схеме (ступени и дно), поэтому дальше не пройти.':!S.imgs.length?'Добавь фото плана, и кнопка загорится':'';
   return steps()+bowlCard()+kpCard()+photoCard()+
-  '<button class="bt" data-a="read"'+(can?'':' disabled')+'>'+(busy==='read'?'Claude читает фото…':'Прочитать фото')+'</button>'+
-  '<div class="hint">'+(S.bowl&&!S.bowl.gen?'Для этой чаши проект пока не собрать: ступени и дно ещё не размечены по схеме':'Читает Claude по ключу из «Мозга»')+'</div>'}
+  (why?'<div class="wn" style="font-size:14px">'+esc(why)+'</div>':'')+
+  '<button class="bt" data-a="read"'+(can?'':' disabled')+'>'+(busy==='read'?'Claude читает фото…':'Прочитать фото →')+'</button>'+
+  (can||busy?'<div class="hint">Читает Claude по ключу из «Мозга»</div>':'')}
 function fld(k,ta){const s=srcOf(k),miss=NEED.includes(k)&&!val(k).trim();
   if(k==='tech_shift_dir'){const o=/торец/.test(val('tech_side'))?['влево','вправо']:['к глубокому торцу','к мелкому торцу'];
     return '<div class="ln"><div class="row"><span class="l">'+LAB[k]+' <span class="s2">(стоя у мелкого торца лицом к глубокому)</span></span><span class="tg '+s[1]+'">'+s[0]+'</span></div><select data-f="tech_shift_dir"><option value="">—</option>'+o.map(x=>'<option'+(x===val(k)?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'}
