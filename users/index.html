@@ -138,6 +138,24 @@ html body #plog #pf .go:active{background:#85c3f5!important}
 <div><h3>Возврат</h3><p>По статье 26.1 закона «О защите прав потребителей»: от товара можно отказаться до получения, а после получения в течение 7 дней, если сохранены товарный вид и документ о покупке.</p><p>Деньги возвращаются не позднее 10 дней после требования, на карту в течение 21 рабочего дня после заявления. Заявление: buh.moscow@franmer.ru</p></div>
 </div></div></section>
 <footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 774301001 · ОГРН 1117746064260</p><p>Юридический адрес: 127410, г. Москва, Алтуфьевское ш., д. 79А, стр. 25, помещ. 4/1</p><p>Политика конфиденциальности · Правила оплаты и возврата · Реквизиты</p><p>В некоторых карточках на фото такая же или похожая модель. Цены указаны в рублях.</p></div></footer>
+<script>
+(()=>{
+ const slug=new URLSearchParams(location.search).get('entry');
+ const office=slug==='officeR'?1:slug==='officeSh'?2:0;
+ if(!office)return;
+ try{
+   const p=JSON.parse(localStorage.getItem('franmer-partner'));
+   if(p?.s&&p.o&&!p.cl&&!p.vw&&p.c&&p.h&&!sessionStorage.getItem('franmer-pseen')){
+     location.replace('/users/mgr.html?office='+office+'&v=3');
+     return;
+   }
+ }catch{}
+ document.addEventListener('DOMContentLoaded',()=>{
+   const title=document.querySelector('#plog .pfr');
+   if(title)title.textContent=office===1?'Офис (Р)':'Офис (Ш)';
+ },{once:true});
+})();
+</script>
 <script src="view.js?v=2285"></script>
 <script src="partner.js?v=2299" defer></script>
 <script src="ai.js?v=2316-ask1" defer></script>
