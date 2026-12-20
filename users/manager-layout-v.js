@@ -20,7 +20,7 @@ function start(){
  ['draw','Чертежи','M3 21V3l18 18H3zM7 17v-5l5 5zM14 4h7v7']
  ];
  /* 20.12 Артём: «почему нет отдельно кнопки звонки?» — плитка «Звонки» в офисах */
- if(window.frOffice)paths.splice(paths.findIndex(x=>x[0]==='inbox'),0,['calls','Звонки','M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z'],['chats','Мессенджеры','M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5']);
+ if(window.frOffice)paths.splice(paths.findIndex(x=>x[0]==='inbox'),0,['calls','Звонки','M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z'],['chats','Сообщение из мессенджеров','M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5']);
  const nav=el('nav');nav.id='frManagerLaunch';nav.setAttribute('aria-label','Разделы менеджера');
  const position=el('p',null,'frManagerAnnounce');position.setAttribute('role','status');position.hidden=true;
  const context=el('section',null,'frManagerContext');
@@ -50,7 +50,7 @@ function start(){
  }
  function choose(k, focus=false, open=true){
   /* 20.12 Артём: «кнопку сделай сообщения из мессенджеров» — источника переписки пока нет, говорим честно */
-  if(k==='chats'){position.hidden=false;position.textContent='Мессенджеры ещё не подключены. Когда подключим, здесь будет переписка клиента из открытого КП.';for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id==='chats'));return}
+  if(k==='chats'){position.hidden=false;position.textContent='Max — не подключён\nTelegram — не подключён\nWhatsApp — не подключён';position.style.whiteSpace='pre-line';for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id==='chats'));return}
   if(k==='calls'){
    const d=window.frQuote?.reviewContext?.()??null,cb=buttons.get('calls'),cy=cb?cb.getBoundingClientRect().top:null;
    if(!d?.num){position.hidden=false;position.textContent='Сначала откройте КП.';return}
@@ -91,7 +91,7 @@ function start(){
   const path=document.createElementNS(svg.namespaceURI,'path');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
   path.setAttribute('d',p);svg.append(path);n.append(svg,document.createTextNode(label));
-  if(window.frOffice){const sub=el('span',{current:'',calls:'клиента по КП',chats:'переписка клиента',quote:'по заданию',stock:'со склада',ask:'вопрос в 1С',inbox:'от помощника',draw:'PDF и фото'}[id]||'','ofSub');n.append(sub)}
+  if(window.frOffice){const sub=el('span',{current:'',calls:'клиента по КП',chats:'Max, Telegram, WhatsApp',quote:'по заданию',stock:'со склада',ask:'вопрос в 1С',inbox:'от помощника',draw:'PDF и фото'}[id]||'','ofSub');n.append(sub)}
   n.dataset.tab=id;n.setAttribute('aria-controls', id==='current'||id==='calls'||id==='chats'?'frManagerCurrent':byTab[id]);buttons.set(id,n);
  }
  context.id='frManagerCurrent';
