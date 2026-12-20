@@ -313,7 +313,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
      const section=fold(name+(s.ok?' · '+price(s.groups.get(name)):''),'g'+groups.size);groups.set(name,section);group.append(section)
     }
     const row=el('div',x.n,'line');
-    row.append(el('small',Number.isFinite(x.q)&&Number.isFinite(x.p)?x.q+' '+x.u+' × '+x.p.toLocaleString('ru-RU')+' ₽'+(x.d?' · '+(x.d>0?'скидка ':'наценка ')+Math.abs(x.d)+'%':'')+' · '+price(x.cost):'Проверьте позицию'));
+    row.append(el('small',Number.isFinite(x.q)&&Number.isFinite(x.p)?x.q+' '+x.u+' × '+x.p.toLocaleString('ru-RU')+' ₽'+(x.d?' · '+(x.d>0?'скидка ':'наценка ')+Math.abs(x.d)+'%':'')+' · '+price(x.cost)+(x.edited?' · сумма изменена в 1С':''):'Проверьте позицию'));
     groups.get(name).append(row)
    }
    if(groups.size)body.append(group);
