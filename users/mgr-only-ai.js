@@ -32,7 +32,7 @@ const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return fal
 // Bind local history, unsent questions and delayed replies to this personal session.
 function asUser(){
   const u=M.PU;
-  if($('frInbox')&&(u?.r!=='m'||u.o||!u.s))return null;
+  if($('frInbox')&&!(window.frOffice&&u?.o)&&(u?.r!=='m'||u.o||!u.s))return null; /* 20.12 Артём: в имитациях офисов окно «Спросить 1С» и для владельца; проверка страны как была */
   if(window.__PMview||u?.vw||!u?.c||u.cl||u.c!==AIUser?.c||u.h!==AIUser.h||
      u.r!==AIUser.r||u.e!==AIUser.e||!!u.o!==!!AIUser.o||db()!==aiDB)return null;
   // On the owner page M.PU can outlive the session in another tab.

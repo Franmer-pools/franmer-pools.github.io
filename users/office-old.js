@@ -10,7 +10,7 @@
  const pad=n=>String(+n).padStart(11,'0');
  async function q(path,signal){
   const d=await anFetch('/oq?p='+encodeURIComponent(path),20000,signal||new AbortController().signal,{headers:{'X-Code':anActor.c}});
-  if(![1,true].includes(d?.ok)||!Array.isArray(d.rows)||d.denied)throw Error(d?.message||'Нет ответа 1С');
+  if(![1,true].includes(d?.ok)||!Array.isArray(d.rows)||d.denied){const e=Error(d?.message||'Нет ответа 1С');e.limit=!!d?.limit;e.denied=!!d?.denied;throw e}
   return d.rows
  }
  async function names(ent,keys,signal,fields='Ref_Key,Description'){
@@ -36,7 +36,15 @@
  async function find(term,signal){
   const t=String(term||'').trim().replace(/\s+/g,' ').slice(0,60);
   if(t.length<2)return [];
-  const cs=await q("Catalog_Контрагенты?$filter=substringof('"+esc(t)+"',Description) and DeletionMark eq false&$select=Ref_Key&$top=30",signal);
+  /* 20.12 Артём «по любому признаку находить»: каждое слово имени в любом порядке; цифры от 6 — по телефону.
+     Ищем сразу в КП по клиенту, новые сверху — так «Алексей Владимирович» не теряется среди сотни тёзок */
+  const dg=t.replace(/[\s()+\-]/g,''),ph=/^\d{6,}$/.test(dg);
+  const words=t.split(' ').filter(Boolean).slice(0,4);
+  try{
+   return await heads(ph?"substringof('"+dg.slice(-10)+"',Контрагент/НомерТелефонаДляПоиска)":words.map(w=>"substringof('"+esc(w)+"',Контрагент/Description)").join(' and '),signal)
+  }catch(e){if(signal?.aborted||e?.limit||e?.denied)throw e}
+  const flt=ph?"substringof('"+dg.slice(-10)+"',НомерТелефонаДляПоиска)":words.map(w=>"substringof('"+esc(w)+"',Description)").join(' and ');
+  const cs=await q("Catalog_Контрагенты?$filter="+flt+" and DeletionMark eq false&$select=Ref_Key&$top=30",signal);
   if(!cs.length)return [];
   const out=[];
   for(let i=0;i<cs.length;i+=15)
@@ -58,8 +66,21 @@
   return true
  }
  window.frOldSearch={find,byNumber,load}
+ /* 20.12 №73: звонки клиента КП (только владелец) и полный текст расшифровки */
+ window.frClientCalls=num=>anFetch('/rectr?cl='+encodeURIComponent(clean(num)),60000,new AbortController().signal,{headers:{'X-Code':anActor.c}});
+ window.frCallText=id=>anFetch('/rectr?t='+encodeURIComponent(id),30000,new AbortController().signal,{headers:{'X-Code':anActor.c}});
+ {const st=document.createElement('style');st.textContent='.ofCalls{display:grid;gap:8px;margin-top:8px}.ofCall{padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(20,40,80,.06)}.ofCall b{display:block;font-weight:600}.ofCall small{display:block;color:#6b7785}.ofCall p{margin:6px 0 0}.ofCallText{white-space:pre-wrap;font-size:14px}';document.head.append(st)}
+ /* 20.12 Артём «Аналоги… ничего не работает»: что происходит с подбором, пишем прямо в блоке «Аналоги со склада» */
+ const stockNote=()=>{const box=document.getElementById('frStock'),st=document.getElementById('status'),stack=document.getElementById('stack');if(!window.frOffice||!box||!st||!stack)return;
+  let n=document.getElementById('ofStockNote');if(!n){n=document.createElement('p');n.id='ofStockNote';n.className='frExplain';stack.before(n)}
+  const t=(st.textContent||'').trim(),num=(document.getElementById('num')?.value||'').trim();box.querySelectorAll(':scope>p.frExplain:not(#ofStockNote)').forEach(x=>x.hidden=true); /* 20.12: заглушку «Сверьте совместимость…» убрать */
+  n.textContent=stack.children.length?'':(!num||!t||/^Загружаю/.test(t)?'Сначала откройте КП в «Текущее КП», тогда здесь появятся аналоги.':/нет вариантов/.test(t)?'Аналогов на складе нет':/Проверяю|Получаю/.test(t)?'Подбираю аналоги…':/Не удалось|Нет реестра|не подтверждены/.test(t)?'Не удалось загрузить склад. Откройте КП ещё раз.':'')}; /* 20.12: без служебной строки, одна простая фраза */
+ /* 20.12 Артём: «Спросить 1С» не открывалось — в офисах блок окна переименован в pmadmai, а показ вкладки знал только frInbox */
+ {const st=document.createElement('style');st.textContent='html.wp15 body .frDesk #frWork.frManagerTabs:is([data-manager-tab=ask],[data-manager-tab=inbox])>#pmadmai:not([hidden]){display:block!important}html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=ask] #pmadmai #pmasw,html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=inbox] #pmadmai #pmaiw{display:none!important}';document.head.append(st)}
+ const hook=()=>{const st=document.getElementById('status'),stack=document.getElementById('stack');if(!st||!stack)return;const o=new MutationObserver(stockNote);o.observe(st,{childList:true,characterData:true,subtree:true});o.observe(stack,{childList:true});document.getElementById('num')?.addEventListener('input',stockNote);setInterval(stockNote,1500);stockNote()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
  /* 20.12 Артём: мелким текстом, в каком офисе он сейчас */
  const mark=()=>{const r=document.getElementById('frRelease'),n=OFN[window.frOffice];if(!r||!n||r.querySelector('.ofHere'))return;
-  const t=document.createElement('span');t.className='ofHere';t.textContent='· Офис '+n;r.querySelector('span')?.after(t)};
+  const t=document.createElement('span');t.className='ofHere';t.textContent='Офис '+n;const v=r.querySelector('span');if(v){v.hidden=true;v.after(t)}else r.prepend(t)}; /* 20.12 Артём: номер версии «2316» не нужен */
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark);else mark();
 })();

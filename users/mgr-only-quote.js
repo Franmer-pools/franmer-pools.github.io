@@ -854,6 +854,7 @@ function prices(node,labels){
 }
 // Display the saved 1C line total, never reconstruct it from rounded unit prices.
 function reconcile(){
+ if(document.documentElement.classList.contains('ofc1b'))return; /* 20.12 Артём: «Не нужно никаких проверок» — в офисах без сверок с 1С */
  if(typeof cards==='undefined'||!Array.isArray(cards)||!window.frQuote?.sourceTotal)return;
  for(const tile of stack.querySelectorAll('.pf')){
   const group=cards.filter(c=>gk(c)===tile.dataset.g),card=group[0];if(!card)continue;
@@ -897,6 +898,8 @@ document.addEventListener('frQuoteTotals',reconcile);
 
 function decorate(){
  if(typeof cards==='undefined'||!Array.isArray(cards))return;
+ const OFC=document.documentElement.classList.contains('ofc1b'); /* 20.12 Артём: в офисах плашки по макету, без перестройки (фото, подписи, «Расчёт +», «Свернуть −») */
+ if(!OFC){
  const hero=stack.querySelector('.tot');
  if(hero){
   const name=hero.querySelector('.tl');if(name)name.textContent='Ваш возможный бонус';
@@ -973,6 +976,7 @@ function decorate(){
       box.insertBefore(bar,box.querySelector('[data-a=toQuote]'));
     }
    }
+ }
  }
  reconcile();
  for(const node of stack.querySelectorAll('.tk,.tw,.sp[data-a],.av[data-a],.tot')){
