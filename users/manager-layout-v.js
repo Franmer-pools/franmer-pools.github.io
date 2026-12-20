@@ -211,7 +211,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    stopFind();input.blur();input.removeAttribute('aria-invalid');
    body.hidden=true;const id=runFind;last=null;deep=null;deepStarted=false;
    say('Ищу КП…');
-   if(/[а-яёa-z]/i.test(term))deepFind(term,id); /* 20.12: поиск в 1С сразу, не ждём список офиса */
+   if(/[а-яёa-z]/i.test(term)||/^\d{6,}$/.test(term.replace(/[\s()+\-]/g,'')))deepFind(term,id); /* 20.12: поиск в 1С сразу, не ждём список офиса */
    if(!by('fmCards').children.length){
     if(window.frQuote.dirty()){body.hidden=false;say('Сначала завершите редактирование КП.',true);return}
     await manual(true,true)
@@ -248,7 +248,8 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    e.preventDefault();if(anLoading||anClosed||!anSession())return;
    const term=input.value.trim().replace(/^№\s*/,'');
    const n=anNumber(term);
-   if(!n&&/[а-яёa-z]/i.test(term)){await find(term);return}
+   const phone=/^\d{6,}$/.test(term.replace(/[\s()+\-]/g,'')); /* 20.12: телефон (от 6 цифр) — поиск клиента по телефону */
+   if((!n||phone)&&(/[а-яёa-z]/i.test(term)||phone)){await find(term);return}
    stopFind();
    if(!n){say('Введите номер КП, фамилию или модель.',true);input.setAttribute('aria-invalid','true');input.focus();return}
    if(window.frQuote?.dirty()&&!confirm('Загрузить КП заново? Правки черновика в этой вкладке будут сброшены.'))return;

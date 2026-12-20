@@ -36,7 +36,15 @@
  async function find(term,signal){
   const t=String(term||'').trim().replace(/\s+/g,' ').slice(0,60);
   if(t.length<2)return [];
-  const cs=await q("Catalog_Контрагенты?$filter=substringof('"+esc(t)+"',Description) and DeletionMark eq false&$select=Ref_Key&$top=30",signal);
+  /* 20.12 Артём «по любому признаку находить»: каждое слово имени в любом порядке; цифры от 6 — по телефону.
+     Ищем сразу в КП по клиенту, новые сверху — так «Алексей Владимирович» не теряется среди сотни тёзок */
+  const dg=t.replace(/[\s()+\-]/g,''),ph=/^\d{6,}$/.test(dg);
+  const words=t.split(' ').filter(Boolean).slice(0,4);
+  try{
+   return await heads(ph?"substringof('"+dg.slice(-10)+"',Контрагент/НомерТелефонаДляПоиска)":words.map(w=>"substringof('"+esc(w)+"',Контрагент/Description)").join(' and '),signal)
+  }catch(e){if(signal?.aborted)throw e}
+  const flt=ph?"substringof('"+dg.slice(-10)+"',НомерТелефонаДляПоиска)":words.map(w=>"substringof('"+esc(w)+"',Description)").join(' and ');
+  const cs=await q("Catalog_Контрагенты?$filter="+flt+" and DeletionMark eq false&$select=Ref_Key&$top=30",signal);
   if(!cs.length)return [];
   const out=[];
   for(let i=0;i<cs.length;i+=15)
