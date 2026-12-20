@@ -854,6 +854,7 @@ function prices(node,labels){
 }
 // Display the saved 1C line total, never reconstruct it from rounded unit prices.
 function reconcile(){
+ if(document.documentElement.classList.contains('ofc1b'))return; /* 20.12 Артём: «Не нужно никаких проверок» — в офисах без сверок с 1С */
  if(typeof cards==='undefined'||!Array.isArray(cards)||!window.frQuote?.sourceTotal)return;
  for(const tile of stack.querySelectorAll('.pf')){
   const group=cards.filter(c=>gk(c)===tile.dataset.g),card=group[0];if(!card)continue;
