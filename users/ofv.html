@@ -195,7 +195,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 .frDesk #frStock .wg{border-radius:19px}
 </style>
 <link rel="stylesheet" href="cabinet-clarity.css?v=manager81"><link rel="stylesheet" href="manager-layout-v81.css?v=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=2"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=3"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -639,13 +639,16 @@ const MNS=`<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="none" 
 const ARW_DN=`<svg viewBox="0 0 10 8"><path d="M1.5 2.5 5 6l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
 const ARW_UP=`<svg viewBox="0 0 10 8"><path d="M1.5 5.5 5 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
 function fd(v,u,w,red,q){return `<span class="fw"><span class="fd ${w}${red?' red':''}${q?' tw':''}"${q?` data-tip="${esc(q)}"`:''}>${q?`<span class="ul">${esc(v)}</span><i class="hs"></i>`:esc(v)}</span><span class="u">${u}</span></span>`}
+const OFC=()=>document.documentElement.classList.contains('ofc1b'); /* 20.12 Артём «Голубой»: компактные плашки аналогов по Figma О1г–О3г, только офисы */
+const OA=()=>OFC()?'<svg class="ofAr" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+const OD=()=>OFC()?'<svg class="ofAr" width="12" height="7" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
 function renderStack(){
   const st=$('stack'), all=groupsOf(false), gs=groupsOf(true);
   if(!cards.length){st.innerHTML='';return}
   const n=all.length;
   let h=`<div class="wg"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">Варианты для проверки совместимости</div></div></div>
   <div class="totw"><div class="tot" data-a="unfold"><i></i><div class="tx"><div class="tl">Вы можете заработать</div><div class="tr"><b>${fmt(earn)} ₽</b><span class="pill">${n} ${plural(n,'совпадение','совпадения','совпадений')}</span></div></div></div></div>`;
-  if(!folded)h+=gs.map((g,i)=>plateHTML(g,i)).join('');
+  if(!folded||OFC())h+=gs.map((g,i)=>plateHTML(g,i)).join('');
   st.innerHTML=h+'</div>';
 }
 function plateHTML(g,i){
@@ -653,15 +656,15 @@ function plateHTML(g,i){
   const an0=drawn.has(g.k)?'':' an'; drawn.add(g.k);
   const vars=`style="--sp:${P0.sp};--ps:${P0.ps};--bd:${P0.bd};--av:${P0.av};--as:${P0.as};--cv:${P0.cv};--fb:${P0.fb}"`;
   if(!lvl)return `<div class="pf" data-g="${esc(g.k)}"><div class="pc${an0}" ${vars}><div class="pos">
-    <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги">    <div class="sec">${esc(c.sec)}</div><div class="nm">${nameHTML(c.sn)}</div>
+    <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги">${OA()}    ${OFC()?'':`<div class="sec">${esc(c.sec)}</div>`}<div class="nm">${nameHTML(c.sn)}</div>
     <div class="ln l2"><span class="art">арт. ${esc(c.sa||'—')}</span>${ticks(c.stk)}<span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(anSourcePrice(c),'₽','w3')}</span></div><div class="pmr"><span class="pa pmx">Бонус менеджера ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return 'до '+(v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—')})()}</span></div></div>
     </div></div></div>`; /* закрытая плашка в 2 уровня: название, ниже артикул, галочки, шт и цена без обрезки (Артём 20:56) */ /* стрелки убраны: всё открывается нажатием на плашку (Артём 18:37) */
-  const spec=`<div class="cl sp" data-a="spec" title="Нажми — свернуть"><div class="ht"><span class="lbl">В спецификации</span><span class="sec">${esc(c.sec)}</span></div>
+  const spec=`<div class="cl sp" data-a="spec" title="Нажми — свернуть">${OD()}<div class="ht"><span class="lbl">В спецификации</span><span class="sec">${esc(c.sec)}</span></div>
     <div class="nm">${nameHTML(c.sn)}</div>
     <div class="ln"><span class="art">арт. ${esc(c.sa||'—')}</span><span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(anSourcePrice(c),'₽','w3')}</span></div>
     <div class="bt">${ticks(c.stk)}<span class="pa">Бонус менеджера до ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—'})()}</span></div></div>`;
   const rows=!al?'':g.a.filter(x=>shown.has(x.id)).map(x=>{const k=calcOf(x), open=x.open;
-    const an=`<div class="cl av" data-id="${esc(x.id)}" data-a="acalc" title="${open?'Нажми — закрыть расчёт':'Нажми — расчёт'}"><div class="ht"><span class="lbl">${x.aq<x.sq?'Частичная замена · '+fmt(x.aq)+' из '+fmt(x.sq)+' шт.':'Аналог со склада'}</span></div>
+    const an=`<div class="cl av" data-id="${esc(x.id)}" data-a="acalc" title="${open?'Нажми — закрыть расчёт':'Нажми — расчёт'}">${open?OD():OA()}<div class="ht"><span class="lbl">${x.aq<x.sq?'Частичная замена · '+fmt(x.aq)+' из '+fmt(x.sq)+' шт.':'Аналог со склада'}</span></div>
       <div class="nr"><div class="nm">${esc(bare(x.an))}</div>${isBU(x.an)?'<span class="bu">Б/у</span>':''}</div>
       <div class="ln"><span class="art">арт. ${esc(x.aa||'—')}</span><span class="fs">${fd(fmt(x.aq),'шт','w1',x.aq<x.sq)}${fd(pct(k.Dp).replace(/,0$/,''),'%','w2')}${fd(fmt(x.R),'₽','w3',false,tipR(x))}</span></div>
       <div class="bt">${ticks(x.tk)}<span class="pa">Бонус менеджера ${k.profit==null?'—':'<b>'+fmt(k.profit)+' ₽</b>'}</span></div></div>`; /* бонус менеджера сразу на плашке, зелёным тонким (Артём 20:47) */

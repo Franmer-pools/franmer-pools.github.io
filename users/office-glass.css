@@ -53,3 +53,52 @@ html.ofc1b .officeBody:has(.ofChips)>.foot{display:none!important}
 html.ofc1b .officeBody .foot{color:var(--og-acc)!important;background:none!important;box-shadow:none!important}
 html.ofc1b .officeBody #officeMatches button{background:#fff!important;border-radius:16px!important;margin:6px 0!important;box-shadow:var(--og-sh)!important;color:var(--og-ink)!important;text-align:left!important}
 html.ofc1b .officeBody form button.primary{min-width:84px;white-space:nowrap}
+/* 20.12 Артём «Голубой»: блок «Аналоги» компактно, Figma О1г–О3г и нажатие О2гн (файл ju40WYPqyiLYmRsym2ZL6J). Только офисы. */
+html.ofc1b #stack .wg{background:#f3f7ff;border-radius:16px;padding:12px 10px 16px;max-width:415px}
+html.ofc1b #stack .wh{height:auto;padding:0 4px 4px}
+html.ofc1b #stack .wh .ttl{font-size:15px;font-weight:700;color:#1c1c1c;line-height:normal}
+html.ofc1b #stack .wh .sub,html.ofc1b #stack .totw,html.ofc1b #stack .lb .coll{display:none}
+html.ofc1b #stack .lb{padding:2px 4px 0;margin:6px 0}
+html.ofc1b #stack .lb .no{background:none;box-shadow:none;border:0;border-radius:0;padding:0;color:#193e78;font-size:11px;font-weight:500}
+html.ofc1b #stack .pf{margin:6px 0 0}
+html.ofc1b #stack .lb+.pf{margin-top:0}
+html.ofc1b #stack .pc,html.ofc1b #stack .pos{padding:0;gap:6px;background:none}
+html.ofc1b #stack .pc .cl.sp,html.ofc1b #stack .pc .blk{box-shadow:0 0 5px #0000000d}
+html.ofc1b #stack .cl{padding:9px 28px 9px 12px;gap:5px;position:relative}
+html.ofc1b #stack .cl.sp{background:#e4ecff;border-radius:12px}
+html.ofc1b #stack .blk{border:0;border-radius:12px;background:#fff}
+html.ofc1b #stack .cl.av{background:#fff}
+html.ofc1b #stack .ofAr{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+html.ofc1b #stack .ht{gap:6px;align-items:baseline}
+html.ofc1b #stack .lbl,html.ofc1b #stack .cl.sp .lbl{flex:none;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#193e78}
+html.ofc1b #stack .cl.sp .ht .sec{font-size:9.5px;font-weight:400;letter-spacing:.04em;color:#6b6b6b}
+html.ofc1b #stack .nm{font-size:13px;font-weight:600;line-height:17px;color:#1c1c1c}
+html.ofc1b #stack .ln{display:flex;align-items:center;gap:10px}
+html.ofc1b #stack .art,html.ofc1b #stack .cl.sp .art{font-size:10.5px;font-weight:400;color:#6b6b6b}
+html.ofc1b #stack .fs{gap:10px;align-items:baseline}
+html.ofc1b #stack .fw{display:flex;align-items:baseline;gap:2px}
+html.ofc1b #stack .fd{height:auto;padding:0;font-size:12px;font-weight:700;color:#1c1c1c}
+html.ofc1b #stack .fs .u{font-size:10px;font-weight:400;color:#6b6b6b}
+html.ofc1b #stack .fd .ul{border-bottom:1.2px dotted #193e78;padding-bottom:1px}
+html.ofc1b #stack .bt,html.ofc1b #stack .pmr{margin:0;padding:0;justify-content:flex-end}
+html.ofc1b #stack .pa{color:#2e7d32;font-size:10.5px;font-weight:400}
+html.ofc1b #stack .pa b{font-weight:700}
+/* нажатие: плашка чуть меньше и светлее (О2гн) */
+html.ofc1b #stack .cl.sp,html.ofc1b #stack .blk{transition:none}
+html.ofc1b #stack .cl.sp[data-a]:active,html.ofc1b #stack .blk:has(>.cl.av:active){background:#ecf1fc;box-shadow:0 0 2px #00000008;transform:scale(.973)}
+html.ofc1b #stack .blk:has(>.cl.av:active) .cl.av{background:#ecf1fc}
+/* калькулятор под аналогом (О3г) */
+html.ofc1b #stack .cl.c{background:#f5fbff;padding:9px 12px 10px;gap:6px}
+html.ofc1b #stack .cr{min-height:24px;gap:4px;font-size:11.5px;font-weight:500;color:#3a3a3a}
+html.ofc1b #stack .cr .v{gap:4px}
+html.ofc1b #stack .pu1{font-weight:400;color:#6b6b6b}
+html.ofc1b #stack .fld{height:24px;width:80px;padding:0 7px;border:1px solid #c6d6e9;border-radius:6px;background:#fff;font-size:12px;font-weight:500;color:#1c1c1c}
+html.ofc1b #stack .fld.p,html.ofc1b #stack .fld.p.wd{width:46px}
+html.ofc1b #stack .fld[readonly]{border-color:transparent;background:transparent;width:auto;max-width:80px;padding:0}
+html.ofc1b #stack .cr .u{width:11px;font-size:10px;font-weight:400;color:#6b6b6b}
+html.ofc1b #stack .fld.p+.u{margin-right:0}
+html.ofc1b #stack .pw{flex-direction:row-reverse;align-items:center;gap:4px}
+html.ofc1b #stack .rf{position:static;width:auto;height:auto;border:0;border-radius:0;background:none;padding:0 6px 0 0;color:#193e78;font-size:14px;font-weight:500;line-height:1}
+html.ofc1b #stack .prof{border-top:1px solid #e4ecff;padding-top:6px;font-size:11.5px;font-weight:500;color:#2e7d32}
+html.ofc1b #stack .prof>span{font-weight:500}
+html.ofc1b #stack .prof b{font-size:13px;font-weight:700;color:#2e7d32}
