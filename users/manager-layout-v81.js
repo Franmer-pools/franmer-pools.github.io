@@ -155,7 +155,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   label.htmlFor=input.id='officeNumber';input.type='search';input.maxLength=100;input.autocomplete='off';input.placeholder='Поиск КП';input.enterKeyHint='search';
   state.id='officeState';state.setAttribute('role','status');input.setAttribute('aria-describedby',state.id);
   form.append(label,input,load);wrap.append(form,state,body);
-  const say=(t,err=false)=>{state.textContent=t;state.classList.toggle('error',err)};
+  const say=(t,err=false)=>{state.textContent=t;state.classList.toggle('error',err);state.classList.toggle('ofWait',!err&&/…$/.test(t))}; /* 20.12 Артём: песочные часы, пока идёт поиск */
   const price=v=>Number.isSafeInteger(v)?(v/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':'Не рассчитано';
   const fold=(title,id)=>{const a=el('details');a.dataset.key=id;a.append(el('summary',title));return a};
   const historyLink=button('История КП',async()=>{
@@ -171,15 +171,47 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   }
   let runFind=0;
   const matches=el('div');matches.id='officeMatches';state.after(matches);
+  let last=null,deep=null,deepStarted=false,deepCtl=null;
   function stopFind(){
-   runFind++;matches.replaceChildren();body.hidden=false;window.frQuote.endFind();
+   runFind++;matches.replaceChildren();deepCtl?.abort();body.hidden=false;window.frQuote.endFind();
   }
   document.addEventListener('frClearSheet',stopFind);
   document.addEventListener('officeEndFind',()=>{stopFind();say('')});
+  async function deepFind(term,id){
+   deepStarted=true;deepCtl?.abort();const ac=deepCtl=new AbortController();
+   try{const r=await window.frOldSearch.find(term,ac.signal);if(id!==runFind)return;deep={rows:r}}
+   catch(e){if(id!==runFind)return;deep={rows:[],err:true}}
+   drawDeep(id)
+  }
+  function drawDeep(id){
+   if(id!==runFind||!deep)return;
+   for(const x of matches.querySelectorAll('.deepItem'))x.remove();
+   const add=x=>{x.classList.add('deepItem');matches.append(x)};
+   const seen=last?.nums||new Set(),mine=[],other=[];
+   for(const h of deep.rows){if(seen.has(String(+h.num)))continue;(h.office===officeNo?mine:other).push(h)}
+   for(const h of mine){
+    const b=button(h.client||'КП № '+h.num,()=>openOld(h));b.dataset.result=h.num;
+    b.append(el('small',['№ '+h.num,h.date.split('-').reverse().join('.'),h.mgr].filter(Boolean).join(' · ')));add(b)
+   }
+   for(const h of other)add(el('div',(h.client||'Клиент')+' — КП № '+h.num+' в офисе '+h.offName+'.','muted'));
+   const found=(last?.count||0)+mine.length,more=last?.waiting||!last?' · Поиск продолжается…':'';
+   if(found&&!deep.err){say('Найдено КП · '+found+more);return}
+   if(more&&!deep.err&&!other.length){say('Ищу КП…');return}
+   say(deep.err?(found?'Найдено КП · '+found+'. ':'')+'1С не ответила. Повторите поиск.':found?'Найдено КП · '+found:other.length?'В этом офисе КП не найдены.':'КП не найдены. Проверьте фамилию или номер.',deep.err&&!found)
+  }
+  async function openOld(h){
+   const id=runFind;say('Получаю КП № '+h.num+' из 1С…');
+   try{
+    if(!await window.frOldSearch.load(h)){if(id===runFind)say('В КП № '+h.num+' нет оборудования для расчёта.',true);return}
+   }catch{if(id===runFind)say('1С не ответила. Повторите.',true);return}
+   if(id!==runFind)return;
+   input.value=h.num;form.requestSubmit()
+  }
   async function find(term){
    stopFind();input.blur();input.removeAttribute('aria-invalid');
-   body.hidden=true;const id=runFind;
+   body.hidden=true;const id=runFind;last=null;deep=null;deepStarted=false;
    say('Ищу КП…');
+   if(/[а-яёa-z]/i.test(term))deepFind(term,id); /* 20.12: поиск в 1С сразу, не ждём список офиса */
    if(!by('fmCards').children.length){
     if(window.frQuote.dirty()){body.hidden=false;say('Сначала завершите редактирование КП.',true);return}
     await manual(true,true)
@@ -189,7 +221,8 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const ok=window.frQuote.officeFind(term,(rows,count,unknown,waiting,more)=>{
     if(runFind!==id||anClosed)return;
     const prefix=count?'Найдено КП · '+count:'';
-    say(waiting?(prefix?prefix+' · Поиск продолжается…':'Ищу КП…'):unknown?(prefix?prefix+'. ':'')+'Не все данные доступны. Попробуйте номер КП.':prefix||'КП не найдены. Проверьте фамилию или модель.');
+    last={count,unknown,waiting,nums:new Set(rows.map(r=>String(+r.num)))};
+    if(!deep)say(waiting?(prefix?prefix+' · Поиск продолжается…':'Ищу КП…'):unknown?(prefix?prefix+'. ':'')+'Ищу в 1С…':prefix||'КП не найдены. Проверьте фамилию или модель.');
     const focused=document.activeElement?.dataset?.result;
     matches.replaceChildren();
     for(const row of rows){
@@ -202,7 +235,8 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
      matches.append(n);
      if(focused===row.num)n.focus({preventScroll:true})
     }
-    if(count>rows.length)matches.append(button('Показать ещё',more))
+    if(count>rows.length)matches.append(button('Показать ещё',more));
+    if(deep)drawDeep(id) /* после списка офиса, иначе находки из 1С стирались */
    });
    if(!ok)say('Поиск недоступен. Повторите загрузку.',true)
   }
@@ -226,9 +260,23 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const d=window.frQuote?.reviewContext?.();
    if(!d||+d.num!==+n){
     body.replaceChildren();
+    if(LIVE&&!SNAP?.some(x=>x.num===n)&&!oldTried.has(n)){ /* старое КП: ищем номер прямо в 1С */
+     oldTried.add(n);say('Ищу КП № '+Number(n)+' в 1С…');
+     let h=null,why='';try{h=await window.frOldSearch.byNumber(n)}catch{why=' 1С не ответила, повторите.'}
+     if(requested!==n||anClosed)return;
+     if(h&&h.office===officeNo){
+      let ok=false;try{ok=await window.frOldSearch.load(h)}catch{}
+      if(requested!==n||anClosed)return;
+      if(ok){form.requestSubmit();return}
+      say('В КП № '+Number(n)+' нет оборудования для расчёта.',true);return
+     }
+     say(h?'КП № '+Number(n)+' относится к офису '+h.offName+'.':'КП № '+Number(n)+' в 1С не найдено. Проверьте номер.'+why,true);return
+    }
     say(!LIVE?'Не удалось получить данные 1С. Повторите загрузку.':!SNAP?.some(x=>x.num===n)?'КП № '+Number(n)+' нет среди доступных этому офису. Проверьте номер.':'Не удалось открыть состав КП. Повторите загрузку.',true)
    }
+   oldTried.delete(n)
   };
+  const oldTried=new Set();
   officeUI=d=>{
    if(!d){forgetQuestion();body.replaceChildren();prev=lastKey='';return}
    if(anClosed||!SNAP?.some(x=>+x.num===+d.num&&matchOffice(x.off)===officeNo))return;
