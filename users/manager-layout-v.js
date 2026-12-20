@@ -351,7 +351,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
      if(x.tr){
       if(x.sum)row.append(el('p',x.sum));
       if(x.id){const more=button('Полный текст',async()=>{more.disabled=true;let t;try{t=await window.frCallText(x.id)}catch{t=null}const p=el('p',t?.text||'Текст не получен.');p.className='ofCallText';more.replaceWith(p)});row.append(more)}
-     }else row.append(el('small','Расшифровки нет.'));
+     }else row.append(el('small','Записи нет.'));
      clist.append(row)
     }
    };
