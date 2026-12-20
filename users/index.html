@@ -141,6 +141,14 @@ html body #plog #pf .go:active{background:#85c3f5!important}
 <script>
 (()=>{
  const slug=new URLSearchParams(location.search).get('entry');
+ if(slug==='engineer'){ /* 20.12: кабинет инженера — после входа сразу отдельная страница eng.html (как офисы) */
+   try{
+     const p=JSON.parse(localStorage.getItem('franmer-partner'));
+     if(p?.s&&p.o&&!p.cl&&!p.vw&&p.c&&p.h&&!sessionStorage.getItem('franmer-pseen')){location.replace('/users/eng.html?v=1');return}
+   }catch{}
+   document.addEventListener('DOMContentLoaded',()=>{const t=document.querySelector('#plog .pfr');if(t)t.textContent='Инженер'},{once:true});
+   return;
+ }
  const office=slug==='officeR'?1:slug==='officeSh'?2:0;
  if(!office)return;
  try{
