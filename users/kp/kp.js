@@ -8,7 +8,9 @@ const MON=['января','февраля','марта','апреля','мая',
 const Q=new URLSearchParams(location.search);
 let PU=null;try{PU=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
 const DB=Q.get('db')==='t'||(()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return false}})();
-function oq(p){return window.__FRF('/oq?p='+encodeURIComponent(p)+(DB?'&db=t':''),{headers:{'X-Code':PU.c},cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error(j&&j.message||'Нет ответа 1С');return j.rows})}
+/* 20.12 Артём «в истории КП сами КП не грузятся»: страница висела на «Загружаю…», если сервер не отвечал. Теперь ждём 30 с, повторяем один раз, потом пишем ошибку */
+function oq1(p){const c=new AbortController();let t;return Promise.race([window.__FRF('/oq?p='+encodeURIComponent(p)+(DB?'&db=t':''),{headers:{'X-Code':PU.c},cache:'no-store',signal:c.signal}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error(j&&j.message||'Нет ответа 1С');return j.rows}),new Promise((_,rj)=>{t=setTimeout(()=>{c.abort();rj(new Error('сервер не ответил за 30 секунд'))},30000)})]).finally(()=>clearTimeout(t))}
+function oq(p){return oq1(p).catch(e=>/30 секунд|Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message||e))?oq1(p):Promise.reject(e))}
 function fail(t){$('kpmsg').textContent=t}
 let rows=[[],[],[],[],[],[],[],[],[],[]],fees=[],totals=[];
 function lines(i){return '<div class="lines">'+rows[i].map(([t,q,p,d,s])=>'<div class="pos"><div>'+esc(t)+'<small>'+num(q)+' × '+(p?money(p):'цена не указана')+(d>0?'　Скидка '+num(d)+'%':'') /* 20.12 Артём: «Наценку убирай» — клиенту наценку не показываем */+'</small></div><b>'+money(s)+'</b></div>').join('')+'</div>'}
@@ -48,4 +50,4 @@ async function main(){
  $('terms').textContent=full>grand?'Полная стоимость по КП — '+money(full)+'.':'';
  quote();$('kpmsg').hidden=true;$('kp').hidden=false;
  if(Q.get('print')==='1')setTimeout(printOffer,400)}
-main().catch(e=>fail('Не удалось получить данные из 1С: '+(e&&e.message||e)));
+main().catch(e=>fail('Не удалось получить данные из 1С: '+(e&&e.message||e)+'. Обновите страницу.'));
