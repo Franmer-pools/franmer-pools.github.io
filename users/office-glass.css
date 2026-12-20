@@ -62,7 +62,7 @@ html.ofc1b #stack#stack .pf:first-of-type,html.ofc1b #stack#stack .wh+.totw+.pf,
 html.ofc1b #stack#stack .pc,html.ofc1b #stack#stack .pf .pc,html.ofc1b #stack#stack .pf .pc:has(.blk){display:block;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
 html.ofc1b #stack#stack .pos{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0}
 /* ярус 1 — позиция КП (#e4ecff) */
-html.ofc1b #stack#stack .pf .cl.sp,html.ofc1b #stack#stack .pf .cl.sp.c0{display:flex;flex-direction:column;gap:5px;margin:0;padding:9px 30px 9px 12px;background:#e4ecff;border:0;border-radius:12px;box-shadow:0 0 5px #0000000d;position:relative;min-height:0}
+html.ofc1b #stack#stack .pf .cl.sp,html.ofc1b #stack#stack .pf .cl.sp.c0{display:flex;flex-direction:column;gap:5px;margin:0;padding:9px 30px 9px 12px;background:#dcedff;border:0;border-radius:12px;box-shadow:0 0 5px #0000000d;position:relative;min-height:0}
 /* ярус 2 — аналог (белый), чуть сдвинут вправо */
 html.ofc1b #stack#stack .pos>.blk{display:flex;flex-direction:column;margin:0 0 0 10px;background:#fff;border:0;border-radius:12px;box-shadow:0 0 5px #0000000d;position:relative;overflow:hidden}
 html.ofc1b #stack#stack .pos>.blk:before,html.ofc1b #stack#stack .cw:before{content:none;display:none}
@@ -136,3 +136,13 @@ html.ofc1b #stack#stack .cr>span:first-child{flex:1 1 auto;min-width:0;text-alig
 html.ofc1b #stack#stack .cr .v{flex:none;margin-left:auto}
 html.ofc1b #stack#stack .prof>span{text-align:left}
 html.ofc1b #stack#stack .prof b{margin-left:auto;white-space:nowrap}
+/* 22:01 МСК (снимок v=21): подписи строк калькулятора видны слева, поля своей ширины справа; позиция — чистый голубой без сиреневого */
+html.ofc1b #stack#stack .pf .cl.sp[data-a]:active{background:#eaf5ff}
+html.ofc1b #stack#stack .cr,html.ofc1b #stack#stack .wg .cw .cr,html.ofc1b #stack#stack .cl.c .cr:first-child{flex-direction:row;flex-wrap:nowrap;align-items:center;row-gap:0;line-height:1}
+html.ofc1b #stack#stack .cr>span:first-child{display:block;flex:1 1 0;min-width:0;width:auto}
+html.ofc1b #stack#stack .cr .v,html.ofc1b #stack#stack .cr .pw{width:auto;min-width:0;flex:0 0 auto;flex-wrap:nowrap;column-gap:4px}
+html.ofc1b #stack#stack .cr .pw{gap:0}
+html.ofc1b #stack#stack .fld,html.ofc1b #stack#stack .fld.p,html.ofc1b #stack#stack .fld.p.wd,html.ofc1b #stack#stack .pf .cl.c .fld{flex:0 0 auto;min-width:0}
+html.ofc1b #stack#stack .fld{width:80px}
+html.ofc1b #stack#stack .fld.p,html.ofc1b #stack#stack .fld.p.wd{width:46px}
+html.ofc1b #stack#stack .cr:first-child [data-f="P"]{font-weight:500;color:#1c1c1c}
