@@ -19,6 +19,8 @@ function start(){
  ['inbox','Сообщения','M3 4h18v13H9l-6 4zM7 9h10M7 13h6'],
  ['draw','Чертежи','M3 21V3l18 18H3zM7 17v-5l5 5zM14 4h7v7']
  ];
+ /* 20.12 Артём: «почему нет отдельно кнопки звонки?» — плитка «Звонки» в офисах */
+ if(window.frOffice)paths.splice(paths.findIndex(x=>x[0]==='inbox'),0,['calls','Звонки','M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z']);
  const nav=el('nav');nav.id='frManagerLaunch';nav.setAttribute('aria-label','Разделы менеджера');
  const position=el('p',null,'frManagerAnnounce');position.setAttribute('role','status');position.hidden=true;
  const context=el('section',null,'frManagerContext');
@@ -47,6 +49,16 @@ function start(){
   ribbon.hidden=current==='current'||!d?.num;
  }
  function choose(k, focus=false, open=true){
+  if(k==='calls'){
+   const d=window.frQuote?.reviewContext?.()??null,cb=buttons.get('calls'),cy=cb?cb.getBoundingClientRect().top:null;
+   if(!d?.num){position.hidden=false;position.textContent='Сначала откройте КП.';return}
+   choose('current',false,false);
+   const chip=[...document.querySelectorAll('#frManagerCurrent .ofChips button')].find(b=>b.textContent.trim()==='Звонки');
+   if(chip&&chip.getAttribute('aria-pressed')!=='true')chip.click();
+   for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id==='calls'));
+   if(cb&&cy!=null){const dd=cb.getBoundingClientRect().top-cy;if(Math.abs(dd)>1)window.scrollBy(0,dd)}
+   return;
+  }
   if(k!=='current'&&!Object.hasOwn(byTab,k))return;
   /* 20.12 Артём: «при нажатии на кнопку аналоги сразу происходит сдвиг экрана вверх… Нужно, чтобы ничего не дергалось» — нажатая кнопка остаётся под пальцем */
   const pinB=window.frOffice?buttons.get(k==='history'?'current':k):null,pinY=pinB?pinB.getBoundingClientRect().top:null;
@@ -77,8 +89,8 @@ function start(){
   const path=document.createElementNS(svg.namespaceURI,'path');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
   path.setAttribute('d',p);svg.append(path);n.append(svg,document.createTextNode(label));
-  if(window.frOffice){const sub=el('span',{current:'',quote:'по заданию',stock:'со склада',ask:'вопрос в 1С',inbox:'от помощника',draw:'PDF и фото'}[id]||'','ofSub');n.append(sub)}
-  n.dataset.tab=id;n.setAttribute('aria-controls', id==='current'?'frManagerCurrent':byTab[id]);buttons.set(id,n);
+  if(window.frOffice){const sub=el('span',{current:'',calls:'клиента по КП',quote:'по заданию',stock:'со склада',ask:'вопрос в 1С',inbox:'от помощника',draw:'PDF и фото'}[id]||'','ofSub');n.append(sub)}
+  n.dataset.tab=id;n.setAttribute('aria-controls', id==='current'||id==='calls'?'frManagerCurrent':byTab[id]);buttons.set(id,n);
  }
  context.id='frManagerCurrent';
  const ids=[...buttons.keys()];
