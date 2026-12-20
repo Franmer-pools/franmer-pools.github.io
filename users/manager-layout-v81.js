@@ -48,6 +48,8 @@ function start(){
  }
  function choose(k, focus=false, open=true){
   if(k!=='current'&&!Object.hasOwn(byTab,k))return;
+  /* 20.12 Артём: «при нажатии на кнопку аналоги сразу происходит сдвиг экрана вверх… Нужно, чтобы ничего не дергалось» — нажатая кнопка остаётся под пальцем */
+  const pinB=window.frOffice?buttons.get(k==='history'?'current':k):null,pinY=pinB?pinB.getBoundingClientRect().top:null;
   if(k==='ask'||k==='inbox'){
    const target=by(byTab[k]);
    if(!shown(target)){position.hidden=false;position.textContent='Этот раздел недоступен для текущего профиля.';return;}
@@ -63,10 +65,11 @@ function start(){
    if((k==='ask'||k==='inbox')&&!target.classList.contains('opn'))(k==='ask'?by('pmaio'):target.querySelector('.ast'))?.click();
    if(focus){
     (target?.querySelector('summary, button, h2')||target)?.focus({preventScroll:true});
-    nav.scrollIntoView({block:'nearest'});
+    if(!window.frOffice)nav.scrollIntoView({block:'nearest'});
    }
   }
   contextRefresh();
+  if(pinB&&pinY!=null){const d=pinB.getBoundingClientRect().top-pinY;if(Math.abs(d)>1)window.scrollBy(0,d)}
  }
  for(const [id,label,p] of paths){
   const n=button(null,()=>choose(id,true));
@@ -180,7 +183,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   async function deepFind(term,id){
    deepStarted=true;deepCtl?.abort();const ac=deepCtl=new AbortController();
    try{const r=await window.frOldSearch.find(term,ac.signal);if(id!==runFind)return;deep={rows:r}}
-   catch(e){if(id!==runFind)return;deep={rows:[],err:true}}
+   catch(e){if(id!==runFind)return;deep={rows:[],err:true,why:e?.limit?e.message:e?.denied?'Поиск в 1С закрыт для этого входа.':''}}
    drawDeep(id)
   }
   function drawDeep(id){
@@ -197,7 +200,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const found=(last?.count||0)+mine.length,more=last?.waiting||!last?' · Поиск продолжается…':'';
    if(found&&!deep.err){say('Найдено КП · '+found+more);return}
    if(more&&!deep.err&&!other.length){say('Ищу КП…');return}
-   say(deep.err?(found?'Найдено КП · '+found+'. ':'')+'1С не ответила. Повторите поиск.':found?'Найдено КП · '+found:other.length?'В этом офисе КП не найдены.':'КП не найдены. Проверьте фамилию или номер.',deep.err&&!found)
+   say(deep.err?(found?'Найдено КП · '+found+'. ':'')+(deep.why||'1С не ответила. Повторите поиск.'):found?'Найдено КП · '+found:other.length?'В этом офисе КП не найдены.':'КП не найдены. Проверьте фамилию или номер.',deep.err&&!found)
   }
   async function openOld(h){
    const id=runFind;say('Получаю КП № '+h.num+' из 1С…');
@@ -211,7 +214,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    stopFind();input.blur();input.removeAttribute('aria-invalid');
    body.hidden=true;const id=runFind;last=null;deep=null;deepStarted=false;
    say('Ищу КП…');
-   if(/[а-яёa-z]/i.test(term))deepFind(term,id); /* 20.12: поиск в 1С сразу, не ждём список офиса */
+   if(/[а-яёa-z]/i.test(term)||/^\d{6,}$/.test(term.replace(/[\s()+\-]/g,'')))deepFind(term,id); /* 20.12: поиск в 1С сразу, не ждём список офиса */
    if(!by('fmCards').children.length){
     if(window.frQuote.dirty()){body.hidden=false;say('Сначала завершите редактирование КП.',true);return}
     await manual(true,true)
@@ -248,7 +251,8 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    e.preventDefault();if(anLoading||anClosed||!anSession())return;
    const term=input.value.trim().replace(/^№\s*/,'');
    const n=anNumber(term);
-   if(!n&&/[а-яёa-z]/i.test(term)){await find(term);return}
+   const phone=/^\d{6,}$/.test(term.replace(/[\s()+\-]/g,'')); /* 20.12: телефон (от 6 цифр) — поиск клиента по телефону */
+   if((!n||phone)&&(/[а-яёa-z]/i.test(term)||phone)){await find(term);return}
    stopFind();
    if(!n){say('Введите номер КП, фамилию или модель.',true);input.setAttribute('aria-invalid','true');input.focus();return}
    if(window.frQuote?.dirty()&&!confirm('Загрузить КП заново? Правки черновика в этой вкладке будут сброшены.'))return;
@@ -302,8 +306,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    body.append(box);
    if(!s.ok)body.append(el('div',d.reading?'Загружаю состав…':d.issue||(!d.items.length?'Состав не получен. Откройте исходное КП.':'Проверьте цены и количество в редакторе.'),'warn'));
    const actions=el('div',null,'actions'),pdf=button('Печать / PDF',()=>by('fqShow').click()),edit=button('Изменить КП',()=>window.frQuote.openEditor());
-   pdf.className='primary';if(d.canPrint&&!mismatch)actions.append(pdf);
-   if(d.items.length)actions.append(edit);
+   /* 20.12 Артём: «Изменить КП» и «Печать» не нужны — это делается в самой 1С */
    const orig=el('a','Исходное КП');orig.href='kp/?n='+encodeURIComponent(d.num);orig.target='_blank';orig.rel='noopener noreferrer';
    body.append(actions);
    const group=fold('Состав КП · '+s.active.length,'items'),groups=new Map();
@@ -316,7 +319,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     row.append(el('small',Number.isFinite(x.q)&&Number.isFinite(x.p)?x.q+' '+x.u+' × '+x.p.toLocaleString('ru-RU')+' ₽'+(x.d?' · '+(x.d>0?'скидка ':'наценка ')+Math.abs(x.d)+'%':'')+' · '+price(x.cost):'Проверьте позицию'));
     groups.get(name).append(row)
    }
-   if(groups.size)body.append(group);
+   /* 20.12 Артём: вкладка «Состав» не нужна — это видно в самом КП */
    const changes=fold('Изменения КП','changes');
    if(d.date)changes.append(el('div','Дата спецификации · '+d.date));
    for(const x of d.items.filter(x=>x.changed)){
@@ -328,18 +331,35 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    }
    changes.append(el('small',draft?'Правки только в этой вкладке.':'В этой вкладке правок нет.'),el('small','Журнал версий 1С недоступен.'),orig);
    const calls=fold('Договорённости по звонкам','calls');
-   const hint=el('small','Запрос откроется в «Спросить 1С». Отправку подтверждаете вы.');
-   calls.append(hint,button('Подготовить запрос',()=>{
-    const q=by('pmaiq');if(!q){hint.textContent='Помощник недоступен.';return}
-    if(q.value.trim()&&!confirm('Заменить неотправленный вопрос?'))return;
-    choose('ask',true);
-    prepared=q.value='По спецификации № '+d.num+' проверь клиента в 1С и найди последние договорённости по расшифровкам звонков. Сопоставляй только по подтверждённому телефону или ID. Укажи даты, обязательства и сроки. Если доступа к звонкам или точного совпадения нет, сообщи об этом.';
-    q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()
-   }));
-   body.append(changes,calls);
+   /* 20.12 Артём: во «Звонках» — все звонки клиента за всё время (сервер №73, /clcalls), без расшифровки тоже */
+   const EXN={'101':'Огнева Наталья','102':'Кожевникова Ксения','104':'Ивашкин Антон / Полосков Александр','105':'Панасюк Ирина','106':'Андреев Илья','107':'Козырев Игорь','112':'Кочковая Таисия','113':'Еркебаев Руслан / Ивашкин Роман'};
+   const KN={out:'исходящий',in:'входящий',ext:'внешний',int:'внутренний',external:'внешний',internal:'внутренний'};
+   const cst=el('small','Загружаю звонки клиента…'),clist=el('div',null,'ofCalls');calls.append(cst,clist);
+   const dtf=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+' '+m[4]+':'+m[5]:''};
+   const durf=v=>{v=Math.round(+v||0);return v<60?v+' с':Math.floor(v/60)+' мин'+(v%60?' '+v%60+' с':'')};
+   const loadCalls=async()=>{
+    if(!window.frClientCalls){cst.textContent='Звонки недоступны.';return}
+    let r;try{r=await window.frClientCalls(d.num)}catch{r=null}
+    if(r?.denied){cst.textContent='Звонки клиента видит только владелец кабинета.';return}
+    if(!r||r.ok===false){cst.textContent=r?.message||'Сервер пока не отдаёт звонки клиента.';return}
+    const its=r.items||[];
+    cst.textContent=its.length?'Звонков: '+its.length+', с расшифровкой: '+its.filter(x=>x.tr).length+'.':(r.message||(r.idx?'Звонков с этим клиентом не найдено.':'Собираю список записей, откройте через минуту.'));
+    clist.replaceChildren();
+    for(const x of its){
+     const row=el('div',null,'ofCall'),who=(x.ex||[]).map(e=>EXN[e]||('внутр. '+e)).join(', ')||'менеджер не определён';
+     row.append(el('b',dtf(x.dt)+' · '+(KN[x.k]||'звонок')+' · '+durf(x.dur)),el('small',who));
+     if(x.tr){
+      if(x.sum)row.append(el('p',x.sum));
+      if(x.id){const more=button('Полный текст',async()=>{more.disabled=true;let t;try{t=await window.frCallText(x.id)}catch{t=null}const p=el('p',t?.text||'Текст не получен.');p.className='ofCallText';more.replaceWith(p)});row.append(more)}
+     }else row.append(el('small','Записи нет.'));
+     clist.append(row)
+    }
+   };
+   calls.addEventListener('toggle',()=>{if(calls.open&&!calls.dataset.loaded){calls.dataset.loaded='1';loadCalls()}});
+   body.append(calls); /* 20.12 Артём: вкладка «Изменения» не нужна */
    for(const t of body.querySelectorAll('details'))t.open=opened.has(t.dataset.key);
    const chips=el('div',null,'ofChips');
-   for(const [t,key] of [['Состав','items'],['Изменения','changes'],['Звонки','calls'],['История','history']]){
+   for(const [t,key] of [['Звонки','calls']] /* 20.12 Артём: «История» не нужна */){
     const b=button(t,()=>{
      if(key==='history'){historyLink.click();return}
      const f=body.querySelector('details[data-key="'+key+'"]');if(!f)return;
@@ -348,9 +368,9 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
      if(on)f.scrollIntoView({block:'nearest',behavior:'smooth'})
     });
     b.setAttribute('aria-pressed',String(key!=='history'&&!!body.querySelector(':scope>details[data-key="'+key+'"][open]')));
-    if(key==='items'&&!group.children.length)b.disabled=true;
     chips.append(b)
    }
+   chips.style.gridTemplateColumns='repeat('+chips.children.length+',minmax(0,1fr))';
    actions.after(chips);
   };
   document.addEventListener('frClearSheet',()=>{body.replaceChildren();input.value='';say('');prev=lastKey=requested=''});

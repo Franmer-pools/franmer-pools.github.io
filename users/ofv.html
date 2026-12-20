@@ -747,7 +747,7 @@ document.addEventListener('click',e=>{
   const ce=b.closest('[data-id]'), c=ce?cards.find(x=>x.id===ce.dataset.id):grp[0];
   /* 20.12 Артём «всё дёргается»: плашка, на которую нажали, остаётся на том же месте экрана после перерисовки */
   const pinEl=(()=>{const k=ge.dataset.g,id=ce&&ce.dataset.id;if(a==='acalc'&&id)return()=>[...document.querySelectorAll('#stack .cl.av[data-id]')].find(x=>x.dataset.id===id);return()=>{const pf=pfOf(k),pos=pf&&pf.querySelector('.pos');return pos&&pos.firstElementChild}})();
-  const pinY0=pinEl()?.getBoundingClientRect().top;
+  const pinY0=OFC()?pinEl()?.getBoundingClientRect().top:null; /* только офисы */
   const set=(k,v)=>grp.forEach(x=>x[k]=v);
   const shut=()=>cards.forEach(x=>{if(gk(x)!==ge.dataset.g){x.lvl=0;x.al=false;x.open=false}}); // гармошка по позициям: открыл одну — остальные закрылись, ручные цены остаются (Артём 20:46)
   if(a==='exp'){shut();set('lvl',1);set('al',true);set('open',false)} /* стрелка вниз сразу открывает все аналоги (Артём 18:27) */
@@ -886,7 +886,7 @@ async function anFetch(url,ms,signal,options={}){
   try{
     const service=url.startsWith('/')?window.__FRF:window.fetch.bind(window);
     const r=await service(url,{...options,signal:ctl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
-    if(r.status===429){let m='';try{m=(await r.json())?.message||''}catch{}return {ok:false,limit:true,message:m||'Слишком много запросов к 1С подряд. Подождите несколько минут.'}} /* 20.12: лимит сервера — говорим правду, а не «1С не ответила» */
+    if(r.status===429&&OFC()){let m='';try{m=(await r.json())?.message||''}catch{}return {ok:false,limit:true,message:m||'Слишком много запросов к 1С подряд. Подождите несколько минут.'}} /* 20.12: лимит сервера — говорим правду, а не «1С не ответила» */
     if(!r.ok)return r.status===401||r.status===403?{denied:true}:null;
     const data=await r.json();return ctl.signal.aborted?null:data
   }catch{return null}
