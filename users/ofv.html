@@ -886,6 +886,7 @@ async function anFetch(url,ms,signal,options={}){
   try{
     const service=url.startsWith('/')?window.__FRF:window.fetch.bind(window);
     const r=await service(url,{...options,signal:ctl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+    if(r.status===429){let m='';try{m=(await r.json())?.message||''}catch{}return {ok:false,limit:true,message:m||'Слишком много запросов к 1С подряд. Подождите несколько минут.'}} /* 20.12: лимит сервера — говорим правду, а не «1С не ответила» */
     if(!r.ok)return r.status===401||r.status===403?{denied:true}:null;
     const data=await r.json();return ctl.signal.aborted?null:data
   }catch{return null}
@@ -1081,6 +1082,6 @@ try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
 size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
 })()
 
-</script><script src="office-old-v.js?v=8"></script>
-<script src="manager-layout-v.js?v=15" defer></script><script src="owner-manager.js?v=10" defer></script></body>
+</script><script src="office-old-v.js?v=9"></script>
+<script src="manager-layout-v.js?v=16" defer></script><script src="owner-manager.js?v=10" defer></script></body>
 </html>

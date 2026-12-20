@@ -10,7 +10,7 @@
  const pad=n=>String(+n).padStart(11,'0');
  async function q(path,signal){
   const d=await anFetch('/oq?p='+encodeURIComponent(path),20000,signal||new AbortController().signal,{headers:{'X-Code':anActor.c}});
-  if(![1,true].includes(d?.ok)||!Array.isArray(d.rows)||d.denied)throw Error(d?.message||'Нет ответа 1С');
+  if(![1,true].includes(d?.ok)||!Array.isArray(d.rows)||d.denied){const e=Error(d?.message||'Нет ответа 1С');e.limit=!!d?.limit;e.denied=!!d?.denied;throw e}
   return d.rows
  }
  async function names(ent,keys,signal,fields='Ref_Key,Description'){
@@ -42,7 +42,7 @@
   const words=t.split(' ').filter(Boolean).slice(0,4);
   try{
    return await heads(ph?"substringof('"+dg.slice(-10)+"',Контрагент/НомерТелефонаДляПоиска)":words.map(w=>"substringof('"+esc(w)+"',Контрагент/Description)").join(' and '),signal)
-  }catch(e){if(signal?.aborted)throw e}
+  }catch(e){if(signal?.aborted||e?.limit||e?.denied)throw e}
   const flt=ph?"substringof('"+dg.slice(-10)+"',НомерТелефонаДляПоиска)":words.map(w=>"substringof('"+esc(w)+"',Description)").join(' and ');
   const cs=await q("Catalog_Контрагенты?$filter="+flt+" and DeletionMark eq false&$select=Ref_Key&$top=30",signal);
   if(!cs.length)return [];
