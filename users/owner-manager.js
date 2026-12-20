@@ -14,15 +14,16 @@
  if(!active())return;
  const control=document.createElement('style');
  control.textContent=`
- #ownerManager{margin:0 0 20px}
- #ownerManager h3{margin:0 0 10px}
- #ownerManager .ofGrid,#ownerBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
- #kdlg #ownerManager button,#ownerBar button{flex:1;min-width:108px;min-height:48px;background:#edf5f7;color:#07586a;font:600 16px/1.35 "Exo 2",Arial,sans-serif;border:0;border-radius:14px;padding:10px 8px;cursor:pointer}
- #kdlg #ownerManager button{min-height:58px;font-size:18px}
- #ownerBar button[aria-pressed=true],#kdlg #ownerManager button:active{color:white;background:#06697b}
- #ownerBar{margin:4px 0 12px}
- #ownerBar button:last-child{flex:0 1 auto;min-width:68px;background:white;color:#274457}
- #ownerManager button:focus-visible,#ownerBar button:focus-visible{outline:3px solid #1264a5;outline-offset:2px}
+ #kdlg #ownerManager{margin:0 0 16px}
+ #kdlg #ownerManager h3{margin:0 0 6px;font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#273e53}
+ #ownerManager ul{list-style:none;padding:0;margin:0;background:#fff;border-radius:14px;box-shadow:0 1px 6px #0f1f2e10}
+ #ownerManager li{margin:0;padding:0 14px}
+ #ownerManager li+li a{border-top:1px solid #e8edf1}
+ #kdlg #ownerManager a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:9px 0;color:#142c40;text-decoration:none;font:500 15px/1.35 "Exo 2",Arial,sans-serif}
+ #ownerManager a small{display:block;color:#126580;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+ #ownerManager a svg{flex:none;color:#718494}
+ #ownerManager a:hover small,#ownerManager a:active small{text-decoration:underline}
+ #ownerManager a:focus-visible{outline:2px solid #126580;outline-offset:2px;border-radius:6px}
  #officeNote,#ownerManager p{font:400 16px/1.4 Arial,sans-serif;color:#31495c;margin:8px 0 12px}
  html.wp15 body .frDesk #frWork.frManagerTabs:is([data-manager-tab=ask],[data-manager-tab=inbox])>#pmadmai{display:block!important}
  #frWork[data-manager-tab=ask] #pmasw,#frWork[data-manager-tab=inbox] #pmaiw{display:none!important}
@@ -32,31 +33,26 @@
  #pmadmai textarea{font-size:16px}
  `;
  document.head.append(control);
- const offices=['Офис (Р)','Офис (Ш)'];
- function go(i,box){
-   if(!active()){location.reload();return}
-   if(localStorage.getItem('fr_db')==='t'){
-     box.hidden=false;box.textContent='Выбрана тестовая база. Переключитесь на рабочую 1С.';return
-   }
-   location.assign('mgr.html?office='+i+'&v=3');
- }
- function buttons(group,note,selected){
-   group.setAttribute('role','group');group.setAttribute('aria-label','Выбор офиса');
-   offices.forEach((name,j)=>{
-     const b=document.createElement('button');b.type='button';b.textContent=name;
-     if(selected)b.setAttribute('aria-pressed',String(j+1===selected));
-     b.onclick=()=>{if(j+1!==selected)go(j+1,note)};
-     group.append(b);
-   });
- }
  const body=by('kbody');
  if(body){
    const refresh=()=>{
      if(!active()){by('ownerManager')?.remove();return}
      if(by('ownerManager')||!body.querySelector('.kf [data-r="a"]')||!body.querySelector('.stf'))return;
      const b=document.createElement('section');b.id='ownerManager';
-     b.innerHTML='<h3>Кабинет менеджера</h3><div class="ofGrid"></div><p role="status" hidden></p>';
-     buttons(b.querySelector('div'),b.querySelector('p'),0);
+     b.innerHTML='<h3>Кабинеты менеджеров</h3><ul></ul><p role="status" hidden></p>';
+     for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh']]){
+       const row=document.createElement('li'),link=document.createElement('a');
+       link.href='/'+slug;
+       link.innerHTML='<span>'+title+'<small>franmer-shop.ru/'+slug+'</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+       link.onclick=e=>{
+         if(!active()){e.preventDefault();location.reload();return}
+         if(localStorage.getItem('fr_db')==='t'){
+           e.preventDefault();const note=b.querySelector('p');note.hidden=false;
+           note.textContent='Выбрана тестовая база. Переключитесь на рабочую 1С.';
+         }
+       };
+       row.append(link);b.querySelector('ul').append(row);
+     }
      body.prepend(b);
    };
    new MutationObserver(refresh).observe(body,{childList:true});
@@ -77,12 +73,4 @@
    }
    return;
  }
- if(!by('frWork'))return;
- if(!window.frOffice)return;
- const bar=document.createElement('div');bar.id='ownerBar';
- const note=by('officeNote');
- buttons(bar,note,window.frOffice);
- const ret=document.createElement('button');ret.type='button';ret.textContent='Коды';
- ret.onclick=()=>{sessionStorage.setItem('franmer-pview','adm');location.assign('./?v=3#owner-codes')};
- bar.append(ret);note.before(bar);
 })();
