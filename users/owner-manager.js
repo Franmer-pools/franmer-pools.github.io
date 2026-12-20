@@ -11,6 +11,37 @@
        p.c===profile.c&&p.h===profile.h&&p.e===profile.e&&p.r===profile.r);
    }catch{return false}
  }
+ if(window.__PMview&&profile?.vw&&profile.g==='d'){
+   const mount=()=>{
+     const pos=by('pmaiw')||by('pmasw');
+     if(!pos||by('directorTools'))return;
+     const css=document.createElement('style');
+     css.textContent=`
+      html.pm-vw body.pm-cab:not(.pm-lock).pm-home #pmaiw,html.pm-vw body #pmasw,#directorTools{display:none!important}
+      html.pm-vw body.pm-cab:not(.pm-lock).pm-home #directorTools{display:block!important;padding-block:10px}
+      #directorTools section{background:white;box-shadow:0 2px 10px #0f1e2e0a;border-radius:16px;overflow:hidden}
+      #directorTools a{display:flex;min-height:56px;align-items:center;justify-content:space-between;padding:8px 16px;gap:10px;text-decoration:none;color:#17283c;font:600 17px/1.3 "Exo 2",Arial,sans-serif}
+      #directorTools a+a{border-top:1px solid #e5ebf1}
+      #directorTools a:focus-visible{outline:2px solid #00697b;outline-offset:-3px}
+      #directorTools a:active{background:#eef3f8}
+      #directorTools svg{height:18px;width:18px;flex:none;stroke:#50667d;stroke-width:1.8;fill:none}
+      #directorTools small{display:block;font:400 13px/1.4 "Exo 2",Arial,sans-serif;color:#52677a;margin:7px 4px 0}
+     `;
+     document.head.append(css);
+     const box=document.createElement('div');box.id='directorTools';box.className='wrap';
+     const list=document.createElement('section');box.append(list);
+     for(const [target,title] of [['ask','Спросить 1С'],['messages','Сообщения помощника']]){
+       const a=document.createElement('a');a.href='/users/?v=9#owner-'+target;
+       a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;
+       a.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>');
+       list.append(a)
+     }
+     const help=document.createElement('small');help.textContent='Откроется в новой вкладке от имени владельца.';box.append(help);
+     for(const id of ['pmaiw','pmasw'])by(id)?.style.setProperty('display','none','important');
+     pos.before(box)
+   };
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()
+ }
  const dirEntry=new URLSearchParams(location.search).get('entry')==='gendir';
  const dirReturn=location.hash==='#director-view';
  if(dirEntry||dirReturn){
@@ -110,16 +141,17 @@
    window.addEventListener('storage',refresh);
    window.addEventListener('pageshow',refresh);
    refresh();
-   if(location.hash==='#owner-codes'||location.hash==='#owner-ask'){
-     const codes=location.hash==='#owner-codes';
-     history.replaceState(null,'',location.pathname+location.search);
+   if(location.hash==='#owner-codes'||location.hash==='#owner-ask'||location.hash==='#owner-messages'){
+     const codes=location.hash==='#owner-codes',messages=location.hash==='#owner-messages';
+     if(codes)history.replaceState(null,'',location.pathname+location.search);
      const openOwnerPanel=()=>{
        if(!active())return;
        if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
-       const t=by(codes?'adcd':'pmaio');
-       if(t&&!by('kdlg').open&&(codes||!by('pmaiw')?.classList.contains('opn')))t.click();
+       const t=by(codes?'adcd':messages?'pmaso':'pmaio');
+       if(t&&!by('kdlg').open&&(codes||!by(messages?'pmasw':'pmaiw')?.classList.contains('opn')))t.click();
+       if(!codes&&t)requestAnimationFrame(()=>t.scrollIntoView({block:'center'}));
      };
-     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openOwnerPanel,{once:true});
+     if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',openOwnerPanel,{once:true});
      else openOwnerPanel();
    }
    return;
