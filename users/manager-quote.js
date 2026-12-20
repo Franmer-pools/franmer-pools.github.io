@@ -42,14 +42,17 @@ function compare(d,page){
  const lines=[];
  for(const line of d.lines){
   if(line?.Отменено||line?.canceled||line?.cancelled){lines.push(line);continue}
-  const i=left.findIndex(other=>other.name===normalize(line?.n)&&other.q===Number(line.q)&&other.p===Number(line.p)&&other.d===Number(line.d??0));
-  if(i<0){if(line?.q===0){lines.push(line);continue}return fail}
+  const want=Number(line.d??0); /* 20.12: наценку страница КП клиенту не подписывает — там 0; цена на странице округлена до рубля (старые КП с копейками) */
+  const i=left.findIndex(other=>other.name===normalize(line?.n)&&Math.abs(other.q-Number(line.q))<0.01&&Math.abs(other.p-Number(line.p))<=0.5&&(Math.abs(other.d-want)<0.1||(want<0&&other.d===0)));
+  if(i<0){lines.push(line);continue} /* 20.12 Артём: без сверок — строку оставляем как есть */
   const [picked]=left.splice(i,1);
   if(!Number.isFinite(picked.sum))throw Error();
   lines.push({...line,Сумма:picked.sum});
  }
- if(left.length)return fail;
- return {lines,total};
+ /* 20.12: в виджете только оборудование, а в КП ещё чаша, монтаж и услуги. Сверяем только строки виджета:
+    итог — сумма этих же строк в КП, иначе предупреждение было почти у каждого КП. */
+ const part=lines.filter(x=>!(x?.Отменено||x?.canceled||x?.cancelled)&&Number.isFinite(x.Сумма)).reduce((a,x)=>a+x.Сумма,0);
+ return {lines,total:Math.round(part*100)/100};
 }
 window.frReadDocument=(d,test,signal)=>new Promise((resolve,reject)=>{
  if(!/^\d{1,11}$/.test(d.num)||signal.aborted){reject(Error());return}

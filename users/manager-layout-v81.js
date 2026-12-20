@@ -290,7 +290,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    if(d.model)head.append(el('div',d.model,'model'));
    body.replaceChildren(head);
    const s=d.stats,box=el('div',null,'price'),draft=d.draft;
-   const mismatch=!draft&&s.ok&&d.sourceAmount&&s.net!==d.sourceNet;
+   const mismatch=false; /* 20.12 Артём: без сверок */
    if(s.ok&&!mismatch&&s.gross>s.net){
     const full=el('div',null,'ofFull'),old=el('s',price(s.gross));full.append(el('span','Полная стоимость'),old);box.append(full);
     const save=el('div',null,'ofSave');save.append(el('b','−'+Math.round((s.gross-s.net)/s.gross*100)+'%','ofPct'),el('span','экономия '+price(s.gross-s.net),'ofEco'));box.append(save);
