@@ -33,7 +33,7 @@
        if(localStorage.getItem('fr_db')==='t'){
          b.querySelector('small').textContent='Выбрана тестовая база. Переключитесь на рабочую 1С и повторите вход.';return
        }
-       location.assign('mgr.html?owner=1');
+       location.assign('mgr.html?owner=1&v=2');
      };
      body.prepend(b);
    };
@@ -44,22 +44,32 @@
    if(location.hash==='#owner-codes'||location.hash==='#owner-ask'){
      const codes=location.hash==='#owner-codes';
      history.replaceState(null,'',location.pathname+location.search);
-     window.addEventListener('load',()=>{
+     const openOwnerPanel=()=>{
        if(!active())return;
        if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
        const t=by(codes?'adcd':'pmaio');
        if(t&&!by('kdlg').open&&(codes||!by('pmaiw')?.classList.contains('opn')))t.click();
-     },{once:true});
+     };
+     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openOwnerPanel,{once:true});
+     else openOwnerPanel();
    }
    return;
  }
- const nav=by('frManagerLaunch');
- if(!nav||new URLSearchParams(location.search).get('owner')!=='1')return;
+ if(!by('frWork'))return;
  const back=where=>{
    if(!active()){location.replace('./');return}
    sessionStorage.setItem('franmer-pview','adm');
    location.replace('./#owner-'+where);
  };
+ // The launch buttons may be built after this script or re-created.
+ document.addEventListener('click',e=>{
+   if(!e.target.closest?.('#frManagerLaunch [data-tab="ask"]'))return;
+   e.preventDefault();e.stopImmediatePropagation();
+   back('ask');
+ },true);
+ function mount(){
+ const nav=by('frManagerLaunch');
+ if(!nav||by('ownerBar')||!active())return;
  const bar=document.createElement('div');bar.id='ownerBar';
  bar.innerHTML='<span>Вход владельца</span><button type="button">Вернуться в «Коды»</button>';
  bar.querySelector('button').onclick=()=>back('codes');nav.before(bar);
@@ -67,6 +77,12 @@
  if(ask){
    ask.removeAttribute('aria-controls');ask.removeAttribute('aria-pressed');
    ask.title='Открыть в кабинете владельца';
-   ask.onclick=()=>back('ask');
+
+ }
+ }
+ mount();
+ if(!by('ownerBar')){
+   const watcher=new MutationObserver(()=>{mount();if(by('ownerBar'))watcher.disconnect()});
+   watcher.observe(by('frWork').parentElement,{childList:true});
  }
 })();
