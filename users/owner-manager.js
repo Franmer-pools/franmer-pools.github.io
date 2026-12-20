@@ -11,6 +11,56 @@
        p.c===profile.c&&p.h===profile.h&&p.e===profile.e&&p.r===profile.r);
    }catch{return false}
  }
+ const dirEntry=new URLSearchParams(location.search).get('entry')==='gendir';
+ const dirReturn=location.hash==='#director-view';
+ if(dirEntry||dirReturn){
+   const start=()=>{
+     if(!profile)return;
+     if(window.__PMview&&profile.g==='d'&&profile.vw&&/(^|\s)Ксения(\s|$)/i.test(profile.n||'')&&by('pmvw')){
+       history.replaceState(null,'',location.pathname);
+       return
+     }
+     const dlg=document.createElement('dialog'),title=document.createElement('strong'),message=document.createElement('p');
+     dlg.style.cssText='width:min(360px,90vw);box-sizing:border-box;padding:20px;background:white;color:#18394c;border:none;border-radius:18px;font:16px/1.45 Arial,sans-serif';
+     title.textContent='Генеральный директор';message.textContent='Открываю экран Ксении…';message.setAttribute('role','status');
+     dlg.append(title,message);document.body.append(dlg);dlg.showModal();
+     let done=false,timer,watch;
+     const fail=text=>{
+       if(done)return;done=true;clearTimeout(timer);watch?.disconnect();
+       message.textContent=text;
+       for(const [name,url] of [['Повторить','/gendir/'],['Вернуться в кабинет','/users/']]){
+         const a=document.createElement('a');a.href=url;a.textContent=name;
+         a.style.cssText='display:block;padding:12px 6px;color:#00697b;text-align:center';dlg.append(a)
+       }
+     };
+     dlg.oncancel=e=>{e.preventDefault();location.replace('/users/')};
+     if(!active()||dirReturn)return fail('Для просмотра нужен личный вход владельца. Если открыт чужой профиль, выйдите из просмотра.');
+     if(localStorage.getItem('fr_db')==='t')return fail('Переключитесь на рабочую базу в кабинете и откройте ссылку снова.');
+     if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
+     const panel=by('admbody'),staff=by('adst');
+     if(!staff||!panel)return fail('Не удалось открыть список сотрудников.');
+     let pending=false;
+     const check=()=>{
+       if(done)return;
+       if(!active())return fail('Сессия владельца изменилась. Войдите снова.');
+       const msg=panel.querySelector('.adm');
+       if(msg?.textContent.trim())return fail(msg.id==='adsm'?'Не удалось подтвердить доступ к экрану Ксении.':'Не удалось получить список сотрудников из 1С.');
+       if(pending||!by('adsm'))return;
+       let director=false;const targets=[];
+       for(const el of panel.children){
+         if(el.matches('.adg'))director=el.dataset.role==='d'||/генеральн.*директор/i.test(el.textContent);
+         if(director&&el.matches('button.adp')&&/(^|\s)Ксения(\s|$)/i.test(el.querySelector('span')?.firstChild?.textContent||''))targets.push(el)
+       }
+       if(targets.length!==1||targets[0].disabled)return fail('Не найден единственный доступный профиль Ксении в группе генерального директора.');
+       pending=true;targets[0].dataset.directorView='1';targets[0].click()
+     };
+     timer=setTimeout(()=>fail('Время ожидания ответа истекло.'),35000);
+     watch=new MutationObserver(check);watch.observe(panel,{childList:true,subtree:true,characterData:true});
+     staff.click();check()
+   };
+   if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',start,{once:true});else start()
+ }
+
  if(!active())return;
  const control=document.createElement('style');
  control.textContent=`
@@ -60,34 +110,6 @@
    window.addEventListener('storage',refresh);
    window.addEventListener('pageshow',refresh);
    refresh();
-   if(new URLSearchParams(location.search).get('entry')==='gendir'){
-     history.replaceState(null,'',location.pathname);
-     const viewDirector=()=>{
-       if(!active())return;
-       if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
-       const staff=by('adst'),panel=by('admbody');
-       if(!active()||!staff||!panel||localStorage.getItem('fr_db')==='t')return;
-       staff.click();
-       const find=()=>{
-         if(!active()||!by('pv-adm')?.classList.contains('on')||!by('adsm'))return false;
-         let group='',targets=[];
-         for(const el of panel.children){
-           if(el.classList.contains('adg'))group=el.textContent.trim();
-           if(el.matches('button.adp')&&/генеральн.*директор/i.test(group)&&/(^|\s)Ксения(\s|$)/i.test(el.querySelector('span')?.firstChild?.textContent||''))targets.push(el)
-         }
-         if(targets.length===1&&!targets[0].disabled)targets[0].click();
-         else by('adsm').textContent='Выберите сотрудника вручную. Не удалось однозначно определить доступный экран генерального директора.';
-         return true
-  
-       };
-       if(!find()){
-         const watch=new MutationObserver(()=>{watch.disconnect();find()});
-         watch.observe(panel,{childList:true});setTimeout(()=>watch.disconnect(),15000)
-       }
-     };
-     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',viewDirector,{once:true});
-     else viewDirector();
-   }
    if(location.hash==='#owner-codes'||location.hash==='#owner-ask'){
      const codes=location.hash==='#owner-codes';
      history.replaceState(null,'',location.pathname+location.search);

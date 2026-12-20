@@ -743,7 +743,7 @@ $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
-const PM_VER=2298;/* v2271: проверка версии не только при запуске, но и при каждом возврате в приложение со значка (iOS держит его в памяти и не перезагружает) — Артём 09.12 «хочу, чтобы они видели обновления» */(function(){let busy=0;function chk(){if(busy)return;busy=1;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=0;const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{const a=+sessionStorage.getItem(k)||0;if(Date.now()-a<120000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{busy=0})}chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});window.addEventListener('pageshow',e=>{if(e.persisted)chk()})})();
+const PM_VER=2299;/* v2271: проверка версии не только при запуске, но и при каждом возврате в приложение со значка (iOS держит его в памяти и не перезагружает) — Артём 09.12 «хочу, чтобы они видели обновления» */(function(){let busy=0;function chk(){if(busy)return;busy=1;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=0;const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{const a=+sessionStorage.getItem(k)||0;if(Date.now()-a<120000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){return}location.replace(location.pathname+'?r='+v+(new URLSearchParams(location.search).get('entry')==='gendir'?'&entry=gendir':'')+location.hash)}).catch(()=>{busy=0})}chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});window.addEventListener('pageshow',e=>{if(e.persisted)chk()})})();
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
@@ -1339,17 +1339,22 @@ function staff(){const b=$('admbody');
     if(!SL.ok){b.innerHTML='<p class="adm">'+esc(SL.message||'Не получилось.')+'</p>';return}
     const F=(SL.folders||[]).filter(f=>f.g!=='o'&&f.list&&f.list.length);
     b.innerHTML=(SL.mask?'<p class="adt">Коды видит только владелец, поэтому под этим входом экран сотрудника не открывается.</p>':'')
-      +F.map(f=>'<p class="adg">'+esc(f.t)+'</p>'+f.list.map(u=>'<button class="adp" type="button" data-k="'+esc(u.k||'')+'"'+(u.k?'':' disabled')+'><span>'+esc(u.n)+(u.of?'<small>'+esc(u.of)+'</small>':'')+(!u.k&&!SL.mask?'<small>Кода для входа нет</small>':'')+'</span>'+CH+'</button>').join('')).join('')
+      +F.map(f=>'<p class="adg" data-role="'+esc(f.g)+'">'+esc(f.t)+'</p>'+f.list.map(u=>'<button class="adp" type="button" data-k="'+esc(u.k||'')+'"'+(u.k?'':' disabled')+'><span>'+esc(u.n)+(u.of?'<small>'+esc(u.of)+'</small>':'')+(!u.k&&!SL.mask?'<small>Кода для входа нет</small>':'')+'</span>'+CH+'</button>').join('')).join('')
       +'<p class="adm" id="adsm"></p>'};
   draw();if(!SL)post({a:'staff',k:M.PU.c}).then(x=>{SL=x;draw()}).catch(()=>{SL={ok:false,message:'Нет связи. Проверьте интернет.'};draw()})}
 $('admbody').addEventListener('click',async ev=>{const t=ev.target.closest('.adp[data-k]');if(!t||t.disabled)return;const k=t.dataset.k,m=$('adsm');if(!k)return;
   t.disabled=true;if(m)m.textContent='';
   const W=await fetch(GAS+'?p=cab&a=who&k='+encodeURIComponent(k)).then(r=>r.json()).catch(()=>null);
   if(!W||!W.ok){t.disabled=false;if(m)m.textContent=(W&&W.message)||'Нет связи. Проверьте интернет.';return}
+  const director=t.dataset.directorView==='1';
+  if(director&&(W.g!=='d'||W.o||W.cl||!/(^|\s)Ксения(\s|$)/i.test(W.who||''))){
+    t.disabled=false;if(m)m.textContent='Не удалось подтвердить профиль генерального директора.';return
+  }
   let h='';try{h=await sha(SALT+k)}catch(e){}
   const V={h,n:W.who||'',c:k,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',g:W.g||'',b:W.b?1:0,cl:0};
   try{sessionStorage.setItem('franmer-pseen',JSON.stringify(V));['franmer-pview','franmer-pscr','franmer-padm'].forEach(x=>sessionStorage.removeItem(x))}catch(e){}
-  location.replace((V.r==='m'?'mgr.html':'./')+'?r='+Date.now())});
+  if(director&&(!h||!sessionStorage.getItem('franmer-pseen'))){if(m)m.textContent='Не удалось открыть просмотр. Проверьте настройки браузера.';return}
+  location.replace((V.r==='m'?'mgr.html':'./')+'?r='+Date.now()+(director?'#director-view':''))});
 /* 11.12 Артём: «Это телефония. Давай заходи туда, логин, пароль я внесу» — доступ SFTP к записям звонков. Только владелец.
    Логин и пароль уходят только на сервер FRANMER и обратно не показываются. Сервер только смотрит список файлов и даёт сводку. */
 /* 11.12 v2297: Артём «Что-то повис… Проверяю…» — запрос к серверу мог висеть без конца. Теперь не дольше 20 с, поля видны сразу. */
