@@ -341,6 +341,9 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const empty=t=>{const e=el('div',null,'ofEmpty');e.append(el('span',t));sec.append(e)};
    if(!d?.num){empty('Сначала откройте КП.');return}
    if(k==='chats'){empty('Сообщения не загружены');return}
+   const qb=el('div',null,'ofAsk'),qf=el('form'),qi=el('input'),qs=el('button','Найти'),qa=el('div',null,'ofAns');
+   qi.type='search';qi.placeholder='Спросите о звонках своими словами';qi.enterKeyHint='search';qi.maxLength=300;qi.setAttribute('aria-label','Вопрос о звонках клиента');qa.hidden=true;
+   qf.append(qi,qs);qb.append(qf,qa);sec.append(qb);
    const st=el('div',null,'ofEmpty');st.append(el('span','Загружаю звонки…'));sec.append(st);
    let r=callsFor===d.num?callsRes:null;
    if(!r){try{r=await window.frClientCalls(d.num)}catch{r=null}if(r&&r.ok!==false&&!r.denied){callsFor=d.num;callsRes=r}}
@@ -348,8 +351,23 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    st.remove();
    if(r?.denied){empty('Звонки клиента видит только владелец кабинета.');return}
    const its=r&&r.ok!==false?r.items||[]:[];
-   if(!its.length){empty('Звонки не загружены');return}
-   for(const x of its)sec.append(callCard(x));
+   if(!its.length){empty('Звонки не загружены');qb.remove();return}
+   const cards=new Map();for(const x of its){const c=callCard(x);cards.set(x,c);sec.append(c)}
+   const tr=its.filter(x=>x.tr);
+   if(!tr.length||!window.frAskCalls){qb.remove();return}
+   qf.onsubmit=async e=>{
+    e.preventDefault();const q=qi.value.trim();if(!q)return;qi.blur();qs.disabled=true;qa.hidden=false;qa.className='ofAns ofWait';qa.textContent='Читаю расшифровки…';
+    let ctx='';for(const x of tr.slice(0,8)){let t=null;if(x.id){try{t=await window.frCallText(x.id)}catch{}}
+     ctx+='\n\n### Звонок '+dtf(x.dt)+' ('+(KN[x.k]||'звонок')+', '+durf(x.dur)+')\nКратко: '+(x.sum||'')+(t?.text?'\nРасшифровка: '+String(t.text).slice(0,6000):'');if(ctx.length>30000)break}
+    const prompt='Ответь коротко (2–3 предложения) на вопрос о разговорах с клиентом. Используй ТОЛЬКО расшифровки ниже, ничего не придумывай и не обращайся к 1С. Если ответа в расшифровках нет, так и напиши. Последней строкой напиши «Звонок: ДД.ММ.ГГГГ · ЧЧ:ММ» того звонка, где это сказано.\n\nВопрос: '+q+'\n\nРасшифровки звонков клиента:'+ctx;
+    let r;try{r=await window.frAskCalls(prompt)}catch{r=null}
+    qs.disabled=false;qa.className='ofAns';qa.replaceChildren();
+    if(!r?.ok||!r.text){qa.append(el('p',r?.message||'Не получилось. Спросите ещё раз.'));return}
+    const m=r.text.match(/Звонок:\s*(\d\d\.\d\d\.\d{4}\s*·\s*\d\d:\d\d)\s*$/);
+    qa.append(el('p',m?r.text.slice(0,m.index).trim():r.text));
+    const hit=m&&its.find(x=>dtf(x.dt)===m[1].replace(/\s*·\s*/,' · '));
+    if(hit){const ln=button(null,()=>{const c=cards.get(hit);if(!c)return;if(!c.classList.contains('open'))c.click();c.scrollIntoView({block:'nearest',behavior:'smooth'})});ln.className='ofAnsLink';ln.append(el('span','Звонок '+dtf(hit.dt)),el('b','›'));qa.append(ln)}
+   };
   };
 
   document.addEventListener('frClearSheet',()=>{body.replaceChildren();input.value='';say('');prev=lastKey=requested=''});

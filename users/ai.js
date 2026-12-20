@@ -57,6 +57,8 @@ const ai=(b,ms)=>{
     if(b.a==='state'&&!yesAI(r?.ok))return {ok:false,message:'Доступ к вопросам не подтверждён.',http:r?.http};
     if(r&&r.ok===false&&r.geo&&r.message==='Окно доступно только из поддерживаемых стран.')r.message=gwhy();return r})
   .catch(e=>({ok:false,net:1,message:c.signal.aborted?'Сервер не ответил за 3 минуты. Спроси ещё раз.':'Нет связи. Проверьте интернет.'})).finally(()=>clearTimeout(t))};
+/* 20.12 Артём (Figma 538-75 кадр 5): вопрос по звонкам клиента — ответ только из расшифровок, тот же путь и та же проверка страны, без 1С-инструментов (fin:1) */
+window.frAskCalls=async text=>{const r=await ai({a:'ask',m:[{role:'user',content:text}],db:db()?'t':'',fin:1,g:await geo()},120000);if(!r||!r.ok)return {ok:false,message:r?.message||'Не получилось.'};return {ok:true,text:String(r.msg?.content||'').trim()}};
 const stt=async b=>{const g=await geo();return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||'',g},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}))};   /* v2168 08.12 21:40Z «Включи ей голос»: голос и генеральному директору, с меткой страны */
 const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
   return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
