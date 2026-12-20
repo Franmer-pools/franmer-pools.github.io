@@ -9,7 +9,7 @@
  const esc=s=>String(s).replace(/'/g,"''");
  const pad=n=>String(+n).padStart(11,'0');
  async function q(path,signal){
-  const d=await anFetch('/oq?p='+encodeURIComponent(path),20000,signal,{headers:{'X-Code':anActor.c}});
+  const d=await anFetch('/oq?p='+encodeURIComponent(path),20000,signal||new AbortController().signal,{headers:{'X-Code':anActor.c}});
   if(![1,true].includes(d?.ok)||!Array.isArray(d.rows)||d.denied)throw Error(d?.message||'Нет ответа 1С');
   return d.rows
  }
@@ -44,15 +44,17 @@
   return out
  }
  async function byNumber(n,signal){return (await heads("Number eq '"+pad(n)+"'",signal))[0]||null}
+ /* скидку берём из суммы строки: слово «наценка» в запросе 1С закрыто не владельцу */
+ const disc=r=>{const g=(+r.Цена||0)*(+r.Количество||0);return g>0?Math.round((1-(+r.Сумма||0)/g)*10000)/100:0};
  async function load(h,signal){
   if(store.some(s=>clean(s.num)===h.num))return true;
   const sec='('+SEC.map(s=>"Раздел eq '"+s+"'").join(' or ')+') and Отменено eq false and Цена gt 0';
-  const rows=await q("Document_ЛФБ_СпецификацияНаБассейн_Запасы?$filter=Ref_Key eq guid'"+h.ref+"' and "+sec+"&$select=LineNumber,Раздел,Номенклатура,Цена,ПроцентСкидкиНаценки,Количество&$top=1000",signal);
+  const rows=await q("Document_ЛФБ_СпецификацияНаБассейн_Запасы?$filter=Ref_Key eq guid'"+h.ref+"' and "+sec+"&$select=LineNumber,Раздел,Номенклатура,Цена,Сумма,Количество&$top=1000",signal);
   if(!rows.length)return false;
   rows.sort((a,b)=>(+a.LineNumber||0)-(+b.LineNumber||0));
   const nm=await names('Catalog_Номенклатура',rows.map(r=>r.Номенклатура),signal,'Ref_Key,Description,Артикул');
   store.push({num:h.num,date:h.date,mgr:h.mgr,off:h.off,lines:rows.map(r=>({sec:r.Раздел,k:r.Номенклатура,
-   n:(nm[r.Номенклатура]?.Description||'').trim(),a:(nm[r.Номенклатура]?.Артикул||'').trim(),q:r.Количество,p:r.Цена,d:r.ПроцентСкидкиНаценки}))});
+   n:(nm[r.Номенклатура]?.Description||'').trim(),a:(nm[r.Номенклатура]?.Артикул||'').trim(),q:r.Количество,p:r.Цена,d:disc(r)}))});
   return true
  }
  window.frOldSearch={find,byNumber,load}
