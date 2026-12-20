@@ -983,7 +983,8 @@ anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anS
     officeNotice('Выбор офиса доступен из раздела «Коды» при личном входе. Сейчас открыт другой профиль.');return
   }
   if(officeNo&&anTest){officeNotice('Выбрана тестовая база. Переключитесь на рабочую 1С.');return}
-  if(PU.cl||PU.r!=='m'){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}
+  if(officeNo){$('mcab').style.display='none'}
+  else if(PU.cl||PU.r!=='m'){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}
   ME=PU.n||'';
   /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
   {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
