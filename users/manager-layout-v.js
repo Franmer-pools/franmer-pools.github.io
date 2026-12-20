@@ -222,8 +222,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     if(runFind!==id||anClosed)return;
     const prefix=count?'Найдено КП · '+count:'';
     last={count,unknown,waiting,nums:new Set(rows.map(r=>String(+r.num)))};
-    if(deep)drawDeep(id);
-    else say(waiting?(prefix?prefix+' · Поиск продолжается…':'Ищу КП…'):unknown?(prefix?prefix+'. ':'')+'Ищу в 1С…':prefix||'КП не найдены. Проверьте фамилию или модель.');
+    if(!deep)say(waiting?(prefix?prefix+' · Поиск продолжается…':'Ищу КП…'):unknown?(prefix?prefix+'. ':'')+'Ищу в 1С…':prefix||'КП не найдены. Проверьте фамилию или модель.');
     const focused=document.activeElement?.dataset?.result;
     matches.replaceChildren();
     for(const row of rows){
@@ -236,7 +235,8 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
      matches.append(n);
      if(focused===row.num)n.focus({preventScroll:true})
     }
-    if(count>rows.length)matches.append(button('Показать ещё',more))
+    if(count>rows.length)matches.append(button('Показать ещё',more));
+    if(deep)drawDeep(id) /* после списка офиса, иначе находки из 1С стирались */
    });
    if(!ok)say('Поиск недоступен. Повторите загрузку.',true)
   }
