@@ -302,8 +302,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    body.append(box);
    if(!s.ok)body.append(el('div',d.reading?'Загружаю состав…':d.issue||(!d.items.length?'Состав не получен. Откройте исходное КП.':'Проверьте цены и количество в редакторе.'),'warn'));
    const actions=el('div',null,'actions'),pdf=button('Печать / PDF',()=>by('fqShow').click()),edit=button('Изменить КП',()=>window.frQuote.openEditor());
-   pdf.className='primary';if(d.canPrint&&!mismatch)actions.append(pdf);
-   if(d.items.length)actions.append(edit);
+   /* 20.12 Артём: «Изменить КП» и «Печать» не нужны — это делается в самой 1С */
    const orig=el('a','Исходное КП');orig.href='kp/?n='+encodeURIComponent(d.num);orig.target='_blank';orig.rel='noopener noreferrer';
    body.append(actions);
    const group=fold('Состав КП · '+s.active.length,'items'),groups=new Map();
