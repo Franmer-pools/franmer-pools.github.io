@@ -522,7 +522,12 @@ if(ASMANAGER){
 const asDraw=(r,request)=>{if(ASMANAGER&&(!asInboxCurrent()||request!==ASREQ))return;const W=$('pmasw');if(!W)return;
   const sm=W.querySelector('.ast small');if(!r||!r.ok){if(ASL)return;W.classList.add('ok','er');if(sm)sm.textContent='Не загрузилось — нажми, чтобы обновить';return}W.classList.add('ok');W.classList.remove('er');if(sm)sm.textContent='Что заметил в 1С по твоим клиентам';ASL=r;ASA=Date.now();if(ASMANAGER)ASLASTREQ=request;
   $('pmasn').textContent=r.unread?String(r.unread):'';
-  const pp=r.people||null,sel=pp?'<select id="pmasp"><option value="">Мои сообщения и сводка</option>'+pp.map(x=>'<option value="'+esc(x.p)+'"'+(x.p===ASP?' selected':'')+'>'+esc(x.n)+' · '+x.c+(x.u?' (новых '+x.u+')':'')+'</option>').join('')+'</select>':'';
+  /* 20.12 Артём: «Почему менеджер видит сообщения вообще всех?» — в офисе только менеджеры этого офиса (по 1С: Р = Экспострой, Ш = Б) */
+  const OFM={1:['Ивашкин Роман','Еркебаев Руслан'],2:['Полосков Александр']}[window.frOffice]||null;
+  if(OFM){const ok=x=>OFM.some(n=>String(x.n||'').startsWith(n));const op=(r.people||[]).filter(ok);
+   if(!ASP||!op.some(x=>x.p===ASP)){if(op.length){ASP=op[0].p;asLoad();return}W.classList.add('ok');if(sm)sm.textContent='Сообщения менеджеров офиса';$('pmasn').textContent='';$('pmasb').innerHTML='<p class="ase">Для менеджеров этого офиса сообщений пока нет.</p>';return}
+   r=Object.assign({},r,{people:op,unread:op.reduce((a,x)=>a+(+x.u||0),0)});$('pmasn').textContent=r.unread?String(r.unread):'';if(sm)sm.textContent='Сообщения менеджеров офиса'}
+  const pp=r.people||null,sel=pp?'<select id="pmasp">'+(OFM?'':'<option value="">Мои сообщения и сводка</option>')+pp.map(x=>'<option value="'+esc(x.p)+'"'+(x.p===ASP?' selected':'')+'>'+esc(x.n)+' · '+x.c+(x.u?' (новых '+x.u+')':'')+'</option>').join('')+'</select>':'';
   const mine=!ASP,act=(sel||(mine&&r.unread))?'<div class="asa">'+sel+(mine&&r.unread?'<button class="asr" id="pmasr" type="button">Прочитано</button>':'')+'</div>':'';
   const L=r.list||[];
   $('pmasb').innerHTML=act+(L.length?L.slice(0,60).map(x=>'<div class="asi'+(x.r?'':' nw')+'"><pre>'+esc(x.d)+'</pre><i>'+new Date(x.t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</i></div>').join(''):'<p class="ase">Пока сообщений нет. Помощник смотрит 1С раз в час с 8 до 21 по Москве.</p>');
