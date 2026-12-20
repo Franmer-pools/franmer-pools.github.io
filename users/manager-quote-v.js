@@ -42,8 +42,8 @@ function compare(d,page){
  const lines=[];
  for(const line of d.lines){
   if(line?.Отменено||line?.canceled||line?.cancelled){lines.push(line);continue}
-  const want=Number(line.d??0); /* 20.12: наценку страница КП клиенту не подписывает — там 0 */
-  const i=left.findIndex(other=>other.name===normalize(line?.n)&&other.q===Number(line.q)&&other.p===Number(line.p)&&(other.d===want||(want<0&&other.d===0)));
+  const want=Number(line.d??0); /* 20.12: наценку страница КП клиенту не подписывает — там 0; цена на странице округлена до рубля (старые КП с копейками) */
+  const i=left.findIndex(other=>other.name===normalize(line?.n)&&Math.abs(other.q-Number(line.q))<0.01&&Math.abs(other.p-Number(line.p))<=0.5&&(Math.abs(other.d-want)<0.1||(want<0&&other.d===0)));
   if(i<0){if(line?.q===0){lines.push(line);continue}return fail}
   const [picked]=left.splice(i,1);
   if(!Number.isFinite(picked.sum))throw Error();
