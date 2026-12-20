@@ -338,7 +338,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    body.append(calls); /* 20.12 Артём: вкладка «Изменения» не нужна */
    for(const t of body.querySelectorAll('details'))t.open=opened.has(t.dataset.key);
    const chips=el('div',null,'ofChips');
-   for(const [t,key] of [['Звонки','calls'],['История','history']]){
+   for(const [t,key] of [['Звонки','calls']] /* 20.12 Артём: «История» не нужна */){
     const b=button(t,()=>{
      if(key==='history'){historyLink.click();return}
      const f=body.querySelector('details[data-key="'+key+'"]');if(!f)return;
