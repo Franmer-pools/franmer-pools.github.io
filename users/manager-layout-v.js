@@ -327,14 +327,30 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    }
    changes.append(el('small',draft?'Правки только в этой вкладке.':'В этой вкладке правок нет.'),el('small','Журнал версий 1С недоступен.'),orig);
    const calls=fold('Договорённости по звонкам','calls');
-   const hint=el('small','Запрос откроется в «Спросить 1С». Отправку подтверждаете вы.');
-   calls.append(hint,button('Подготовить запрос',()=>{
-    const q=by('pmaiq');if(!q){hint.textContent='Помощник недоступен.';return}
-    if(q.value.trim()&&!confirm('Заменить неотправленный вопрос?'))return;
-    choose('ask',true);
-    prepared=q.value='По спецификации № '+d.num+' проверь клиента в 1С и найди последние договорённости по расшифровкам звонков. Сопоставляй только по подтверждённому телефону или ID. Укажи даты, обязательства и сроки. Если доступа к звонкам или точного совпадения нет, сообщи об этом.';
-    q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()
-   }));
+   /* 20.12 Артём: во «Звонках» — все звонки клиента за всё время (сервер №73, /clcalls), без расшифровки тоже */
+   const EXN={'101':'Огнева Наталья','102':'Кожевникова Ксения','104':'Ивашкин Антон / Полосков Александр','105':'Панасюк Ирина','106':'Андреев Илья','107':'Козырев Игорь','112':'Кочковая Таисия','113':'Еркебаев Руслан / Ивашкин Роман'};
+   const KN={out:'исходящий',in:'входящий',ext:'внешний',int:'внутренний',external:'внешний',internal:'внутренний'};
+   const cst=el('small','Загружаю звонки клиента…'),clist=el('div',null,'ofCalls');calls.append(cst,clist);
+   const dtf=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);return m?m[3]+'.'+m[2]+'.'+m[1]+' '+m[4]+':'+m[5]:''};
+   const durf=v=>{v=Math.round(+v||0);return v<60?v+' с':Math.floor(v/60)+' мин'+(v%60?' '+v%60+' с':'')};
+   const loadCalls=async()=>{
+    if(!window.frClientCalls){cst.textContent='Звонки недоступны.';return}
+    let r;try{r=await window.frClientCalls(d.num)}catch{r=null}
+    if(!r||r.ok===false){cst.textContent=r?.message||'Сервер пока не отдаёт звонки клиента.';return}
+    const its=r.items||[];
+    cst.textContent=its.length?'Звонков: '+its.length+', с расшифровкой: '+its.filter(x=>x.tr).length+'.':(r.message||(r.idx?'Звонков с этим клиентом не найдено.':'Собираю список записей, откройте через минуту.'));
+    clist.replaceChildren();
+    for(const x of its){
+     const row=el('div',null,'ofCall'),who=(x.ex||[]).map(e=>EXN[e]||('внутр. '+e)).join(', ')||'менеджер не определён';
+     row.append(el('b',dtf(x.dt)+' · '+(KN[x.k]||'звонок')+' · '+durf(x.dur)),el('small',who));
+     if(x.tr){
+      if(x.sum)row.append(el('p',x.sum));
+      if(x.id){const more=button('Полный текст',async()=>{more.disabled=true;let t;try{t=await window.frCallText(x.id)}catch{t=null}const p=el('p',t?.text||'Текст не получен.');p.className='ofCallText';more.replaceWith(p)});row.append(more)}
+     }else row.append(el('small','Расшифровки нет.'));
+     clist.append(row)
+    }
+   };
+   calls.addEventListener('toggle',()=>{if(calls.open&&!calls.dataset.loaded){calls.dataset.loaded='1';loadCalls()}});
    body.append(calls); /* 20.12 Артём: вкладка «Изменения» не нужна */
    for(const t of body.querySelectorAll('details'))t.open=opened.has(t.dataset.key);
    const chips=el('div',null,'ofChips');
