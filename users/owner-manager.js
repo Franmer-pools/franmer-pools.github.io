@@ -16,6 +16,9 @@
  control.textContent=`
  #kdlg #ownerManager{margin:0 0 16px}
  #kdlg #ownerManager h3{margin:0 0 6px;font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#273e53}
+ #kdlg #ownerManager h4{margin:12px 0 5px;color:#506376;font:600 14px/1.4 "Exo 2",Arial,sans-serif}
+ #kdlg #ownerManager #officeDirector{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;background:#fff;color:#142c40;text-align:left;border:0;font:500 15px/1.35 "Exo 2",Arial,sans-serif;padding:9px 14px;border-radius:14px;cursor:pointer}
+ #officeDirector span{color:#718494;font-size:21px}
  #ownerManager ul{list-style:none;padding:0;margin:0;background:#fff;border-radius:14px;box-shadow:0 1px 6px #0f1f2e10}
  #ownerManager li{margin:0;padding:0 14px}
  #ownerManager li+li a{border-top:1px solid #e8edf1}
@@ -39,7 +42,7 @@
      if(!active()){by('ownerManager')?.remove();return}
      if(by('ownerManager')||!body.querySelector('.kf [data-r="a"]')||!body.querySelector('.stf'))return;
      const b=document.createElement('section');b.id='ownerManager';
-     b.innerHTML='<h3>Кабинеты менеджеров</h3><ul></ul><p role="status" hidden></p>';
+     b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><button id="officeDirector" type="button">Ксения <span aria-hidden="true">›</span></button><p role="status" hidden></p>';
      for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh']]){
        const row=document.createElement('li'),link=document.createElement('a');
        link.href='/'+slug;
@@ -53,6 +56,27 @@
        };
        row.append(link);b.querySelector('ul').append(row);
      }
+     b.querySelector('#officeDirector').onclick=()=>{
+       const staff=by('adst'),panel=by('admbody'),dlg=by('kdlg');
+       if(!active()||!staff||!panel||!dlg.open)return;
+       dlg.close();staff.click();
+       const find=()=>{
+         if(!active()||!by('adsm'))return false;
+         let group='',targets=[];
+         for(const el of panel.children){
+           if(el.classList.contains('adg'))group=el.textContent.trim();
+           if(el.matches('button.adp')&&/генеральн.*директор/i.test(group)&&/(^|\s)Ксения(\s|$)/i.test(el.querySelector('span')?.firstChild?.textContent||''))targets.push(el)
+         }
+         if(targets.length===1&&!targets[0].disabled)targets[0].click();
+         else by('adsm').textContent='Выберите сотрудника вручную. Не удалось однозначно определить доступный экран генерального директора.';
+         return true
+       };
+       if(!find()){
+         const watch=new MutationObserver(()=>{watch.disconnect();find()});
+         watch.observe(panel,{childList:true});setTimeout(()=>watch.disconnect(),15000)
+       }
+     };
+
      body.prepend(b);
    };
    new MutationObserver(refresh).observe(body,{childList:true});

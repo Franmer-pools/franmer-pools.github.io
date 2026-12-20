@@ -35,6 +35,7 @@ function start(){
  const shown=n=>Boolean(n&&!n.hidden&&!n.closest('[hidden]')&&(n.id!=='pmaiw'&&n.id!=='pmasw'||n.classList.contains('ok')));
  function contextRefresh(){
   const d=window.frQuote?.reviewContext?.()??null;
+  if(officeUI)officeUI(d);
   const total=d?.total||'';
   meta.textContent=d?.num?'Спецификация № '+d.num:'';
   heading.textContent=d?.label|| (d?.num?'Текущее КП':'КП не открыто');
@@ -51,6 +52,8 @@ function start(){
    if(!shown(target)){position.hidden=false;position.textContent='Этот раздел недоступен для текущего профиля.';return;}
   }
   position.hidden=true;position.textContent='';
+  if(window.frOffice&&k!=='current')document.dispatchEvent(new Event('officeEndFind'));
+  if(window.frOffice&&k!=='history'&&!by('officeMatches')?.children.length)by('fmOffers').open=false;
   current=k;work.dataset.managerTab=k;context.hidden=k!=='current';
   for(const [id,n] of buttons)n.setAttribute('aria-pressed',String(id===(k==='history'?'current':k)));
   if(open&&k!=='current'){
@@ -106,6 +109,185 @@ function start(){
  orderBtn.setAttribute('aria-haspopup','dialog');settings.prepend(orderBtn);document.body.append(dlg);
  dlg.addEventListener('close',()=>menu?.focus({preventScroll:true}));
  document.addEventListener('frManagerOpenPanel',e=>{const k={fmOffers:'history',frQuote:'quote',wpEditor:'quote',frSpec:'history',frStock:'stock'}[e.detail];if(k&&k!==current)choose(k,false,false)});
+ let officeUI=null;
+ if(window.frOffice&&!anTest){
+  const style=el('style',`
+html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidden]){display:block!important}
+ #frManagerCurrent.officePane{padding:16px;background:white}
+ .officePane> :not(.officeBody){display:none!important}
+ .officeBody{font-size:15px;line-height:1.42;color:#1b384a}
+ .officeBody [hidden]{display:none!important}
+ .officeBody form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}
+ .officeBody label{grid-column:1/-1;font-weight:600}
+ .officeBody form input,.officeBody button{font:inherit;font-size:16px;border:1px solid #b5c9d2;min-height:46px;box-sizing:border-box;border-radius:12px;padding:8px 12px;color:#18394c;background:white}
+ .officeBody form input{width:100%;min-width:0}
+ .officeBody button.primary{background:#00697b;border-color:#00697b;color:#fff}
+ .officeBody button:disabled{opacity:.62;cursor:wait}
+ .officeBody :focus-visible{outline:3px solid #227eae;outline-offset:2px}
+ .officeBody .status{margin-top:10px;color:#485e6d}
+ .officeBody .error{color:#a1341c}
+ .officeBody .status:empty{display:none}
+ .officeBody .cardHead{border-top:1px solid #dfe9ed;margin-top:16px;padding-top:14px}
+ .officeBody .muted,.officeBody small{display:block;color:#506878;font-size:14px}
+ .officeBody h2{font-size:22px;line-height:1.25;margin:4px 0}
+ .officeBody .model{margin:8px 0 0;font-weight:600}
+ .officeBody .price{background:#edf6f7;border-radius:14px;padding:12px;margin:12px 0}
+ .officeBody .price strong{display:block;font-size:23px}
+ .officeBody .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+ .officeBody .actions button{flex:1 1 auto;padding:7px 10px}
+ .officeBody details{border-top:1px solid #e1eaef;padding:0;margin:0;background:transparent;box-shadow:none}
+ .officeBody summary{font-weight:600;padding:13px 0;cursor:pointer;min-height:46px;box-sizing:border-box}
+ .officeBody summary::marker{color:#00697b}
+ .officeBody .line{padding:9px 0;border-top:1px solid #e9eff2}
+ .officeBody details details{margin-left:10px}
+ .officeBody details details summary{color:#00697b}
+ .officeBody details button{margin:8px 0}
+ .officeBody .foot{color:#00697b;border:0;padding:8px 0;background:none;font-size:15px}
+ .officeBody #officeMatches button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #dfe9ed;border-radius:0;padding:12px 4px;color:#00697b;overflow-wrap:anywhere}
+ .officeBody #officeMatches button:active,.officeBody #officeMatches button:hover{background:#edf6f7}
+ .officeBody .warn{margin:8px 0;color:#934416}
+ .officeBody button:active{transform:translateY(1px)}
+  `);document.head.append(style);
+  const wrap=el('div',null,'officeBody'),form=el('form'),input=el('input'),label=el('label','Номер КП, фамилия или модель'),load=el('button','Найти','primary'),state=el('div',null,'status'),body=el('div');
+  context.classList.add('officePane');context.append(wrap);
+  label.htmlFor=input.id='officeNumber';input.type='search';input.maxLength=100;input.autocomplete='off';input.placeholder='Поиск КП';input.enterKeyHint='search';
+  state.id='officeState';state.setAttribute('role','status');input.setAttribute('aria-describedby',state.id);
+  form.append(label,input,load);wrap.append(form,state,body);
+  const say=(t,err=false)=>{state.textContent=t;state.classList.toggle('error',err)};
+  const price=v=>Number.isSafeInteger(v)?(v/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':'Не рассчитано';
+  const fold=(title,id)=>{const a=el('details');a.dataset.key=id;a.append(el('summary',title));return a};
+  const historyLink=button('История КП',async()=>{
+   stopFind();
+   if(!by('fmCards').children.length&&!anLoading){await manual(true);contextRefresh()}
+   if(SNAP?.length&&by('fmCards').children.length)choose('history',true);else say('История недоступна. Повторите загрузку.',true)
+  });historyLink.className='foot';wrap.append(historyLink);
+  let prev='',requested='',lastKey='',prepared='';
+  function forgetQuestion(){
+   const q=by('pmaiq');
+   if(prepared&&q?.value===prepared){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}
+   prepared=''
+  }
+  let runFind=0;
+  const matches=el('div');matches.id='officeMatches';state.after(matches);
+  function stopFind(){
+   runFind++;matches.replaceChildren();body.hidden=false;window.frQuote.endFind();
+  }
+  document.addEventListener('frClearSheet',stopFind);
+  document.addEventListener('officeEndFind',()=>{stopFind();say('')});
+  async function find(term){
+   stopFind();input.blur();input.removeAttribute('aria-invalid');
+   body.hidden=true;const id=runFind;
+   say('Ищу КП…');
+   if(!by('fmCards').children.length){
+    if(window.frQuote.dirty()){body.hidden=false;say('Сначала завершите редактирование КП.',true);return}
+    await manual(true,true)
+   }
+   if(id!==runFind||anClosed||!anSession())return;
+   if(!LIVE||!SNAP?.length){say(!LIVE?'Не удалось получить данные 1С. Повторите поиск.':'Нет доступных КП в этом офисе.',true);return}
+   const ok=window.frQuote.officeFind(term,(rows,count,unknown,waiting,more)=>{
+    if(runFind!==id||anClosed)return;
+    const prefix=count?'Найдено КП · '+count:'';
+    say(waiting?(prefix?prefix+' · Поиск продолжается…':'Ищу КП…'):unknown?(prefix?prefix+'. ':'')+'Не все данные доступны. Попробуйте номер КП.':prefix||'КП не найдены. Проверьте фамилию или модель.');
+    const focused=document.activeElement?.dataset?.result;
+    matches.replaceChildren();
+    for(const row of rows){
+     const n=button(row.name||'КП № '+row.num,()=>{
+      if(runFind!==id||!anSession())return;
+      input.value=row.num;form.requestSubmit()
+     });
+     n.dataset.result=row.num;
+     n.append(el('small',[row.name?'№ '+row.num:'',row.when?.split(' · ')[0],row.model,row.amount].filter(Boolean).join(' · ')));
+     matches.append(n);
+     if(focused===row.num)n.focus({preventScroll:true})
+    }
+    if(count>rows.length)matches.append(button('Показать ещё',more))
+   });
+   if(!ok)say('Поиск недоступен. Повторите загрузку.',true)
+  }
+
+  function busy(){load.disabled=anLoading;input.readOnly=anLoading;historyLink.disabled=anLoading;load.textContent=anLoading?'Ищу…':'Найти'}
+  document.addEventListener('officeBusy',busy);busy();
+  input.oninput=()=>{stopFind();input.removeAttribute('aria-invalid');say(prev&&anNumber(input.value)!==anNumber(prev)?'Сейчас открыто КП № '+prev+'. Нажмите «Найти», чтобы сменить КП.':'')};
+  form.onsubmit=async e=>{
+   e.preventDefault();if(anLoading||anClosed||!anSession())return;
+   const term=input.value.trim().replace(/^№\s*/,'');
+   const n=anNumber(term);
+   if(!n&&/[а-яёa-z]/i.test(term)){await find(term);return}
+   stopFind();
+   if(!n){say('Введите номер КП, фамилию или модель.',true);input.setAttribute('aria-invalid','true');input.focus();return}
+   if(window.frQuote?.dirty()&&!confirm('Загрузить КП заново? Правки черновика в этой вкладке будут сброшены.'))return;
+   input.blur();input.value=String(+n);requested=n;prev=lastKey='';body.replaceChildren();
+   say('Получаю КП № '+Number(n)+' из 1С…');
+   anField.value=n;await manual(false);
+   if(anClosed||requested!==n)return;
+   contextRefresh();
+   const d=window.frQuote?.reviewContext?.();
+   if(!d||+d.num!==+n){
+    body.replaceChildren();
+    say(!LIVE?'Не удалось получить данные 1С. Повторите загрузку.':!SNAP?.some(x=>x.num===n)?'КП № '+Number(n)+' нет среди доступных этому офису. Проверьте номер.':'Не удалось открыть состав КП. Повторите загрузку.',true)
+   }
+  };
+  officeUI=d=>{
+   if(!d){forgetQuestion();body.replaceChildren();prev=lastKey='';return}
+   if(anClosed||!SNAP?.some(x=>+x.num===+d.num&&matchOffice(x.off)===officeNo))return;
+   if(prev!==d.num){forgetQuestion();body.replaceChildren();input.value=d.num;prev=d.num;requested=anNumber(d.num);say('')}
+   const key=JSON.stringify(d);if(key===lastKey)return;lastKey=key;
+   const opened=new Set([...body.querySelectorAll('details[open]')].map(t=>t.dataset.key));
+   const head=el('div',null,'cardHead');
+   head.append(el('div',['КП № '+d.num,d.date?.split(' · ')[0]].filter(Boolean).join(' · '),'muted'),
+    el('h2',d.client||(d.pending?'Загружаю клиента…':'Имя клиента недоступно')));
+   if(d.address)head.append(el('div',d.address,'muted'));
+   if(d.model)head.append(el('div',d.model,'model'));
+   body.replaceChildren(head);
+   const s=d.stats,box=el('div',null,'price'),draft=d.draft;
+   const mismatch=!draft&&s.ok&&d.sourceAmount&&s.net!==d.sourceNet;
+   box.append(el('small',draft?'Итого в черновике':d.sourceAmount?'Сумма по 1С':'Итого по позициям'),el('strong',!draft&&d.sourceAmount||d.total||'Сумма недоступна'));
+   if(s.ok&&!mismatch)box.append(el('small','Скидка '+price(s.discount)+(s.markup?' · Наценка '+price(s.markup):'')+(s.est?' · Расчёт по строкам':'')));
+   if(draft&&d.sourceAmount)box.append(el('small','В 1С '+d.sourceAmount));
+   if(mismatch)box.append(el('div','По строкам '+d.total+'. Сверьте с исходным КП перед печатью.','warn'));
+   body.append(box);
+   if(!s.ok)body.append(el('div',d.reading?'Загружаю состав…':d.issue||(!d.items.length?'Состав не получен. Откройте исходное КП.':'Проверьте цены и количество в редакторе.'),'warn'));
+   const actions=el('div',null,'actions'),pdf=button('Печать / PDF',()=>by('fqShow').click()),edit=button('Изменить КП',()=>window.frQuote.openEditor());
+   pdf.className='primary';if(d.canPrint&&!mismatch)actions.append(pdf);
+   if(d.items.length)actions.append(edit);
+   const orig=el('a','Исходное КП');orig.href='kp/?n='+encodeURIComponent(d.num);orig.target='_blank';orig.rel='noopener noreferrer';
+   body.append(actions);
+   const group=fold('Состав КП · '+s.active.length,'items'),groups=new Map();
+   for(const x of d.items.filter(x=>x.on&&!x.canceled)){
+    const name=x.sec||'Прочие позиции';
+    if(!groups.has(name)){
+     const section=fold(name+(s.ok?' · '+price(s.groups.get(name)):''),'g'+groups.size);groups.set(name,section);group.append(section)
+    }
+    const row=el('div',x.n,'line');
+    row.append(el('small',Number.isFinite(x.q)&&Number.isFinite(x.p)?x.q+' '+x.u+' × '+x.p.toLocaleString('ru-RU')+' ₽'+(x.d?' · '+(x.d>0?'скидка ':'наценка ')+Math.abs(x.d)+'%':'')+' · '+price(x.cost):'Проверьте позицию'));
+    groups.get(name).append(row)
+   }
+   if(groups.size)body.append(group);
+   const changes=fold('Изменения КП','changes');
+   if(d.date)changes.append(el('div','Дата спецификации · '+d.date));
+   for(const x of d.items.filter(x=>x.changed)){
+    const detail=[];
+    if(!x.on)detail.push('Исключено');
+    if(x.swapped)detail.push('Замена');
+    for(const [k,t] of [['q','Количество'],['p','Цена'],['d','Скидка, %']])if(x[k]!==x.base[k])detail.push(t+' '+x.base[k]+' → '+(Number.isFinite(x[k])?x[k]:'—'));
+    const row=el('div',x.n,'line');row.append(el('small',detail.join(' · ')));changes.append(row)
+   }
+   changes.append(el('small',draft?'Правки только в этой вкладке.':'В этой вкладке правок нет.'),el('small','Журнал версий 1С недоступен.'),orig);
+   const calls=fold('Договорённости по звонкам','calls');
+   const hint=el('small','Запрос откроется в «Спросить 1С». Отправку подтверждаете вы.');
+   calls.append(hint,button('Подготовить запрос',()=>{
+    const q=by('pmaiq');if(!q){hint.textContent='Помощник недоступен.';return}
+    if(q.value.trim()&&!confirm('Заменить неотправленный вопрос?'))return;
+    choose('ask',true);
+    prepared=q.value='По спецификации № '+d.num+' проверь клиента в 1С и найди последние договорённости по расшифровкам звонков. Сопоставляй только по подтверждённому телефону или ID. Укажи даты, обязательства и сроки. Если доступа к звонкам или точного совпадения нет, сообщи об этом.';
+    q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()
+   }));
+   body.append(changes,calls);
+   for(const t of body.querySelectorAll('details'))t.open=opened.has(t.dataset.key);
+  };
+  document.addEventListener('frClearSheet',()=>{body.replaceChildren();input.value='';say('');prev=lastKey=requested=''});
+ }
+
  const watch=new MutationObserver(contextRefresh);
  for(const id of ['fqNumber','fqTotal','fmCards']){const target=by(id);if(target)watch.observe(target,{childList:true,subtree:true,characterData:true});}
  document.addEventListener('frQuoteTotals',contextRefresh);

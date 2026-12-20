@@ -100,6 +100,7 @@ function jump(panel,focus){
 }
 function openEditor(){
  if(!doc){note.textContent='Выберите номер в разделе 1С.';jump(by('frSpec'),by('num'));return}
+ if(window.frOffice){editor.hidden=false;editor.inert=false}
  root.open=true;editor.open=true;
  if(doc.originalOnly&&!doc.lines.length&&!checks.has(doc)&&!req)verify.onclick();
  jump(editor);
@@ -296,6 +297,16 @@ function queueVisible(){
    }
  },key?300:110)
 }
+let officeResults=null;
+function officeFind(term,notify){
+ if(!window.frOffice||!anSession()||!mcEligible())return false;
+ officeResults=notify;justOpened=false;openedOnly.setAttribute('aria-pressed','false');
+ board.open=true;query.value=term;query.oninput();return true
+}
+function endFind(){
+ if(!officeResults)return;
+ officeResults=null;board.open=false;query.value='';showAvailable()
+}
 function showAvailable(){
  if(!work)return;
  if(searchPageClosed){
@@ -308,7 +319,7 @@ function showAvailable(){
   const eligible=searchScope(row);
   if(eligible){
    scope++;
-   if(models&&(!row.modelKnown||(mcEligible()&&(!row.mc||!!row.mcCtrl)))){
+   if(models&&(!(row.modelKnown||row.read||d.lines?.length)||(mcEligible()&&(!row.mc||!!row.mcCtrl)))){
     unknown++;
     if(row.busy||row.mcCtrl||(!row.mcDone&&mcEligible())||(board.open&&canScanModels()&&canWarm(d,row)))waiting++
    }
@@ -318,6 +329,14 @@ function showAvailable(){
  }
  counter.textContent=String(offerRows.size);queueVisible();mcSchedule();
  const rest=count-Math.min(count,take);more.hidden=rest<1;more.textContent='Показать ещё '+Math.min(rest,5);
+ if(officeResults&&mcEligible()){
+  const rows=[];
+  for(const [d,row] of offerRows){
+   if(row.card.hidden)continue;
+   rows.push({num:cleanNum(d.num),name:row.mc?.label,when:row.mc?.when,model:row.model,amount:row.mc?.amount})
+  }
+  officeResults(rows,count,unknown,waiting,()=>{take+=5;showAvailable()})
+ }
  if(!offerRows.size){notice.textContent='';return}
  if(models&&unknown){
   notice.textContent=waiting?'Ищу КП…':count?'Найдено · '+count:'Не все КП доступны.';
@@ -389,7 +408,7 @@ async function mcRead(d,row){
    live===LIVE&&list===SNAP&&live?.specs===list&&Array.isArray(list)&&
    offerRows.get(d)===row&&row.mcCtrl===ac&&/^\d{1,11}$/.test(n)&&+n>0&&
    list.filter(x=>cleanNum(x.num)===n).length===1&&
-   (anConfirmed?['p','prod','work','r','main','production'].includes(live.db)&&!d.originalOnly:
+   (anConfirmed?['p','prod','work','r','main','production'].includes(live.db)&&(!d.originalOnly||d.emptyOfficeLines===true):
     d.originalOnly&&(live.db==null||live.db===''))&&anSession();
  const read=async q=>{
   if(!valid())throw Error();
@@ -415,7 +434,7 @@ async function mcRead(d,row){
   const raw=header.СуммаДокумента;
   const val=/^\d+(?:[.,]\d{1,2})?$/.test(String(raw))?Number(String(raw).replace(',','.')):NaN;
   const amount=Number.isSafeInteger(cents(val))?money(cents(val)):'';
-  row.mc={label,display:mcName(label),when,amount};
+  row.mc={label,display:mcName(label),when,amount,net:amount?cents(val):null};
   boardUpdate(d);
   try{
    // FRANMER: only the construction site explicitly linked by THIS specification.
@@ -433,7 +452,7 @@ async function mcRead(d,row){
    row.mcCtrl=null;
    if(gen===mcGeneration&&offerRows.get(d)===row&&!searchPageClosed){
     if(!mcEligible())row.mc=null;
-    boardUpdate(d);showAvailable()
+    boardUpdate(d);showAvailable();if(doc===d)document.dispatchEvent(new Event("frQuoteTotals"))
    }
   }
   mcPending--;mcSchedule()
@@ -688,6 +707,17 @@ function pick(num){
  by('fqOrigin').textContent=source+' · '+docs.length+' спец. · Только чтение';
  search.value='';draw();
  if(needsSource&&!checks.has(doc))msg.textContent='Из списка взят только номер. Состав и цены загрузятся из исходного КП.';
+ if(window.frOffice){
+   const current=doc;
+   queueMicrotask(()=>{
+     if(current!==doc||!anSession())return;
+     mcBind();
+     const row=offerRows.get(doc);
+     if(row&&!row.mc&&!row.mcCtrl&&mcEligible()){row.mcDone=true;mcRead(doc,row)}
+     if(needsSource&&!checks.has(doc)&&!req)verify.onclick();
+     document.dispatchEvent(new Event('frQuoteTotals'))
+   })
+ }
  if(root.open&&editor.open&&needsSource&&!checks.has(doc))verify.onclick();
 }
 choose.onchange=()=>{if(docs[choose.selectedIndex]){pick(docs[choose.selectedIndex].num);if(by('dbSpec')){by('dbSpec').selectedIndex=choose.selectedIndex;by('dbSpec').dispatchEvent(new Event('change'))}else window.frChooseDocument?.(doc.num)}};
@@ -711,12 +741,19 @@ function fromNumbers(nums,selected){
 editor.addEventListener('toggle',()=>{
  if(editor.open&&root.open&&doc?.originalOnly&&!doc.lines.length&&!checks.has(doc)&&!req)verify.onclick()
 });
-function load(w){
+function load(w,selected,onlyList=false){
+ if(onlyList&&window.frOffice&&!anConfirmed){
+   clear();isTest=false;source='Исходное КП';
+   docs=w.specs.map(x=>({num:x.num,originalOnly:true,lines:[]})).sort((a,b)=>+b.num-+a.num);
+   docs.forEach((d,i)=>choose.add(new Option('№ '+cleanNum(d.num),String(i))));
+   buildBoard();return
+ }
  clear();if(!w?.ok||!w.live||!Array.isArray(w.specs)||!['t','p','prod','work','r','main','production'].includes(w.db))return;
  isTest=w.db==='t';source=isTest?'Тестовая 1С':'Рабочая 1С';
  docs=w.specs.filter(d=>d&&/^\d+$/.test(String(d.num))&&Array.isArray(d.lines)).sort((a,b)=>Number(b.num)-Number(a.num));
+ if(window.frOffice)docs=docs.map(d=>d.lines.length?d:{...d,originalOnly:true,emptyOfficeLines:true});
  docs.forEach((d,i)=>choose.add(new Option('№ '+cleanNum(d.num)+' · '+d.lines.length+' поз.',String(i))));
- buildBoard();if(docs.length)pick(docs[0].num);else warning.textContent='Нет доступных спецификаций.';
+ buildBoard();if(onlyList)return;if(docs.length)pick(selected||docs[0].num);else warning.textContent='Нет доступных спецификаций.';
 }
 const speak=by('fqTalk'),Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Speech){speak.hidden=false;speak.onclick=()=>{
@@ -777,9 +814,16 @@ window.addEventListener('pageshow',e=>{if(e.persisted){closeSearchPage();locatio
 function reviewContext(){
  if(!doc||by('fqForm').hidden)return null;
  const num=cleanNum(doc.num),row=offerRows.get(doc),s=summary(lines);
- return {num,label:row?.mc?.label||'',total:lines.length&&s.ok?money(s.net):'',canPrint:!!lines.length&&!by('fqShow').disabled};
+ const extra={};
+ if(window.frOffice){
+   const client=row?.mc;
+   Object.assign(extra,{client:client?.label,date:client?.when,address:client?.address,model:modelTitles(lines).join(', '),
+     pending:!!row?.mcCtrl,sourceAmount:client?.amount,sourceNet:client?.net,reading:!!req,issue:checks.get(doc)?.message,
+     draft:lines.some(modified),stats:s,items:lines.map(x=>({...x,cost:amount(x)?.net,changed:modified(x)}))});
+ }
+ return {...extra,num,label:row?.mc?.label||'',total:lines.length&&s.ok?money(s.net):'',canPrint:!!lines.length&&!by('fqShow').disabled};
 }
-window.frQuote={release:2316,sourceTotal,load,fromNumbers,pick,clear,dirty,replace,reviewContext};
+window.frQuote={release:2316,officeFind,endFind,openEditor,sourceTotal,load,fromNumbers,pick,clear,dirty,replace,reviewContext};
 })();
 
 /* Adapt the existing calculator in place. All original action and price bindings stay on their elements. */

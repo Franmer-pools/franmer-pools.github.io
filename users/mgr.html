@@ -222,7 +222,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
   </div>
 </div>
 <script src="view.js?v=2285"></script>
-<script src="mgr-only-quote.js?v=office3"></script>
+<script src="mgr-only-quote.js?v=office6"></script>
 <script src="manager-quote.js?v=2300"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -847,7 +847,7 @@ function anBusy(value){
   const quote=$('fqForm');if(quote)quote.inert=value;
   anLoading=value;anButton.disabled=value;anField.readOnly=value;
   anButton.textContent='Обновить';
-  anStatus.setAttribute('aria-busy',String(value))
+  anStatus.setAttribute('aria-busy',String(value));document.dispatchEvent(new Event('officeBusy'))
 }
 // Запросы завершаются по тайм-ауту и при выходе, без повторного использования предыдущего ответа.
 async function anFetch(url,ms,signal,options={}){
@@ -875,7 +875,7 @@ function anValidate(W){
   }
   anScope(!legacy);return true
 }
-async function manual(first=false){
+async function manual(first=false,onlyList=false){
   if(officeParam!==null&&(!officeNo||anTest))return;
   if(anClosed||anLoading||anButton.disabled||!anSession())return;
   let number=anNumber(anField.value);
@@ -912,6 +912,11 @@ async function manual(first=false){
     }
     LIVE=W;SNAP=W.specs;
     const ns=SNAP.map(x=>+x.num);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';
+    if(officeNo&&onlyList){
+      anField.value='';
+      window.frQuote.load(W,null,true);
+      return
+    }
     if(first){
       const remembered=anNumber(ls.get('num',''));
       number=SNAP.some(x=>x.num===remembered)?remembered:(ns.length?anNumber(Math.max(...ns)):'');
@@ -926,7 +931,7 @@ async function manual(first=false){
     }
     ls.set('num',number);
     if(anConfirmed){
-      try{window.frQuote?.load(W);window.frQuote?.pick(s.num)}
+      try{window.frQuote?.load(W,s.num)}
       catch{anClearQuote();anNote='КП не загрузилось. Проверьте исходные строки в 1С'}
     }else anClearQuote();
     renderStatus('Проверяю цены и остатки…');
@@ -990,6 +995,7 @@ anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anS
   {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
    $('status').insertAdjacentHTML('beforebegin','<div id="pmdisk" role="alert">На сервере осталось '+String(g).replace('.',',')+' ГБ. При 5 ГБ фото из кабинета перестанут приниматься. Нужно докупить место на nic.ru или удалить старые фото.</div>');
    document.head.insertAdjacentHTML('beforeend','<style>#pmdisk{margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:#d63b3b;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#fff}</style>')}).catch(()=>{})}
+  if(officeNo)return;
   await manual(true);
   const sy=ls.get('sy',0);
   if(sy>0&&!anClosed)requestAnimationFrame(()=>window.scrollTo(0,sy));
@@ -1043,5 +1049,5 @@ try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
 size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
 })()
 
-</script><script src="manager-layout-v81.js?v=1" defer></script><script src="owner-manager.js?v=4" defer></script></body>
+</script><script src="manager-layout-v81.js?v=6" defer></script><script src="owner-manager.js?v=6" defer></script></body>
 </html>
