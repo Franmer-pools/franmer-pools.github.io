@@ -44,7 +44,7 @@ function compare(d,page){
   if(line?.Отменено||line?.canceled||line?.cancelled){lines.push(line);continue}
   const want=Number(line.d??0); /* 20.12: наценку страница КП клиенту не подписывает — там 0; цена на странице округлена до рубля (старые КП с копейками) */
   const i=left.findIndex(other=>other.name===normalize(line?.n)&&Math.abs(other.q-Number(line.q))<0.01&&Math.abs(other.p-Number(line.p))<=0.5&&(Math.abs(other.d-want)<0.1||(want<0&&other.d===0)));
-  if(i<0){if(line?.q===0){lines.push(line);continue}return fail}
+  if(i<0){lines.push(line);continue} /* 20.12 Артём: без сверок — строку оставляем как есть */
   const [picked]=left.splice(i,1);
   if(!Number.isFinite(picked.sum))throw Error();
   lines.push({...line,Сумма:picked.sum});

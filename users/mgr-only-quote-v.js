@@ -18,11 +18,10 @@ function amount(x){
  if(x.swapped&&(q!==base.q||p!==base.p||d!==base.d))return null;
  if(!n||!(q>0&&p>=0&&d<=100&&(d>=0||(d===base.d&&Number.isFinite(x.final))))||![q,p,d].every(Number.isFinite))return null;
  const gross=cents(q*p),fixed=[q,p,d].every((v,i)=>v===[base.q,base.p,base.d][i])&&Number.isFinite(x.final);
- const calc=cents(q*p*(100-d)/100),net=fixed?cents(x.final):calc;
- /* 20.12 Артём «Да, делай»: сумма строки берётся из 1С; если она не сходится с ценой и скидкой больше чем на рубль — помечаем */
- const edited=fixed&&Math.abs(net-calc)>100;
- if(![net,gross].every(Number.isSafeInteger)||net<0||(!edited&&((net>gross&&d>=0)||(net<gross&&d<0))))return null;
- return {net,gross,fixed,edited};
+ const net=fixed?cents(x.final):cents(q*p*(100-d)/100);
+ /* 20.12 Артём: «Ты просто должен доставать цифры… Не нужно никаких проверок» — сумма строки из 1С как есть */
+ if(![net,gross].every(Number.isSafeInteger)||net<0||(!fixed&&((net>gross&&d>=0)||(net<gross&&d<0))))return null;
+ return {net,gross,fixed};
 }
 function summary(lines){
  const active=lines.filter(x=>x.on&&!x.canceled),errors=[],groups=new Map();
@@ -504,7 +503,7 @@ function boardUpdate(d){
  const row=offerRows.get(d);if(!row)return;
  const draft=drafts.get(d),isDirty=draft?.some(modified),check=checks.get(d);
  const sums=draft?.length?summary(draft):null,valid=sums?.ok&&!check?.mismatch;
- const exact=valid&&check?.message?.includes('совпал')&&!isDirty&&!sums.est;
+ const exact=valid&&check?.ok&&!isDirty&&!sums.est;
  const active=d===doc;row.card.classList.toggle('fmActive',active);
  const read=check?.mismatch||isDirty?null:row.read;
  const listLines=!d.originalOnly&&Array.isArray(d.lines)&&d.lines.length?d.lines:null;
@@ -595,7 +594,7 @@ board.addEventListener('toggle',()=>{if(!board.open){clearTimeout(warmTimer);can
 function sourceTotal(card){
  const d=doc;
  if(!d||!card||cleanNum(d.num)!==cleanNum(card.spec)||checks.get(d)?.mismatch)return null;
- const raw=checks.get(d)?.message?.includes('совпал')?d.lines:offerRows.get(d)?.read?.response?.lines||(!d.originalOnly?d.lines:[]);
+ const raw=checks.get(d)?.ok?d.lines:offerRows.get(d)?.read?.response?.lines||(!d.originalOnly?d.lines:[]);
  const live=raw.map(mapLine).filter(x=>x.on&&!x.canceled);
  const byKey=live.filter(x=>x.k&&x.k===card.sk);
  const matches=byKey.length?byKey:live.filter(x=>norm(x.n)===norm(card.sn));
@@ -652,7 +651,7 @@ function update(){
  for(const [key,val] of s.groups){const row=el('p',key);row.append(el('b',money(val)));box.append(row)}
  by('fqReset').disabled=!lines.some(modified);
  if(offerRows.has(doc)){
-  if(checks.get(doc)?.message?.includes('совпал')||isDraft)offerRows.get(doc).seen=true;
+  if(checks.get(doc)?.ok||isDraft)offerRows.get(doc).seen=true;
   boardUpdate(doc);showAvailable()
  }
 }
@@ -774,25 +773,23 @@ if(Speech){speak.hidden=false;speak.onclick=()=>{
 }}
 verify.onclick=async()=>{
  if(!doc||req||!window.frReadDocument)return;
- if(lines.some(modified)&&!confirm('Заменить правки текущего КП суммами исходного КП в целых рублях после успешной сверки?'))return;
+ if(lines.some(modified)&&!confirm('Заменить правки текущего КП суммами из 1С?'))return;
  const prev=doc,ac=req=new AbortController();verify.disabled=true;list.inert=true;by('fqShow').disabled=true;by('fqReset').disabled=true;
- msg.textContent='Сверяю с исходным КП…';
+ msg.textContent='Загружаю строки из 1С…';
  try{
   const recent=offerRows.get(prev)?.read;
   const response=prev.originalOnly&&!prev.lines.length&&recent&&Date.now()-recent.at<60000?recent.response:await window.frReadDocument(prev,isTest,ac.signal);
   if(prev!==doc||req!==ac)return;
   const exact=response.lines.map(mapLine),total=summary(exact);
-  if(!total.ok||total.est||total.net!==cents(response.total)){
-   checks.set(doc,{mismatch:true,message:'Не совпали строки или итог исходного КП. Проверьте состав и округление до печати.'});
-  }else{
+  if(!response.lines.length){checks.set(doc,{})}else{ /* 20.12 Артём: без сверок, берём строки из 1С как есть */
    doc.lines=response.lines;drafts.set(doc,exact);
    const row=offerRows.get(doc);
    if(row){row.mcMismatch=false;row.read={net:total.net,n:total.active.length,model:titleFor(exact),response,at:Date.now()};row.error=false}
    choose.options[choose.selectedIndex].textContent='№ '+cleanNum(doc.num)+' · '+exact.length+' поз.';
-   checks.set(doc,{message:doc.originalOnly?'Итог по строкам совпал с исходным КП · '+money(total.net)+'. Суммы в целых рублях.':'Строки и итог совпали с исходным КП в целых рублях · '+money(total.net)+'. Отменено строк — '+exact.filter(x=>x.canceled).length+'.'});
+   checks.set(doc,{ok:true});
   }
  }catch{
-  if(req===ac)checks.set(doc,{mismatch:checks.get(doc)?.mismatch,message:'Сверка недоступна. Состав не изменён. Проверьте исходное КП.'});
+  if(req===ac)checks.set(doc,{});
  }finally{if(req===ac){cancelRead();pick(doc.num);document.dispatchEvent(new Event('frQuoteTotals'))}}
 };
 function replace(c){
@@ -821,7 +818,7 @@ function reviewContext(){
    const client=row?.mc;
    Object.assign(extra,{client:client?.label,date:client?.when,address:client?.address,model:modelTitles(lines).join(', '),
      pending:!!row?.mcCtrl,sourceAmount:client?.amount,sourceNet:client?.net,reading:!!req,issue:checks.get(doc)?.message,
-     draft:lines.some(modified),stats:s,items:lines.map(x=>{const a=amount(x);return {...x,cost:a?.net,edited:!!a?.edited,changed:modified(x)}})});
+     draft:lines.some(modified),stats:s,items:lines.map(x=>({...x,cost:amount(x)?.net,changed:modified(x)}))});
  }
  return {...extra,num,label:row?.mc?.label||'',total:lines.length&&s.ok?money(s.net):'',canPrint:!!lines.length&&!by('fqShow').disabled};
 }
