@@ -58,4 +58,8 @@
   return true
  }
  window.frOldSearch={find,byNumber,load}
+ /* 20.12 Артём: мелким текстом, в каком офисе он сейчас */
+ const mark=()=>{const r=document.getElementById('frRelease'),n=OFN[window.frOffice];if(!r||!n||r.querySelector('.ofHere'))return;
+  const t=document.createElement('span');t.className='ofHere';t.textContent='· Офис '+n;r.querySelector('span')?.after(t)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark);else mark();
 })();
