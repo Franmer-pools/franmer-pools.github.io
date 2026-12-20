@@ -61,8 +61,10 @@
  /* 20.12 Артём «Аналоги… ничего не работает»: что происходит с подбором, пишем прямо в блоке «Аналоги со склада» */
  const stockNote=()=>{const box=document.getElementById('frStock'),st=document.getElementById('status'),stack=document.getElementById('stack');if(!window.frOffice||!box||!st||!stack)return;
   let n=document.getElementById('ofStockNote');if(!n){n=document.createElement('p');n.id='ofStockNote';n.className='frExplain';stack.before(n)}
-  const t=(st.textContent||'').trim();n.textContent=stack.children.length?'':(t||'Откройте КП, чтобы подобрать аналоги.')};
- const hook=()=>{const st=document.getElementById('status'),stack=document.getElementById('stack');if(!st||!stack)return;const o=new MutationObserver(stockNote);o.observe(st,{childList:true,characterData:true,subtree:true});o.observe(stack,{childList:true});stockNote()};
+  const t=(st.textContent||'').trim(),num=(document.getElementById('num')?.value||'').trim();n.textContent=stack.children.length?'':(!num||!t||/^Загружаю/.test(t)?'Сначала откройте КП в «Текущее КП», тогда здесь появятся аналоги.':t)};
+ /* 20.12 Артём: «Спросить 1С» не открывалось — в офисах блок окна переименован в pmadmai, а показ вкладки знал только frInbox */
+ {const st=document.createElement('style');st.textContent='html.wp15 body .frDesk #frWork.frManagerTabs:is([data-manager-tab=ask],[data-manager-tab=inbox])>#pmadmai:not([hidden]){display:block!important}html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=ask] #pmadmai #pmasw,html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=inbox] #pmadmai #pmaiw{display:none!important}';document.head.append(st)}
+ const hook=()=>{const st=document.getElementById('status'),stack=document.getElementById('stack');if(!st||!stack)return;const o=new MutationObserver(stockNote);o.observe(st,{childList:true,characterData:true,subtree:true});o.observe(stack,{childList:true});document.getElementById('num')?.addEventListener('input',stockNote);setInterval(stockNote,1500);stockNote()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
  /* 20.12 Артём: мелким текстом, в каком офисе он сейчас */
  const mark=()=>{const r=document.getElementById('frRelease'),n=OFN[window.frOffice];if(!r||!n||r.querySelector('.ofHere'))return;
