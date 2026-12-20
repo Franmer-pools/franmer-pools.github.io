@@ -67,7 +67,7 @@
  }
  window.frOldSearch={find,byNumber,load}
  /* 20.12 №73: звонки клиента КП (только владелец) и полный текст расшифровки */
- window.frClientCalls=num=>anFetch('/clcalls?s='+encodeURIComponent(clean(num)),60000,new AbortController().signal,{headers:{'X-Code':anActor.c}});
+ window.frClientCalls=num=>anFetch('/rectr?cl='+encodeURIComponent(clean(num)),60000,new AbortController().signal,{headers:{'X-Code':anActor.c}});
  window.frCallText=id=>anFetch('/rectr?t='+encodeURIComponent(id),30000,new AbortController().signal,{headers:{'X-Code':anActor.c}});
  {const st=document.createElement('style');st.textContent='.ofCalls{display:grid;gap:8px;margin-top:8px}.ofCall{padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(20,40,80,.06)}.ofCall b{display:block;font-weight:600}.ofCall small{display:block;color:#6b7785}.ofCall p{margin:6px 0 0}.ofCallText{white-space:pre-wrap;font-size:14px}';document.head.append(st)}
  /* 20.12 Артём «Аналоги… ничего не работает»: что происходит с подбором, пишем прямо в блоке «Аналоги со склада» */
