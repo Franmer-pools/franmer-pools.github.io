@@ -1,5 +1,9 @@
 <!doctype html><html lang="ru"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Кабинет | FRANMER</title><meta name="robots" content="noindex,nofollow">
+<title>Кабинет | FRANMER</title>
+<style id="fr-cabinet-before-init">
+/* Не показываем разметку старой витрины до инициализации кабинета. */
+body:not(.pm-cab):not(.pm-site)>:is(.mast,.hero,#cats,#catalog,#contacts,.foot){display:none!important}
+</style><meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#222f3c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FRANMER"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css">
@@ -114,7 +118,7 @@ body.pm-cab:not(.pm-lock){padding-bottom:calc(66px + env(safe-area-inset-bottom,
 <section class="cats wrap" id="cats" aria-labelledby="cath"><h2 id="cath">Разделы каталога</h2><div class="tiles" id="tiles"></div></section>
 <main class="cat wrap" id="catalog">
 <div class="res"><h2 id="ttl">Весь каталог</h2></div>
-<div class="grid" id="grid"><div class="empty">Загружаю каталог…</div></div>
+<div class="grid" id="grid"></div>
 <button class="more" id="more" hidden></button>
 </main>
 <section class="info" id="contacts" aria-labelledby="infoh"><div class="wrap">
