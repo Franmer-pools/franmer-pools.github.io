@@ -183,7 +183,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   async function deepFind(term,id){
    deepStarted=true;deepCtl?.abort();const ac=deepCtl=new AbortController();
    try{const r=await window.frOldSearch.find(term,ac.signal);if(id!==runFind)return;deep={rows:r}}
-   catch(e){if(id!==runFind)return;deep={rows:[],err:true}}
+   catch(e){if(id!==runFind)return;deep={rows:[],err:true,why:e?.limit?e.message:e?.denied?'Поиск в 1С закрыт для этого входа.':''}}
    drawDeep(id)
   }
   function drawDeep(id){
@@ -200,7 +200,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const found=(last?.count||0)+mine.length,more=last?.waiting||!last?' · Поиск продолжается…':'';
    if(found&&!deep.err){say('Найдено КП · '+found+more);return}
    if(more&&!deep.err&&!other.length){say('Ищу КП…');return}
-   say(deep.err?(found?'Найдено КП · '+found+'. ':'')+'1С не ответила. Повторите поиск.':found?'Найдено КП · '+found:other.length?'В этом офисе КП не найдены.':'КП не найдены. Проверьте фамилию или номер.',deep.err&&!found)
+   say(deep.err?(found?'Найдено КП · '+found+'. ':'')+(deep.why||'1С не ответила. Повторите поиск.'):found?'Найдено КП · '+found:other.length?'В этом офисе КП не найдены.':'КП не найдены. Проверьте фамилию или номер.',deep.err&&!found)
   }
   async function openOld(h){
    const id=runFind;say('Получаю КП № '+h.num+' из 1С…');
