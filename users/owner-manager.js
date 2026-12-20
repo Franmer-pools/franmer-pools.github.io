@@ -31,7 +31,7 @@
      const box=document.createElement('div');box.id='directorTools';box.className='wrap';
      const list=document.createElement('section');box.append(list);
      for(const [target,title] of [['ask','Спросить 1С'],['messages','Сообщения помощника']]){
-       const a=document.createElement('a');a.href='/users/?v=9#owner-'+target;
+       const a=document.createElement('a');a.href='/users/assistant.html#'+target;
        a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;
        a.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>');
        list.append(a)
@@ -59,12 +59,12 @@
      const fail=text=>{
        if(done)return;done=true;clearTimeout(timer);watch?.disconnect();
        message.textContent=text;
-       for(const [name,url] of [['Повторить','/gendir/'],['Вернуться в кабинет','/users/']]){
+       for(const [name,url] of [['Повторить','/gendir/'],['Закрыть','/users/closed.html']]){
          const a=document.createElement('a');a.href=url;a.textContent=name;
          a.style.cssText='display:block;padding:12px 6px;color:#00697b;text-align:center';dlg.append(a)
        }
      };
-     dlg.oncancel=e=>{e.preventDefault();location.replace('/users/')};
+     dlg.oncancel=e=>{e.preventDefault();window.frClosePreview()};
      if(!active()||dirReturn)return fail('Для просмотра нужен личный вход владельца. Если открыт чужой профиль, выйдите из просмотра.');
      if(localStorage.getItem('fr_db')==='t')return fail('Переключитесь на рабочую базу в кабинете и откройте ссылку снова.');
      if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
@@ -92,7 +92,7 @@
    if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',start,{once:true});else start()
  }
 
- if(!active())return;
+ if(!active()||dirEntry||dirReturn||window.frOffice)return;
  const control=document.createElement('style');
  control.textContent=`
  #kdlg #ownerManager{margin:0 0 16px}
@@ -124,7 +124,7 @@
      b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><ul id="directorList"></ul><p role="status" hidden></p>';
      for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh'],['Ксения','gendir']]){
        const row=document.createElement('li'),link=document.createElement('a');
-       link.href='/'+slug;
+       link.href='/'+slug;link.target='_blank';link.rel='noopener noreferrer';
        link.innerHTML='<span>'+title+'<small>franmer-shop.ru/'+slug+'</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
        link.onclick=e=>{
          if(!active()){e.preventDefault();location.reload();return}
@@ -141,15 +141,13 @@
    window.addEventListener('storage',refresh);
    window.addEventListener('pageshow',refresh);
    refresh();
-   if(location.hash==='#owner-codes'||location.hash==='#owner-ask'||location.hash==='#owner-messages'){
-     const codes=location.hash==='#owner-codes',messages=location.hash==='#owner-messages';
-     if(codes)history.replaceState(null,'',location.pathname+location.search);
+   if(location.hash==='#owner-codes'){
+     history.replaceState(null,'',location.pathname+location.search);
      const openOwnerPanel=()=>{
        if(!active())return;
        if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
-       const t=by(codes?'adcd':messages?'pmaso':'pmaio');
-       if(t&&!by('kdlg').open&&(codes||!by(messages?'pmasw':'pmaiw')?.classList.contains('opn')))t.click();
-       if(!codes&&t)requestAnimationFrame(()=>t.scrollIntoView({block:'center'}));
+       const t=by('adcd');
+       if(t&&!by('kdlg').open)t.click();
      };
      if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',openOwnerPanel,{once:true});
      else openOwnerPanel();

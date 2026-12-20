@@ -1,3 +1,69 @@
+// The preview belongs to one tab. Never fall back to the owner's dashboard.
+(function(){
+ const q=new URLSearchParams(location.search), mgr=location.pathname.endsWith('/mgr.html');
+ const key='fr-isolated-route',pk='franmer-partner',vk='franmer-pseen';
+ let owner,seen,last;
+ try{owner=JSON.parse(localStorage.getItem(pk));seen=sessionStorage.getItem(vk);last=sessionStorage.getItem(key)}catch{}
+ const entry=q.get('entry'),office=mgr?q.get('office'):null;
+ const dir=entry==='gendir'||location.hash==='#director-view';
+ const selected=entry==='officeR'||office==='1'?'officeR':entry==='officeSh'||office==='2'?'officeSh':'';
+ const restricted=!!(dir||selected||seen||mgr||!owner?.o||owner.cl||owner.vw);
+ const root=document.documentElement;
+ const conceal=()=>root.style.setProperty('display','none','important');
+ function end(){
+   conceal();
+   for(const k of [vk,'franmer-pview','franmer-padm','franmer-pscr','franmer-pmode'])sessionStorage.removeItem(k);
+   sessionStorage.setItem(key,'closed');
+   location.replace('./closed.html');
+ }
+ window.frClosePreview=end;
+ let valid=false;try{valid=!!JSON.parse(seen)?.c}catch{}
+ if(seen&&(!owner?.o||!owner.s||owner.cl||owner.vw||!valid)){
+   end();return
+ }
+
+ if(!owner?.c&&!dir&&!selected&&!seen&&!mgr){
+   sessionStorage.removeItem(key);
+ }
+ if(!restricted&&/^#owner-(ask|messages)$/.test(location.hash)){
+   conceal();location.replace('./assistant.html#'+location.hash.slice(7));return
+ }
+ if(!restricted&&last){
+   conceal();
+   location.replace(last==='officeR'||last==='officeSh'?'/'+last+'/':'./closed.html');
+   return
+ }
+ if(restricted){
+   root.classList.add('fr-separate');
+   if(seen||selected||dir||mgr)sessionStorage.setItem(key,seen?'view':selected||'closed');
+   if(dir&&!seen&&owner?.o)root.classList.add('fr-wait');
+   const style=document.createElement('style');
+   style.textContent=`
+   html.fr-wait body>*:not(dialog[open]){display:none!important}
+   html.fr-separate body :is(#pmhh,#pmhome,#kdhome,#mcab,.pmhome,.kwhome,.dbsite,.mast a[href="./"],#pmhead .phh){display:none!important}
+   html.fr-separate body #pmhead #pmhh,html.fr-separate body #pmhead #pmhome,html.fr-separate body #kdlg #kdhome{display:none!important}
+   `;
+   document.head.append(style);
+   const strip=()=>{
+     for(const a of document.querySelectorAll('a[href]')){
+       let url;try{url=new URL(a.getAttribute('href'),location.href)}catch{continue}
+       if(url.origin===location.origin&&['/','/users','/users/','/users/index.html'].includes(url.pathname)&&!a.getAttribute('href').startsWith('#')){
+         a.removeAttribute('href');a.hidden=true;a.style.setProperty('display','none','important')
+       }
+     }
+   };
+   new MutationObserver(strip).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
+   strip();
+   window.addEventListener('storage',e=>{
+     if(e.key===pk||e.key===null){
+       let now;try{now=JSON.parse(localStorage.getItem(pk))}catch{}
+       if(!now||now.c!==owner?.c||now.h!==owner?.h||now.o!==owner?.o)end()
+     }
+   });
+ }
+ window.addEventListener('pagehide',conceal);
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+})();
 /* v2188 (Артём 09.12: «делай экраны сотрудников всех. И я буду по всем ходить и смотреть»): владелец смотрит экран любого сотрудника — только просмотр.
    Профиль сотрудника живёт только в этой вкладке (sessionStorage), профиль владельца в телефоне не трогается.
    Всё, что пишет (POST, сообщения, задания, заказы, загрузки), здесь не отправляется. Сессия и коды сотрудника не меняются. */
@@ -18,7 +84,7 @@ window.fetch=function(u,o){var url=String(u&&u.url?u.url:u),m=String((o&&o.metho
   return of.apply(this,arguments)};
 try{if(navigator.sendBeacon)navigator.sendBeacon=function(){return false}}catch(e){}
 window.__PMview={n:v.n||'',r:v.r||''};
-var out=function(){try{sessionStorage.removeItem(VK);sessionStorage.setItem('franmer-pview','adm');sessionStorage.setItem('franmer-padm','1');sessionStorage.removeItem('franmer-pscr')}catch(e){}location.replace('./?r='+Date.now())};
+var out=window.frClosePreview;
 window.__PMviewOut=out;
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#pmhx,#pmout,#mout,#pmvwx');if(!b)return;e.preventDefault();e.stopImmediatePropagation();out()},true);
 document.documentElement.classList.add('pm-vw');

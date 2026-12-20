@@ -221,7 +221,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
     <div id="frRelease"><span>Кабинет менеджера · 2300</span><button type="button" id="frRefresh" hidden>Обновить кабинет</button></div>
   </div>
 </div>
-<script src="view.js?v=2285"></script>
+<script src="view.js?v=isolated1"></script>
 <script src="mgr-only-quote.js?v=office6"></script>
 <script src="manager-quote.js?v=2300"></script>
 <script>
@@ -816,13 +816,14 @@ function anDepart(purge=false){
 function anSession(){
   const profile=anProfile();
   if(!profile?.c||profile.c!==anActor?.c||profile.h!==anActor?.h||profile.r!==anActor?.r||anTestMode()!==anTest){
-    anDepart(true);location.replace('./');return false
+    anDepart(true);window.frClosePreview();return false
   }
   return !anClosed
 }
 function anLogout(){
   if(!anClosed&&window.frQuote?.dirty()&&!confirm("Выйти из кабинета? Правки КП в этой вкладке будут сброшены."))return;
   anDepart(true);
+  if(officeNo){window.frClosePreview();return}
   if(window.__PMviewOut){window.__PMviewOut();return}
   try{
     if(anProfile()?.c===anActor?.c)localStorage.removeItem('franmer-partner');
@@ -981,15 +982,15 @@ anButton.onclick=anSubmit;
 anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anSubmit()}};
 (async()=>{
   const PU=anActor;
-  if(!PU?.c){anDepart(true);location.replace('./');return}
+  if(!PU?.c){anDepart(true);window.frClosePreview();return}
   $('mout').onclick=anLogout;
-  if(personalOffice&&!officeNo&&PU.r!=='m'){sessionStorage.setItem('franmer-pview','adm');location.replace('./?v=3#owner-codes');return}
+  if(personalOffice&&!officeNo&&PU.r!=='m'){window.frClosePreview();return}
   if(officeParam!==null&&!officeNo){
     officeNotice('Выбор офиса доступен из раздела «Коды» при личном входе. Сейчас открыт другой профиль.');return
   }
   if(officeNo&&anTest){officeNotice('Выбрана тестовая база. Переключитесь на рабочую 1С.');return}
   if(officeNo){$('mcab').style.display='none'}
-  else if(PU.cl||PU.r!=='m'){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}
+  
   ME=PU.n||'';
   /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
   {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
@@ -1049,5 +1050,5 @@ try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
 size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
 })()
 
-</script><script src="manager-layout-v81.js?v=6" defer></script><script src="owner-manager.js?v=7" defer></script></body>
+</script><script src="manager-layout-v81.js?v=6" defer></script><script src="owner-manager.js?v=10" defer></script></body>
 </html>
