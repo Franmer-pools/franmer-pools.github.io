@@ -204,7 +204,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
       <button class="mout" id="mout" type="button">Выйти</button>
     </div>
     <div id="frTools"><label>Ширина<input id="frWidth" type="range" min="540" max="1100" value="760" step="10"></label></div>
-    <div id="frWork">
+    <p id="officeNote" role="status" hidden></p><div id="frWork">
     <details class="frBlock" id="frSpec" hidden inert><summary>1С · Спецификации</summary>
     <div class="status" id="status">Загружаю…</div>
     <div class="row">
@@ -222,7 +222,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
   </div>
 </div>
 <script src="view.js?v=2285"></script>
-<script src="mgr-only-quote.js?v=manager81"></script>
+<script src="mgr-only-quote.js?v=office3"></script>
 <script src="manager-quote.js?v=2300"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -364,6 +364,19 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function anProfile(){try{return JSON.parse(localStorage.getItem('franmer-partner'))}catch{return null}}
 function anTestMode(){try{return localStorage.getItem('fr_db')==='t'}catch{return false}}
 const anActor=anProfile(),anTest=anTestMode();
+const officeParam=new URLSearchParams(location.search).get('office');
+const personalOffice=!!(anActor?.o&&anActor.s&&anActor.c&&anActor.h&&!anActor.vw&&!anActor.cl&&!window.__PMview&&!sessionStorage.getItem('franmer-pseen'));
+const officeNo=personalOffice&&/^[12]$/.test(officeParam)?Number(officeParam):0;
+window.frOffice=officeNo;
+function officeNotice(t){
+ const p=document.getElementById('officeNote');p.textContent=t;p.hidden=!t
+}
+function matchOffice(v){
+ const name=String(v??'').toLowerCase().replace(/[«»"()№.\s_-]/g,'');
+ if(/^(?:офис)?(?:1|01|р|экспострой)(?:офис)?$/.test(name))return 1;
+ if(/^(?:офис)?(?:2|02|ш|б)(?:офис)?$/.test(name))return 2;
+ return 0
+}
 const anUser=typeof anActor?.h==='string' && /^[a-f0-9]{64}$/i.test(anActor.h) ? anActor.h : null;
 const anBaseKey='fr-an-v5:',anMode=anTest?'t':'p';
 let anPrefix='',anClosed=false,anConfirmed=false,anLoading=false;
@@ -381,7 +394,7 @@ function anScope(confirmed){
   const sameScope=anConfirmed===confirmed;
   anConfirmed=confirmed;
   if(!anUser&&sameScope)return;
-  anPrefix=anUser?anBaseKey+anUser+':'+(anActor.vw?'view:':'')+(confirmed?anMode:'legacy')+':':'';
+  anPrefix=anUser?anBaseKey+anUser+':'+(officeNo?'office'+officeNo+':':'')+(anActor.vw?'view:':'')+(confirmed?anMode:'legacy')+':':'';
   const date=new Date().toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
   if(ls.get('day','')!==date){ls.set('prices',[]);ls.set('day',date)}
   const data=ls.get('prices',[]);
@@ -863,9 +876,11 @@ function anValidate(W){
   anScope(!legacy);return true
 }
 async function manual(first=false){
+  if(officeParam!==null&&(!officeNo||anTest))return;
   if(anClosed||anLoading||anButton.disabled||!anSession())return;
   let number=anNumber(anField.value);
   anClearCards();
+  if(!first&&!number&&officeNo)first=true;
   if(!first&&!number){
     anClearQuote();
     anField.setAttribute('aria-invalid','true');anStatus.textContent='Введите номер спецификации от 1 до 11 цифр.';
@@ -890,6 +905,11 @@ async function manual(first=false){
       anButton.dataset.retry='1';return
     }
     delete anButton.dataset.retry;
+    if(officeNo){
+      const missing=W.specs.filter(s=>!matchOffice(s.off)).length;
+      W.specs=W.specs.filter(s=>matchOffice(s.off)===officeNo);
+      officeNotice([W.specs.length?'':'Для этого офиса нет доступных КП.',missing?'Скрыто КП без привязки к этим офисам — '+missing+'.':''].filter(Boolean).join(' '));
+    }
     LIVE=W;SNAP=W.specs;
     const ns=SNAP.map(x=>+x.num);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';
     if(first){
@@ -958,6 +978,11 @@ anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anS
   const PU=anActor;
   if(!PU?.c){anDepart(true);location.replace('./');return}
   $('mout').onclick=anLogout;
+  if(personalOffice&&!officeNo&&PU.r!=='m'){sessionStorage.setItem('franmer-pview','adm');location.replace('./?v=3#owner-codes');return}
+  if(officeParam!==null&&!officeNo){
+    officeNotice('Выбор офиса доступен из раздела «Коды» при личном входе. Сейчас открыт другой профиль.');return
+  }
+  if(officeNo&&anTest){officeNotice('Выбрана тестовая база. Переключитесь на рабочую 1С.');return}
   if(PU.cl||PU.r!=='m'){$('mcab').hidden=false;$('mcab').onclick=()=>location.replace('./')}
   ME=PU.n||'';
   /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
@@ -973,7 +998,15 @@ anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anS
 </script>
 <script>/* 08.12: окно «Спросить 1С» для менеджеров (плашка 1А над строкой состояния); код входа из кабинета */
 if(!window.__PM)window.__PM={get PU(){try{return JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){return null}},GAS:'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'};</script>
-<script src="mgr-only-ai.js?v=manager81"></script>
+<script>
+if(officeNo){
+ const slot=document.getElementById('frInbox');slot.id='pmadmai';
+ const help=document.createElement('p');help.className='ofHelp';
+ help.textContent='Выбор офиса фильтрует КП. Для вопроса по конкретному КП укажите его номер. Сообщения общие для вашей учётной записи.';
+ slot.append(help);
+}
+document.write(officeNo?'<script src="ai.js?v=2316-ask1"><\/script>':'<script src="mgr-only-ai.js?v=manager81"><\/script>');
+</script>
 <script>
 (()=>{
 const inbox=document.getElementById('frInbox'),messages=document.getElementById('pmasw')
@@ -1009,5 +1042,5 @@ try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
 size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
 })()
 
-</script><script src="manager-layout-v81.js?v=1" defer></script><script src="owner-manager.js?v=2" defer></script></body>
+</script><script src="manager-layout-v81.js?v=1" defer></script><script src="owner-manager.js?v=3" defer></script></body>
 </html>

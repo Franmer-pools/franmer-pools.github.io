@@ -14,27 +14,49 @@
  if(!active())return;
  const control=document.createElement('style');
  control.textContent=`
- #kdlg #ownerManager{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:12px 16px;margin:0 0 16px;background:#edf5fc;border:0;border-radius:14px;color:#113e65;text-align:left;font:600 17px/1.35 "Exo 2",Arial,sans-serif;cursor:pointer}
- #ownerManager small{display:block;color:#38546e;font:400 15px/1.4 "Exo 2",Arial,sans-serif;margin-top:3px}
- #kdlg #ownerManager:active,#ownerBar button:active{background:#d6e8f8}
- #ownerBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#254765;font:500 16px/1.4 "Exo 2",Arial,sans-serif;margin-bottom:8px}
- #ownerBar button{min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:#edf5fc;color:#113e65;font:inherit;cursor:pointer}
- #ownerManager:focus-visible,#ownerBar button:focus-visible{outline:3px solid #1264a5;outline-offset:2px}`;
+ #ownerManager{margin:0 0 20px}
+ #ownerManager h3{margin:0 0 10px}
+ #ownerManager .ofGrid,#ownerBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #kdlg #ownerManager button,#ownerBar button{flex:1;min-width:108px;min-height:48px;background:#edf5f7;color:#07586a;font:600 16px/1.35 "Exo 2",Arial,sans-serif;border:0;border-radius:14px;padding:10px 8px;cursor:pointer}
+ #kdlg #ownerManager button{min-height:58px;font-size:18px}
+ #ownerBar button[aria-pressed=true],#kdlg #ownerManager button:active{color:white;background:#06697b}
+ #ownerBar{margin:4px 0 12px}
+ #ownerBar button:last-child{flex:0 1 auto;min-width:68px;background:white;color:#274457}
+ #ownerManager button:focus-visible,#ownerBar button:focus-visible{outline:3px solid #1264a5;outline-offset:2px}
+ #officeNote,#ownerManager p{font:400 16px/1.4 Arial,sans-serif;color:#31495c;margin:8px 0 12px}
+ html.wp15 body .frDesk #frWork.frManagerTabs:is([data-manager-tab=ask],[data-manager-tab=inbox])>#pmadmai{display:block!important}
+ #frWork[data-manager-tab=ask] #pmasw,#frWork[data-manager-tab=inbox] #pmaiw{display:none!important}
+ #pmadmai .wrap{padding:0!important}
+ #pmadmai #pmaiw.ok{display:block}
+ #pmadmai .ofHelp{font:400 15px/1.4 Arial,sans-serif;color:#354b59}
+ #pmadmai textarea{font-size:16px}
+ `;
  document.head.append(control);
+ const offices=['Офис (Р)','Офис (Ш)'];
+ function go(i,box){
+   if(!active()){location.reload();return}
+   if(localStorage.getItem('fr_db')==='t'){
+     box.hidden=false;box.textContent='Выбрана тестовая база. Переключитесь на рабочую 1С.';return
+   }
+   location.assign('mgr.html?office='+i+'&v=3');
+ }
+ function buttons(group,note,selected){
+   group.setAttribute('role','group');group.setAttribute('aria-label','Выбор офиса');
+   offices.forEach((name,j)=>{
+     const b=document.createElement('button');b.type='button';b.textContent=name;
+     if(selected)b.setAttribute('aria-pressed',String(j+1===selected));
+     b.onclick=()=>{if(j+1!==selected)go(j+1,note)};
+     group.append(b);
+   });
+ }
  const body=by('kbody');
  if(body){
    const refresh=()=>{
      if(!active()){by('ownerManager')?.remove();return}
      if(by('ownerManager')||!body.querySelector('.kf [data-r="a"]')||!body.querySelector('.stf'))return;
-     const b=document.createElement('button');b.type='button';b.id='ownerManager';
-     b.innerHTML='<span>Кабинет менеджера<small>Открыть под своим кодом владельца</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
-     b.onclick=()=>{
-       if(!active()){location.reload();return}
-       if(localStorage.getItem('fr_db')==='t'){
-         b.querySelector('small').textContent='Выбрана тестовая база. Переключитесь на рабочую 1С и повторите вход.';return
-       }
-       location.assign('mgr.html?owner=1&v=2');
-     };
+     const b=document.createElement('section');b.id='ownerManager';
+     b.innerHTML='<h3>Кабинет менеджера</h3><div class="ofGrid"></div><p role="status" hidden></p>';
+     buttons(b.querySelector('div'),b.querySelector('p'),0);
      body.prepend(b);
    };
    new MutationObserver(refresh).observe(body,{childList:true});
@@ -56,33 +78,11 @@
    return;
  }
  if(!by('frWork'))return;
- const back=where=>{
-   if(!active()){location.replace('./');return}
-   sessionStorage.setItem('franmer-pview','adm');
-   location.replace('./#owner-'+where);
- };
- // The launch buttons may be built after this script or re-created.
- document.addEventListener('click',e=>{
-   if(!e.target.closest?.('#frManagerLaunch [data-tab="ask"]'))return;
-   e.preventDefault();e.stopImmediatePropagation();
-   back('ask');
- },true);
- function mount(){
- const nav=by('frManagerLaunch');
- if(!nav||by('ownerBar')||!active())return;
+ if(!window.frOffice)return;
  const bar=document.createElement('div');bar.id='ownerBar';
- bar.innerHTML='<span>Вход владельца</span><button type="button">Вернуться в «Коды»</button>';
- bar.querySelector('button').onclick=()=>back('codes');nav.before(bar);
- const ask=nav.querySelector('[data-tab="ask"]');
- if(ask){
-   ask.removeAttribute('aria-controls');ask.removeAttribute('aria-pressed');
-   ask.title='Открыть в кабинете владельца';
-
- }
- }
- mount();
- if(!by('ownerBar')){
-   const watcher=new MutationObserver(()=>{mount();if(by('ownerBar'))watcher.disconnect()});
-   watcher.observe(by('frWork').parentElement,{childList:true});
- }
+ const note=by('officeNote');
+ buttons(bar,note,window.frOffice);
+ const ret=document.createElement('button');ret.type='button';ret.textContent='Коды';
+ ret.onclick=()=>{sessionStorage.setItem('franmer-pview','adm');location.assign('./?v=3#owner-codes')};
+ bar.append(ret);note.before(bar);
 })();

@@ -361,7 +361,7 @@ function mcBind(){
 }
 function mcEligible(){
  return !!mcScope&&mcScope.run===anRun&&mcScope.live===LIVE&&mcScope.list===SNAP&&typeof anSession==='function' && typeof anActor!=='undefined' &&
-   anActor?.r==='m' && !anActor.vw && !window.__PMview && !anClosed &&
+   (anActor?.r==='m'||(typeof officeNo!=='undefined'&&officeNo&&personalOffice&&mcScope.list.some(s=>matchOffice(s.off)===officeNo))) && !anActor.vw && !window.__PMview && !anClosed &&
    !isTest && !anTest && !searchPageClosed && typeof anFetch==='function';
 }
 function mcReset(){
