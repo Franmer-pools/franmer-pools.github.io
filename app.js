@@ -171,9 +171,27 @@ $('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');i
 // Only unwind an entry created by the grid, never an external product link.
 $('dlg').addEventListener('close',()=>{if(history.state?.shopProduct)history.back()});
 $('flags').onclick=e=>{const g=e.target.closest('[data-g]');if(g){location.href='./#catalog';return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(st.flags.has(f))st.flags.delete(f);else{['u','s','p'].forEach(k=>st.flags.delete(k));st.flags.add(f)}shown=PAGE;render()};
-let t;$('q').oninput=e=>{clearTimeout(t);$('qx').hidden=!e.target.value;t=setTimeout(()=>{st.q=e.target.value.trim();shown=PAGE;render()},150)};
-$('qx').onclick=e=>{e.preventDefault();$('q').value='';$('qx').hidden=true;st.q='';render();$('q').focus()};
+let t;$('q').oninput=e=>{clearTimeout(t);$('qx').hidden=!e.target.value;t=setTimeout(()=>{st.q=e.target.value.trim();shown=PAGE;render();window.sugDraw&&sugDraw()},150)};
+$('qx').onclick=e=>{e.preventDefault();$('q').value='';$('qx').hidden=true;st.q='';render();$('q').focus();window.sugDraw&&sugDraw()};
 $('sort').onchange=e=>{st.sort=e.target.value;shown=PAGE;render()};
+/* 21.12 живой список под поиском: от 3 букв сразу показывает совпадения, тап открывает товар (Артём 21.12) */
+{const SN=6,box=document.createElement('div');box.id='sug';box.hidden=true;box.setAttribute('role','listbox');document.body.append(box);
+ document.head.insertAdjacentHTML('beforeend','<style>#sug{position:fixed;z-index:30;background:#fff;border-radius:16px;box-shadow:0 2px 14px rgba(17,41,146,.09);overflow:auto;overscroll-behavior:contain;padding:6px}#sug button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:12px;font:inherit;color:var(--ink,#1c1c1c);min-height:56px}#sug button:active,#sug button:hover{background:var(--soft,#eef2ff)}#sug .si{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:#f3f5fa;display:grid;place-items:center}#sug .si img{width:100%;height:100%;object-fit:contain}#sug .si .nop{font-size:0}#sug .si svg{width:22px;height:22px;color:#9aa6c0}#sug .st{flex:1;min-width:0}#sug .sn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:500;line-height:1.3}#sug .sp{display:block;margin-top:2px;font-size:15px;font-weight:800;line-height:1.3}#sug .sp.none{font-weight:500;color:var(--mut,#6b6b6b)}#sug .sall{justify-content:center;min-height:46px;font-weight:700;color:var(--acc,#334cdb)}#sug .s0{padding:14px 10px;color:var(--mut,#6b6b6b);font-size:15px}</style>');
+ const qi=$('q');let on=false;
+ function place(){if(box.hidden)return;const r=qi.closest('.search').getBoundingClientRect(),vh=(window.visualViewport?visualViewport.height:innerHeight);
+   box.style.left=Math.max(8,r.left)+'px';box.style.width=Math.min(r.width,innerWidth-16)+'px';box.style.top=(r.bottom+6)+'px';box.style.maxHeight=Math.max(120,vh-r.bottom-14)+'px'}
+ function hide(){box.hidden=true;on=false}
+ window.sugDraw=function(){const q=qi.value.trim();if(document.activeElement!==qi||q.replace(/\s/g,'').length<3){hide();return}
+   const v=list.slice(0,SN);
+   box.innerHTML=v.length?v.map((x,i)=>{const p=price(x);return '<button type="button" role="option" data-si="'+i+'"><span class="si">'+pic(x)+'</span><span class="st"><span class="sn">'+esc(x.n)+'</span><span class="sp'+(p==null?' none':'')+'">'+(p==null?'Цена по запросу':rub(p))+'</span></span></button>'}).join('')+(list.length>SN?'<button type="button" class="sall" data-sall>Показать все '+list.length+' →</button>':''):'<div class="s0">Ничего не нашлось. Попробуйте другое слово.</div>';
+   box.hidden=false;on=true;place()};
+ let down=false;box.addEventListener('pointerdown',()=>{down=true;setTimeout(()=>down=false,1500)});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b){const i=+b.dataset.si;hide();down=false;history.pushState({shopProduct:list[i].id},'');open(i);return}
+   if(e.target.closest('[data-sall]')){hide();down=false;const c=$('catalog');if(c)c.scrollIntoView({block:'start',behavior:'auto'})}});
+ qi.addEventListener('focus',()=>sugDraw());
+ qi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==qi&&!down)hide()},150));
+ qi.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter')hide()});
+ addEventListener('resize',place);addEventListener('scroll',place,{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}}
 $('more').onclick=()=>{shown+=PAGE;render()};
 $('close').onclick=()=>$('dlg').close();
 $('dbody').onclick=e=>{cartClick(e)};
