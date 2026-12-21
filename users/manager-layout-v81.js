@@ -85,15 +85,13 @@ function start(){
   contextRefresh();
   if(pinB&&pinY!=null){const d=pinB.getBoundingClientRect().top-pinY;if(Math.abs(d)>1)window.scrollBy(0,d)}
  }
- /* 21.12 Артём «Все три»: в офисе две плитки назывались одинаково «Сообщения» — теперь «Мессенджеры» и «Помощник» */
- if(window.frOffice)for(const x of paths){if(x[0]==='chats')x[1]='Мессенджеры';if(x[0]==='inbox')x[1]='Помощник'}
  for(const [id,label,p] of paths){
   const n=button(null,()=>choose(id,true));
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   const path=document.createElementNS(svg.namespaceURI,'path');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
   path.setAttribute('d',p);svg.append(path);n.append(svg,document.createTextNode(label));
-  if(window.frOffice){const sub=el('span',{current:'',calls:'клиента по КП',chats:'переписка с клиентами',quote:'по заданию',stock:'со склада',ask:'вопрос в 1С',inbox:'сообщения для тебя',draw:'PDF и фото'}[id]||'','ofSub');n.append(sub)}
+  if(window.frOffice){const sub=el('span',{current:'',calls:'клиента по КП',chats:'из мессенджеров',quote:'по заданию',stock:'со склада',ask:'вопрос в 1С',inbox:'от помощника',draw:'PDF и фото'}[id]||'','ofSub');n.append(sub)}
   n.dataset.tab=id;n.setAttribute('aria-controls', id==='current'||id==='calls'||id==='chats'?'frManagerCurrent':byTab[id]);buttons.set(id,n);
  }
  context.id='frManagerCurrent';
