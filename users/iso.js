@@ -27,6 +27,29 @@ function init(){
  if(I.view)window.frIsoView=I.view;
  if(I.eng){window.frIsoEng=I.eng;document.addEventListener('DOMContentLoaded',function(){var t=document.querySelector('#enh .t small');if(t)t.textContent='Инженер · '+I.eng.n;t=document.querySelector('#plog .pfr');if(t)t.textContent='Инженер · '+I.eng.n})}
  if(I.office)window.frIsoOffice=I.office;
+ /* 21.12 Артём: «вот этот вот экранчик [инженера]… надо брать его за основу», «Все кабинеты» — вид по образцу экрана инженера.
+    Только на страницах-имитациях офисов и экранов сотрудников; функции и тексты экранов не меняются. */
+ if(I.office||I.view){
+  var de=document.documentElement;de.classList.add('iso',I.office?'iso-office':'iso-view');
+  var hd=document.head||de;
+  [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'],['/users/iso-look.css?v=1']].forEach(function(u){var l=document.createElement('link');l.rel='stylesheet';l.href=u[0];hd.appendChild(l)});
+  var el=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;return e};
+  var put=function(){
+   var q=function(s){return document.querySelector(s)};
+   if(I.office){
+    var on=I.office===2?'Офис Ш':'Офис Р',top=q('.frDesk .top'),cur=q('#frManagerCurrent'),nav=q('#frManagerLaunch');
+    if(top&&!top.querySelector('.isoRole')){var im=top.querySelector('img');var r=el('div','isoRole','<b>FRANMER</b><small>Кабинет офиса</small>');if(im)im.after(r);else top.prepend(r)}
+    if(cur&&!q('.isoH'))cur.before(el('div','isoH','<b>'+on+'</b><small>Поиск КП и разделы офиса</small>'));
+    if(nav&&!q('.isoL.nav'))nav.before(el('div','isoL nav','Разделы'));
+   }else{
+    var as=q('#directorTools')||q('#pmasw'),ct=q('.pmcath');
+    if(as&&!q('.isoL.as'))as.before(el('div','isoL as wrap','Помощник'));
+    if(ct&&!q('.isoL.ct'))ct.before(el('div','isoL ct','Каталог'));
+   }
+  };
+  var n=0,t=setInterval(function(){try{put()}catch(e){}if(++n>60)clearInterval(t)},500);
+  document.addEventListener('DOMContentLoaded',function(){try{put()}catch(e){}});
+ }
  var ok=function(p){return !!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(I.cl||!p.cl))};
  window.frIsoOk=ok;
  var S=Storage.prototype,gi=S.getItem;
