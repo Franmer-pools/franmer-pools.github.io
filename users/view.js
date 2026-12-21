@@ -80,7 +80,10 @@ S.removeItem=function(k){if(this===localStorage&&k===PK)return;return ri.call(th
 var RD={who:1,orders:1,clients:1,emps:1,visits:1,tasks:1,tklist:1,prlist:1,chat:1,f:1,onec:1,shipments:1,an:1},of=window.fetch;
 var no=function(){return Promise.resolve(new Response(JSON.stringify({ok:false,ro:1,message:'Это просмотр экрана сотрудника: изменения отключены.'}),{status:200,headers:{'Content-Type':'application/json'}}))};
 window.fetch=function(u,o){var url=String(u&&u.url?u.url:u),m=String((o&&o.method)||(u&&u.method)||'GET').toUpperCase();
-  if(m!=='GET'&&m!=='HEAD')return no();
+  if(m!=='GET'&&m!=='HEAD'){ /* 21.12 Артём «Все три»: «Сообщения помощника» сотрудника — только чтение (без отметки «прочитано») */
+   if(/script\.google(usercontent)?\.com/.test(url)&&o&&typeof o.body==='string'){var q=null;try{q=JSON.parse(o.body)}catch(e){}
+    if(q&&q.kind==='ai'&&q.a==='inb'){delete q.read;return of.call(this,u,Object.assign({},o,{body:JSON.stringify(q)}))}}
+   return no()}
   if(/script\.google(usercontent)?\.com/.test(url)){var a=(url.match(/[?&]a=([^&#]*)/)||[])[1]||'';try{a=decodeURIComponent(a)}catch(e){}if(!RD[a])return no()}
   return of.apply(this,arguments)};
 try{if(navigator.sendBeacon)navigator.sendBeacon=function(){return false}}catch(e){}
