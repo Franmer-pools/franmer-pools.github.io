@@ -24,7 +24,7 @@ const srv=(p,o)=>window.__FRF(p,Object.assign({cache:'no-store'},o||{},{headers:
   .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером.'}));
 const oq=p=>srv('/oq?'+new URLSearchParams({p}));
 const bowls=()=>BW?Promise.resolve(BW):fetch(BOWLS_URL).then(r=>r.json()).then(j=>(BW=j.bowls||[])).catch(()=>(BW=[]));
-const KPT={cf:/^противоток/i,sk:/^скиммер/i,jet:/^форсунка возвратная/i,lt:/^прожектор/i,p63:/^труба.*\b63/i,p50:/^труба.*\b50/i};
+const KPT={cf:/противоток|jet swim|taifun|x-stream|poolstream/i,sk:/^(v 20 )?скиммер/i,jet:/^форсунка (возвратная|подачи)|^дюза: корпус|^дюза \[/i,lt:/^(прожектор|фонарь|светильник)/i,p63:/^труба.*\b63/i,p50:/^труба.*\b50/i};
 async function kpLoad(no){
   no=String(no||'').replace(/\D/g,'');if(!no)return {ok:false,message:'Впиши номер КП.'};
   const N=no.padStart(11,'0');
