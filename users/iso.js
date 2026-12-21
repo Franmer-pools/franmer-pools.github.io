@@ -71,6 +71,7 @@ window.frIsoStart=function(entry){
  try{p=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
  var ok=!!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(c.cl||!p.cl));
  if(!c.view){try{ss.removeItem('franmer-pseen')}catch(e){}}
+ else{try{var v=JSON.parse(ss.getItem('franmer-pseen')||'null');if(v&&!(v.g===c.view.g&&new RegExp(c.view.re,'i').test(v.n||'')))ss.removeItem('franmer-pseen')}catch(e){}} /* экран другого сотрудника с прошлой страницы здесь не показываем */
  var doc=c.view||!ok?'index.html':c.doc;
  var x=new XMLHttpRequest();
  try{x.open('GET','/users/'+doc,false);x.setRequestHeader('Cache-Control','no-cache');x.send()}catch(e){}
