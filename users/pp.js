@@ -230,8 +230,12 @@ function bwList(q){const L=$('ppbl');if(!L||!BW)return;q=q.trim().toLowerCase();
 
 
 /* ---------- архив ---------- */
-async function root(){let b=null;try{b=await window.__FRbase()}catch(e){}   /* файлы отдаёт сервер кабинета: через туннель, если он включён, иначе порт 8443 */
-  return b&&/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(b)?b:'https://vm2612045462.vds.ru:8443'}
+const TRU=/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/,B8U='https://vm2612045462.vds.ru:8443';
+async function root(){   /* файлы проекта — тем же путём, каким только что прошли данные кабинета: свежий туннель или порт 8443 (метки fr-tu / fr-b8 ставит связь кабинета) */
+  let tu=null,b8=0;try{const v=JSON.parse(sessionStorage.getItem('fr-tu')||'null');if(v&&TRU.test(v.u)&&Date.now()-v.t<6e5)tu=v}catch(e){}
+  try{b8=+sessionStorage.getItem('fr-b8')||0;if(Date.now()-b8>=6e5)b8=0}catch(e){}
+  if(tu&&tu.t>=b8)return tu.u;if(b8)return B8U;
+  let b=null;try{b=await window.__FRbase()}catch(e){}return b&&TRU.test(b)?b:B8U}
 async function abs(o){const r=await root();['pdf','dxf','photo'].forEach(k=>{if(o[k]&&/^\/pp\/a\/[0-9a-f]{24}\/(out\.pdf|out\.dxf|photo\.jpg)$/.test(o[k]))o[k]=r+o[k];else if(o[k]&&!/^https:/.test(o[k]))o[k]=''});return o}
 let HL=null,HI=null;   // список архива и открытый проект (не храним на телефоне — всегда свежие с сервера)
 let HLP=false;
@@ -247,7 +251,7 @@ function histCard(){
   if(HL.err)return '<div class="c"><b style="font-size:16px">История проектов</b><div class="er" style="margin-top:6px">'+esc(HL.err)+'</div></div>';
   return '<div class="c"><div class="row"><b style="font-size:16px">История проектов</b><span class="s2">'+HL.length+'</span></div>'+
    (HL.length?HL.slice(0,S.hall?200:5).map(x=>'<div class="ln row" data-a="ho" data-id="'+esc(x.id)+'" style="cursor:pointer;justify-content:flex-start;gap:10px">'+
-     (x.photo?'<img src="'+esc(x.photo)+'" alt="" style="width:54px;height:40px;object-fit:cover;border-radius:8px;flex:none">':'')+
+     (x.photo?'<img src="'+esc(x.photo)+'" alt="" onerror="this.remove()" style="width:54px;height:40px;object-fit:cover;border-radius:8px;flex:none">':'')+
      '<div style="flex:1;min-width:0"><div class="v" style="font-size:15px">'+esc(x.bowl)+(x.shifr?' · '+esc(x.shifr):'')+'</div><div class="s2">КП № '+esc(x.kp)+' · '+esc(x.at)+'</div></div><span class="a">Открыть</span></div>').join('')+
      (HL.length>5&&!S.hall?'<button class="a" data-a="hall" style="margin-top:6px">Показать все</button>':''):'<div class="s2">Пока пусто. Собранные проекты попадают сюда сами.</div>')+'</div>'}
 function histView(){const h=HI;
@@ -256,7 +260,7 @@ function histView(){const h=HI;
   const x=h.item;
   return '<button class="bt s" data-a="hback">← К списку</button><div class="pph">'+esc(x.bowl)+'</div><div class="pps">КП № '+esc(x.kp)+(x.shifr?' · шифр '+esc(x.shifr):'')+' · '+esc(x.at)+'</div>'+
    (x.note?'<div class="wn">'+esc(x.note)+'</div>':'')+
-   (x.photo?'<div class="c"><div class="row"><span class="l">Вид сверху (план объекта)</span><a class="a" href="'+esc(x.photo)+'" target="_blank" rel="noopener">Открыть</a></div><a href="'+esc(x.photo)+'" target="_blank" rel="noopener"><img src="'+esc(x.photo)+'" alt="" style="width:100%;border-radius:10px;margin-top:6px;display:block"></a></div>':'')+
+   (x.photo?'<div class="c"><div class="row"><span class="l">Вид сверху (план объекта)</span><a class="a" href="'+esc(x.photo)+'" target="_blank" rel="noopener">Открыть</a></div><a href="'+esc(x.photo)+'" target="_blank" rel="noopener"><img src="'+esc(x.photo)+'" alt="" onerror="this.outerHTML=\'<span class=s2>Фото плана сейчас не открылось. Нажми «Открыть».</span>\'" style="width:100%;border-radius:10px;margin-top:6px;display:block"></a></div>':'')+
    '<div class="c"><div class="row" style="justify-content:flex-start;gap:12px"><span class="tg r" style="font-size:12px;padding:10px 8px">PDF</span><div><div class="v">'+esc(x.name||'Проект.pdf')+'</div><div class="s2">'+(x.sheets||0)+' листов</div></div></div>'+
    '<div class="row" style="gap:8px">'+(x.pdf?'<a class="bt" href="'+esc(x.pdf)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Открыть PDF</a>':'')+(x.dxf?'<a class="bt s" href="'+esc(x.dxf)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;max-width:110px">DXF</a>':'')+'</div></div>'+
    ((x.checks||[]).length?'<div class="c"><div class="row"><b style="font-size:16px">Проверка листов</b><span class="tg r">'+x.checks.length+' замеч.</span></div>'+x.checks.map((c,i)=>'<div class="ck"><b>'+(i+1)+'. '+esc(c.where||'')+'</b><div class="s2">'+esc(c.text||'')+'</div></div>').join('')+'</div>':'')+
