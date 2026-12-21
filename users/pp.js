@@ -114,7 +114,7 @@ const CSS='#pv-pp{padding-bottom:110px}#pv-pp .pph{margin:6px 0 2px;font-weight:
 '#pv-pp .st{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}#pv-pp .st b{font-size:12px;font-weight:700;padding:5px 10px;border-radius:12px;background:#fff;color:#8a96a3;box-shadow:0 1px 4px rgba(15,31,46,.06)}#pv-pp .st b.on{background:#0f1e2e;color:#fff}'+
 '#pv-pp .cs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#pv-pp .cst{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:0;border-radius:12px;background:#f3f6f9;padding:8px;font:inherit;color:#0f1e2e;cursor:pointer}'+
 '#pv-pp .cst img{width:100%;height:70px;object-fit:contain;border-radius:8px;background:#fff}#pv-pp .cst .cse{display:flex;width:100%;height:70px;align-items:center;justify-content:center;font-size:11px;color:#8a96a3;background:#fff;border-radius:8px}'+
-'#pv-pp .cst b{font-size:14px;font-weight:700}#pv-pp .cst small{font-size:11px;color:#5b6b7c}#pv-pp .cst.on{background:#0f1e2e;color:#fff}#pv-pp .cst.on small{color:#c9d3dd}'+
+'#pv-pp .cst b{font-size:14px;font-weight:700}#pv-pp .cst small{font-size:11px;color:#5b6b7c}'+
 '#pv-pp .vw{position:fixed;inset:0;z-index:80;background:rgba(15,30,46,.45);display:flex;align-items:flex-end;justify-content:center}'+
 '#pv-pp .vwb{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,31,46,.12)}'+
 '#pv-pp .vwi{display:block;width:100%;height:auto;margin:10px 0;border-radius:12px;background:#f5f8fb}#pv-pp .vwf{display:block;width:100%;height:62vh;border:0;border-radius:12px;margin:10px 0;background:#f5f8fb}'+
@@ -152,8 +152,9 @@ function cliCard(){const c=S.cli;
     '<button class="a" data-a="clf" style="margin-left:8px">'+(busy==='cl'?'Ищу…':'Найти')+'</button></div>'+
     (R?R.map((g,i)=>'<div class="ln row" data-a="clp" data-i="'+i+'" style="cursor:pointer"><div><div class="v" style="font-size:15px">'+esc(g.n||'Без имени')+'</div>'+
       '<div class="s2">'+(g.ph?'…'+esc(g.ph.slice(-4))+' · ':'')+'КП № '+esc(g.specs.map(x=>x.no).slice(0,3).join(', '))+(g.specs.length>3?' и ещё '+(g.specs.length-3):'')+'</div></div><span class="tg g">'+g.specs.length+'</span></div>').join(''):'')+'</div>'}
-let CSL=0;
+let CSL=0,BWL=0;
 function csCard(){const L=S.cs,c=S.cli,k=S.kp;
+  if(!BW&&!BWL){BWL=1;bowls().then(()=>{BWL=0;draw()})}   /* после обновления страницы каталог чаш ещё не загружен — догружаем и перерисовываем плитки */
   if(!L&&!CSL){CSL=1;specNames(c.specs).then(x=>{CSL=0;if(S.cli===c){S.cs=x;save();draw()}})}
   const h='<div class="row"><span class="l">2 · Спецификации клиента</span><span class="s2">'+c.specs.length+'</span></div>';
   if(!L)return '<div class="c">'+h+'<div class="s2" style="margin-top:6px">загружаю из 1С…</div></div>';
