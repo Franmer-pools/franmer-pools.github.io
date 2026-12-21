@@ -323,7 +323,8 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const c=el('div',null,'ofCallCard'),hd=el('div',null,'ofCallTop');
    hd.append(el('b',dtf(x.dt)),el('span',(KN[x.k]||'звонок')+' · '+durf(x.dur)));
    const who=(x.ex||[]).map(e=>e+' '+(EXN[e]||'')).join(', ').trim()||'менеджер не определён';
-   const sum=el('p',x.tr?(x.sum||'Краткого пересказа нет.'):'Записи нет.','ofCallSum'),ar=el('i',null,'ofCallAr');ar.innerHTML=AR;
+   /* 21.12 Артём «Чини»: «Записи нет» писалось у любого звонка без расшифровки, даже с записанным разговором */
+   const sum=el('p',x.tr?(x.sum||'Краткого пересказа нет.'):(x.rec===1||(x.rec==null&&(+x.dur||0)>=1))?'Запись есть, расшифровки пока нет.':'Запись пустая, разговора нет.','ofCallSum'),ar=el('i',null,'ofCallAr');ar.innerHTML=AR;
    c.append(hd,el('small',who,'ofCallWho'),sum,ar);
    let open=false;
    const toggle=()=>{open=!open;c.classList.toggle('open',open);ar.innerHTML=open?AD:AR;
