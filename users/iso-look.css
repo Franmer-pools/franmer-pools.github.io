@@ -4,7 +4,8 @@
    Подключается только на страницах-имитациях (iso.js). Настоящие кабинеты сотрудников не меняются. Функции не меняются. */
 html.iso{--iso-ice:#193e78;--iso-acc:#334cdb;--iso-mut:#5b6b7c;--iso-ink:#0f1e2e;
  --iso-card:rgba(255,255,255,.82);--iso-sh:0 0 2px rgba(17,41,146,.03),0 3px 10px rgba(17,41,146,.07)}
-html.iso body,html.iso body.pm-cab{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
+html.iso{background:linear-gradient(170deg,#f5fbff 8%,#d7efff 56%,#91d0f6) fixed!important}
+html.iso body,html.iso body.pm-cab{min-height:100vh;font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
  background:linear-gradient(170deg,#f5fbff 8%,#d7efff 56%,#91d0f6) fixed!important;color:var(--iso-ink)}
 html.iso body.pm-cab :is(button,input,textarea,select,a,b,small,span,p,h1,h2,h3,label),html.iso body :is(button,input,textarea,select,a,b,small,span,p,h1,h2,h3,label){font-family:inherit!important}
 
@@ -50,6 +51,6 @@ html.iso-view body #directorTools section,html.iso-view body .aipl{border-radius
 html.iso-view body #directorTools a{font-weight:700!important;color:var(--iso-ink)!important}
 html.iso-view body #directorTools a svg{stroke:var(--iso-acc)!important}
 html.iso-view body #directorTools small{color:var(--iso-mut)!important}
-html.iso-view body .pmcath{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important}
+html.iso-view body #cats .pmcath,html.iso-view body .pmcath{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important}
 html.iso-view body .pmcs input{background:transparent!important}
 html.iso-view body #tiles .tile{border-radius:16px!important;color:var(--iso-ink)!important}
