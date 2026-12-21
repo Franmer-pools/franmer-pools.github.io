@@ -52,7 +52,7 @@
      const box=document.createElement('div');box.id='directorTools';box.className='wrap';
      const list=document.createElement('section');box.append(list);
      for(const [target,title] of [['ask','Спросить 1С'],['messages','Сообщения помощника']]){
-       const a=document.createElement('a');a.href='/users/assistant.html#'+target;
+       const a=document.createElement('a');a.href='/users/assistant.html?v=2#'+target;
        a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;
        /* 21.12 Артём: «Никаких users» — на странице-имитации помощник открывается здесь же, адрес в строке не меняется */
        if(window.frIso)a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();isoPanel(a.href)},true);
