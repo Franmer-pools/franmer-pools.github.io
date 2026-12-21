@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="ru" class="ofc1b fr-separate wp15 ofc2" style="--desk: 1100px;"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>КП и аналоги · FRANMER</title>
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--navy:#0e1226;--bg:#eef0f4;--line:#d9dde5;--muted:#7a8191;--text:#1b1f3b;--red:#e5294b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 10px 60px;display:grid;grid-template-columns:1fr 415px;gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.top{margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.mout{flex:none;margin-left:auto;height:40px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#222f3c;box-shadow:0 0 8px rgba(15,30,46,.07);font:inherit;font-size:15px;font-weight:600;cursor:pointer} /* выход из профиля менеджера (Артём 18:44) */
+/* кнопка меню 1С «Аналоги» (Figma 122:8) */
+.abtn{display:flex;align-items:center;gap:12px;background:#eef3f8;color:#1b1f3b;border:0;border-radius:14px;height:58px;padding:0 16px;width:100%;max-width:415px}
+.abtn .coin{width:31px;height:31px}
+.abtn b{font-size:26px;font-weight:600;flex:1;text-align:left}
+.bsum{background:#ff9e1f;color:var(--navy);border-radius:18px;height:35px;padding:0 11px;display:grid;place-items:center;font-size:19px;font-weight:600;white-space:nowrap}
+.bsum:empty,.bsum[hidden]{display:none} /* монетка и сумма на кнопке «Аналоги» убраны (Артём 18:51) */
+.abtn .atx{flex:1;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.abtn .alost{font-size:12px;font-weight:600;color:#1b1f3b;margin-top:3px} /* Н14: подпись, когда есть аналоги */
+.coin{width:28px;height:28px;border-radius:50%;background:#ffd23f;flex:none}
+.status{font-size:12px;color:var(--muted);margin:6px 0 12px}
+.status .err{color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.inp{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:#fff;width:190px}
+.pbtn{height:38px;border-radius:8px;border:0;background:#e6e8ec;color:#1b1f3b;padding:0 14px}
+.gbtn{height:38px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text);padding:0 14px}
+/* виджет (Figma 55:2, размеры ×1,3 для телефона) */
+.wg{width:100%;max-width:415px;background:#f3f3f4;border-radius:8px;padding-bottom:10px;overflow:hidden}
+.wh{display:flex;align-items:center;gap:11px;height:60px;padding:0 17px} /* тёмно-синего нет нигде, шапка светлая (Артём 18:41) */
+.wh .ttl{font-weight:600;font-size:19px;color:#1b1f3b;line-height:1.2}
+.wh .sub{font-size:12px;font-weight:600;color:#6b7280}
+.totw{padding:8px 11px 2px}
+.tot{display:flex;background:#fff;border-radius:13px;overflow:hidden;cursor:pointer}
+.tot>i{display:none} /* зелёная полоска у «Вы можете заработать» убрана (Артём 18:40) */
+.tot .tx{flex:1;padding:7.5px 12px 7px}
+.tot .tl{font-size:12.9px;font-weight:600;color:#6b7280;letter-spacing:.5px;text-transform:uppercase}
+.tot .tr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tot b{font-size:31px;font-weight:600;color:#0e9f4e;line-height:1.2;white-space:nowrap}
+.pill{border:1.3px solid #374151;border-radius:26px;padding:5px 13px;font-size:14px;font-weight:600;color:#374151;white-space:nowrap}
+.lb{display:flex;justify-content:space-between;align-items:center;padding:5.4px 12px}
+.no{background:#d6336c;color:#fff;border:0;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.coll{background:transparent;color:#6b7280;border:1.1px solid #6b7280;border-radius:13px;padding:2.1px 7.5px;font-size:12.9px;font-weight:600}
+.pf{padding:0 12px;margin-top:8px}
+.lb+.pf{margin-top:0}
+.pc{background:transparent;border:0;padding:0;box-shadow:none} /* розовой подложки вокруг плашек нет — устаревший дизайн (Артём 19:02); плашки отдельные на бледно-сером */
+.pc .cl.sp,.pc .blk{box-shadow:0 3px 8px rgba(0,0,0,.08)} /* тень светлее (Артём 18:43); белая рамка залита основным цветом плашки (Артём 18:39) */
+.pf button,.pf .cl{-webkit-tap-highlight-color:transparent}.pf button:focus,.pf .cl:focus{outline:none}
+.pc.an{animation:in .45s ease-out both}
+@keyframes in{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.pos{display:flex;flex-direction:column;align-items:center;gap:7.8px}
+.pos>*{flex-shrink:0}.cw{width:100%} /* открытие/закрытие выдвигается сверху вниз ~1 с (Артём 19:54) */
+.cl{width:100%;padding:3.75px 6px 4.3px 7.5px;display:flex;flex-direction:column;gap:2.1px;position:relative;overflow:hidden}
+.cl.sp{background:var(--sp);border-radius:10.7px}
+/* плашка спецификации светло-серая, текст обычный тёмный (Артём 20:55) */
+/* линия слева у спецификации убрана (Артём 18:39) */
+.cl.av{background:var(--av)} /* полоски слева у аналога нет (Артём 18:23) */
+.blk{width:100%;border:0;border-radius:10.7px;overflow:hidden;display:flex;flex-direction:column}
+.cl.c{background:var(--cv);padding:5.4px 7.5px;gap:3.75px}
+.c0{cursor:pointer}
+.ht{display:flex;align-items:center;gap:3.2px}
+.lbl{flex:1;font-size:9.65px;font-weight:600;color:#6b7280;text-transform:uppercase}
+.chv{width:15px;height:15px;border:0;background:transparent;padding:0;flex:none;display:grid;place-items:center;position:relative}
+.chv::after{content:"";position:absolute;inset:-8px}
+.chv svg{width:13px;height:13px;display:block}
+.sec{font-size:12.9px;font-weight:300;letter-spacing:.26px;text-transform:uppercase;color:#1b1f3b}
+.nr{display:flex;align-items:flex-start;gap:6px}
+.nm{flex:1;font-size:15px;font-weight:600;line-height:19.3px;color:#1b1f3b;overflow-wrap:anywhere}
+.bu{flex:none;color:#e31c29;border:1px solid #e31c29;border-radius:999px;padding:0 5px;font-size:12px;font-weight:600;line-height:16px;margin-top:2px}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.art{font-size:11.3px;font-weight:500;color:#8a90a2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs{display:flex;gap:3.2px;align-items:center}
+.fw{display:flex;align-items:center;gap:.5px}
+.fd{height:25.7px;display:flex;align-items:center;justify-content:flex-end;padding:0 2.3px 0 4.5px;font-size:14px;font-weight:600;color:#606060;font-variant-numeric:tabular-nums;white-space:nowrap}
+.w1{min-width:32px}.w2{min-width:41px}.w3{min-width:72px}
+.u{font-size:11.8px;color:#6b7380}
+.red{color:var(--red)}
+.bt{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:1px}
+.chv.pl{margin-left:6px;align-self:flex-end}
+.src{font-size:11.3px;font-weight:500;color:#8a90a2;text-align:right;line-height:1.3;margin-left:auto}
+.tks{display:flex;align-items:center;gap:3px;flex:none;padding-bottom:5px}
+.ln.l2{min-height:25.7px;margin-top:2px;flex-wrap:wrap;row-gap:2px}.ln.l2 .art{flex:none;overflow:visible;text-overflow:clip}.ln.l2 .tks{padding-bottom:0;margin-right:auto}.pmr b,.bt .pa b{font-weight:600}.pmr{display:flex;justify-content:flex-end;padding:0 2.3px 1px 0} /* бонус менеджера отдельной строкой под ценой (Артём 21:00) */ /* самый большой заработок менеджера по позиции (Артём 20:56) */
+.tk{position:relative;width:11px;height:11px;border:1px solid #9ea3ad;border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ul{text-decoration:underline dotted #4A9FE0;text-decoration-thickness:1.2px;text-underline-offset:3px;cursor:pointer}.hs{position:absolute;left:0;right:0;top:calc(100% - 4px);height:18px;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent} /* пунктир на 20 % толще; невидимая полоска под цифрой — палец ловит язычок, не трогая цифру (Артём 19:57) */.tw{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.tk::before{content:"";position:absolute;left:0;right:0;bottom:-4px;border-bottom:1px dotted #4A9FE0} /* галочки: голубой пунктир (Артём 19:25) */
+#tip{position:fixed;z-index:50;display:none;box-sizing:border-box;max-width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;padding:6px 8px;border-radius:5px;background:#e6e8ec;color:#1b1f3b;font-size:12px;line-height:1.35;font-weight:400;text-align:left;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.22)} /* подсказка целиком, сколько бы текста ни было; не обрезается, в пределах экрана (Артём 19:39–19:40) */
+.tk svg{width:9px;height:9px;display:block;shape-rendering:geometricPrecision}
+.cr{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.9px;font-weight:500;color:#4b5068}
+.cr .v{display:flex;align-items:center;gap:.5px}
+.fld{height:25.7px;border:1px solid transparent;border-radius:5.2px;background:transparent;text-align:right;font:inherit;font-size:14px;font-weight:400;color:#606060;padding:0 2.3px 0 4.5px;width:84px;font-variant-numeric:tabular-nums} /* «+1 234 567» влезает (Артём 19:52) */
+.fld:not([readonly]){background:#fff;border-color:var(--fb)}
+.fld[readonly]{outline:none}
+.fld.p,.fld.p.wd{width:64px} /* «+107,7» помещается целиком (Артём 19:52) */.fld.mk{color:#C46A72} /* алый приглушённый под серую схему (Артём 20:09) */.fld.p+.u{margin-right:6px} /* проценты отодвинуты от сумм вдвое (Артём 19:26) */
+.fld.grn{color:#15b95c}
+.pw{position:relative;display:flex}.fd.tw::after{content:"";position:absolute;inset:-8px -4px} /* по цифре легче попасть пальцем (Артём 20:06) */.fd.qh{position:relative}
+.rq{flex:none;margin-left:auto;background:transparent;color:#6b7280;border:1.1px solid #6b7280;border-radius:13px;padding:1px 7px;font-size:11px;font-weight:600;line-height:15px;white-space:nowrap} /* «Запросить скидку» только на б/у, пока без действия (Артём 21:11) */
+.rf{position:absolute;right:-8px;top:-8px;width:10px;height:10px;border-radius:50%;border:1px solid var(--fb);background:#fff;padding:0;color:#4b5068;font-size:7.4px;font-weight:600;line-height:1;display:grid;place-items:center;z-index:1}
+.rf::after{content:"";position:absolute;inset:-8px}
+.prof{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#4b5068}
+.prof b{color:#15b95c;font-size:19.3px;font-weight:600}.prof>span{font-weight:300} /* подпись тонкая, сумма жирная, как «до N ₽» (Артём 21:03) */
+.pu1{font-weight:300}
+.pa{margin-left:auto;color:#15b95c;font-size:11.3px;font-weight:300;white-space:nowrap}
+.arw{width:32px;height:13px;border:0;background:#fff;border-radius:6.5px;padding:0;display:grid;place-items:center;color:var(--navy);margin:1px 0 0}
+.arw svg{width:11px;height:8px}
+.c0,.cl.sp[data-a],.cl.av[data-a]{cursor:pointer;-webkit-user-select:none;user-select:none}
+.arws{display:flex;gap:8px;justify-content:center} /* две стрелки внизу: вверх — назад, вниз — дальше (Артём 18:32) */
+.empty{color:#6b7280;font-size:13px;padding:10px 17px 2px}
+/* диалог */
+/* окошко «Не подходит» в стиле виджета (Артём 18:52) */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.12);display:grid;place-items:center;z-index:9}
+.dlg{background:#fff;border:0;border-radius:15px;box-shadow:0 3px 8px rgba(0,0,0,.08);padding:14px 14px 12px;width:300px;max-width:calc(100vw - 32px)}
+.dlg p{margin:0 0 12px;font-size:15px;font-weight:600;line-height:19.3px;color:#1b1f3b;text-align:center}
+.dlg .bb{display:flex;gap:8px}
+.dlg .bb button{flex:1;height:36px;border:0;border-radius:10.7px;background:#eef3f8;color:#1b1f3b;font:inherit;font-size:15px;font-weight:600;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.dlg .bb button:focus{outline:none}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ===== Фигма Н1–Н14 (страница «Виджет 1С — аналоги со склада», Exo 2, как в 1С), ×1,3 для экрана ===== */
+body{font-family:"Exo 2",Inter,system-ui,sans-serif}
+.wg{background:#eef3f8;border-radius:17px;padding-bottom:10px;position:relative}
+.wh{height:60px;padding:0 14px 0 17px;justify-content:space-between}
+.wh .ttl{font-weight:600;font-size:19.3px;color:#0f1e2e}
+.wh .sub{font-size:11.8px;font-weight:600;color:#5b6b7c}
+.totw{padding:7.8px 11px 2px}
+.tot{border-radius:12.9px;box-shadow:0 0 6.5px rgba(0,0,0,.05)}
+.tot .tx{padding:7.5px 10.5px 7.5px 12px}
+.tot .tl{font-size:12.9px;font-weight:600;color:#5b6b7c;letter-spacing:.5px}
+.tot b{font-size:31px;font-weight:600;color:#2e8b57}
+.pill{border:1px solid #374151;border-radius:26px;padding:5.2px 13px;font-size:14px;font-weight:600;color:#222f3c}
+.lb{padding:5.4px 12px}
+.no{background:#d6336c;border-radius:15px;padding:2.7px 8.3px;font-size:14px;font-weight:600;box-shadow:0 2.1px 6.4px rgba(0,0,0,.25)}
+.coll{color:#0f1e2e;border:1.1px solid #1b1f3b;border-radius:12.9px;padding:2.1px 7.5px;font-size:12.9px;font-weight:600}
+.pf{padding:0 17px}
+.pos{gap:6.2px}
+.pc .cl.sp,.pc .blk{box-shadow:0 0 4px rgba(0,0,0,.04),0 2.6px 13px rgba(15,31,46,.09)}
+.cl{padding:3.75px 6px 4.3px 7.5px;gap:2.1px}
+.cl.sp{background:linear-gradient(164deg,#d6dfea 0%,#ccd5e0 100%);border-radius:18.2px}
+.blk{border:1px solid #e1e6ec;border-radius:18.2px}
+.cl.av{background:linear-gradient(165deg,#fff9ef 0%,#faefe5 100%)}
+.cl.c{background:linear-gradient(156deg,#fff 0%,#f5f5f5 100%);padding:11.3px 7.5px 5.4px;gap:3.75px}
+.lbl{font-size:9.65px;font-weight:600;color:#5b6b7c}
+.cl.sp .lbl{flex:none;color:#222f3c}
+.cl.sp .ht{gap:7.8px;align-items:baseline}
+.sec{font-size:12.9px;font-weight:300;letter-spacing:.26px;color:#0f1e2e}
+.nm{font-size:15px;font-weight:600;line-height:19.3px;color:#0f1e2e}
+.art{font-size:11.3px;font-weight:500;color:#8a96a3}
+.cl.sp .art{color:#5b6b7c}
+.fd{font-size:14px;font-weight:600;color:#222f3c}
+.u{font-size:11.8px;font-weight:400;color:#5b6b7c}
+.cr{font-size:12.9px;font-weight:500;color:#222f3c}
+.fld{font-size:14px;font-weight:400;color:#222f3c;border-radius:5.2px}
+.fld:not([readonly]){background:#fff;border-color:#dbe4ee}
+.fld.mk{color:#c0606a}.fld.mk+.u,.mk~.u{color:#c0606a}
+.fld.grn{color:#2e8b57}
+.rf{border-color:#dbe4ee;color:#222f3c}
+.prof{font-size:14px;font-weight:300;color:#222f3c}
+.prof b{color:#2e8b57;font-size:14px;font-weight:600}
+.pa{color:#2e8b57;font-size:11.3px;font-weight:300}
+.pa b{font-weight:600}
+.bt{align-items:center}
+.dlg{background:#eef3f8}
+/* Н4: виджет спрятан — язычок у правого края */
+b,strong{font-weight:600} /* без слишком жирного (Артём 18:46) */
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>/* FRANMER cabinet: use one visual focal point per card. No logic overrides. */
+:root{--cb-paper:#fff;--cb-ink:#18283b;--cb-muted:#465a6e;--cb-line:#d8e2eb;--cb-focus:#124d88}
+.wg .cl.sp,.wg .cl.av,.oc,.zc{border:1px solid var(--cb-line);border-radius:14px}
+.wg .cl.sp .nm,.wg .cl.av .nm,.oc .ocn,.zc .zn{color:var(--cb-ink);font-weight:700;overflow-wrap:anywhere}
+.wg .cl.sp .ht,.wg .cl.av .ht,.oc .omt,.zc .zs{color:var(--cb-muted)}
+.wg .cl.sp .fs,.wg .cl.av .fs{gap:4px}
+.wg .cl.sp .w3,.wg .cl.av .w3,.wg .cw .cr:first-child,.oc .oit,.zc .zt,#grid .card .vpr{
+  background:var(--cb-paper);border:1px solid var(--cb-line);border-radius:10px;color:var(--cb-ink);
+  box-shadow:0 2px 6px #18283b0e;font-variant-numeric:tabular-nums
+}
+.wg .cl.sp .w3,.wg .cl.av .w3{font-weight:700}
+.wg .cw .cr:first-child{padding:10px;margin-bottom:5px;font-weight:700}
+.wg .cw .cr:first-child [data-f="P"]{color:var(--cb-ink);font-weight:750}
+.oc .oit,.zc .zt,#grid .card .vpr{padding:8px 10px}
+.oc .oit .opr,#grid .card .vpr{font-weight:750}
+.zc .zt{display:block;overflow-wrap:anywhere}
+.oc .oact,.zc .vsh{border-top:1px solid var(--cb-line);margin-top:8px;padding-top:10px}
+.wg button:focus-visible,.wg input:focus-visible,.oc button:focus-visible,.zc :is(button,[role=button],textarea):focus-visible,#grid .card button:focus-visible{outline:2px solid var(--cb-focus);outline-offset:2px}
+@media(max-width:430px){.wg .cw .cr:first-child{padding:8px}.wg .cl.sp .fs,.wg .cl.av .fs{gap:3px}.oc .oit,.zc .zt,#grid .card .vpr{padding:6px 8px}}
+@media(max-width:430px){
+ .wrap:has(>#stack){grid-template-columns:minmax(0,1fr)}
+ .wrap:has(>#stack)>div{min-width:0}
+ .wrap:has(>#stack) .top{flex-wrap:wrap}
+ .wg .cw .cr:first-child{padding:8px 6px}
+}
+.wg .cl.av .w3{font-weight:500;background:transparent;box-shadow:none;border-color:transparent}
+@media(max-width:370px){
+ .wg .cw .cr{flex-wrap:wrap;row-gap:3px}
+ .wg .cw .cr>.v,.wg .ln .fs{margin-left:auto}
+ .wg .ln{flex-wrap:wrap;row-gap:3px}
+ .wg .ln .art{min-width:68px;overflow-wrap:anywhere}
+}
+</style>
+<style id="fr-panel-blue">
+body{background:linear-gradient(140deg,#eff8ff,#dceaf6) fixed;color:#152f4c}
+body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizing:border-box}
+.frDesk .top{flex-wrap:wrap;gap:6px}
+.frDesk .top strong{margin-right:auto;font-size:17px}
+.frDesk .top button,.frDesk #go,.frDesk #snd{border-radius:12px;background:#d7edff;color:#113e65;min-height:44px;padding:8px 12px;border:0}
+.frDesk #go{background:#a9dcff;font-weight:650}
+.frDesk #num{height:48px;min-width:0;max-width:100%;flex:1 1 152px;font-size:17px;border-radius:12px}
+.frDesk details.frBlock{background:#ffffffc9;border:1px solid white;margin-top:12px;padding:10px 12px;border-radius:19px;box-shadow:0 4px 18px #204a7210;min-width:0}
+.frBlock>summary{cursor:pointer;min-height:46px;list-style:none;display:flex;align-items:center;font-size:18px;font-weight:650;gap:8px}
+.frBlock>summary::-webkit-details-marker{display:none}
+.frBlock>summary:after{content:'+';margin-left:auto;color:#215b94}
+.frBlock[open]>summary:after{content:'−'}
+.frDesk #stack{max-width:480px;margin:auto}
+.frDesk .status{overflow-wrap:anywhere}
+.frDesk #frTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#frTools label{display:flex;align-items:center;gap:8px}
+#frTools input{width:128px}
+.frDesk :is(button,summary,input):focus-visible{outline:2px solid #286bb0;outline-offset:2px}
+@media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
+</style><style>/* One set of controls shared between the manager desk and its compact view. */
+#frQuote,.fq{font-size:16px;line-height:1.45;color:#162f48;overflow-wrap:anywhere;min-width:0;font-variant-numeric:tabular-nums}
+#frQuote [hidden],#fqPaper[hidden],.fq [hidden],#frRefresh[hidden]{display:none!important}
+#frQuote>summary small{font-size:14px;color:#415f79;font-weight:600}
+.fq :is(button,input,select){min-height:46px;color:#183852;font:inherit;min-width:0;padding:9px 13px;border:1px solid #bfd2e1;border-radius:12px;background:white;max-width:100%}
+.fq :is(input,select):not([type=checkbox]){width:100%;height:56px}
+.fq select{appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M1 1L8 8L15 1' fill='none' stroke='%23385874' stroke-width='2'/%3E%3C/svg%3E") right 14px center no-repeat}
+.fq button{font-weight:620;cursor:pointer;line-height:1.3}
+.fq button.fqPrimary{background:#c9e8ff;border-color:#94bedc;color:#102f48}
+.fq button:disabled{opacity:.6;cursor:default}
+.fq button:not(:disabled):hover{background:#e8f5ff;border-color:#75a4c9}
+.fq button:active{transform:translateY(1px)}
+.fq :focus-visible,#frRefresh:focus-visible{outline:3px solid #24639b;outline-offset:2px}
+.fq p,.fq label,.fq small{display:block;color:#435e76;font-size:14px;line-height:1.5;margin:6px 0}
+.fq p:empty,.fq small:empty{display:none}
+.fq label{font-weight:600}
+.fqValue{padding:10px 0;display:grid;gap:3px;color:#45617a;font-size:14px}
+.fqValue strong,.fqBig{color:#0d324d;font-size:clamp(23px,5vw,32px);line-height:1.24;letter-spacing:-.025em;font-weight:720}
+.fqActions,.fqSearch>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fqActions button:first-child{flex:1}
+.fqActions button{font-size:15px;flex:0 1 auto}
+#fqForm .fqSearch{margin-top:12px}
+.fqSearch>div input{flex:1 1 152px}
+.fq details>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;line-height:1.4;font-weight:620}
+.fq details>summary::-webkit-details-marker{display:none}
+.fq details>summary:after{content:"";width:8px;height:8px;flex-shrink:0;transform:rotate(45deg);border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;margin:-4px 5px 0 auto}
+.fq details[open]>summary:after{transform:rotate(225deg);margin-top:5px}
+#fqHints{color:#814817;background:#fff4db;padding:0 12px;border-radius:11px;margin:10px 0 4px}
+#fqHints ul{padding:0 0 12px 20px;margin:0;font-size:15px}
+#fqHints li+li{margin-top:7px}
+#fqParts p,.fqPaper h2,.fqItem{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#fqParts b,.fqPaper b,.fqPaper h2 span,.fqLine b{white-space:nowrap;margin-left:auto}
+.fqLine{padding:12px 0 6px;border-bottom:1px solid #cedeea}
+.fqLine>label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-height:44px;margin:0;font-size:16px;color:#182f44}
+.fqLine>label input[type=checkbox]{appearance:auto;width:20px;min-height:20px;height:20px;flex:none;margin:3px 0 0;padding:0;accent-color:#196552}
+.fqLine>label small{margin:2px 0;font-weight:450}
+.fqLine.fqOff>label{font-weight:450;color:#52667c}
+.fqLine details>summary{font-size:14px;color:#385976;flex-wrap:wrap;margin-left:30px;font-weight:500;gap:4px 10px;padding:5px 0}
+.fqLine details>summary b{font-size:16px;color:#102f48}
+.fqLine details>summary:after{margin-left:3px}
+.fqFields{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}
+.fqFields label input{margin-top:4px;padding:7px}
+.fqLine.fqError details>summary b{color:#9e271d}
+.fqLine.fqError input[aria-invalid=true]{border-color:#ae3e24}
+body.fqReading{display:block!important;background:#fff!important;padding:0!important;margin:0!important}
+body.fqReading:before,body.fqReading:after,body.fqReading>*:not(#fqPaper){display:none!important}
+#fqPaper{width:min(100%,820px);margin:0 auto;padding:18px clamp(14px,4vw,36px) 60px;box-sizing:border-box}
+.fqBrand{color:#163d59;font-size:19px;font-weight:760;letter-spacing:.11em;margin:28px 0 10px}
+.fqPaper h1{font-size:clamp(22px,5vw,34px);line-height:1.14;margin:0 0 12px;font-weight:700}
+.fqPaper h2{font-size:18px;margin:24px 0 0;border-bottom:2px solid #96b5c8;padding:0 0 7px;break-after:avoid}
+.fqPaper .fqBig{display:block;margin:22px 0 0}
+.fqItem{font-size:16px;padding:12px 0 9px;border-bottom:1px solid #d5e0e6;break-inside:avoid}
+.fqItem>div{flex:1 1 190px}
+.fqPaper small{margin:2px 0}
+#frRelease{font-size:14px;color:#405d74;margin:16px 3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#frRefresh{padding:8px 12px;min-height:44px;border:1px solid #accde2;border-radius:12px;background:#fff;color:#143a59}
+#frKpOriginal{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#164b78;text-underline-offset:.2em}
+.frDesk #status{font-size:14px;line-height:1.45;color:#3b536d}
+.frDesk #go,.frDesk #snd,.frDesk #frOrder,.frDesk .mout{height:auto;min-height:46px}
+.frDesk #num{height:56px;box-sizing:border-box}
+.frDesk .row{margin-bottom:6px}
+.frDesk #go:disabled{opacity:.65}
+.frDesk .row #snd{background:transparent}
+.frDesk #status[aria-busy=true]:after{content:"";display:block;width:75%;height:9px;background:linear-gradient(90deg,#d9e8f4,#edf6fe,#deebf3);border-radius:8px;margin:9px 0}
+body .dbs.s{font-size:14px;flex-wrap:wrap}
+body .dbs.s .r{min-height:44px}
+body .dbs.s button{height:28px;width:48px}
+body .dbs.s button i{height:24px;width:24px}
+body .dbs.s.t button i{left:22px}
+body .dbs.s button:after{content:"";position:absolute;inset:-8px 0}
+@media(max-width:480px){.fqActions button{width:100%;flex-basis:100%}.fqLine details>summary{margin-left:0}.fqLine details>summary b{font-size:15px}.fqFields{grid-template-columns:1fr 1fr}.fqFields label:nth-child(2){grid-column:span 2;grid-row:2}.fqPaper .fqActions button{width:auto;flex:1}.frDesk .row #snd{padding:6px 0}.frDesk .row #num{flex-basis:140px}.frDesk #frTools{gap:4px}}
+@media print{body.fqReading .fqActions{display:none}body.fqReading #fqPaper{width:auto;padding:0}body.fqReading .fqBrand{margin-top:0}body.fqReading .fqItem{padding:6px 0;font-size:11pt}body.fqReading .fqItem small{font-size:10pt}body.fqReading h2{font-size:13pt}body.fqReading *{box-shadow:none!important}}
+.frDesk #stack .frReplace,.fq #fqVerify{display:block;width:100%;font-size:15px;min-height:46px;color:#143a59;border-radius:12px;background:#e4f2fd;border:1px solid #accde2;text-align:center;padding:8px;margin:6px auto}
+.frExplain{color:#485f77;font-size:14px;line-height:1.55;margin:5px 0 12px}
+.fqLine .fqSwap{font-size:14px;margin:2px 0 8px 30px;color:#825009}
+.fqLine .fqSwap button{margin-left:6px;padding:4px 10px}
+#fqForm[inert]{opacity:.75}
+#fqStatus{color:#734715}
+#fqOriginal{display:block;min-height:44px;padding:10px 0;color:#1b537e;line-height:1.45;text-decoration:underline;text-underline-offset:3px}
+
+
+@font-face{font-family:Manrope;src:url(https://franmer-shop.ru/users/panel/manrope.ttf);font-weight:200 800;font-display:swap}
+:root{--wp15:1}
+html.wp15{--ink:#15243c;--blue:#2949aa;--muted:#50617a;--green:#00694f;background:#daedf9}
+.wp15 body:not(.fqReading){font:500 16px/1.4 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:transparent;min-height:100dvh;isolation:isolate;padding:24px 12px}
+.wp15 body:not(.fqReading):before,.wp15 body:not(.fqReading):after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-2;background:linear-gradient(130deg,#c8e3f73d,#74c3fa26),url(https://franmer-shop.ru/users/panel/project-3.jpg) center 65%/cover}
+.wp15 body:not(.fqReading):after{z-index:-1;background:linear-gradient(140deg,#def1ffe8,#dcefff76 48%,#b0e1fc88);backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px)}
+.wp15 body>.wrap.frDesk,.wp15 .wpRestore,.wp15 #frDialog{background:linear-gradient(120deg,#f9fcffdf,#e4f2ffad 56%,#e8f7ffcc);border:1px solid #fffffff5;box-shadow:inset 0 2px 3px #fff9,0 22px 74px #1239632f,0 3px 9px #0e488b0e;backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);padding:22px 25px 24px;border-radius:34px;width:min(var(--desk,643px),100%);min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.wp15 #frDialog{width:min(510px,96%);background:#f2f8fff7;border-radius:25px;max-height:92dvh}
+.wp15 #frDialog::backdrop{background:#0b294759;backdrop-filter:blur(7px)}
+.wp15 .wpRestore{display:block;width:auto;margin:20vh auto;font:700 17px Manrope}
+.wp15 .frDesk [hidden],.wp15 .frDesk[hidden],.wp15 .wpRestore[hidden],.wp15 body>.dbs[hidden]{display:none!important}
+.wp15 .frDesk :is(button,input,textarea,select){font-family:inherit}
+.wp15 .frDesk :is(button,input,textarea,select,a,summary,[role=button]):focus-visible{outline:3px solid #5074d6;outline-offset:2px}
+.wp15 .frDesk :is(button,summary){-webkit-tap-highlight-color:transparent}
+.wp15 .frDesk :where(.top,.wpFoot,.wpComposer,.wpUser,.wpSizes,.wpAction,.wpQuick,.wpFilters,.wpComparison,#fmOffers,#wpDbSlot) button,.wp15 #frRefresh{border:0;background:#ffffffa8;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:44px;padding:0 15px;border-radius:15px;font-weight:650;transition:background .16s,box-shadow .16s,transform .15s;color:var(--ink);min-width:0;font-size:16px;box-shadow:none}
+.wp15 .frDesk button:not(:disabled):hover{background-color:white;box-shadow:0 4px 16px #16356310}
+.wp15 .frDesk button:not(:disabled):active{transform:scale(.987)}
+.wp15 .frDesk button:disabled{opacity:.55;cursor:default}
+.wp15 .frDesk :is(.top,.wpFoot,.wpComposer,#fmOffers,#wpDbSlot) i{display:inline-flex;flex-shrink:0}
+.wp15 .frDesk :is(.top,.wpFoot,.wpComposer,#fmOffers,#wpDbSlot) svg{width:21px;height:21px;flex-shrink:0;vertical-align:middle}
+.wp15 .frDesk .top{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;margin:0}
+.wp15 .frDesk .top img{display:block;width:83.2px;height:auto;margin-right:5px}
+.wp15 .frDesk .top strong{color:#3e5874;letter-spacing:.02em;font-size:14px;font-weight:500;white-space:nowrap;margin-right:auto}
+.wp15 .frDesk .top button{width:44px;height:44px;padding:0;border-radius:50%;background:#ffffff80;border:1px solid #fff;color:#29425f}
+.wp15 .wpUser,.wp15 .wpSizes,.wp15 .wpSizes label{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:14px;margin:6px 0}
+.wp15 .wpUser .mout{margin:0}
+.wp15 .wpSizes input{width:min(220px,70vw);height:44px;accent-color:var(--blue)}
+.wp15 #wpDbSlot{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:2px 8px;color:#405974;font-size:13px;margin:4px 0}
+.wp15 .frDesk #wpDbSlot button{padding:0 3px;font-size:14px;color:#203e5d;background:transparent;gap:3px}
+.wp15 .frDesk #wpDbSlot svg{width:15px;height:15px}
+.wp15 #wpDbSlot.wpTest{background:#ffdf8d;color:#532900;border-radius:12px}
+.wp15 .frDesk #frTools{display:block}
+.wp15 .wpQuick{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:0 12px}
+.wp15 .frDesk .wpQuick #frOrder,.wp15 .wpQuick a{display:inline-flex;align-items:center;color:var(--blue);font-size:14px;font-weight:680;min-height:44px;padding:0;background:transparent;text-underline-offset:4px;text-decoration:underline}
+.wp15 .frDesk #frWork>.frBlock{padding:14px 16px;margin:12px 0 0;border:1px solid #fff;border-radius:23px;background:linear-gradient(136deg,#ffffff9c,#d9eafab0);text-align:left;box-shadow:none;scroll-margin-top:10px}
+.wp15 #frWork>.frBlock>summary{display:flex;align-items:center;justify-content:space-between;font-size:19px;color:var(--ink);font-weight:750;padding:4px 0;min-height:44px;gap:8px;list-style:none}
+.wp15 #frWork>.frBlock>summary:after{font-size:21px;font-weight:650;color:var(--blue);margin-left:auto}
+.wp15 #frWork>.frBlock>summary small,.wp15 #frMail p,.wp15 .frExplain,.wp15 #frRelease{color:var(--muted);font-size:14px;line-height:1.55}
+.wp15 #frRelease{font-size:12px;text-align:center;padding:15px 0 0}
+.wp15 #frSpec .status{font-size:14px;color:#405271;line-height:1.5}
+.wp15 #frSpec .row{margin:10px 0}
+.wp15 #frSpec #num{height:56px;font-size:16px}
+.wp15 #frSpec .row button{min-height:46px;color:#143966;font-size:15px;padding:8px 12px}
+.wp15 #frSpec #snd{background:#ffffffcd}
+.wp15 .frDesk #frWork>#frQuote{padding:16px 18px}
+.wp15 .wpComposer{display:flex;align-items:center;background:white;border-radius:17px;padding:6px;margin:12px 0;box-shadow:0 6px 17px #0d385015,0 1px 2px #123b7012}
+.wp15 #wpTask{min-width:0;min-height:94px;padding:10px 12px;font:inherit;line-height:1.55;flex:1;background:none;resize:none;overflow-y:auto;border:0;border-radius:12px;color:var(--ink);font-size:16px}
+.wp15 #wpTask::placeholder{color:#56667f}
+.wp15 .frDesk #wpVoice{width:54px;height:54px;color:#fff;background:var(--blue);border-radius:50%;flex:none;padding:0}
+.wp15 .frDesk #wpVoice.wpListening{background:#af184d;box-shadow:0 0 0 5px #af184d26}
+.wp15 .wpAction,.wp15 .wpFoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.wp15 .wpAction span{flex:1 1 145px;font-size:13px;color:var(--muted);margin:8px 0}
+.wp15 .frDesk #wpMake,.wp15 #frSpec #go,.wp15 .fq button.fqPrimary,.wp15 .frDesk #fmOffers .fmItem>div button{background:linear-gradient(145deg,#edf7fffa,#cbe4ffed);color:#123f78;box-shadow:inset 0 0 0 1px #a8c8e9,inset 0 2px 1px #ffffffc9,0 2px 6px #1945720a}
+.wp15 .wpFoot{padding-top:17px}
+.wp15 .frDesk .wpFoot button{flex:1;min-height:52px;font-weight:700;line-height:1.25}
+.wp15 .frDesk .wpFoot button:first-child{color:var(--blue);border:1px solid white}
+.wp15 .wpEditor{margin-top:14px;scroll-margin-top:14px}
+.wp15 .wpEditor:not([open]){display:none}
+.wp15 .wpEditor>summary{font-size:16px;font-weight:650;color:#234c84;padding:12px 0;min-height:44px;cursor:pointer}
+.wp15 .wpEditor .fmBack{border:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:4px;padding-left:0}
+.wp15 .fq .wpMemo{color:#214878;white-space:pre-line;background:#fff9;padding:12px;border-radius:14px}
+.wp15 .wpEditor .fqLine{padding:12px 0}
+.wp15 .wpEditor .fqLine>label{font-weight:650}
+.wp15 .wpEditor .fqLine>label small{font-weight:500}
+.wp15 #frWork #fmOffers .fmCount{font-size:15px;font-weight:600;color:var(--muted)}
+.wp15 #fmOffers .fmFind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:6px 0 0;align-items:center}
+.wp15 #fmOffers .fmFind label{grid-column:1/-1;font-size:14px;font-weight:650}
+.wp15 #fmQuery{display:block;width:100%;font-size:16px;height:52px;color:var(--ink);border:1px solid #b6cada;border-radius:12px;background:#fff;padding-inline:12px}
+.wp15 #fmQuery::placeholder{color:#576d86}
+.wp15 .frDesk #fmOffers .wpCompare{min-height:50px;border-radius:13px;font-size:16px;box-shadow:inset 0 0 0 1px #bdd2e2;background:#f8fcff;color:#184567}
+.wp15 .wpFilters,.wp15 .wpComparison p{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.wp15 .wpFilters p{flex:1;margin:6px 0;font-size:13px;color:var(--muted)}
+.wp15 .frDesk #fmOffers .wpFilters button{font-size:14px;color:var(--blue);background:transparent;padding:0 5px}
+.wp15 .frDesk #fmOffers button[aria-pressed=true]{color:#065941;background:#d7f3e6;box-shadow:inset 0 0 0 1px #50987e}
+.wp15 .wpComparison{margin:0 0 12px;padding:12px;border-radius:14px;background:#edf5ff;color:#17416c;font-size:14px}
+.wp15 .wpComparison p{justify-content:space-between;margin:6px 0}
+.wp15 .fmItem{margin-bottom:7px;padding:5px 10px;border-radius:16px;background:#ffffffc9}
+.wp15 .fmItem>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:4px;padding:0 6px;min-height:64px}
+.wp15 .fmItem>summary::-webkit-details-marker{display:none}
+.wp15 .fmItem>summary:after{content:'+'}
+.wp15 .fmItem>summary:after,.wp15 #frWork>:is(#fmOffers,#frStock)>summary:after,
+.wp15 #stack .wpCalcHint:after,.wp15 #stack .wpVariants:after,.wp15 #stack .cl.sp[data-a="spec"] .ht:after{
+ display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+ font:500 31px/1 system-ui,sans-serif;color:#24496a;background:transparent
+}
+.wp15 .fmItem[open]>summary:after{content:'−'}
+.wp15 .fmItem>summary a,.wp15 .frDesk #fmOffers .fmItem button.wpPick{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--green);background:transparent}
+.wp15 .fmItem>summary:has(.wpPick:not([hidden])):after{display:none}
+.wp15 .fmItem .wpDesc{flex:1;min-width:0}
+.wp15 .fmItem .wpDesc b{display:block;font-size:16px;font-weight:650}
+.wp15 .fmItem small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:3px;color:var(--muted);font-size:13px;font-weight:500;line-height:1.5}
+.wp15 .fmItem small strong{font-weight:650}
+.wp15 .fmItem>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;font-size:14px;color:#375570;padding:6px 6px 10px}
+.wp15 .frDesk #fmOffers .fmItem>div button{font-size:15px;min-height:48px}
+.wp15 .frDesk #fmOffers>button{width:100%;margin:2px 0 3px;color:var(--blue);font-size:14px}
+@media(max-width:580px){
+ .wp15 body:not(.fqReading){padding:8px 5px}
+ .wp15 body>.wrap.frDesk{padding:14px 12px 15px;border-radius:24px}
+ .wp15 .frDesk .top img{width:65.6px;margin:0}
+ .wp15 .frDesk .top{gap:5px}
+ .wp15 .frDesk .wpFoot button{font-size:14px;padding:0 7px;gap:6px}
+ .wp15 #frSpec #num{flex-basis:100%}
+ .wp15 #frSpec .row button{flex:1}
+ .wp15 .fmItem>div button{width:100%}
+}
+@media(max-width:500px){
+ .wp15 .frDesk #frWork>#frQuote{padding:13px}
+ .wp15 #wpTask{padding:6px}
+ .wp15 .frDesk #wpVoice{width:46px;height:46px}
+ .wp15 #wpMake{width:100%}
+ .wp15 .wpAction span{margin:0}
+ .wp15 #fmOffers .fmFind{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){
+ .wp15 .frDesk #frWork>.frBlock,.wp15 .frDesk #frWork>#frQuote{padding:9px 10px}
+ .wp15 #frWork>.frBlock>summary{font-size:17px}
+ .wp15 .frDesk .wpFoot button{font-size:13px}
+ .wp15 .fmItem{padding:5px}
+ .wp15 .fmItem>summary{gap:0}
+ .wp15 .fmItem .wpDesc b{font-size:15px}
+}
+@media(max-width:365px){
+ .wp15 .frDesk .top img{width:51.2px}
+ .wp15 .frDesk .top strong{font-size:12px}
+ .wp15 .frDesk .wpFoot svg{width:17px;height:17px}
+ .wp15 .wpQuick{gap:0 8px}
+ .wp15 .wpQuick a,.wp15 .frDesk .wpQuick #frOrder{font-size:13px}
+}
+
+/* Warehouse alternatives retain the original server values and controls. */
+.wp15 .frDesk #stack{max-width:none;width:100%;margin:0;overflow:visible}
+.wp15 #stack .wg{max-width:none;background:none;overflow:visible;padding:0}
+.wp15 #stack .wh{height:auto;min-height:44px;padding:0 2px}
+.wp15 #stack .wh .ttl,.wp15 #stack .wh .sub{display:none}
+.wp15 #stack .wh:before{content:'Складские предложения';font-size:14px;color:var(--muted)}
+.wp15 #stack .totw{padding:0}
+.wp15 #stack .tot{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;margin:7px 0 13px;border-radius:22px;background:linear-gradient(100deg,#092d66ee,#0c4987bd 47%,#0a689131),url(https://franmer-shop.ru/users/panel/project-3.jpg) 52% 69%/155% auto;color:white;min-height:108px;padding:18px 23px;box-shadow:inset 0 0 0 1px #fff6,0 5px 16px #0e488b16;font-size:15px;font-weight:560;gap:6px;flex-wrap:wrap}
+.wp15 #stack .tot .tx{padding:0;min-width:0;flex:1 1 152px}
+.wp15 #stack .tot .tl{color:#fff;font-size:15px;font-weight:560;text-transform:none;letter-spacing:normal}
+.wp15 #stack .tot b{display:block;color:white;font-size:clamp(27px,5vw,37px);letter-spacing:-.04em;margin-top:3px;line-height:1.2;font-weight:730}
+.wp15 #stack .tot .wpLegend{display:block;font-size:13px;margin-top:4px}
+.wp15 #stack .tot .pill{color:#fff;padding:9px 14px;background:#102e536e;border:1px solid #ffffff85;border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:14px;white-space:nowrap}
+.wp15 #stack .pf{padding:0;margin:10px 0}
+.wp15 #stack .pf .pc{background:linear-gradient(115deg,#ffffffed,#f8fcffbd);border:1px solid #fffffff5;border-radius:21px;box-shadow:inset 0 1px 1px white,0 4px 14px #14396909;min-width:0;animation:none}
+.wp15 #stack .pf .pc:has(.blk){background:linear-gradient(122deg,#eff7ffed,#dfedfbe0);box-shadow:0 0 0 2px #749ad278,0 6px 22px #16466316}
+.wp15 #stack .pos{gap:9px;padding:0}
+.wp15 #stack .pf .cl.sp,.wp15 #stack .pf .cl.av{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:6px 14px;min-width:0;padding:15px 17px;border-radius:20px;box-shadow:none;background:none;overflow:visible}
+.wp15 #stack .pf .cl.sp.wpPic,.wp15 #stack .pf .cl.av.wpPic{grid-template-columns:70px minmax(0,1fr)}
+.wp15 #stack .wpGear{width:100%;height:64px;object-fit:contain;mix-blend-mode:multiply;grid-column:1;grid-row:1/5;justify-self:center}
+.wp15 #stack .cl .ht,.wp15 #stack .cl .nr,.wp15 #stack .ln,.wp15 #stack .bt{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;min-width:0}
+.wp15 #stack .nm{font:700 17px/1.35 Manrope,system-ui,sans-serif;letter-spacing:-.022em;color:var(--ink);min-width:0;overflow-wrap:anywhere;white-space:normal}
+.wp15 #stack .cl .sec,.wp15 #stack .art,.wp15 #stack .wpVariants{font-size:13px;font-weight:500;line-height:1.45;color:var(--muted);letter-spacing:normal;text-transform:none;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible}
+.wp15 #stack .cl .lbl,.wp15 #stack .wpCalcHint{font-size:14px;color:var(--blue);text-transform:none;font-weight:700}
+.wp15 #stack .wpCalcHint,.wp15 #stack .wpVariants{display:inline-flex;align-items:center;min-height:44px;color:#24496a;white-space:nowrap}
+.wp15 #stack .wpCalcHint:after,.wp15 #stack .wpVariants:after{content:'+'}
+.wp15 #stack .cl.av[aria-expanded="true"] .wpCalcHint:after,.wp15 #stack .cl.sp[data-a="spec"] .ht:after{content:'−'}
+.wp15 #stack .cl:is(.sp,.av)[role="button"]:focus-visible{outline:2px solid #246591;outline-offset:-3px}
+.wp15 #stack .pa,.wp15 #stack .pa b{color:var(--green);font-size:14px;font-weight:650;white-space:normal}
+.wp15 #stack .cl.c0{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
+.wp15 #stack .pf .cl.c0.wpPic{grid-template-columns:70px minmax(0,1fr) auto}
+.wp15 #stack .pf .cl.c0 .wpGear{grid-row:1/4}
+.wp15 #stack .cl.c0 .sec{display:none}
+.wp15 #stack .c0 .ln{justify-content:flex-start;gap:3px 8px;min-height:0}
+.wp15 #stack .c0 .ln .art{flex:initial}
+.wp15 #stack .c0 .ln .tks,.wp15 #stack .c0 .ln .fw:not(:first-child){display:none}
+.wp15 #stack .c0 .ln .fw,.wp15 #stack .c0 .ln .fs{flex:none;display:inline-flex;align-items:center;gap:3px}
+.wp15 #stack .c0 .ln :is(.fd,.u){font-size:13px;font-weight:500;color:var(--muted);height:auto;padding:0;min-width:0}
+.wp15 #stack .c0 .pmr{grid-column:-2;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:4px;justify-content:center;align-self:stretch}
+.wp15 #stack .c0 .pmr .pa{margin:0}
+.wp15 #stack .wpRowPrice{font-size:17px;font-weight:730;line-height:1.4;color:var(--ink);white-space:nowrap}
+.wp15 #stack .pf .blk{background:white;border-radius:17px;box-shadow:0 6px 17px #0d385015,0 1px 2px #123b7012;border:0;overflow:visible;width:calc(100% - 24px)}
+.wp15 #stack .pf .blk:last-child{margin-bottom:13px}
+.wp15 #stack .lb{padding:8px 0;gap:8px}
+.wp15 #stack .lb button,.wp15 #stack .rq{border:1px solid #c6d9e8;border-radius:13px;min-height:44px;padding:6px 12px;font:650 14px Manrope,system-ui,sans-serif;background:#f8fcff;color:#184567;box-shadow:none}
+.wp15 #stack .lb button.no{color:#9e1d49;background:#fff3f6;border-color:#ffd4e1}
+.wp15 #stack .cl:not(.c0) .art{flex-basis:100%}
+.wp15 #stack .cl:not(.c0) .fs{display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;width:100%;margin:4px 0}
+.wp15 #stack .cl:not(.c0) .fw{display:grid;grid-template-columns:auto auto;align-content:start;align-items:baseline;gap:4px;min-width:0}
+.wp15 #stack .wpUnit{grid-column:1/-1;color:var(--muted);font-size:13px;font-weight:500}
+.wp15 #stack .cl:not(.c0) .fd{color:var(--ink);min-width:0;font:700 16px Manrope,system-ui,sans-serif;padding:0;height:auto;justify-content:start;position:relative}
+.wp15 #stack .cl:not(.c0) .fd.red,.wp15 #stack .fld.mk{color:#a03928}
+.wp15 #stack .cl:not(.c0) .u{font-size:14px;color:var(--muted)}
+.wp15 #stack .tks{gap:2px;padding:0}
+.wp15 #stack .tk{border-radius:8px;background:#f0f5fe;width:44px;height:44px;border:1px solid #b5c8dc}
+.wp15 #stack .tk::before,.wp15 #stack .hs{display:none}
+.wp15 #stack .tk svg{width:17px;height:17px}
+.wp15 #stack .tw{position:relative;cursor:help}
+.wp15 #stack .fd.tw::after{inset:-9px -2px}
+.wp15 #tip{font-family:Manrope,system-ui,sans-serif;font-size:14px;line-height:1.5;padding:12px;border-radius:13px;max-width:min(300px,calc(100vw - 28px));overflow-wrap:anywhere}
+.wp15 #stack .pf .cl.c{background:none;overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 15px;border-top:1px solid #d5e4f2;margin:0;padding:16px;align-items:start}
+.wp15 #stack .cr{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;justify-content:flex-start;font-size:14px;font-weight:600;line-height:1.45;color:#39516b}
+.wp15 #stack .cr>span:first-child{flex:1}
+.wp15 #stack .cr .v,.wp15 #stack .cr .pw{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;width:100%}
+.wp15 #stack .fld,.wp15 #stack .fld.p,.wp15 #stack .fld.p.wd{min-width:0;width:100%;height:48px;flex:1 1 110px;text-align:right;font-size:16px;color:var(--ink);font-weight:700;background:white;border:1px solid #c6d6e9;border-radius:11px;padding:8px}
+.wp15 #stack .fld.p,.wp15 #stack .fld.p.wd{flex:0 1 76px}
+.wp15 #stack .fld[readonly]{border-color:transparent;background:#edf5fc}
+.wp15 #stack .cr .fld.mk{color:#a03928}
+.wp15 #stack .cr .fld.grn,.wp15 #stack .wpLine3 .fld{color:var(--green)}
+.wp15 #stack .cl.c .rf{position:static;width:44px;height:44px;flex:none;font-size:22px;border-radius:12px;border:1px solid #c6d6e9;color:#244785;background:#f0f5fe}
+.wp15 #stack .rf::after{display:none}
+.wp15 #stack .prof,.wp15 #stack .wpLine4,.wp15 #stack .wpAmount,.wp15 #stack .frReplace{grid-column:1/-1}
+.wp15 #stack .wpLine4{background:#edf5fc;padding:10px 12px;border-radius:13px}
+.wp15 #stack .wpLine4 .v{max-width:260px;align-self:flex-end}
+.wp15 #stack .prof{flex-wrap:wrap;gap:6px;color:var(--green);line-height:1.4;font-size:15px}
+.wp15 #stack .prof span,.wp15 #stack .prof b{font-weight:650;color:var(--green)}
+.wp15 #stack .wpAmount{text-align:center;color:#435e78;font-size:14px}
+.wp15 #stack .wpAmount strong{display:block;color:var(--ink);font-size:23px;margin-top:3px}
+.wp15 #stack .frReplace{width:100%;border-radius:15px;min-height:50px;margin:0;font-size:16px;font-weight:700}
+.wp15 .dlg .bb button{min-height:44px}
+@media(max-width:580px){
+ .wp15 #stack .tot{padding:14px;margin:12px 0}
+ .wp15 #stack .tot .tl{font-size:13px}
+ .wp15 #stack .tot b{font-size:29px}
+ .wp15 #stack .tot .wpLegend{font-size:12px}
+ .wp15 #stack .tot .pill{font-size:12px;padding:7px 9px}
+ .wp15 #stack .pf .cl.sp,.wp15 #stack .pf .cl.av{padding:13px 11px;gap:5px 11px}
+ .wp15 #stack .pf .cl.sp.wpPic,.wp15 #stack .pf .cl.av.wpPic{grid-template-columns:50px minmax(0,1fr)}
+ .wp15 #stack .pf .cl.c0{grid-template-columns:minmax(0,1fr)}
+ .wp15 #stack .pf .cl:not(.c0) .wpGear{grid-row:1/3}
+ .wp15 #stack .pf .cl:not(.c0) .ln,.wp15 #stack .pf .cl:not(.c0) .bt{grid-column:1/-1}
+ .wp15 #stack .wpGear{height:51px}
+ .wp15 #stack .nm{font-size:16px}
+ .wp15 #stack .c0 .pmr{grid-column:auto;grid-row:auto;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left;gap:3px 6px}
+ .wp15 #stack .wpRowPrice{font-size:15px}
+ .wp15 #stack .pf .cl.c{grid-template-columns:minmax(0,1fr);padding:12px 10px;gap:10px}
+ .wp15 #stack .pf .blk{width:calc(100% - 12px)}
+ .wp15 #stack .pf .blk:last-child{margin-bottom:7px}
+ .wp15 #stack .wpLine4 .v{max-width:100%}
+ .wp15 #stack .rq{margin:0;white-space:normal}
+}
+@media(min-width:581px){.wp15 #stack .pf .cl.c0:not(.wpPic){grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:365px){
+ .wp15 #stack .tot b{font-size:25px}
+ .wp15 #stack .tot .tx{flex-basis:135px}
+ .wp15 #stack .tot .pill{padding:6px}
+ .wp15 #stack .pf .cl.sp.wpPic,.wp15 #stack .pf .cl.av.wpPic{grid-template-columns:40px minmax(0,1fr)}
+ .wp15 #stack .cl:not(.c0) .fs{gap:6px}
+ .wp15 #stack .fld,.wp15 #stack .fld.p,.wp15 #stack .fld.p.wd{padding:5px}
+ .wp15 #stack .fld.p,.wp15 #stack .fld.p.wd{flex:0 0 74px}
+ .wp15 #stack .fld.p+.u{margin-right:0}
+ .wp15 #stack .wpLine4{padding-inline:6px}
+ .wp15 #stack .cr .v{column-gap:3px}
+}
+@media(prefers-reduced-motion:reduce){.wp15 .frDesk *{animation:none!important;transition:none!important}}
+/* Manager's read-only workspace. Keep bound editor fields out of visual and keyboard flow. */
+.wp15 .frDesk #frSpec,.wp15 .frDesk #wpEditor,
+.wp15 .frDesk #stack [data-a="toQuote"]{display:none!important}
+.wp15 #fmOffers .fmFind{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;margin:0}
+.wp15 #fmOffers .fmFind label{grid-column:1;grid-row:1}
+.wp15 #fmOffers #fmQuery{grid-column:1/-1;grid-row:2}
+.wp15 .frDesk #fmOffers #go{grid-column:2;grid-row:1;min-height:44px;padding:6px 4px;border:0;color:#184973;font-size:14px;background:transparent;box-shadow:none}
+.wp15 #frInbox.frViewInbox{padding:16px;margin-top:12px;border:1px solid white;background:#ffffffa8;border-radius:20px}
+.wp15 #frInbox.frViewInbox .frExplain{margin:4px 0 0}
+.wp15 #fmOffers .wpFilters p{min-width:9em}
+.wp15 #fmOffers .wpFilters{min-height:46px}
+.wp15 #frStock>summary{overflow-wrap:anywhere}
+.wp15 .frDesk #fmOffers #fmFeedback:empty,.wp15 .frDesk #frInbox:empty{display:none}
+.wp15 #frInbox #pmasw{margin:12px 0 0}
+.wp15 #frInbox #pmaiw{margin:12px 0 0}
+.wp15 #frInbox #pmaiw .wrap{padding:0;max-width:none}
+.wp15 #frInbox #pmaiw .aipl{overflow-wrap:anywhere}
+.wp15 #frInbox #pmaiw .ait>span:nth-child(2){min-width:0}
+.wp15 #frInbox #frAiRetry{display:block;margin:12px 0;padding:10px 0;background:none;border:0;color:#24496a;min-height:44px;text-align:left;font:inherit}
+.wp15 #frInbox #pmasw .wrap{padding:0;max-width:none}
+.wp15 #frInbox #pmasw .aipl{border-radius:20px;background:#ffffffbb;overflow-wrap:anywhere}
+.wp15 #fmOffers .wpDesc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp15 #fmOffers .fmItem small{min-height:1.5em}
+.wp15 #fmOffers .fmItem small strong{white-space:nowrap}
+.wp15 #fmOffers .fmItem[open] .wpDesc b{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .wp15 #fmOffers .fmItem small{min-height:3em;align-content:start}
+}
+.wp15 .frDesk #frMail,.wp15 .frDesk #fmOffers .fmItem [hidden]{display:none!important}
+.wp15 .frDesk #fmFeedback{font-size:14px;line-height:1.4;color:#355675;margin:8px 0;overflow-wrap:anywhere}
+.wp15 #frWork summary:focus-visible{outline:3px solid #21699e;outline-offset:2px}
+
+.frOrderDialog{box-sizing:border-box;width:min(28rem,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #cad7e4;border-radius:20px;padding:20px;background:#fcfdff;color:#173451;font:inherit}
+.frOrderDialog::backdrop{background:#142c465c}
+.frOrderDialog h2{margin:0 0 8px;font-size:1.3rem}
+.frOrderDialog p{margin:8px 0}
+.frOrderDialog ol{margin:16px 0;padding-inline-start:24px}
+.frOrderDialog li:not(:last-child){border-bottom:1px solid #dfe7ef}
+.frOrderDialog li span{display:inline-block;width:calc(100% - 102px);padding:10px 0;vertical-align:middle;overflow-wrap:anywhere}
+.frOrderDialog button{min-width:44px;min-height:44px;padding:6px;border:1px solid #788fa6;background:transparent;border-radius:12px;color:inherit;font:inherit;cursor:pointer}
+.frOrderDialog li button{margin-inline-start:4px;vertical-align:middle}
+.frOrderDialog button:disabled{opacity:.42;cursor:default}
+.frOrderDialog button:focus-visible{outline:2px solid #175983;outline-offset:2px}
+.frOrderStatus{min-height:1.3em}
+.frOrderFoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+</style><style>/* K6 · Only loaded by the manager widget after quote.css. */
+html.wp15 .frDesk{
+ --mc-ink:#223641;--mc-dim:#586c77;--mc-link:#226373;--mc-hair:#38545c1f;
+ --mc-paper:rgba(255,255,255,.92);--mc-green:#286652;--mc-focus:#205b65;
+ --mc-pad:18px;--mc-radius:16px;
+}
+html.wp15 body:not(.fqReading):after{
+ background:linear-gradient(130deg,#f6f9faec,#e7f2f4b8 70%,#deeff2ce);
+ backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)
+}
+html.wp15 body>.wrap.frDesk{
+ background:linear-gradient(135deg,#fafcfce8,#f1f7f8e0 55%,#f6fafaea);
+ border:1px solid #ffffffac;box-shadow:0 12px 50px #1937400b;
+ border-radius:25px;padding:18px 22px 24px;font-weight:450;color:var(--mc-ink)
+}
+html.wp15 .frDesk .top{gap:2px}
+html.wp15 .frDesk .top img{width:70.4px;margin:0 auto 0 1px}
+html.wp15 .frDesk .top strong{font-weight:450;font-size:12px;color:var(--mc-dim);letter-spacing:0}
+html.wp15 .frDesk .top button{
+ width:44px;min-height:44px;border:0;background:transparent;box-shadow:none;
+ color:#475e69;border-radius:12px
+}
+html.wp15 .frDesk .top button svg{width:20px;height:20px}
+html.wp15 .frDesk #wpDbSlot{margin:0;justify-content:flex-start;gap:12px;color:var(--mc-dim);font-size:13px;font-weight:430}
+html.wp15 .frDesk #wpDbSlot:not(.wpTest) button{font-weight:560;font-size:14px;color:#405862;padding:0;gap:5px}
+html.wp15 .frDesk #frWork>.frBlock,html.wp15 .frDesk #frWork>#frQuote{
+ margin:7px 0 0;padding:7px 0;background:none;box-shadow:none;border:0;border-top:1px solid var(--mc-hair);border-radius:0
+}
+html.wp15 .frDesk #frWork :is(#fmOffers,#frStock){container:mc / inline-size}
+html.wp15 .frDesk #frWork>.frBlock>summary{
+ color:var(--mc-ink);font-weight:600;letter-spacing:-.025em;font-size:20px;
+ min-height:46px;gap:10px;justify-content:flex-start;padding:0 2px
+}
+html.wp15 .frDesk #frWork>.frBlock>summary:after,html.wp15 .frDesk #fmOffers .fmItem>summary:after{
+ content:'';width:9px;height:9px;max-width:9px;max-height:9px;min-height:0;min-width:0;align-self:center;justify-self:end;padding:0;flex:0 0 9px;border:0 solid #5b737c;border-width:0 1.4px 1.4px 0;
+ background:none;border-radius:0;transform:rotate(45deg);margin:0 9px 5px auto;box-sizing:border-box
+}
+html.wp15 .frDesk #frWork>.frBlock[open]>summary:after,html.wp15 .frDesk #fmOffers .fmItem[open]>summary:after{
+ transform:rotate(225deg);margin-top:5px;margin-bottom:0
+}
+html.wp15 .frDesk #frWork #fmOffers .fmCount{
+ color:var(--mc-dim);font-size:15px;letter-spacing:0;font-weight:430;
+ background:none;padding:0;align-self:baseline;line-height:46px
+}
+html.wp15 .frDesk #fmOffers .fmFind{position:relative;gap:10px;margin:7px 1px 5px;align-items:center}
+html.wp15 .frDesk #fmOffers .fmFind label{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+}
+html.wp15 .frDesk #fmOffers #fmQuery{
+ grid-column:1;grid-row:1;width:100%;height:46px;border:1px solid #475f681f;
+ border-radius:13px;font-weight:420;color:var(--mc-ink);padding:0 9px 0 37px;
+ background:#ffffffc9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23587079' fill='none' stroke-linecap='round' stroke-width='1.6'%3E%3Ccircle cx='10.2' cy='10.2' r='7'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 11px 50%/18px no-repeat
+}
+html.wp15 .frDesk #fmOffers #fmQuery::placeholder{color:#60717a;opacity:1}
+html.wp15 .frDesk #fmOffers #go,html.wp15 .frDesk #fmOffers .wpFilters button,
+html.wp15 .frDesk #fmOffers>button,html.wp15 .frDesk #fmOffers .fmItem>div .mcRetry{
+ padding:0 4px;box-shadow:none;background:none;border:0;color:var(--mc-link);font-weight:540;
+ font-size:14px;min-height:44px;border-radius:9px
+}
+html.wp15 .frDesk #fmOffers .wpFilters button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px;font-weight:650}
+html.wp15 .frDesk #fmOffers #fmFeedback:not(:empty),html.wp15 .frDesk #frStock .frExplain{
+ font-size:13px;line-height:1.48;font-weight:430;color:var(--mc-dim);margin:10px 3px 1px;max-width:65ch
+}
+html.wp15 .frDesk #fmOffers .wpFilters{margin:0 1px 3px 3px;gap:1px 9px}
+html.wp15 .frDesk #fmOffers .wpFilters p{font-size:13px;color:var(--mc-dim);font-weight:470}
+html.wp15 .frDesk #fmOffers .fmItem,html.wp15 .frDesk #stack .pf .pc,html.wp15 .frDesk #stack .pf .pc:has(.blk){
+ margin:0 0 11px;padding:0;background:var(--mc-paper);border:0;border-radius:var(--mc-radius);
+ box-shadow:0 2px 6px #19323d04;min-width:0;overflow:visible;font-variant-numeric:tabular-nums
+}
+html.wp15 .frDesk #fmOffers .fmItem,html.wp15 .frDesk #stack .pf .pc:not(:has(.blk)){
+ --mc-base:#eff2f4;--mc-action:#d2e8e8;--mc-action-ink:#174952;--mc-inset:10px;
+ background:var(--mc-base);border-radius:20px;margin-bottom:15px;
+ box-shadow:inset 0 0 0 1px #283e4510,0 1px 3px #162b3705
+}
+/* K6. The grey header toggles details. The white face is one document link. */
+html.wp15 .frDesk #fmOffers .fmItem {
+ background:#eef2f4;border-radius:20px;box-shadow:none;margin:0 0 3px;
+}
+html.wp15 .frDesk #fmOffers .fmItem>summary{
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto auto;
+ padding:0 7px 5px;gap:0;min-height:0;align-items:center;color:var(--mc-ink);
+ border-radius:20px;cursor:pointer
+}
+html.wp15 .frDesk #fmOffers .fmItem .wpDesc{display:contents}
+html.wp15 .frDesk #fmOffers .fmItem .wpDesc b.mcHeader{
+ grid-area:1/1;display:flex;align-items:center;min-height:32px;
+ font-size:14px;letter-spacing:.005em;line-height:1.36;min-width:0;margin:0 0 0 11px;
+ font-weight:550;overflow-wrap:anywhere;color:#49616d
+}
+html.wp15 .frDesk #fmOffers .mcNumber{font:inherit;display:inline-flex;align-items:center;gap:8px}
+html.wp15 .frDesk #fmOffers .mcNumber:before{
+ content:'';flex:none;width:15px;height:17px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20' fill='none' stroke='%23536f7b' stroke-linejoin='round' stroke-linecap='round' stroke-width='1.45'%3E%3Cpath d='M4 1.75H10.5L15.5 6.75V16.25Q15.5 18.25 13.5 18.25H4Q2 18.25 2 16.25V3.75Q2 1.75 4 1.75ZM10.5 2V6.75H15M5.5 10H12M5.5 13.5H10'/%3E%3C/svg%3E")
+}
+html.wp15 .frDesk #fmOffers .fmItem>summary:after{
+ grid-area:1/2;align-self:center;justify-self:center;pointer-events:none;margin:0 0 4px;
+ width:8px;height:8px;color:#59737c;content:'';border-color:currentColor
+}
+html.wp15 .frDesk #fmOffers .fmItem[open]>summary:after{margin:4px 0 0;content:''}
+html.wp15 .frDesk #fmOffers .fmItem>summary .wpPick{grid-area:1/2;align-self:center;justify-self:end}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{
+ display:flex;align-items:center;justify-content:space-between;grid-area:2/1/3/-1;
+ color:#1e3038;background:#fff;border:0;border-radius:12px;width:100%;height:auto;
+ box-sizing:border-box;min-width:0;min-height:60px;margin:0;padding:13px 15px;gap:14px;
+ font:500 16px/1.35 Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:none;
+ white-space:normal;overflow-wrap:anywhere;box-shadow:0 1px 2px #172f3908,0 3px 6px -2px #1a34411e;
+}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{
+ min-width:0;display:block;font:610 22px/1.3 Manrope,system-ui,sans-serif;
+ letter-spacing:-.025em;color:#1d333e;overflow-wrap:anywhere;text-align:left;white-space:normal
+}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel.mcPlain .mcSurname{font-size:16px;font-weight:510;color:#2e5863}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow{
+ flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+ color:#215963;background:#e6f2f2
+}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow:after{
+ content:'';width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23215963' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14 14 4M5 4H14V13'/%3E%3C/svg%3E")
+}
+@media (hover:hover){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel:hover .mcArrow{background-color:#cfe6e6}
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel:hover .mcSurname{color:#15576a}
+}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel:active{background:#f7fbfb}
+@container mc (max-width:330px){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{font-size:20px}
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{padding:12px;gap:8px}
+}
+@media print{
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{box-shadow:none}
+}
+html.wp15 .frDesk #stack .mcStockPanel{
+ grid-area:2/1/3/-1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;
+ gap:5px;padding:12px 14px 14px;min-width:0;
+ background:#fff;border-radius:12px;
+ box-shadow:0 1px 2px #20323808,0 6px 12px -4px #20323824;
+ line-height:1.42;white-space:normal;overflow-wrap:anywhere;font-weight:450
+}
+html.wp15 .frDesk #stack .wpVariants,
+html.wp15 .frDesk #stack .wpCalcHint,html.wp15 .frDesk #stack button.mcClose{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;
+ font:540 14px/1.35 Manrope,system-ui,sans-serif;letter-spacing:0;color:var(--mc-link);
+ padding:0;background:none;border:0;box-shadow:none;border-radius:5px;white-space:normal;width:auto;height:auto;
+ text-decoration:none;cursor:pointer
+}
+html.wp15 .frDesk #stack .wpVariants{
+ color:var(--mc-action-ink);font-weight:580;font-size:14px;border:solid transparent;
+ border-width:4px 0;background:var(--mc-action) padding-box;
+ border-radius:21px;padding:0 14px;min-height:44px;box-sizing:border-box;white-space:nowrap;margin-right:3px
+}
+@media (hover:hover){
+ html.wp15 .frDesk #stack .cl.c0:hover .wpVariants{
+  background-color:#c3dfdf;color:#163f46;text-decoration:none
+ }
+}
+html.wp15 .frDesk #stack .cl.c0:active .wpVariants{background-color:#b6d7d7}
+@container mc (max-width:330px){
+ html.wp15 .frDesk #stack .wpVariants{padding:0 10px;font-size:13px}
+}
+
+html.wp15 .frDesk #fmOffers .fmItem>div{padding:0 var(--mc-pad) 12px;color:var(--mc-dim);font-size:14px;font-weight:430;line-height:1.5}
+html.wp15 .frDesk #fmOffers .fmItem>div .mcRetry{width:auto;padding:0}
+html.wp15 .frDesk #stack .cl:active :is(.wpCalcHint,.wpVariants){color:#113743;text-decoration:underline;text-underline-offset:4px}
+@media (hover:hover){
+ html.wp15 .frDesk #stack .cl:hover :is(.wpCalcHint,.wpVariants),html.wp15 .frDesk #stack button.mcClose:hover,
+ html.wp15 .frDesk #fmOffers button:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px;color:#174e5b;box-shadow:none}
+}
+html.wp15 .frDesk :is(#fmOffers,#frStock) :is(a,summary,button,input,[role=button]):focus-visible{
+ outline:2px solid var(--mc-focus);outline-offset:2px
+}
+@media(max-width:580px){
+ html.wp15 body:not(.fqReading){padding:0}
+ html.wp15 body>.wrap.frDesk{min-height:100vh;min-height:100svh;padding:10px 14px 20px;--mc-pad:16px;border-radius:0;border:0;box-shadow:none}
+ html.wp15 .frDesk .top img{width:64px}
+ html.wp15 .frDesk #frWork>.frBlock>summary{font-size:19px}
+ 
+}
+@media(max-width:350px){
+ html.wp15 body>.wrap.frDesk{padding:8px 10px 16px;--mc-pad:13px}
+ html.wp15 .frDesk .top img{width:54.4px}
+ html.wp15 .frDesk .top strong{font-size:11px}
+ html.wp15 .frDesk #fmOffers #fmQuery{padding-left:29px;background-position:6px 50%}
+ html.wp15 .frDesk #fmOffers .fmFind{gap:4px}
+ 
+}
+
+/* Stock K3 */
+html.wp15 .frDesk #stack .wh:not(:has(button,a)){display:none}
+html.wp15 .frDesk #stack .wh:before{content:none}
+html.wp15 .frDesk #frStock .frExplain{margin:8px 3px 14px}
+html.wp15 .frDesk #stack .tot{
+ background:linear-gradient(100deg,#f9fcfcff 0%,#f9fcfcf6 39%,#f5fbfbce 70%,#e0f0ef75),url(https://franmer-shop.ru/users/panel/project-3.jpg) center 68%/cover;
+ border-radius:var(--mc-radius);padding:16px var(--mc-pad);gap:8px 12px;min-height:0;
+ color:var(--mc-ink);box-shadow:none;border:0;margin:0 0 11px
+}
+html.wp15 .frDesk #stack .tot .tx{flex:1 1 152px}
+html.wp15 .frDesk #stack .tot .tl{color:#344f58;font-size:14px;font-weight:470}
+html.wp15 .frDesk #stack .tot b{color:#224c44;font-size:26px;font-weight:600;letter-spacing:-.025em}
+html.wp15 .frDesk #stack .tot .wpLegend{color:#485e67;line-height:1.42;font-size:12.5px;font-weight:450}
+html.wp15 .frDesk #stack .tot .pill{color:#304f57;font-size:13px;font-weight:490;border:0;background:#ffffffc9;border-radius:10px;padding:6px 9px}
+html.wp15 .frDesk #stack .pf{margin:0;padding:0}
+html.wp15 .frDesk #stack .pf .cl:is(.sp,.av){border:0;gap:6px 12px;padding:16px var(--mc-pad) 13px;grid-template-columns:minmax(0,1fr)}
+html.wp15 .frDesk #stack .pf .cl:is(.sp,.av).wpPic{grid-template-columns:66px minmax(0,1fr)}
+html.wp15 .frDesk #stack .pf .cl:is(.sp,.av) .nm{color:var(--mc-ink);font-size:17px;font-weight:580;letter-spacing:-.012em;line-height:1.38;white-space:normal;overflow-wrap:anywhere;display:block;max-height:none;overflow:visible}
+html.wp15 .frDesk #stack .pf .cl.c0 .sec{display:none}
+html.wp15 .frDesk #stack .pf .cl.c0 .wpGear{grid-row:1/3;grid-column:1}
+html.wp15 .frDesk #stack .pf .cl.c0 .ln{grid-column:-2;grid-row:2;gap:6px 12px;margin:0;justify-content:flex-start}
+html.wp15 .frDesk #stack .pf .cl.c0 .ln .art{font-size:14px}
+html.wp15 .frDesk #stack .pf .cl.c0 .pmr{grid-column:1/-1;grid-row:auto;padding:0;flex-direction:row;align-items:center;text-align:left;justify-content:flex-start}
+html.wp15 .frDesk #stack .pf .cl .pa{color:var(--mc-green);font-weight:460;white-space:normal;font-size:14px}
+html.wp15 .frDesk #stack .pf .cl .pa b{color:var(--mc-green);font-weight:590}
+html.wp15 .frDesk #stack .mcBottom,html.wp15 .frDesk #stack .mcResult{
+ grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;
+ border-top:1px solid var(--mc-hair);padding:9px 0 0;margin-top:4px
+}
+html.wp15 .frDesk #stack .mcTotal,html.wp15 .frDesk #stack .mcResult .wpAmount{
+ display:block;color:var(--mc-dim);text-align:left;line-height:1.35;font-size:13px;font-weight:460;min-width:0
+}
+html.wp15 .frDesk #stack .mcBottom .wpRowPrice,html.wp15 .frDesk #stack .mcResult .wpAmount strong{
+ display:block;color:var(--mc-ink);font-size:21px;font-weight:605;letter-spacing:-.025em;margin-top:2px;white-space:normal;line-height:1.27
+}
+html.wp15 .frDesk #stack :is(.wpCalcHint,.wpVariants):after{
+ display:inline-grid;place-items:center;flex:none;width:16px;height:16px;min-height:0;min-width:0;color:inherit;font-size:18px;font-weight:440
+}
+html.wp15 .frDesk #stack .pf .pc:has(.blk){background:#f9fbfb}
+html.wp15 .frDesk #stack .pf .blk{background:white;border:1px solid var(--mc-hair);border-radius:15px;box-shadow:none}
+html.wp15 .frDesk #stack .cl.av .bt{border-top:1px solid var(--mc-hair);padding-top:10px;margin-top:4px}
+html.wp15 .frDesk #stack .cl:not(.c0) .fs{gap:9px 14px}
+html.wp15 .frDesk #stack .cl:not(.c0) .wpUnit{font-size:13px;color:var(--mc-dim);line-height:1.4}
+html.wp15 .frDesk #stack .pf .cl.c{background:#fff;border-radius:0 0 16px 16px}
+html.wp15 .frDesk #stack .cl.c .cr:first-child{margin:0;padding:0;border:0;box-shadow:none}
+html.wp15 .frDesk #stack .cl.c .wpLine4{background:#f1f6f6}
+html.wp15 .frDesk #stack .pf .cl.c .prof{font-size:15px;padding:3px 0}
+html.wp15 .frDesk #stack .mcResult .wpAmount{flex:1 1 145px}
+html.wp15 .frDesk #stack .mcResult{margin-top:0}
+@container mc (max-width:455px){
+ html.wp15 .frDesk #stack .pf .cl.c{grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}
+ html.wp15 .frDesk #stack .tot{padding:15px 13px;gap:5px 8px}
+ html.wp15 .frDesk #stack .tot .pill{font-size:12px;padding:7px}
+ html.wp15 .frDesk #stack .tot .tx{flex-basis:142px}
+ html.wp15 .frDesk #stack .pf .cl:is(.sp,.av).wpPic{grid-template-columns:48px minmax(0,1fr)}
+ html.wp15 .frDesk #stack .pf .cl:not(.c0) :is(.ln,.bt){grid-column:1/-1}
+ html.wp15 .frDesk #stack .pf .cl:not(.c0) .wpGear{grid-row:1/3}
+ html.wp15 .frDesk #stack .pf .cl:is(.sp,.av) .nm{font-size:16px}
+}
+html.wp15 .frDesk #stack .cl:not(.c0) .fd{background:none;box-shadow:none;border:0}
+html.wp15 .frDesk #stack .pf .cl .bt .pa{margin:0 auto 0 0;text-align:left;flex:1 1 124px}
+html.wp15 .frDesk #stack .pf .cl .bt .pa b{white-space:nowrap}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw{display:flex;flex-flow:row wrap;align-items:baseline;gap:3px;max-width:100%}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw .wpUnit{flex-basis:100%}
+html.wp15 .frDesk #stack .cl:not(.c0) .fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw:last-child{justify-content:flex-end;text-align:right}
+html.wp15 .frDesk #stack .cl:not(.c0) .fw:nth-child(2){justify-content:center;text-align:center}
+html.wp15 .frDesk #stack .cl.sp:not(.c0) .ht{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+html.wp15 .frDesk #stack .cl.sp:not(.c0) .ht:after{grid-column:2;grid-row:1/3}
+@container mc (max-width:370px){
+ html.wp15 .frDesk #stack .cl:not(.c0) .fs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.wp15 .frDesk #stack .cl:not(.c0) .fw:nth-child(2){justify-content:flex-end;text-align:right}
+ html.wp15 .frDesk #stack .cl:not(.c0) .fw:last-child{grid-column:1/-1;justify-content:flex-start;text-align:left}
+ html.wp15 .frDesk #stack .cl:not(.c0) .fw:last-child .wpUnit{flex:1}
+}
+
+html.wp15 .frDesk #stack .pf .cl.sp:not(.c0) .ht:after{
+ width:18px;min-width:0;height:18px;min-height:0;font-size:20px;align-self:center;color:var(--mc-link)
+}
+html.wp15 .frDesk #stack .pf .cl .ln,html.wp15 .frDesk #stack .pf .cl .ln .art{font-size:13px;font-weight:440;color:var(--mc-dim)}
+html.wp15 .frDesk #stack .pf .cl.c .rf,html.wp15 .frDesk #stack .lb button{
+ background:none;color:var(--mc-link);border:0;text-decoration:none;box-shadow:none;font-weight:520
+}
+html.wp15 .frDesk #stack .pf .cl.c .fld{background:#fcfdfd;border:1px solid #9fafb58c;color:var(--mc-ink);box-shadow:none;border-radius:10px}
+html.wp15 .frDesk #stack .pf .cl.c .fld:focus-visible{outline:2px solid var(--mc-focus);outline-offset:1px}
+html.wp15 .frDesk #stack .pf .cl.c .wpLine4{border:0;color:var(--mc-ink);box-shadow:none}
+html.wp15 .frDesk #stack .cl.c .mcResult button.mcClose{font-weight:520;border:0;box-shadow:none;background:none;min-height:44px}
+@container mc (max-width:310px){
+ html.wp15 .frDesk #stack .mcBottom .wpRowPrice{font-size:18px}
+ html.wp15 .frDesk #stack .mcResult button.mcClose{width:100%}
+}
+html.wp15 .frDesk #stack .pf .cl .lbl{color:var(--mc-link);font-weight:560}
+html.wp15 .frDesk #stack .pf .cl .sec,html.wp15 .frDesk #stack .pf .cl .u{color:var(--mc-dim)}
+html.wp15 .frDesk #stack .pf .cl:not(.c0) .fd{font-weight:590}
+html.wp15 .frDesk #stack .pf .cl.c{border-top-color:var(--mc-hair)}
+html.wp15 .frDesk #stack .pf .cl.c .fld.mk{color:#984024}
+html.wp15 .frDesk #frQuote .wpComposer{
+ background:var(--mc-paper);box-shadow:none;padding:7px 10px 7px 6px;border-radius:var(--mc-radius)
+}
+html.wp15 .frDesk #frQuote .wpComposer:focus-within{box-shadow:0 0 0 1px var(--mc-focus)}
+html.wp15 .frDesk #frQuote #wpVoice:not(.wpListening){
+ width:46px;height:46px;background:#eaf3f2;color:#255864;box-shadow:none
+}
+html.wp15 .frDesk #frQuote .wpAction span,html.wp15 .frDesk #frQuote #wpTask::placeholder{color:var(--mc-dim)}
+html.wp15 .frDesk .wpFoot button,html.wp15 .frDesk .wpFoot button:first-child{
+ background:none;color:var(--mc-link);font-weight:520;min-height:44px;border:0
+}
+html.wp15 .frDesk #fmOffers .wpComparison{color:var(--mc-ink);background:var(--mc-paper)}
+html.wp15 .frDesk #fmOffers .fmItem>summary:has(.wpPick:not([hidden])) .wpDesc b{padding-right:44px}
+html.wp15 .frDesk #fmOffers .fmItem>summary button.wpPick{margin-top:0;color:var(--mc-link);font-size:21px;font-weight:450}
+html.wp15 .frDesk #stack .pf .cl.sp.c0{padding:13px var(--mc-inset) 7px;gap:9px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .nm{margin:0 6px;font-size:15px;font-weight:590}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcStockPanel{grid-column:1/-1;grid-row:auto;gap:4px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcStockPanel .ln{grid-column:1;grid-row:auto;align-items:center}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .wpGear{grid-row:1}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcTotal{font-size:12.5px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .wpRowPrice{color:#1e3038;font-size:23px;display:block;font-weight:640;letter-spacing:-.03em}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom{padding:0 0 0 6px;margin:0;border:0;gap:5px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom .pmr{flex:1 1 124px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom .pa{font-size:13px}
+html.wp15 .frDesk #stack .pf .cl.sp.c0 .mcBottom .pa b{white-space:nowrap}
+html.wp15 .frDesk #fmOffers .fmItem .wpDesc b.mcHeader{justify-content:space-between;gap:5px;margin:0 3px 0 8px;font-size:14px;flex-wrap:wrap}
+html.wp15 .frDesk #fmOffers .mcWhen{font-size:11px;font-weight:420;color:#5a6b74;white-space:nowrap;letter-spacing:0}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;padding:8px 12px;min-height:48px}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{font-size:20px;justify-self:start}
+html.wp15 .frDesk #fmOffers .mcAmount{font-size:17px;color:#284753;font-weight:570;white-space:nowrap;letter-spacing:-.02em;justify-self:end}
+html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow{width:26px;height:26px;grid-column:3}
+@container mc (max-width:420px){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcSurname{font-size:18px}
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{gap:6px;padding:8px 10px}
+ html.wp15 .frDesk #fmOffers .mcAmount{font-size:15px}
+}
+@container mc (max-width:345px){
+ html.wp15 .frDesk #fmOffers .fmItem .mcPanel .mcArrow{display:none}
+ html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{grid-template-columns:minmax(0,1fr) auto}
+ html.wp15 .frDesk #fmOffers .mcWhen{font-size:11px}
+}
+html.wp15 .frDesk #fmOffers #fmCards{margin-inline:-10px}
+@media(max-width:580px){html.wp15 .frDesk #fmOffers #fmCards{margin-inline:-8px}}
+@media(max-width:350px){html.wp15 .frDesk #fmOffers #fmCards{margin-inline:-6px}}
+html.wp15 .frDesk #fmOffers .fmItem>summary{padding-inline:4px}
+html.wp15 .frDesk #fmOffers .mcAddress{grid-column:1/-1;font-size:12px;line-height:1.4;color:#526671;overflow-wrap:anywhere;white-space:normal;text-align:left;font-weight:450}
+html.wp15 .frDesk #fmOffers .mcAddress:empty{display:none}
+html.wp15 .frDesk #frDrawings iframe{display:block;width:100%;border:0;border-radius:16px;background:#eff4f5;height:760px}
+html.wp15 .frDesk #frDrawings summary small{color:#33656e;font-size:12px;font-weight:500}
+
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel{row-gap:2px}
+html.wp15 .frDesk #fmOffers .fmItem>summary>a.mcPanel .mcAddress{white-space:normal;overflow-wrap:anywhere;line-height:1.45;justify-self:start;text-align:left;color:#586c77;font-size:12px}
+</style>
+<style id="fr-manager-design-patch">
+.frDesk #frStock .wg{border-radius:19px}
+</style>
+<style>/* UX 80: local candidate; preserve role-specific routes and interactions. */
+.fr80-label,.fr80-hint{display:block;color:#334454;font:500 14px/1.35 "Exo 2",Arial,sans-serif}
+.fr80-label{margin:0 0 6px}
+.fr80-hint{margin:0 0 8px}
+#frQuote>.fr80-label{margin:8px 0 6px}
+#plog #pf #pcode{box-sizing:border-box;width:100%;margin:0 0 12px;min-height:44px}
+#plog #pf [aria-invalid=true]{outline:2px solid #a13221}
+#tbody .fr80-retry,#tlist .fr80-retry{min-width:44px;min-height:44px;padding-inline:14px}
+.fr80-skeleton{display:grid;gap:8px;margin:6px 0 12px}
+.fr80-skeleton i{display:block;min-height:44px;border-radius:12px;background:linear-gradient(100deg,#e7edf3 25%,#f2f5f8 50%,#e7edf3 75%);background-size:230% 100%;animation:fr80-loading 1.8s linear infinite}
+.fr80-skeleton i:nth-child(2){width:85%}
+@keyframes fr80-loading{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.fr80-skeleton i{animation:none}}
+html body #pmaiw .aicr button,html body #aidlg .aicr button{min-width:44px;min-height:44px}
+html body #pmaiw .aicr :is(.m,.g),html body #aidlg .aicr :is(.m,.g){width:auto;padding-inline:11px;gap:5px;border-radius:12px;font:600 13px "Exo 2",Arial,sans-serif}
+html body #pmaiw .aicr button:focus-visible,html body #aidlg .aicr button:focus-visible{outline:2px solid #1e5171;outline-offset:1px}
+html body #aidlg #aix{min-width:44px;min-height:44px}
+html.wp15 body .frDesk #fmOffers .fmFind label{position:static;clip-path:none;width:auto;height:auto;grid-column:1/-1;grid-row:1;overflow:visible}
+html.wp15 body .frDesk #fmOffers #fmQuery,html.wp15 body .frDesk #fmOffers #go{grid-row:2}
+
+html body #tlist .fr80-load {padding-block:3px}
+html body #tlist .fr80-load .tnote{position:static;inset:auto;min-height:0;height:auto;display:block;margin:0 0 10px;text-align:left;transform:none}
+html body #tlist .fr80-skeleton i{background-color:#dbe5ed;background-image:linear-gradient(100deg,#dbe5ed 25%,#edf3f7 50%,#dbe5ed 75%)}
+html body :is(#tbody,#tlist) .fr80-retry{border:1px solid #acc1ca;border-radius:12px;background:transparent;color:#244b5a;font:600 14px "Exo 2",Arial,sans-serif}
+
+#pcodeHelp a{color:#1261a0;font-weight:700;text-decoration:underline;text-underline-offset:.16em}
+#pcodeHelp a:focus-visible{outline:2px solid #1261a0;outline-offset:3px;border-radius:2px}
+</style><style>/* The six actions in the accepted manager cabinet layout; existing colors retained. */
+#frManagerLaunch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0 15px}
+html.wp15 body .frDesk #frManagerLaunch>button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-width:0;min-height:77px;padding:6px 2px;border:1px solid #fff;border-radius:17px;background:#ffffffdd;color:#18394c;box-shadow:0 3px 7px #18406208;font-family:inherit;font-size:clamp(12px,1.8vw,14px);font-weight:600;line-height:1.2;cursor:pointer;text-align:center}
+#frManagerLaunch button svg{width:24px;height:24px;stroke:#007782;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html.wp15 body .frDesk #frManagerLaunch>button[aria-pressed=true]{background:#00697b;color:white;border-color:transparent;box-shadow:0 5px 12px #14647626}
+#frManagerLaunch button[aria-pressed=true] svg{stroke:white}
+#frManagerLaunch button:focus-visible{outline:3px solid #144fa1;outline-offset:2px}
+@media(min-width:690px){#frManagerLaunch{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.frManagerContext,.frManagerRibbon{background:#ffffffdd;border:1px solid #fff;border-radius:20px;padding:15px;margin:0 0 12px;color:#18394c;overflow-wrap:anywhere}
+.frManagerContext h2{font-size:1.13rem;margin:3px 0 10px}
+.frManagerMeta{margin:0;color:#465f70;font-size:14px}
+.frManagerMeta:empty{display:none}
+.frManagerValue{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:#f0f7fa;border-radius:16px;padding:10px;margin:0 0 9px}
+.frManagerValue span{font-size:14px;grid-row:1;grid-column:1}
+.frManagerValue strong{grid-row:2;grid-column:1;font-size:1.23rem}
+.frManagerValue .frManagerPrint{grid-row:1/3;grid-column:2;align-self:center}
+.frManagerContext button{min-height:44px;padding:7px 13px;font:inherit;color:#18394c;border:1px solid #c1d4df;border-radius:12px;background:white;cursor:pointer}
+.frManagerContext .frManagerPrint{background:#00697b;color:white;border-color:#00697b}
+.frManagerRibbon{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.frManagerRibbon strong{white-space:nowrap}
+.frManagerAnnounce{margin:0 0 12px;color:#18394c}
+.frManagerContext[hidden],.frManagerValue[hidden],.frManagerRibbon[hidden],.frManagerPrint[hidden]{display:none!important}
+html.wp15 body .frDesk #frWork.frManagerTabs>:not([hidden]){display:none!important}
+html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=history]>#fmOffers:not([hidden]),
+html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=quote]>#frQuote:not([hidden]),
+html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=stock]>#frStock:not([hidden]),
+html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=draw]>#frDrawings:not([hidden]),
+html.wp15 body .frDesk #frWork.frManagerTabs:is([data-manager-tab=ask],[data-manager-tab=inbox])>#frInbox:not([hidden]){display:block!important}
+html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=ask] #pmasw,
+html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=inbox] #pmaiw{display:none!important}
+html.wp15 body .frDesk #frWork.frManagerTabs > :is(#fmOffers,#frQuote,#frStock,#frDrawings){
+ margin:0 0 12px;padding:7px 11px 11px;border:1px solid #fff;border-radius:19px;background:#ffffffb8;
+}
+html.wp15 body .frDesk #frWork.frManagerTabs #frInbox :is(#pmaiw,#pmasw) .aipl{border-radius:19px}
+
+/* 21.12 Артём: на компьютере окно «Спросить 1С» шириной с кабинет (ширину выставляет менеджер), а не 720 px; телефон как был */
+@media(min-width:701px){html body #aidlg{width:min(var(--desk,720px),calc(100vw - 32px))}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&amp;display=swap" rel="stylesheet"><style>/* 20.12 Артём выбрал 1Б: стекло по шаблону витрины franmer-shop.ru (oblik.css + storefront-home.css). Только копия офисов. */
+html.ofc1b{--og-ink:#1c1c1c;--og-mut:#6b6b6b;--og-acc:#334cdb;--og-ice:#193e78;--og-soft:#eef2ff;
+ --og-sh:0 3px 10px rgba(17,41,146,.08);
+ --og-glass:rgba(255,255,255,.66);--og-edge:inset 0 1px 0 #ffffffd9;
+ --og-icefill:linear-gradient(155deg,rgba(244,250,255,.97),rgba(211,231,255,.91));
+ --og-iceedge:inset 0 1px 0 #ffffffeb,inset 0 -1px 2px #30579508,0 2px 6px #2c508407}
+html.ofc1b body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--og-ink)!important;
+ background:linear-gradient(170deg,#f5fbff 8%,#d7efff 56%,#91d0f6) fixed!important;min-height:100vh}
+html.ofc1b body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 45% 30% at 85% 22%,#c3d4ffaa,transparent 70%),radial-gradient(ellipse 50% 32% at 8% 52%,#ffffffb0,transparent 70%),radial-gradient(ellipse 55% 30% at 85% 85%,#7fc6ec88,transparent 70%)}
+html.ofc1b body :is(button,input,textarea,select){font-family:inherit!important}
+/* плитки разделов: 2 колонки, иконка в голубом квадрате, как «Разделы каталога» */
+html.ofc1b.wp15 body .frDesk #frManagerLaunch{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:6px 0 14px!important}
+html.ofc1b.wp15 body .frDesk #frManagerLaunch>button{display:grid!important;grid-template-columns:40px minmax(0,1fr)!important;grid-template-rows:auto auto;align-content:center;justify-items:start;text-align:left!important;column-gap:10px!important;row-gap:1px!important;
+ min-height:58px!important;padding:8px 12px 8px 8px!important;border:0!important;border-radius:20px!important;
+ background:var(--og-glass)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--og-sh),var(--og-edge)!important;
+ color:var(--og-ink)!important;font-size:14px!important;font-weight:600!important;line-height:1.2!important}
+html.ofc1b #frManagerLaunch>button svg{grid-row:1/3;width:40px!important;height:40px!important;padding:9px;box-sizing:border-box;border-radius:14px;background:var(--og-soft);stroke:#345d89!important}
+html.ofc1b #frManagerLaunch>button .ofSub{grid-column:2;font-size:12px;font-weight:500;color:var(--og-mut)}
+html.ofc1b #frManagerLaunch>button .ofSub:empty{display:none}
+html.ofc1b.wp15 body .frDesk #frManagerLaunch>button[aria-pressed=true]{background:linear-gradient(110deg,#e4ecff,#f3f7ff)!important;color:var(--og-ice)!important;box-shadow:inset 3px 0 0 #3d5f99,var(--og-sh)!important}
+html.ofc1b #frManagerLaunch>button[aria-pressed=true] svg{background:#fff;stroke:var(--og-acc)!important}
+/* карточка КП — стекло, r30 как карточки товара */
+html.ofc1b #frManagerCurrent.officePane{background:var(--og-glass)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:0!important;border-radius:30px!important;box-shadow:var(--og-sh),var(--og-edge)!important;padding:16px!important}
+html.ofc1b .officeBody{color:var(--og-ink)!important;font-size:15px}
+html.ofc1b .officeBody label{font-weight:600;color:var(--og-ink)}
+html.ofc1b .officeBody form input{border:0!important;border-radius:100px!important;background:#fff!important;box-shadow:var(--og-sh)!important;padding-left:18px!important;color:var(--og-ink)!important}
+html.ofc1b .officeBody form input:focus{box-shadow:0 10px 30px rgba(17,41,146,.14)!important;outline:none}
+html.ofc1b .officeBody button{border-radius:100px!important;border:0!important;background:#ffffffd9!important;color:var(--og-ink)!important;font-weight:650!important;box-shadow:var(--og-sh)!important}
+html.ofc1b .officeBody button.primary{background:var(--og-icefill)!important;color:var(--og-ice)!important;border:1px solid #b9d2f0!important;box-shadow:var(--og-iceedge)!important}
+html.ofc1b .officeBody .cardHead{border-top:0!important;margin-top:12px!important;padding-top:4px!important}
+html.ofc1b .officeBody .muted,html.ofc1b .officeBody small{color:var(--og-mut)!important;font-weight:500}
+html.ofc1b .officeBody h2{font-size:20px!important;font-weight:600!important;color:var(--og-ink)!important;margin:4px 0 2px!important}
+html.ofc1b .officeBody .model{font-weight:600;color:#3a3a3a}
+html.ofc1b .officeBody .price{background:#fff!important;border-radius:22px!important;padding:14px!important;box-shadow:inset 0 0 0 1px #e9eef6}
+html.ofc1b .officeBody .price strong{font-size:30px!important;font-weight:800!important;color:var(--og-ink)!important;letter-spacing:-.01em;margin-top:2px}
+html.ofc1b .officeBody .ofFull{display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--og-mut);font-weight:500}
+html.ofc1b .officeBody .ofFull s{color:#3a3a3a;font-weight:700;font-size:14px;text-decoration-color:#e3262f}
+html.ofc1b .officeBody .ofSave{display:flex;gap:10px;align-items:center;margin:8px 0 10px}
+html.ofc1b .officeBody .ofPct{background:#fde4e6;color:#b3261e;border-radius:12px;padding:2px 10px;font-size:13px}
+html.ofc1b .officeBody .ofEco{color:#2e7d32;font-weight:600;font-size:13px}
+html.ofc1b .officeBody .actions{gap:10px!important}
+html.ofc1b .officeBody .actions button{min-height:48px!important;flex:1 1 0!important}
+html.ofc1b .officeBody .ofChips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:4px 0 6px;background:#ffffffb8;border-radius:24px;box-shadow:var(--og-sh),var(--og-edge);overflow:hidden}
+html.ofc1b .officeBody .ofChips button{min-height:46px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--og-ice)!important;font-size:13px!important;padding:6px 2px!important;margin:0!important}
+html.ofc1b .officeBody .ofChips button[aria-pressed=true]{background:var(--og-soft)!important}
+html.ofc1b .officeBody .ofChips button:disabled{opacity:.45}
+html.ofc1b .officeBody>div>details:not([open]){display:none!important}
+html.ofc1b .officeBody details{border-top:0!important;background:#ffffffc7!important;border-radius:22px!important;padding:0 14px!important;margin:8px 0 0!important}
+html.ofc1b .officeBody details details{background:transparent!important;padding:0!important;margin:0 0 0 6px!important}
+html.ofc1b .officeBody .line{border-top:1px solid #eef2f6!important}
+html.ofc1b .officeBody:has(.ofChips)>.foot{display:none!important}
+html.ofc1b .officeBody .foot{color:var(--og-acc)!important;background:none!important;box-shadow:none!important}
+html.ofc1b .officeBody #officeMatches button{background:#fff!important;border-radius:16px!important;margin:6px 0!important;box-shadow:var(--og-sh)!important;color:var(--og-ink)!important;text-align:left!important}
+html.ofc1b .officeBody form button.primary{min-width:84px;white-space:nowrap}
+/* 20.12 Артём «Голубой»: блок «Аналоги» по Figma О1г–О3г/О2гн, цвета из макета точно (#f3f7ff, #e4ecff, #fff, #f5fbff, #ecf1fc). Правки 21:53 МСК: без серого, без линий слева, калькулятор ниже и ровный, сверху плотно. Только офисы; #stack#stack перебивает старые правила виджета. */
+html.ofc1b #stack{overflow-anchor:none}
+html.ofc1b #stack#stack .wg{background:#f3f7ff;border-radius:16px;padding:8px 10px 12px;max-width:415px;margin:0 auto;box-shadow:none}
+html.ofc1b #stack#stack .wh,html.ofc1b #stack#stack .totw,html.ofc1b #stack#stack .lb .coll{display:none}
+html.ofc1b #stack#stack .pf{display:block;margin:6px 0 0;padding:0}
+html.ofc1b #stack#stack .pf:first-of-type,html.ofc1b #stack#stack .wh+.totw+.pf,html.ofc1b #stack#stack .wh+.totw+.lb+.pf{margin-top:0}
+html.ofc1b #stack#stack .pc,html.ofc1b #stack#stack .pf .pc,html.ofc1b #stack#stack .pf .pc:has(.blk){display:block;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+html.ofc1b #stack#stack .pos{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0}
+/* ярус 1 — позиция КП (#e4ecff) */
+html.ofc1b #stack#stack .pf .cl.sp,html.ofc1b #stack#stack .pf .cl.sp.c0{display:flex;flex-direction:column;gap:5px;margin:0;padding:9px 30px 9px 12px;background:#dcedff;border:0;border-radius:12px;box-shadow:0 0 5px #0000000d;position:relative;min-height:0}
+/* ярус 2 — аналог (белый), чуть сдвинут вправо */
+html.ofc1b #stack#stack .pos>.blk{display:flex;flex-direction:column;margin:0 0 0 10px;background:#fff;border:0;border-radius:12px;box-shadow:0 0 5px #0000000d;position:relative;overflow:hidden}
+html.ofc1b #stack#stack .pos>.blk:before,html.ofc1b #stack#stack .cw:before{content:none;display:none}
+html.ofc1b #stack#stack .pf .cl.av{display:flex;flex-direction:column;gap:5px;margin:0;padding:9px 30px 9px 12px;background:#fff;border:0;border-radius:0;position:relative;min-height:0}
+/* ярус 3 — калькулятор (#f5fbff) внутри плашки аналога, во всю её ширину */
+html.ofc1b #stack#stack .cw{width:100%;margin:0;position:static}
+html.ofc1b #stack#stack .pf .cl.c{display:flex;flex-direction:column;gap:6px;margin:0;padding:6px 12px 10px;background:#f5fbff;border:0;border-radius:0;box-shadow:none;position:relative}
+/* стрелка — своя колонка 30 px у правого края, по центру плашки */
+html.ofc1b #stack#stack .ofAr{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none}
+html.ofc1b #stack#stack .cl.sp .ht:after,html.ofc1b #stack#stack .cl.sp .ht:before{content:none;display:none}
+/* «‹ Назад» и «Не подходит» */
+html.ofc1b #stack#stack .lb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px;margin:6px 0}
+html.ofc1b #stack#stack .lb:first-child{margin-top:0}
+html.ofc1b #stack#stack .lb+.pf{margin-top:0}
+html.ofc1b #stack#stack .ofBack,html.ofc1b #stack#stack .lb .no,html.ofc1b #stack#stack .pf .cl.c .ofBack{background:none;box-shadow:none;border:0;border-radius:0;padding:2px 0;min-height:0;margin:0;color:#193e78;font-size:11px;font-weight:600;line-height:14px;cursor:pointer}
+html.ofc1b #stack#stack .lb .no{font-weight:500}
+html.ofc1b #stack#stack .pf .cl.c .ofBack{align-self:flex-start;padding:0}
+/* текст */
+html.ofc1b #stack#stack .ht{display:flex;align-items:baseline;gap:6px;margin:0}
+html.ofc1b #stack#stack .lbl,html.ofc1b #stack#stack .pf .cl .lbl,html.ofc1b #stack#stack .cl.sp .lbl{flex:none;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#193e78}
+html.ofc1b #stack#stack .sec,html.ofc1b #stack#stack .pf .cl .sec,html.ofc1b #stack#stack .cl.sp .ht .sec{font-size:9.5px;font-weight:400;letter-spacing:.04em;text-transform:uppercase;color:#6b6b6b}
+html.ofc1b #stack#stack .pf .cl.c0 .sec{display:none}
+html.ofc1b #stack#stack .nr{display:flex;gap:6px;align-items:flex-start}
+html.ofc1b #stack#stack .nm,html.ofc1b #stack#stack .pf .cl:is(.sp,.av) .nm,html.ofc1b #stack#stack .pf .cl.sp.c0 .nm{display:block;margin:0;font-size:13px;font-weight:600;line-height:17px;letter-spacing:0;color:#1c1c1c;max-height:none;overflow:visible}
+html.ofc1b #stack#stack .ln,html.ofc1b #stack#stack .pf .cl .ln,html.ofc1b #stack#stack .pf .cl.c0 .ln{display:flex;align-items:center;gap:10px;margin:0;font-size:10.5px}
+html.ofc1b #stack#stack .art,html.ofc1b #stack#stack .pf .cl .ln .art,html.ofc1b #stack#stack .cl.sp .art{flex:1;min-width:0;font-size:10.5px;font-weight:400;color:#6b6b6b}
+html.ofc1b #stack#stack .fs,html.ofc1b #stack#stack .cl:not(.c0) .fs{display:flex;gap:10px;align-items:baseline;grid-template-columns:none}
+html.ofc1b #stack#stack .fw,html.ofc1b #stack#stack .cl:not(.c0) .fw{display:flex;flex-flow:row nowrap;align-items:baseline;gap:2px;grid-column:auto;justify-content:flex-start;text-align:left}
+html.ofc1b #stack#stack .fd,html.ofc1b #stack#stack .cl:not(.c0) .fd,html.ofc1b #stack#stack .pf .cl:not(.c0) .fd{height:auto;padding:0;background:none;border:0;box-shadow:none;font-size:12px;font-weight:700;color:#1c1c1c}
+html.ofc1b #stack#stack .fs .u,html.ofc1b #stack#stack .pf .cl .u{font-size:10px;font-weight:400;color:#6b6b6b}
+html.ofc1b #stack#stack .fd .ul{border-bottom:1.2px dotted #193e78;padding-bottom:1px}
+html.ofc1b #stack#stack .bt,html.ofc1b #stack#stack .cl.av .bt,html.ofc1b #stack#stack .pmr,html.ofc1b #stack#stack .pf .cl.c0 .pmr{display:flex;justify-content:flex-end;align-items:baseline;margin:0;padding:0;border:0}
+html.ofc1b #stack#stack .pa,html.ofc1b #stack#stack .pf .cl .pa,html.ofc1b #stack#stack .pf .cl .bt .pa{flex:none;margin:0 0 0 auto;color:#2e7d32;font-size:10.5px;font-weight:400;white-space:nowrap}
+html.ofc1b #stack#stack .pa b,html.ofc1b #stack#stack .pf .cl .pa b{color:#2e7d32;font-weight:700}
+/* нажатие (О2гн): подсветка #ecf1fc и тень тоньше, без сдвига плашки */
+html.ofc1b #stack#stack .pf .cl.sp[data-a]:active{background:#ecf1fc;box-shadow:0 0 2px #00000008}
+html.ofc1b #stack#stack .pf .cl.av[data-a]:active{background:#ecf1fc}
+/* калькулятор (О3г): подписи слева, цифры по правому краю одной колонкой, строки 24 px */
+html.ofc1b #stack#stack .cr,html.ofc1b #stack#stack .cl.c .cr:first-child{display:flex;align-items:center;justify-content:space-between;height:24px;min-height:0;gap:4px;margin:0;padding:0;border:0;box-shadow:none;background:none;font-size:11.5px;font-weight:500;line-height:1;color:#3a3a3a;white-space:nowrap}
+html.ofc1b #stack#stack .cr>span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.ofc1b #stack#stack .cr .v{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:none;margin-left:auto}
+html.ofc1b #stack#stack .cr .rq{display:none}
+html.ofc1b #stack#stack .pu1{font-weight:400;color:#6b6b6b}
+html.ofc1b #stack#stack .fld,html.ofc1b #stack#stack .pf .cl.c .fld{box-sizing:border-box;height:24px;width:80px;margin:0;padding:0 7px;border:1px solid #c6d6e9;border-radius:6px;background:#fff;box-shadow:none;text-align:right;font-size:12px;font-weight:500;color:#1c1c1c}
+html.ofc1b #stack#stack .fld.p,html.ofc1b #stack#stack .fld.p.wd{width:46px}
+html.ofc1b #stack#stack .fld[readonly],html.ofc1b #stack#stack .pf .cl.c .fld[readonly]{border-color:transparent;background:transparent}
+html.ofc1b #stack#stack .cr .u{display:inline-block;width:11px;font-size:10px;font-weight:400;color:#6b6b6b;text-align:left}
+html.ofc1b #stack#stack .fld.p+.u{margin-right:0}
+html.ofc1b #stack#stack .pw{display:flex;flex-direction:row-reverse;align-items:center;gap:0}
+html.ofc1b #stack#stack .rf,html.ofc1b #stack#stack .pf .cl.c .rf{position:static;width:auto;height:24px;min-height:0;border:0;border-radius:0;background:none;box-shadow:none;padding:0 10px 0 0;color:#193e78;font-size:14px;font-weight:500;line-height:24px}
+html.ofc1b #stack#stack .ofEco .ofN{display:inline-block;box-sizing:border-box;padding:0 7px;text-align:right;font-size:12px;font-weight:500;color:#1c1c1c}
+html.ofc1b #stack#stack .ofEco .v>.ofN:nth-child(1){width:46px}
+html.ofc1b #stack#stack .ofEco .v>.ofN:nth-child(4){width:80px}
+html.ofc1b #stack#stack .ofEco .ofGap{display:none}
+html.ofc1b #stack#stack .prof,html.ofc1b #stack#stack .pf .cl.c .prof{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e4ecff;margin:0;padding:6px 0 0;font-size:11.5px;font-weight:500;color:#2e7d32}
+html.ofc1b #stack#stack .prof>span{font-weight:500}
+html.ofc1b #stack#stack .prof b,html.ofc1b #stack#stack .pf .cl.c .prof b{font-size:13px;font-weight:700;color:#2e7d32}
+html.ofc1b #stack#stack .frReplace{margin-top:2px}
+/* 21:58 МСК (снимок v=20): всё внутри плашек — от левого края до правого, по левому краю текст, суммы прижаты вправо; ничего не сжимается к середине */
+html.ofc1b #stack#stack .wg,html.ofc1b #stack#stack .pf,html.ofc1b #stack#stack .pc,html.ofc1b #stack#stack .pos,html.ofc1b #stack#stack .blk,html.ofc1b #stack#stack .cw,html.ofc1b #stack#stack .pf .cl,html.ofc1b #stack#stack .pf .cl.c{text-align:left}
+html.ofc1b #stack#stack .pos,html.ofc1b #stack#stack .pos>.blk,html.ofc1b #stack#stack .pf .cl,html.ofc1b #stack#stack .pf .cl.sp,html.ofc1b #stack#stack .pf .cl.av,html.ofc1b #stack#stack .pf .cl.c{align-items:stretch;justify-content:flex-start}
+html.ofc1b #stack#stack .pf .cl>*,html.ofc1b #stack#stack .pf .cl.c>*{align-self:stretch;width:auto;max-width:none;margin-left:0;margin-right:0;box-sizing:border-box}
+html.ofc1b #stack#stack .pf .cl>.ofAr{align-self:auto}
+html.ofc1b #stack#stack .pf .cl.c>.ofBack{align-self:flex-start}
+html.ofc1b #stack#stack .ht,html.ofc1b #stack#stack .nr,html.ofc1b #stack#stack .ln,html.ofc1b #stack#stack .bt,html.ofc1b #stack#stack .pmr,html.ofc1b #stack#stack .cr,html.ofc1b #stack#stack .prof{width:100%;justify-content:flex-start}
+html.ofc1b #stack#stack .ln .art{text-align:left}
+html.ofc1b #stack#stack .fs{margin-left:auto;flex:none}
+html.ofc1b #stack#stack .bt,html.ofc1b #stack#stack .pmr{justify-content:flex-end}
+html.ofc1b #stack#stack .cr,html.ofc1b #stack#stack .prof{justify-content:space-between}
+html.ofc1b #stack#stack .cr>span:first-child{flex:1 1 auto;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ofc1b #stack#stack .cr .v{flex:none;margin-left:auto}
+html.ofc1b #stack#stack .prof>span{text-align:left}
+html.ofc1b #stack#stack .prof b{margin-left:auto;white-space:nowrap}
+/* 22:01 МСК (снимок v=21): подписи строк калькулятора видны слева, поля своей ширины справа; позиция — чистый голубой без сиреневого */
+html.ofc1b #stack#stack .pf .cl.sp[data-a]:active{background:#eaf5ff}
+html.ofc1b #stack#stack .cr,html.ofc1b #stack#stack .wg .cw .cr,html.ofc1b #stack#stack .cl.c .cr:first-child{flex-direction:row;flex-wrap:nowrap;align-items:center;row-gap:0;line-height:1}
+html.ofc1b #stack#stack .cr>span:first-child{display:block;flex:1 1 0;min-width:0;width:auto}
+html.ofc1b #stack#stack .cr .v,html.ofc1b #stack#stack .cr .pw{width:auto;min-width:0;flex:0 0 auto;flex-wrap:nowrap;column-gap:4px}
+html.ofc1b #stack#stack .cr .pw{gap:0}
+html.ofc1b #stack#stack .fld,html.ofc1b #stack#stack .fld.p,html.ofc1b #stack#stack .fld.p.wd,html.ofc1b #stack#stack .pf .cl.c .fld{flex:0 0 auto;min-width:0}
+html.ofc1b #stack#stack .fld{width:80px}
+html.ofc1b #stack#stack .fld.p,html.ofc1b #stack#stack .fld.p.wd{width:46px}
+html.ofc1b #stack#stack .cr:first-child [data-f="P"]{font-weight:500;color:#1c1c1c}
+
+/* 20.12 Артём «Обнови сайт по последним макетам» — Figma 538-75 кадры 1–6 (только новая разметка, класс ofc2) */
+html.ofc2.wp15 body .frDesk #frManagerCurrent.officePane{background:#fcfdfd!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:18px!important;box-shadow:0 1px 6px #1229910f!important;padding:12px!important;margin:0 0 10px!important}
+html.ofc2 .officeBody form{gap:8px!important}
+html.ofc2 .officeBody label{font-size:13px!important;font-weight:600!important;color:#1c1c1c!important}
+html.ofc2 .officeBody form input{min-height:38px!important;height:38px;border-radius:20px!important;font-size:14px!important;font-weight:500;padding:0 14px!important;box-shadow:0 1px 6px #1229910f!important}
+html.ofc2 .officeBody form button.primary{min-height:38px!important;height:38px;border-radius:20px!important;border:0!important;background:#eef5fe!important;color:#193e78!important;font-size:14px!important;font-weight:600!important;padding:0 18px!important;box-shadow:0 1px 6px #1229910f!important;min-width:0}
+html.ofc2 .officeBody .foot{font-size:13px!important;font-weight:600!important;color:#384bd2!important;padding:2px 0 0!important;min-height:0!important;display:block!important}
+html.ofc2 .officeBody .ofCard{background:#eef2fd;border-radius:14px;padding:9px 12px 10px;margin:8px 0 6px}
+html.ofc2 .officeBody .ofCardTop{display:flex;align-items:baseline;gap:8px}
+html.ofc2 .officeBody .ofCardTop b{font-size:15px;font-weight:600;color:#1c1c1c;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ofc2 .officeBody .ofCardTop span{font-size:14px;font-weight:700;color:#1c1c1c;white-space:nowrap}
+html.ofc2 .officeBody .ofCard small{display:block;font-size:12px!important;font-weight:400!important;color:#6b6b6b!important;margin-top:3px}
+html.ofc2 .ofSec{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+html.ofc2 .ofSec[hidden]{display:none!important}
+html.ofc2 .ofSec .ofSecHead{display:flex!important;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:6px 6px 2px 4px!important;min-height:0!important;font:inherit;font-size:16px!important;font-weight:600!important;color:#1c1c1c!important;cursor:pointer;width:max-content}
+html.ofc2 .ofSec .ofEmpty{background:#fcfdfd;border-radius:14px;box-shadow:0 1px 6px #1229910f;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#6b6b6b;padding:8px 12px;text-align:center}
+html.ofc2 .ofSec .ofCallCard{position:relative;background:#fcfdfd;border-radius:14px;box-shadow:0 1px 6px #1229910f;padding:10px 30px 11px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.ofc2 .ofSec .ofCallCard:active{background:#eef5fe}
+html.ofc2 .ofSec .ofCallTop{display:flex;align-items:baseline;gap:8px}
+html.ofc2 .ofSec .ofCallTop b{font-size:13px;font-weight:600;color:#1c1c1c;flex:1 1 auto}
+html.ofc2 .ofSec .ofCallTop span{font-size:11.5px;color:#6b6b6b;white-space:nowrap}
+html.ofc2 .ofSec .ofCallWho{font-size:11.5px;line-height:15px;color:#6b6b6b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ofc2 .ofSec .ofCallSum{margin:0;font-size:12.5px;line-height:18px;color:#1c1c1c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ofc2 .ofSec .ofCallCard.open .ofCallSum{white-space:normal}
+html.ofc2 .ofSec .ofCallAr{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;line-height:0}
+html.ofc2 .ofSec .ofMore{align-self:flex-start;background:#eef5fe!important;color:#193e78!important;border:0!important;border-radius:14px!important;box-shadow:0 1px 6px #1229910f!important;padding:5px 14px 6px!important;min-height:0!important;font:inherit;font-size:12.5px!important;font-weight:600!important;margin-top:2px;cursor:pointer}
+html.ofc2 .ofSec .ofFullTx hr{border:0;height:1px;background:#e4ecff;margin:0 0 4px}
+html.ofc2 .ofSec .ofFullLb{display:block;font-size:11px;font-weight:600;color:#6b6b6b}
+html.ofc2 .ofSec .ofFullTx p{margin:4px 0 0;font-size:12px;line-height:17px;color:#3a3a3a;white-space:pre-line}
+html.ofc2 .ofSec .ofAsk{background:#fcfdfd;border-radius:16px;box-shadow:0 1px 6px #1229910f;padding:10px;display:flex;flex-direction:column;gap:8px}
+html.ofc2 .ofSec .ofAsk form{display:flex;gap:8px;align-items:center}
+html.ofc2 .ofSec .ofAsk input{flex:1 1 auto;min-width:0;height:34px;border:0;border-radius:18px;background:#fff;box-shadow:0 1px 6px #1229910f;padding:0 12px;font:inherit;font-size:13px;color:#1c1c1c}
+html.ofc2 .ofSec .ofAsk input::placeholder{color:#b9b9b9}
+html.ofc2 .ofSec .ofAsk form button{height:34px;border:0;border-radius:18px;background:#eef5fe;color:#193e78;font:inherit;font-size:13px;font-weight:600;padding:0 16px;box-shadow:0 1px 6px #1229910f;cursor:pointer}
+html.ofc2 .ofSec .ofAns{background:#eef2fd;border-radius:14px;padding:9px 12px 10px}
+html.ofc2 .ofSec .ofAns[hidden]{display:none}
+html.ofc2 .ofSec .ofAns p{margin:0;font-size:12.5px;line-height:18px;color:#1c1c1c}
+html.ofc2 .ofSec .ofAnsLink{display:flex;gap:5px;align-items:center;background:none;border:0;padding:5px 0 0;font:inherit;font-size:12px;font-weight:600;color:#384bd2;cursor:pointer}
+
+/* 21.12 Артём: на компьютере плашки «Аналоги со склада» растягиваются на всю ширину кабинета, которую выставил менеджер; телефон как был */
+@media(min-width:701px){html.ofc1b #stack#stack .wg{max-width:none}}
+</style><style>
+   html.fr-wait body>*:not(dialog[open]){display:none!important}
+   html.fr-separate body :is(#pmhh,#pmhome,#kdhome,#mcab,.pmhome,.kwhome,.dbsite,.mast a[href="./"],#pmhead .phh){display:none!important}
+   html.fr-separate body #pmhead #pmhh,html.fr-separate body #pmhead #pmhome,html.fr-separate body #kdlg #kdhome{display:none!important}
+   </style><style>.dbs{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(5vw,16px);background:#fff;box-shadow:0 1px 3px rgba(15,31,46,.08);font:400 15px/1.2 "Exo 2",Arial,sans-serif;color:#0f1e2e}.dbs.t{background:#FFD666;box-shadow:none}.dbs .l{display:flex;align-items:center;gap:8px}.dbs .d{width:8px;height:8px;border-radius:50%;background:#e02424}.dbs .r{display:flex;align-items:center;gap:10px}.dbs .o{opacity:.5}.dbs .a{font-weight:600;opacity:1}.dbs.t .l b{font-weight:600}.dbs button{position:relative;width:51px;height:31px;flex:none;border:0;border-radius:16px;background:#D5DDE6;padding:0;cursor:pointer;transition:background .2s}.dbs button i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transition:left .2s}.dbs.t button{background:#34C759}.dbs.t button i{left:22px}.dbs.s{font-size:11px;padding:6px 12px;gap:8px}.dbs.s .r{gap:6px}.dbs.s button{width:38px;height:23px;border-radius:12px}.dbs.s button i{width:19px;height:19px}.dbs.s.t button i{left:17px}.dbs.s .d{width:6px;height:6px}.dbse{margin:0;padding:8px max(5vw,16px);background:#fff4d6;color:#b42318;font:600 14px/1.3 "Exo 2",Arial,sans-serif}.dbse[hidden]{display:none}</style><style>#officeState.ofWait{display:flex;align-items:center;gap:8px}#officeState.ofWait::before{content:'';flex:none;width:18px;height:18px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334cdb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 2h12M6 22h12'/><path d='M7 2c0 5 10 6 10 10S7 17 7 22'/><path d='M17 2c0 5-10 6-10 10s10 5 10 10'/><path d='M9 19h6' stroke-width='3'/></svg>") center/contain no-repeat;animation:ofHour 1.6s ease-in-out infinite}@keyframes ofHour{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}@media (prefers-reduced-motion:reduce){#officeState.ofWait::before{animation-duration:4s}}</style><style>.ofCalls{display:grid;gap:8px;margin-top:8px}.ofCall{padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(20,40,80,.06)}.ofCall b{display:block;font-weight:600}.ofCall small{display:block;color:#6b7785}.ofCall p{margin:6px 0 0}.ofCallText{white-space:pre-wrap;font-size:14px}</style><style>html.wp15 body .frDesk #frWork.frManagerTabs:is([data-manager-tab=ask],[data-manager-tab=inbox])>#pmadmai:not([hidden]){display:block!important}html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=ask] #pmadmai #pmasw,html.wp15 body .frDesk #frWork.frManagerTabs[data-manager-tab=inbox] #pmadmai #pmaiw{display:none!important}</style><style>
+html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidden]){display:block!important}
+ #frManagerCurrent.officePane{padding:16px;background:white}
+ .officePane> :not(.officeBody){display:none!important}
+ .officeBody{font-size:15px;line-height:1.42;color:#1b384a}
+ .officeBody [hidden]{display:none!important}
+ .officeBody form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}
+ .officeBody label{grid-column:1/-1;font-weight:600}
+ .officeBody form input,.officeBody button{font:inherit;font-size:16px;border:1px solid #b5c9d2;min-height:46px;box-sizing:border-box;border-radius:12px;padding:8px 12px;color:#18394c;background:white}
+ .officeBody form input{width:100%;min-width:0}
+ .officeBody button.primary{background:#00697b;border-color:#00697b;color:#fff}
+ .officeBody button:disabled{opacity:.62;cursor:wait}
+ .officeBody :focus-visible{outline:3px solid #227eae;outline-offset:2px}
+ .officeBody .status{margin-top:10px;color:#485e6d}
+ .officeBody .error{color:#a1341c}
+ .officeBody .status:empty{display:none}
+ .officeBody .cardHead{border-top:1px solid #dfe9ed;margin-top:16px;padding-top:14px}
+ .officeBody .muted,.officeBody small{display:block;color:#506878;font-size:14px}
+ .officeBody h2{font-size:22px;line-height:1.25;margin:4px 0}
+ .officeBody .model{margin:8px 0 0;font-weight:600}
+ .officeBody .price{background:#edf6f7;border-radius:14px;padding:12px;margin:12px 0}
+ .officeBody .price strong{display:block;font-size:23px}
+ .officeBody .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+ .officeBody .actions button{flex:1 1 auto;padding:7px 10px}
+ .officeBody details{border-top:1px solid #e1eaef;padding:0;margin:0;background:transparent;box-shadow:none}
+ .officeBody summary{font-weight:600;padding:13px 0;cursor:pointer;min-height:46px;box-sizing:border-box}
+ .officeBody summary::marker{color:#00697b}
+ .officeBody .line{padding:9px 0;border-top:1px solid #e9eff2}
+ .officeBody details details{margin-left:10px}
+ .officeBody details details summary{color:#00697b}
+ .officeBody details button{margin:8px 0}
+ .officeBody .foot{color:#00697b;border:0;padding:8px 0;background:none;font-size:15px}
+ .officeBody #officeMatches button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #dfe9ed;border-radius:0;padding:12px 4px;color:#00697b;overflow-wrap:anywhere}
+ .officeBody #officeMatches button:active,.officeBody #officeMatches button:hover{background:#edf6f7}
+ .officeBody .warn{margin:8px 0;color:#934416}
+ .officeBody button:active{transform:translateY(1px)}
+  </style><style>#aidlg{border:0;padding:0;width:min(720px,100vw);height:min(92vh,900px);max-height:none;border-radius:14px;background:#eef3f8;color:#0f1e2e;font:400 15px/1.45 "Exo 2",Arial,sans-serif;box-shadow:0 8px 40px rgba(15,31,46,.18)}#aidlg::backdrop{background:rgba(15,31,46,.35)}#aidlg[open]{display:flex;flex-direction:column}#aidlg .ah{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 10px 6px 14px}#aidlg .ah b{display:block;font-weight:600;font-size:17px;line-height:1.25;color:#0f1e2e}#aidlg .ah small{display:block;font-size:11px;color:#5b6b7c;font-weight:400}#aidlg .ah button{border:0;background:none;color:#8a96a3;padding:6px;cursor:pointer;font:inherit}#aidlg .ah .nw{font-size:13px;color:#5b6b7c}#aidlg .ab{flex:1;overflow:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;outline:0}#aidlg .p{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);max-width:92%;font-size:14px}#aidlg .p.q{align-self:flex-end;background:#0f1e2e;color:#fff;font-weight:500}#aidlg .p.a{align-self:flex-start;color:#0f1e2e}#aidlg .p.a b{font-weight:600}#aidlg .p.a b.hd{display:block;margin:8px 0 2px}#aidlg .p.a ul{margin:4px 0 6px;padding-left:18px}#aidlg .p.a li{margin:2px 0}#aidlg .p.a .tw{overflow-x:auto;margin:6px 0}#aidlg .p.a table{border-collapse:collapse;font-size:13px}#aidlg .p.a th,#aidlg .p.a td{border:1px solid #d8dde3;padding:4px 6px;text-align:left;vertical-align:top}#aidlg .p.a th{font-weight:600}#aidlg .p.e{align-self:flex-start;color:#b42318}#aidlg .p.w{align-self:flex-start;color:#5b6b7c;font-size:13px}#aidlg .p.h{align-self:stretch;max-width:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px 12px;text-align:center}#aidlg .ic{width:48px;height:48px;border-radius:50%;background:#fdeee4;display:flex;align-items:center;justify-content:center}#aidlg .h1{font-size:16px;font-weight:600;color:#0f1e2e}#aidlg .h2{font-size:12px;line-height:17px;color:#5b6b7c}#aidlg .h3{font-size:11px;line-height:15px;color:#8a96a3}#aidlg .af{padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}#aidlg .ls{display:none;align-items:center;gap:6px;padding:0 4px 6px;font-size:12px;font-weight:500;color:#5b6b7c}#aidlg .ls i{width:8px;height:8px;border-radius:50%;background:#e5484d}#aidlg .af.on .ls{display:flex}#aidlg .ar{display:flex;gap:6px;align-items:flex-end;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}#aidlg textarea{flex:1;min-height:66px;max-height:200px;resize:none;border:0;background:none;padding:5px 0;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e}#aidlg textarea::placeholder{color:#8a96a3}#aidlg textarea:focus,#aidlg textarea:focus-visible{outline:0!important;box-shadow:none!important}#aidlg .rb:focus-visible{outline:0}#aidlg .rb{position:relative;flex:none;width:30px;height:30px;border:0;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}#aidlg .mc{background:#eef3f8;color:#5b6b7c}#aidlg .af.on .mc{background:#f5873e;color:#fff}#aidlg .af.on .mc::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:rgba(245,135,62,.25);animation:aipl 1.2s ease-out infinite;z-index:-1}@keyframes aipl{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.1);opacity:0}}#aidlg .mc{z-index:0}#aidlg .go{background:#f5873e;color:#fff}#aidlg .go:disabled{opacity:.45}#aidlg .gk{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#f5873e;color:#fff;font:600 15px "Exo 2",Arial,sans-serif;cursor:pointer}#aidlg .gk:disabled{opacity:.5}#aidlg .ak{display:flex;gap:8px;margin-top:8px}#aidlg .ak input{flex:1;min-width:0;border:0;border-radius:12px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);padding:10px 12px;font:inherit}#aidlg .am{font-size:11px;color:#8a96a3;margin:6px 4px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#aidlg .am button{border:0;background:none;color:#8a96a3;text-decoration:underline;font:inherit;padding:0;cursor:pointer}#aidlg .aby{font-size:11px;color:#8a96a3;margin:4px 4px 0;line-height:1.5}#aidlg .aby b{display:block;font-weight:600;margin-top:4px}#aidlg .mm{font-size:12px;color:#b42318;margin:6px 4px 0}#aidlg .mm:empty{display:none}#aidlg .aq{font-size:12px;color:#5b6b7c;margin:6px 4px 0}#aidlg .aq:empty{display:none}#aidlg .p.w{display:flex;align-items:center;gap:6px}#aidlg .hg{flex:none;animation:aihg 2s ease-in-out infinite}@keyframes aihg{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}#aidlg .tb{color:#b42318;font-weight:600}#aidlg .p.e .rq{display:block;margin-top:6px;border:0;background:none;padding:0;color:#0f1e2e;text-decoration:underline;font:inherit;cursor:pointer}#aidlg .fb{margin:8px 0 0;font-size:11px;color:#9aa5b1}#aidlg .fb button,#aidlg .rl button{border:0;background:none;padding:0;color:#7b8794;text-decoration:underline;font:inherit;cursor:pointer}#aidlg .p.m{color:#5b6b7c;font-size:13px}#aidlg .rk{display:flex;gap:8px;margin-top:8px}#aidlg .rk button{border:0;border-radius:10px;background:#eef3f8;color:#0f1e2e;padding:6px 14px;font:inherit;cursor:pointer}#aidlg .rk button:disabled{opacity:.5}#aidlg .xt{background:#f4f7fa;border-radius:10px;padding:8px 10px;margin:6px 0;color:#0f1e2e}#aidlg .wzf input{width:100%;box-sizing:border-box;margin:6px 0}#aidlg .tgd{display:flex;align-items:center;gap:6px;margin:6px 4px 0;font-size:12px;color:#5b6b7c;cursor:pointer}#aidlg .tgd[hidden]{display:none}#aidlg .tgd input{width:16px;height:16px;margin:0;accent-color:#f5873e}#aidlg .rl{margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px}#aidlg .rl div{display:flex;gap:8px;justify-content:space-between}</style><style>.aicb{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:10px 8px 8px 12px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06)}#pmaiw .aicb{background:#eef3f8;box-shadow:none}.aicb textarea{display:block;width:100%;box-sizing:border-box;height:66px;min-height:66px;max-height:200px;resize:none;border:0;background:none;padding:2px 4px 0 0;margin:0;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e;box-shadow:none}.aicb textarea::placeholder{color:#8a96a3}.aicb textarea:focus,.aicb textarea:focus-visible{outline:0!important;box-shadow:none!important}.aicr{display:flex;align-items:center;gap:8px;min-height:36px}.aicr .sp{flex:1}.aicr button{flex:none;width:36px;height:36px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#eef3f8;color:#0f1e2e}#pmaiw .aicr button{background:#fff}.aicr button:focus-visible{outline:0}.aicr .g,#pmaiw .aicr .g{background:#0f1e2e;color:#fff}.aicr .g:disabled{opacity:.35}.aicr .x,.aicr .s,.aicr .d{display:none}.aicb.on .x,.aicb.on .s,.aicb.wt .x{display:flex}.aicb.on .d,.aicb.wt .d{display:flex}.aicb.on .m,.aicb.wt .m,.aicb.on .sp,.aicb.wt .sp{display:none}.aicr .d{flex:1;min-width:0;height:22px;overflow:hidden;align-items:center;justify-content:flex-end;gap:2px}.aicr .d b{flex:none;width:3px;height:3px;border-radius:2px;background:#8a96a3;transition:height .06s linear}.aicr .d:not(.lv) b{animation:aidt 1.2s ease-in-out infinite}.aicb.wt .d{opacity:.45}@keyframes aidt{0%,100%{height:3px}50%{height:9px}}.aiwd{display:flex;gap:6px;margin:0 0 6px}.aiwd:empty{display:none}.aiwd>div{flex:1 1 0;min-width:0;border-radius:10px;padding:2px 7px 3px;background:var(--wb);box-shadow:0 1px 3px rgba(15,31,46,.05)}.aiwd .h{font:400 10px/1.15 "Exo 2",Arial,sans-serif;color:#5b6b7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiwd svg{display:none}.aiwd .v{margin-top:0;font:600 11px/1.2 "Exo 2",Arial,sans-serif;color:var(--wc);white-space:nowrap;font-variant-numeric:tabular-nums}.aiwd .v s{text-decoration:none;font-weight:400;font-size:10px;color:#8a96a3}.aiwd .s{display:none}.aiwd .b{margin-top:3px;height:2px;border-radius:2px;background:rgba(15,31,46,.08);overflow:hidden}.aiwd .b i{display:block;height:100%;border-radius:2px;background:var(--wc)}</style><style>#pmaiw{display:none}#pmaiw.ok.mg,.pm-cab:not(.pm-lock).pm-home #pmaiw.ok{display:block}#pmaiw .wrap{padding-block:14px 2px}#pmaiw.mg{margin:0 0 12px}#pmaiw .aipl{background:#fff;border-radius:16px;padding:14px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);font-family:"Exo 2",Arial,sans-serif}#pmaiw .ait{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit}#pmaiw .aic{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#fdeee4;display:flex;align-items:center;justify-content:center}#pmaiw .ait b{display:block;font:600 17px/1.25 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pmaiw .ait small{display:block;margin-top:2px;font:400 12px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}#pmaiw .air{display:flex;gap:8px;align-items:flex-end}#pmaiw .aii{flex:1;min-width:0;height:74px;max-height:160px;resize:none;display:block;border:0;border-radius:12px;background:#eef3f8;padding:10px 12px;font:400 16px/20px "Exo 2",Arial,sans-serif;color:#0f1e2e;caret-color:#f5873e;box-shadow:none}#pmaiw .aii::placeholder{color:#8a96a3}#pmaiw .aii:focus,#pmaiw .aii:focus-visible{outline:0!important;box-shadow:none!important}#pmaiw .aim{position:relative;z-index:0;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;background:#eef3f8;color:#5b6b7c;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}#pmaiw.on .aim{background:#f5873e;color:#fff}#pmaiw.on .aim::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:rgba(245,135,62,.25);animation:aipl 1.2s ease-out infinite;z-index:-1}#pmaiw .aig{flex:0 0 auto;height:44px;padding:0 18px;border:0;border-radius:12px;background:#f5873e;color:#fff;font:600 15px "Exo 2",Arial,sans-serif;cursor:pointer}#pmaiw .ait{margin:0;transition:margin .3s ease}#pmaiw.opn .ait{margin:0 0 12px}#pmaiw .aiv{margin-left:auto;flex:none;width:9px;height:9px;border-right:1.5px solid #9aa5b1;border-bottom:1.5px solid #9aa5b1;transform:rotate(45deg) translateY(-3px);transition:transform .3s ease}#pmaiw.opn .aiv{transform:rotate(-135deg) translateY(-2px)}#pmaiw .aib{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .3s ease;visibility:hidden}#pmaiw.opn .aib{grid-template-rows:1fr;opacity:1;visibility:visible}#pmaiw .aib>div{overflow:hidden;min-height:0}#pmaiw .aib:not(.x){transition:grid-template-rows .35s ease,opacity .3s ease,visibility 0s linear .35s}#pmaiw.opn .aib{transition:grid-template-rows .35s ease,opacity .3s ease,visibility 0s}#pmaiw .aie{margin:8px 2px 0;font:400 12px/1.3 "Exo 2",Arial,sans-serif;color:#b42318}#pmaiw .aie:empty{display:none}</style><style>#pmasw{display:none}#pmasw.ok.mg,.pm-cab:not(.pm-lock).pm-home #pmasw.ok,#pmadmai #pmasw.ok{display:block}#pmasw .wrap{padding-block:10px 2px}#pmasw.mg{margin:0 0 12px}#pmasw .aipl{background:#fff;border-radius:16px;padding:14px;box-shadow:0 0 3px rgba(0,0,0,.03),0 2px 10px rgba(15,31,46,.06);font-family:"Exo 2",Arial,sans-serif}#pmasw .ast{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit}#pmasw .ast b{display:block;font:600 17px/1.25 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pmasw .ast small{display:block;margin-top:2px;font:400 12px/1.3 "Exo 2",Arial,sans-serif;color:#5b6b7c}#pmasw .asn{flex:0 0 auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#f5873e;color:#fff;font:600 12px/22px "Exo 2",Arial,sans-serif;text-align:center}#pmasw .asn:empty{display:none}#pmasw .asv{margin-left:auto;flex:none;width:9px;height:9px;border-right:1.5px solid #9aa5b1;border-bottom:1.5px solid #9aa5b1;transform:rotate(45deg) translateY(-3px);transition:transform .3s ease}#pmasw.opn .asv{transform:rotate(-135deg) translateY(-2px)}#pmasw .asb{display:none;margin-top:12px}#pmasw.opn .asb{display:block}#pmasw .asi{padding:10px 0;border-top:1px solid #eef1f4;font:400 14px/1.4 "Exo 2",Arial,sans-serif;color:#0f1e2e}#pmasw .asi:first-child{border-top:0}#pmasw .asi.nw{font-weight:500}#pmasw .asi i{display:block;font-style:normal;font-size:12px;color:#8a96a3;margin-top:3px}#pmasw .asi pre{margin:0;white-space:pre-wrap;font:inherit}#pmasw .asa{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}#pmasw select,#pmasw .asr{height:34px;border:0;border-radius:10px;background:#eef3f8;color:#0f1e2e;font:400 13px "Exo 2",Arial,sans-serif;padding:0 10px}#pmasw .asr{cursor:pointer}#pmadmai #pmasw .wrap{max-width:none;padding:0 0 12px!important}#pmasw .ase{font:400 13px/1.4 "Exo 2",Arial,sans-serif;color:#5b6b7c;padding:6px 0}</style></head>
+<body><div class="dbs s" hidden=""><span class="l">База 1С</span><span class="r"><span class="a">Рабочая</span><button type="button" role="switch" aria-checked="false" aria-label="Тестовая база 1С"><i></i></button><span class="o">Тестовая</span></span></div><p class="dbse" hidden=""></p>
+<div class="wrap frDesk">
+  <div>
+    <div class="top"><img src="panel/logo.svg" alt="FRANMER" width="83" height="38"><strong hidden="" title="Виджет менеджера"></strong>
+      
+      
+    <button type="button" aria-label="Действия профиля" title="Действия профиля" aria-expanded="false" aria-controls="wpProfile"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.1m8.9 0h.1m8.9 0h.1"></path></svg></i></button><button type="button" aria-label="Ширина виджета" title="Ширина виджета" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z M7 6v5m5-5v3m5-3v5"></path></svg></i></button><button type="button" aria-label="Свернуть виджет" title="Свернуть виджет"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path></svg></i></button></div><div class="wpUser" hidden="" id="wpProfile"><button type="button" aria-haspopup="dialog">Порядок разделов</button><button class="gbtn" id="snd">Включить звук</button><button class="mout" id="mcab" type="button" hidden="" style="margin-left: 0px; display: none;">В кабинет</button><button class="mout" id="mout" type="button">Выйти</button><div id="wpDbSlot"><button class="wpSwitch" type="button" title="Переключить базу 1С" aria-label="Переключить базу 1С. Сейчас Рабочая 1С">Рабочая 1С<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></i></button></div></div><div class="wpSizes" hidden=""><label>Ширина<input id="frWidth" type="range" min="540" max="1100" value="760" step="10"></label><button>Исходная ширина</button></div>
+    <div id="frTools"></div>
+    <p id="officeNote" role="status" hidden=""></p><section class="frManagerContext officePane" id="frManagerCurrent"><p class="frManagerMeta"></p><h2>КП не открыто</h2><div class="frManagerValue" hidden=""><span>Сумма спецификации</span><strong></strong><button type="button" class="frManagerPrint" hidden="">Печать КП</button></div><button type="button">История КП</button><div class="officeBody"><form><label for="officeNumber">Номер КП, фамилия, телефон или модель</label><input id="officeNumber" type="search" maxlength="100" autocomplete="off" placeholder="Поиск КП" aria-describedby="officeState"><button class="primary">Найти</button></form><div class="status" id="officeState" role="status"></div><div id="officeMatches"></div><div></div><button type="button" class="foot">История КП</button></div></section><nav id="frManagerLaunch" aria-label="Разделы менеджера"><button type="button" data-tab="quote" aria-controls="frQuote" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M13 21h8"></path></svg>Создать КП<span class="ofSub">по заданию</span></button><button type="button" data-tab="stock" aria-controls="frStock" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5"></path></svg>Аналоги<span class="ofSub">со склада</span></button><button type="button" data-tab="ask" aria-controls="pmaiw" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10M19 2v5M16.5 4.5h5"></path></svg>Спросить 1С<span class="ofSub">вопрос в 1С</span></button><button type="button" data-tab="calls" aria-controls="frManagerCurrent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"></path></svg>Звонки<span class="ofSub">клиента по КП</span></button><button type="button" data-tab="chats" aria-controls="frManagerCurrent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"></path></svg>Сообщения<span class="ofSub">из мессенджеров</span></button><button type="button" data-tab="inbox" aria-controls="pmasw" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"></path></svg>Сообщения<span class="ofSub">от помощника</span></button><button type="button" data-tab="draw" aria-controls="frDrawings" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V3l18 18H3zM7 17v-5l5 5zM14 4h7v7"></path></svg>Чертежи<span class="ofSub">PDF и фото</span></button></nav><section class="ofSec" hidden=""></section><p class="frManagerAnnounce" role="status" hidden=""></p><div class="frManagerRibbon" hidden=""><span></span><strong></strong></div><div id="frWork" class="frManagerTabs" data-manager-tab="stock">
+    
+    
+    
+    
+    
+    <details class="frBlock" id="frSpec" hidden="" inert=""><summary>1С · Спецификации</summary>
+    <div class="status" id="status" role="status">Загружаю…</div>
+    <div class="row">
+      <input class="inp" id="num" inputmode="numeric" placeholder="Номер спецификации" aria-describedby="status" aria-label="Номер спецификации">
+      
+      
+    </div>
+    </details><details class="frBlock" id="frMail" hidden="" inert=""><summary>Переписка</summary><p>В разработке. Здесь появятся сообщения клиентов из КП и мессенджеров.</p></details><details class="frBlock" id="fmOffers"><summary>История КП <span class="fmCount">0</span></summary><div class="fmFind"><label for="fmQuery">Найти КП</label><input type="search" id="fmQuery" placeholder="КП, клиент, модель" autocomplete="off" aria-label="Найти КП по номеру, клиенту или модели"><button class="pbtn" id="go" aria-label="Обновить историю КП">Обновить</button></div><p id="fmFeedback" role="status"></p><div class="wpFilters"><p role="status"></p><button type="button" hidden="">Сбросить</button><button type="button" aria-pressed="false" title="КП, открытые в этой вкладке">Открытые</button></div><div class="wpComparison" aria-live="polite" hidden=""></div><div id="fmCards"></div><button type="button" hidden="">Показать ещё 0</button></details><details class="frBlock" id="frStock" open=""><summary>Аналоги со склада</summary><p class="frExplain" hidden="">Сверьте совместимость, резервы и склад отгрузки до подтверждения замены.</p><p id="ofStockNote" class="frExplain">Сначала откройте КП в «Текущее КП», тогда здесь появятся аналоги.</p><div id="stack"><div class="wg"><div class="wh"><div><div class="ttl">Аналоги со склада</div><div class="sub">Варианты для проверки совместимости</div></div></div>
+  <div class="totw"><div class="tot" data-a="unfold"><i></i><div class="tx"><div class="tl">Вы можете заработать</div><div class="tr"><b>0 ₽</b><span class="pill">4 совпадения</span></div></div></div></div><div class="pf" data-g="9210|s1"><div class="pc an" style="--sp:#c9cdd3;--ps:#c9cdd3;--bd:#d4d7dc;--av:#e6e8eb;--as:#e6e8eb;--cv:#fafafb;--fb:#d4d7dc"><div class="pos">
+    <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги"><svg class="ofAr" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>    <div class="nm">Фильтр Solmar SP, диам 50 см, с клапаном и манометром, (Китай)</div>
+    <div class="ln l2"><span class="art">арт. 88011704</span><span class="fs"><span class="fw"><span class="fd w1">1</span><span class="u">шт</span></span><span class="fw"><span class="fd w2">0,1</span><span class="u">%</span></span><span class="fw"><span class="fd w3">—</span><span class="u">₽</span></span></span></div><div class="pmr"><span class="pa pmx">Бонус менеджера до <b>90 184 ₽</b></span></div></div>
+    </div></div></div><div class="pf" data-g="9210|s2"><div class="pc an" style="--sp:#c9cdd3;--ps:#c9cdd3;--bd:#d4d7dc;--av:#e6e8eb;--as:#e6e8eb;--cv:#fafafb;--fb:#d4d7dc"><div class="pos">
+    <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги"><svg class="ofAr" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>    <div class="nm">Насос Solmar SD 075 0,75Hp, 10 м3/час, 0,75 кВт, 220 В, класс защиты: IP55, (Китай)</div>
+    <div class="ln l2"><span class="art">арт. 88022104</span><span class="fs"><span class="fw"><span class="fd w1">1</span><span class="u">шт</span></span><span class="fw"><span class="fd w2">0,1</span><span class="u">%</span></span><span class="fw"><span class="fd w3">—</span><span class="u">₽</span></span></span></div><div class="pmr"><span class="pa pmx">Бонус менеджера до <b>20 811 ₽</b></span></div></div>
+    </div></div></div><div class="pf" data-g="9210|s3"><div class="pc an" style="--sp:#c9cdd3;--ps:#c9cdd3;--bd:#d4d7dc;--av:#e6e8eb;--as:#e6e8eb;--cv:#fafafb;--fb:#d4d7dc"><div class="pos">
+    <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги"><svg class="ofAr" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>    <div class="nm">Теплообменник RW28, 28 кВт, подключение ВР 1 1/2/ 3/4, (Россия)</div>
+    <div class="ln l2"><span class="art">арт. P08-08</span><span class="fs"><span class="fw"><span class="fd w1">1</span><span class="u">шт</span></span><span class="fw"><span class="fd w2">0,1</span><span class="u">%</span></span><span class="fw"><span class="fd w3">—</span><span class="u">₽</span></span></span></div><div class="pmr"><span class="pa pmx">Бонус менеджера до <b>32 187 ₽</b></span></div></div>
+    </div></div></div><div class="pf" data-g="9210|s4"><div class="pc an" style="--sp:#c9cdd3;--ps:#c9cdd3;--bd:#d4d7dc;--av:#e6e8eb;--as:#e6e8eb;--cv:#fafafb;--fb:#d4d7dc"><div class="pos">
+    <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги"><svg class="ofAr" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>    <div class="nm">Кран шаровый с электроприводом 3/4", (Словения)</div>
+    <div class="ln l2"><span class="art">арт. 9008320000</span><span class="fs"><span class="fw"><span class="fd w1">2</span><span class="u">шт</span></span><span class="fw"><span class="fd w2">0,1</span><span class="u">%</span></span><span class="fw"><span class="fd w3">—</span><span class="u">₽</span></span></span></div><div class="pmr"><span class="pa pmx">Бонус менеджера до <b>12 000 ₽</b></span></div></div>
+    </div></div></div></div></div></details><div id="pmadmai"><p class="ofHelp">Выбор офиса фильтрует КП. Для вопроса по конкретному КП укажите его номер. Сообщения общие для вашей учётной записи.</p><div id="pmaiw" class="mg ok"><div class="wrap"><div class="aipl"><button class="ait" id="pmaio" type="button" aria-expanded="false"><span class="aic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#f5873e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"></path><path d="m13.5 7.5 3 3"></path><path d="M17 2.5v3M15.5 4h3M20.5 8v2.4M19.3 9.2h2.4M9.5 3v2M8.5 4h2"></path></svg></span><span><b>Спросить 1С</b><small>Спроси что угодно по 1С простыми словами</small></span><i class="aiv" aria-hidden="true"></i></button><div class="aib" id="pmaib"><div><div class="aiwd"></div><div class="aicb" id="pmaicb"><textarea id="pmaiq" rows="3" enterkeyhint="send" autocomplete="off" placeholder="Вопрос по 1С"></textarea><div class="aicr"><button class="x" id="pmaix" type="button" aria-label="Отменить запись"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button><i class="d"><b style="animation-delay:-2.40s"></b><b style="animation-delay:-2.34s"></b><b style="animation-delay:-2.28s"></b><b style="animation-delay:-2.22s"></b><b style="animation-delay:-2.16s"></b><b style="animation-delay:-2.10s"></b><b style="animation-delay:-2.04s"></b><b style="animation-delay:-1.98s"></b><b style="animation-delay:-1.92s"></b><b style="animation-delay:-1.86s"></b><b style="animation-delay:-1.80s"></b><b style="animation-delay:-1.74s"></b><b style="animation-delay:-1.68s"></b><b style="animation-delay:-1.62s"></b><b style="animation-delay:-1.56s"></b><b style="animation-delay:-1.50s"></b><b style="animation-delay:-1.44s"></b><b style="animation-delay:-1.38s"></b><b style="animation-delay:-1.32s"></b><b style="animation-delay:-1.26s"></b><b style="animation-delay:-1.20s"></b><b style="animation-delay:-1.14s"></b><b style="animation-delay:-1.08s"></b><b style="animation-delay:-1.02s"></b><b style="animation-delay:-0.96s"></b><b style="animation-delay:-0.90s"></b><b style="animation-delay:-0.84s"></b><b style="animation-delay:-0.78s"></b><b style="animation-delay:-0.72s"></b><b style="animation-delay:-0.66s"></b><b style="animation-delay:-0.60s"></b><b style="animation-delay:-0.54s"></b><b style="animation-delay:-0.48s"></b><b style="animation-delay:-0.42s"></b><b style="animation-delay:-0.36s"></b><b style="animation-delay:-0.30s"></b><b style="animation-delay:-0.24s"></b><b style="animation-delay:-0.18s"></b><b style="animation-delay:-0.12s"></b><b style="animation-delay:-0.06s"></b></i><span class="sp"></span><button class="m" id="pmaim" type="button" aria-label="Сказать голосом"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg></button><button class="s" id="pmais" type="button" aria-label="Закончить запись"><svg width="12" height="12" viewBox="0 0 12 12"><rect width="12" height="12" rx="2" fill="currentColor"></rect></svg></button><button class="g" id="pmaig" type="button" aria-label="Спросить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button></div></div><p class="aie" id="pmaie"></p></div></div></div></div></div><div id="pmasw" class="mg"><div class="wrap"><div class="aipl"><button class="ast" id="pmaso" type="button"><span><b>Сообщения помощника</b><small>Что заметил в 1С по твоим клиентам</small></span><span class="asn" id="pmasn"></span><i class="asv" aria-hidden="true"></i></button><div class="asb" id="pmasb"></div></div></div></div></div><details class="frBlock" id="frDrawings"><summary>Редактор чертежей <small>PDF и фото</small></summary></details><details class="frBlock" id="frQuote"><summary>Создать КП </summary>
+<label class="fr80-label" for="wpTask">Задание для КП</label><div class="wpComposer"><textarea id="wpTask" rows="2" maxlength="800" placeholder="Опишите задачу для нового КП" aria-label="Задание для КП" autocomplete="off"></textarea><button type="button" aria-label="Диктовать задание" title="Диктовать задание" id="wpVoice" aria-pressed="false"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"></path></svg></i></button></div><div class="wpAction"><span role="status">Задание останется в этой вкладке. Запись в 1С не подключена.</span></div><details class="wpEditor" id="wpEditor" hidden=""><summary>Состав и цены <small id="fqNumber"></small></summary><div class="fq">
+<p id="fqWaiting" role="status">Для расчёта загрузите спецификации из 1С.</p>
+<div id="fqForm" hidden=""><button class="fmBack" type="button">К списку КП</button><p class="wpMemo" hidden=""></p>
+<label for="fqSelect">Спецификация из 1С</label><select id="fqSelect"></select>
+<p id="fqOrigin"></p><button id="fqVerify" type="button" hidden="">Сверить с исходным КП</button><p id="fqStatus" role="status"></p><a id="fqOriginal" hidden="" target="_blank" rel="noopener noreferrer">Открыть исходное КП из 1С</a>
+<div id="fqEditor"><div class="fqValue"><span id="fqCount"></span><strong id="fqTotal"></strong><span id="fqDiscount"></span></div>
+<div class="fqActions"><button type="button" class="fqPrimary" id="fqShow">Предпросмотр КП</button><button type="button" id="fqReset">Сбросить правки</button></div>
+<p id="fqNote" role="status"></p>
+<details id="fqHints"><summary></summary><ul></ul></details>
+<details id="fqParts"><summary>Суммы по разделам</summary><div></div></details>
+<div class="fqSearch"><label for="fqSearch">Поиск по составу</label><div><input type="search" id="fqSearch" placeholder="Товар, артикул" autocomplete="off"><button type="button" hidden="" id="fqTalk">Диктовать</button></div><p role="status" id="fqSpeech"></p></div>
+<p id="fqResults" role="status"></p><div id="fqRows"></div></div>
+</div></div></details></details></div><span id="frNotice" role="status"></span>
+    <div id="frRelease"><span hidden="">Виджет менеджера · 2316</span><span class="ofHere">Офис Р</span><button type="button" id="frRefresh" hidden="">Обновить кабинет</button></div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+<section class="fq fqPaper" hidden="" id="fqPaper" aria-label="Предпросмотр коммерческого предложения"></section><button class="wpRestore" hidden="">FRANMER · Менеджер</button><div id="tip"></div><dialog class="frOrderDialog" aria-labelledby="frManagerOrderTitle"><h2 id="frManagerOrderTitle" tabindex="-1">Порядок разделов</h2><ol></ol><p class="frOrderStatus" role="status"></p><div class="frOrderFoot"><button type="button">Сбросить порядок</button><button type="button">Готово</button></div></dialog><dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div></div><div class="ab" id="aib" tabindex="-1" autofocus=""></div><div class="af" id="aif"></div></dialog></body></html>
