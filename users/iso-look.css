@@ -4,52 +4,52 @@
    Подключается только на страницах-имитациях (iso.js). Настоящие кабинеты сотрудников не меняются. Функции не меняются. */
 html.iso{--iso-ice:#193e78;--iso-acc:#334cdb;--iso-mut:#5b6b7c;--iso-ink:#0f1e2e;
  --iso-card:rgba(255,255,255,.82);--iso-sh:0 0 2px rgba(17,41,146,.03),0 3px 10px rgba(17,41,146,.07)}
-html.iso body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
+html.iso body,html.iso body.pm-cab{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
  background:linear-gradient(170deg,#f5fbff 8%,#d7efff 56%,#91d0f6) fixed!important;color:var(--iso-ink)}
-html.iso body :is(button,input,textarea,select,a,b,small,span,p,h1,h2,h3,label){font-family:inherit!important}
+html.iso body.pm-cab :is(button,input,textarea,select,a,b,small,span,p,h1,h2,h3,label),html.iso body :is(button,input,textarea,select,a,b,small,span,p,h1,h2,h3,label){font-family:inherit!important}
 
 /* общие элементы образца */
-html.iso .isoH{margin:14px 0 10px}
-html.iso .isoH b{display:block;font-size:24px;font-weight:800;line-height:1.2;color:var(--iso-ice)}
-html.iso .isoH small{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--iso-mut)}
-html.iso .isoL{margin:16px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--iso-mut)}
-html.iso .isoT{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:16px;font-weight:700;color:var(--iso-ink)}
+html.iso body .isoH{margin:14px 0 10px}
+html.iso body .isoH b{display:block;font-size:24px;font-weight:800;line-height:1.2;color:var(--iso-ice)}
+html.iso body .isoH small{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--iso-mut)}
+html.iso body .isoL{margin:16px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--iso-mut)}
+html.iso body .isoT{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:16px;font-weight:700;color:var(--iso-ink)}
 
 /* ---- офисы (mgr.html) ---- */
-html.iso-office .frDesk .top{position:sticky;top:0;z-index:20;margin:0 -12px 4px;padding:8px 12px;
+html.iso-office body .frDesk .top{position:sticky;top:0;z-index:20;margin:0 -12px 4px;padding:8px 12px;
  background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 6px rgba(17,41,146,.06)}
-html.iso-office .isoRole{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
-html.iso-office .isoRole b{font-size:19px;font-weight:800;letter-spacing:.02em;color:var(--iso-ice)}
-html.iso-office .isoRole small{font-size:14px;font-weight:500;color:var(--iso-mut)}
-html.iso-office .frDesk .top img{display:none!important}
-html.iso-office .frDesk .top button{background:transparent!important;color:var(--iso-ice)!important}
-html.iso-office #frManagerCurrent{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important}
-html.iso-office #frManagerCurrent label{font-size:12px!important;font-weight:500!important;color:var(--iso-mut)!important}
-html.iso-office #frManagerCurrent input{background:#eef4fb!important;box-shadow:none!important;border:0!important;border-radius:10px!important}
-html.iso-office #frManagerCurrent button.primary{background:transparent!important;box-shadow:none!important;color:var(--iso-acc)!important;font-weight:700!important}
-html.iso-office #frManagerCurrent button.foot{color:var(--iso-acc)!important;font-weight:700!important}
-html.iso-office #frManagerLaunch button{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important;color:var(--iso-ink)!important}
-html.iso-office #frManagerLaunch button svg{background:#eef4fb!important;color:var(--iso-ice)!important;stroke:var(--iso-ice)}
-html.iso-office #frManagerLaunch .ofSub{color:var(--iso-mut)!important;font-weight:500!important}
+html.iso-office body .isoRole{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
+html.iso-office body .isoRole b{font-size:19px;font-weight:800;letter-spacing:.02em;color:var(--iso-ice)}
+html.iso-office body .isoRole small{font-size:14px;font-weight:500;color:var(--iso-mut)}
+html.iso-office body .frDesk .top img{display:none!important}
+html.iso-office body .frDesk .top button{background:transparent!important;color:var(--iso-ice)!important}
+html.iso-office body #frManagerCurrent{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important}
+html.iso-office body #frManagerCurrent label{font-size:12px!important;font-weight:500!important;color:var(--iso-mut)!important}
+html.iso-office body #frManagerCurrent input{background:#eef4fb!important;box-shadow:none!important;border:0!important;border-radius:10px!important}
+html.iso-office body #frManagerCurrent button.primary{background:transparent!important;box-shadow:none!important;color:var(--iso-acc)!important;font-weight:700!important}
+html.iso-office body #frManagerCurrent button.foot{color:var(--iso-acc)!important;font-weight:700!important}
+html.iso-office body #frManagerLaunch button{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important;color:var(--iso-ink)!important}
+html.iso-office body #frManagerLaunch button svg{background:#eef4fb!important;color:var(--iso-ice)!important;stroke:var(--iso-ice)}
+html.iso-office body #frManagerLaunch .ofSub{color:var(--iso-mut)!important;font-weight:500!important}
 
 /* ---- экран сотрудника (гендиректор, монтажники: index.html в режиме просмотра) ---- */
-html.iso-view .dbs{background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 6px rgba(17,41,146,.06)!important}
-html.iso-view #pmvw{background:rgba(255,255,255,.72)!important;color:var(--iso-ink)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 6px rgba(17,41,146,.06)!important}
-html.iso-view #pmvw span{color:var(--iso-mut)!important;font-weight:500!important}
-html.iso-view #pmvw b{color:var(--iso-ice)!important;font-weight:800!important}
-html.iso-view #pmvwx{background:#fff!important;color:var(--iso-ice)!important;font-weight:700!important;border-radius:14px!important;box-shadow:var(--iso-sh)!important}
-html.iso-view #pmhead{background:transparent!important;box-shadow:none!important}
-html.iso-view #pmht{font-size:19px!important;font-weight:800!important;letter-spacing:.02em;color:var(--iso-ice)!important}
-html.iso-view #pmhs{font-size:14px!important;font-weight:500!important;color:var(--iso-mut)!important}
-html.iso-view #pmhi{background:transparent!important}
-html.iso-view #pmhi p{font-size:24px!important;font-weight:800!important;line-height:1.2!important;color:var(--iso-ice)!important;margin:4px 0 0!important}
-html.iso-view #pmhi p span{color:inherit!important;font-weight:inherit!important}
-html.iso-view #directorTools section,html.iso-view .aipl,html.iso-view .pmcs,html.iso-view #tiles .tile,html.iso-view #pmnav{
+html.iso-view body .dbs{background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 6px rgba(17,41,146,.06)!important}
+html.iso-view body #pmvw{background:rgba(255,255,255,.72)!important;color:var(--iso-ink)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 6px rgba(17,41,146,.06)!important}
+html.iso-view body #pmvw span{color:var(--iso-mut)!important;font-weight:500!important}
+html.iso-view body #pmvw b{color:var(--iso-ice)!important;font-weight:800!important}
+html.iso-view body #pmvwx{background:#fff!important;color:var(--iso-ice)!important;font-weight:700!important;border-radius:14px!important;box-shadow:var(--iso-sh)!important}
+html.iso-view body #pmhead{background:transparent!important;box-shadow:none!important}
+html.iso-view body #pmhead #pmht{font-size:19px!important;font-weight:800!important;letter-spacing:.02em;color:var(--iso-ice)!important}
+html.iso-view body #pmhead #pmhs{font-size:14px!important;font-weight:500!important;color:var(--iso-mut)!important}
+html.iso-view body #pmhi{background:transparent!important}
+html.iso-view body #pmhi p{font-size:24px!important;font-weight:800!important;line-height:1.2!important;color:var(--iso-ice)!important;margin:4px 0 0!important}
+html.iso-view body #pmhi p span{color:inherit!important;font-weight:inherit!important}
+html.iso-view body #directorTools section,html.iso-view body .aipl,html.iso-view body .pmcs,html.iso-view body #tiles .tile,html.iso-view body #pmnav{
  background:var(--iso-card)!important;border:0!important;box-shadow:var(--iso-sh)!important}
-html.iso-view #directorTools section,html.iso-view .aipl{border-radius:16px!important}
-html.iso-view #directorTools a{font-weight:700!important;color:var(--iso-ink)!important}
-html.iso-view #directorTools a svg{stroke:var(--iso-acc)!important}
-html.iso-view #directorTools small{color:var(--iso-mut)!important}
-html.iso-view .pmcath{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important}
-html.iso-view .pmcs input{background:transparent!important}
-html.iso-view #tiles .tile{border-radius:16px!important;color:var(--iso-ink)!important}
+html.iso-view body #directorTools section,html.iso-view body .aipl{border-radius:16px!important}
+html.iso-view body #directorTools a{font-weight:700!important;color:var(--iso-ink)!important}
+html.iso-view body #directorTools a svg{stroke:var(--iso-acc)!important}
+html.iso-view body #directorTools small{color:var(--iso-mut)!important}
+html.iso-view body .pmcath{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important}
+html.iso-view body .pmcs input{background:transparent!important}
+html.iso-view body #tiles .tile{border-radius:16px!important;color:var(--iso-ink)!important}
