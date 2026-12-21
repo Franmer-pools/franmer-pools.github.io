@@ -185,3 +185,6 @@ html.ofc2 .ofSec .ofAns{background:#eef2fd;border-radius:14px;padding:9px 12px 1
 html.ofc2 .ofSec .ofAns[hidden]{display:none}
 html.ofc2 .ofSec .ofAns p{margin:0;font-size:12.5px;line-height:18px;color:#1c1c1c}
 html.ofc2 .ofSec .ofAnsLink{display:flex;gap:5px;align-items:center;background:none;border:0;padding:5px 0 0;font:inherit;font-size:12px;font-weight:600;color:#384bd2;cursor:pointer}
+
+/* 21.12 Артём: на компьютере плашки «Аналоги со склада» растягиваются на всю ширину кабинета, которую выставил менеджер; телефон как был */
+@media(min-width:701px){html.ofc1b #stack#stack .wg{max-width:none}}
