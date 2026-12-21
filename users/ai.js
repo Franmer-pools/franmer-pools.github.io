@@ -402,7 +402,7 @@ async function runQ(Q,send){
     if(!fin&&Date.now()-t0>480000)fin={ok:true,st:'done',res:'x'}}
   w.remove();WEL=null;
   if(fin.res==='x'){Q.x=1;keep();return 'x'}
-  Q.d=1;if(fin.today&&ST)ST.today=fin.today;cnt(fin);
+  Q.d=1;if(fin.today&&ST)ST.today=fin.today;cnt(fin);ai({a:'state'},30000).then(s=>{if(s&&s.ok&&ST){if(s.today)ST.today=s.today;cnt(s)}});   /* 21.12 Артём «вопросики… не меняются»: ответ через run приходит без счётчиков — после ответа счётчики перечитываются (без модели, бесплатно) */
   const it=[];
   if(fin.res==='a'){(fin.show||[]).forEach(x=>it.push(x));const x={c:'a',t:fin.a||'Модель не ответила. Спроси ещё раз.'};if(ST&&ST.aim)x.h=hk(x.t,Q.t);it.push(x);
     if(fin.add&&fin.add.length)fin.add.forEach(m=>MSG.push(m));else MSG.push({role:'assistant',content:x.t})}
