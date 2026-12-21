@@ -43,6 +43,8 @@
          o.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:linear-gradient(170deg,#f5fbff 8%,#d7efff 56%,#91d0f6)';
          o.innerHTML='<div style="display:flex;justify-content:flex-end;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))"><button type="button" style="border:0;border-radius:14px;background:#fff;color:#193e78;font:700 15px/1 Manrope,Arial,sans-serif;padding:11px 18px;box-shadow:0 0 2px rgba(17,41,146,.03),0 3px 10px rgba(17,41,146,.07)">Закрыть</button></div><iframe title="Помощник" style="flex:1;width:100%;border:0;background:transparent"></iframe>';
          o.querySelector('button').onclick=()=>{o.querySelector('iframe').src='about:blank';o.remove()};
+         /* «Закрыть» внутри помощника тоже закрывает окно и оставляет на этой странице */
+         o.querySelector('iframe').addEventListener('load',e=>{try{if(/closed\.html$/.test(e.target.contentWindow.location.pathname))o.remove()}catch(x){}});
          document.body.append(o)
        }
        o.querySelector('iframe').src=u
