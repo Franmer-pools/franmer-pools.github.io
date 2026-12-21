@@ -87,8 +87,10 @@ async function specNames(specs){   /* название чаши для кажд�
   for(let i=0;i<keys.length;i+=25){const q=await oq('Catalog_Номенклатура?$filter='+keys.slice(i,i+25).map(k=>"Ref_Key eq guid'"+k+"'").join(' or ')+'&$select=Ref_Key,Description&$top=25');
     if(!q||q.ok===false)return {err:(q&&q.message)||'1С не ответила.'};(q.rows||[]).forEach(x=>nm[x.Ref_Key]=x.Description)}
   return specs.map(x=>({no:x.no,date:x.date,bowl:nm[x.bk]||''}))}
-function bowlByName(n){if(!BW||!n)return null;const s=n.replace(/^Чаша\s+/i,'').toLowerCase();
-  return BW.slice().sort((a,b)=>b.n.length-a.n.length).find(b=>s.startsWith(b.n.toLowerCase()))||null}
+/* 21.12: в 1С «Порто+», в каталоге «Порто +» — сравниваем без пробела перед «+», иначе «Порто+» становится «Порто» */
+const bnorm=t=>String(t).toLowerCase().replace(/ё/g,'е').replace(/\s*\+/g,'+');
+function bowlByName(n){if(!BW||!n)return null;const s=bnorm(n.replace(/^Чаша\s+/i,''));
+  return BW.slice().sort((a,b)=>bnorm(b.n).length-bnorm(a.n).length).find(b=>s.startsWith(bnorm(b.n)))||null}
 function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no('Фото не открылось.');fr.onload=()=>{const im=new Image();
   im.onerror=()=>no('Фото не открылось (нужен JPG, PNG или HEIC с телефона).');im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
