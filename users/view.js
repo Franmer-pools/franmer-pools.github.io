@@ -5,7 +5,7 @@
  let owner,seen,last;
  try{owner=JSON.parse(localStorage.getItem(pk));seen=sessionStorage.getItem(vk);last=sessionStorage.getItem(key)}catch{}
  const entry=window.frIsoEntry||q.get('entry'),office=window.frIsoOffice?String(window.frIsoOffice):mgr?q.get('office'):null; /* 21.12: отдельные страницы /gendir, /officeR… */
- const dir=entry==='gendir'||location.hash==='#director-view';
+ const dir=entry==='gendir'||!!window.frIsoView||location.hash==='#director-view';
  const selected=entry==='officeR'||office==='1'?'officeR':entry==='officeSh'||office==='2'?'officeSh':'';
  const restricted=!!(dir||selected||seen||mgr||!owner?.o||owner.cl||owner.vw);
  const root=document.documentElement;

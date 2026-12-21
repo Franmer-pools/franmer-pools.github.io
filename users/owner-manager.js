@@ -42,26 +42,28 @@
    };
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()
  }
- const dirEntry=(window.frIsoEntry||new URLSearchParams(location.search).get('entry'))==='gendir';
+ /* 21.12: страница-имитация открывает экран одного сотрудника (Артём: /montazh37 — Березинцев и т.д.); без настройки — Ксения, как раньше */
+ const T=window.frIsoView||{g:'d',re:'(^|\\s)Ксения(\\s|$)',t:'Генеральный директор',w:'Ксении'},TR=new RegExp(T.re,'i');
+ const dirEntry=!!window.frIsoView||(window.frIsoEntry||new URLSearchParams(location.search).get('entry'))==='gendir';
  const dirReturn=location.hash==='#director-view';
  if(dirEntry||dirReturn){
    const start=()=>{
      if(!profile)return;
-     if(window.__PMview&&profile.g==='d'&&profile.vw&&/(^|\s)Ксения(\s|$)/i.test(profile.n||'')&&by('pmvw')){
+     if(window.__PMview&&profile.g===T.g&&profile.vw&&TR.test(profile.n||'')&&by('pmvw')){
        history.replaceState(null,'',location.pathname);
        return
      }
      const dlg=document.createElement('dialog'),title=document.createElement('strong'),message=document.createElement('p');
      dlg.style.cssText='width:min(360px,90vw);box-sizing:border-box;padding:20px;background:white;color:#18394c;border:none;border-radius:18px;font:16px/1.45 Arial,sans-serif';
-     title.textContent='Генеральный директор';message.textContent='Открываю экран Ксении…';message.setAttribute('role','status');
+     title.textContent=T.t;message.textContent='Открываю экран '+T.w+'…';message.setAttribute('role','status');
      dlg.append(title,message);document.body.append(dlg);dlg.showModal();
      let done=false,timer,watch;
      const fail=text=>{
        if(done)return;done=true;clearTimeout(timer);watch?.disconnect();
        message.textContent=text;
-       for(const [name,url] of [['Повторить','/gendir/'],['Закрыть','/users/closed.html']]){
+       for(const [name,url] of [['Повторить',window.frIso?location.pathname:'/gendir/'],['Закрыть','/users/closed.html']]){
          const a=document.createElement('a');a.href=url;a.textContent=name;
-         if(window.frIsoExit&&url!=='/gendir/')a.onclick=e=>{e.preventDefault();window.frIsoExit()};
+         if(window.frIsoExit&&name==='Закрыть')a.onclick=e=>{e.preventDefault();window.frIsoExit()};
          a.style.cssText='display:block;padding:12px 6px;color:#00697b;text-align:center';dlg.append(a)
        }
      };
@@ -76,14 +78,14 @@
        if(done)return;
        if(!active())return fail('Сессия владельца изменилась. Войдите снова.');
        const msg=panel.querySelector('.adm');
-       if(msg?.textContent.trim())return fail(msg.id==='adsm'?'Не удалось подтвердить доступ к экрану Ксении.':'Не удалось получить список сотрудников из 1С.');
+       if(msg?.textContent.trim())return fail(msg.id==='adsm'?'Не удалось подтвердить доступ к экрану '+T.w+'.':'Не удалось получить список сотрудников из 1С.');
        if(pending||!by('adsm'))return;
        let director=false;const targets=[];
        for(const el of panel.children){
-         if(el.matches('.adg'))director=el.dataset.role==='d'||/генеральн.*директор/i.test(el.textContent);
-         if(director&&el.matches('button.adp')&&/(^|\s)Ксения(\s|$)/i.test(el.querySelector('span')?.firstChild?.textContent||''))targets.push(el)
+         if(el.matches('.adg'))director=el.dataset.role===T.g||(T.g==='d'&&/генеральн.*директор/i.test(el.textContent));
+         if(director&&el.matches('button.adp')&&TR.test(el.querySelector('span')?.firstChild?.textContent||''))targets.push(el)
        }
-       if(targets.length!==1||targets[0].disabled)return fail('Не найден единственный доступный профиль Ксении в группе генерального директора.');
+       if(targets.length!==1||targets[0].disabled)return fail('Не найден единственный доступный профиль '+T.w+' в группе «'+T.t+'».');
        pending=true;targets[0].dataset.directorView='1';targets[0].click()
      };
      timer=setTimeout(()=>fail('Время ожидания ответа истекло.'),35000);
@@ -122,8 +124,9 @@
      if(!active()){by('ownerManager')?.remove();return}
      if(by('ownerManager')||!body.querySelector('.kf [data-r="a"]')||!body.querySelector('.stf'))return;
      const b=document.createElement('section');b.id='ownerManager';
-     b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><ul id="directorList"></ul><p role="status" hidden></p>';
-     for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh'],['Ксения','gendir']]){
+     b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><ul id="directorList"></ul><h4>Монтажники</h4><ul id="montazhList"></ul><p role="status" hidden></p>';
+     /* 21.12 Артём «тех карта с адресами… в кабинете владельца прям сразу пиши в виде ссылок» */
+     for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh'],['Ксения','gendir'],['Анатолий Березинцев','montazh37'],['Гунькин Денис','montazh23'],['Гонтарь Иван','montazh67']]){
        const row=document.createElement('li'),link=document.createElement('a');
        link.href='/'+slug;link.target='_blank';link.rel='noopener noreferrer';
        link.innerHTML='<span>'+title+'<small>franmer-shop.ru/'+slug+'</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
@@ -134,7 +137,7 @@
            note.textContent='Выбрана тестовая база. Переключитесь на рабочую 1С.';
          }
        };
-       row.append(link);b.querySelector(slug==='gendir'?'#directorList':'ul').append(row);
+       row.append(link);b.querySelector(slug==='gendir'?'#directorList':/^montazh/.test(slug)?'#montazhList':'ul').append(row);
      }
      body.prepend(b);
    };

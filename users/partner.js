@@ -1347,7 +1347,8 @@ $('admbody').addEventListener('click',async ev=>{const t=ev.target.closest('.adp
   const W=await fetch(GAS+'?p=cab&a=who&k='+encodeURIComponent(k)).then(r=>r.json()).catch(()=>null);
   if(!W||!W.ok){t.disabled=false;if(m)m.textContent=(W&&W.message)||'Нет связи. Проверьте интернет.';return}
   const director=t.dataset.directorView==='1';
-  if(director&&(W.g!=='d'||W.o||W.cl||!/(^|\s)Ксения(\s|$)/i.test(W.who||''))){
+  const DV=window.frIsoView||{g:'d',re:'(^|\\s)Ксения(\\s|$)'};/* 21.12: экран выбранного сотрудника страницы-имитации */
+  if(director&&(W.g!==DV.g||W.o||W.cl||!new RegExp(DV.re,'i').test(W.who||''))){
     t.disabled=false;if(m)m.textContent='Не удалось подтвердить профиль генерального директора.';return
   }
   let h='';try{h=await sha(SALT+k)}catch(e){}

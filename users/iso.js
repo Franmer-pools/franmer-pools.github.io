@@ -6,7 +6,11 @@
 (function(){
 'use strict';
 var CF={
- gendir:{doc:'index.html',cl:0},
+ gendir:{doc:'index.html',cl:0,view:{g:'d',re:'(^|\\s)Ксения(\\s|$)',t:'Генеральный директор',w:'Ксении'}},
+ /* 21.12 Артём: «/montazh37 — вижу все по Анатолию Березинцеву, /montazh23 — Гунькин Денис, /montazh67 — Гонтарь Иван» */
+ montazh37:{doc:'index.html',cl:0,view:{g:'b',re:'Березинцев',t:'Монтажник',w:'Анатолия Березинцева'}},
+ montazh23:{doc:'index.html',cl:0,view:{g:'b',re:'Гунькин',t:'Монтажник',w:'Дениса Гунькина'}},
+ montazh67:{doc:'index.html',cl:0,view:{g:'b',re:'Гонтар',t:'Монтажник',w:'Ивана Гонтаря'}},
  engineer:{doc:'eng.html',cl:0},
  officeR:{doc:'mgr.html',office:1,cl:1},
  officeSh:{doc:'mgr.html',office:2,cl:1}
@@ -15,6 +19,7 @@ var CF={
 function init(){
  var I=window.frIso,PK='franmer-partner',LS=window.localStorage;
  window.frIsoEntry=I.entry;
+ if(I.view)window.frIsoView=I.view;
  if(I.office)window.frIsoOffice=I.office;
  var ok=function(p){return !!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(I.cl||!p.cl))};
  window.frIsoOk=ok;
@@ -55,12 +60,12 @@ window.frIsoStart=function(entry){
  if(closed){document.write(CLOSED);return}
  try{p=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
  var ok=!!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(c.cl||!p.cl));
- if(entry!=='gendir'){try{ss.removeItem('franmer-pseen')}catch(e){}}
- var doc=entry==='gendir'||!ok?'index.html':c.doc;
+ if(!c.view){try{ss.removeItem('franmer-pseen')}catch(e){}}
+ var doc=c.view||!ok?'index.html':c.doc;
  var x=new XMLHttpRequest();
  try{x.open('GET','/users/'+doc,false);x.setRequestHeader('Cache-Control','no-cache');x.send()}catch(e){}
  if(x.status!==200||!x.responseText){document.write(FAIL);return}
- var cfg={entry:entry,office:c.office||0,cl:c.cl,path:'/'+entry+'/'};
+ var cfg={entry:entry,office:c.office||0,cl:c.cl,view:c.view||null,path:'/'+entry+'/'};
  var head='<base href="/users/"><script>window.frIso='+JSON.stringify(cfg)+';('+init.toString()+')();<\/script>';
  var html=x.responseText.replace(/<link rel="manifest"[^>]*>/i,'').replace(/<head([^>]*)>/i,function(m){return m+head});
  document.write(html);
