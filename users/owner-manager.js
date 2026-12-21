@@ -42,7 +42,7 @@
    };
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()
  }
- const dirEntry=new URLSearchParams(location.search).get('entry')==='gendir';
+ const dirEntry=(window.frIsoEntry||new URLSearchParams(location.search).get('entry'))==='gendir';
  const dirReturn=location.hash==='#director-view';
  if(dirEntry||dirReturn){
    const start=()=>{
@@ -61,6 +61,7 @@
        message.textContent=text;
        for(const [name,url] of [['Повторить','/gendir/'],['Закрыть','/users/closed.html']]){
          const a=document.createElement('a');a.href=url;a.textContent=name;
+         if(window.frIsoExit&&url!=='/gendir/')a.onclick=e=>{e.preventDefault();window.frIsoExit()};
          a.style.cssText='display:block;padding:12px 6px;color:#00697b;text-align:center';dlg.append(a)
        }
      };

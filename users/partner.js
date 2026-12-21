@@ -100,7 +100,7 @@ var b=document.body;function up(){if(b.firstElementChild!==bar){b.insertBefore(e
   var pass = false, busy = false;
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f || f.id !== 'of' || location.pathname.indexOf('/users') >= 0) return;
+    if (!f || f.id !== 'of' || location.pathname.indexOf('/users') >= 0 || window.frIso) return;
     if (pass) { pass = false; return; }
     e.preventDefault(); e.stopImmediatePropagation();
     if (busy) return; busy = true;
@@ -248,7 +248,7 @@ function pmInit(){
     if(W&&W.ok)PU={h,n:W.who||'',c,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',g:W.g||'',b:W.b?1:0,cl:W.cl?1:0};
     else if(CODES[h])PU={h,n:CODES[h],c};
     else{bw(false);$('perr').hidden=false;$('perr').textContent=W?(W.r==='m'&&W.message?W.message:'Код не подошёл. Проверьте цифры.'):'Нет связи. Проверьте интернет и попробуйте ещё раз.';return}
-try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}if(PU.r==='m'){location.href='mgr.html';return}/* v2174: свой набор у профиля — перезагрузка подхватывает его корзину */location.reload();return;$('pmname').textContent=PU.n;if(window.__PMroles)window.__PMroles();pmMode('cab')});
+if(window.frIsoOk&&!window.frIsoOk(PU)){PU=null;bw(false);$('perr').hidden=false;$('perr').textContent='Код не подошёл. Проверьте цифры.';return}/* 21.12: на отдельных страницах-имитациях — только код владельца */try{localStorage.setItem(PK,JSON.stringify(PU))}catch(err){}if(PU.r==='m'){location.href='mgr.html';return}/* v2174: свой набор у профиля — перезагрузка подхватывает его корзину */location.reload();return;$('pmname').textContent=PU.n;if(window.__PMroles)window.__PMroles();pmMode('cab')});
   if(PU)$('pmname').textContent=PU.n;
   $('pmsite').onclick=()=>pmMode('site');$('pmback').onclick=()=>pmMode('cab');
   $('pmout').onclick=()=>{try{localStorage.removeItem(PK);sessionStorage.removeItem(PMK)}catch(e){}location.reload()};
@@ -1354,7 +1354,7 @@ $('admbody').addEventListener('click',async ev=>{const t=ev.target.closest('.adp
   const V={h,n:W.who||'',c:k,e:W.e,s:1,o:W.o?1:0,r:W.r||'u',g:W.g||'',b:W.b?1:0,cl:0};
   try{sessionStorage.setItem('franmer-pseen',JSON.stringify(V));['franmer-pview','franmer-pscr','franmer-padm'].forEach(x=>sessionStorage.removeItem(x))}catch(e){}
   if(director&&(!h||!sessionStorage.getItem('franmer-pseen'))){if(m)m.textContent='Не удалось открыть просмотр. Проверьте настройки браузера.';return}
-  location.replace((V.r==='m'?'mgr.html':'./')+'?r='+Date.now()+(director?'#director-view':''))});
+  location.replace((window.frIso&&director?location.pathname:V.r==='m'?'mgr.html':'./')+'?r='+Date.now()+(director?'#director-view':''))});/* 21.12: /gendir остаётся на своём адресе */
 /* 11.12 Артём: «Это телефония. Давай заходи туда, логин, пароль я внесу» — доступ SFTP к записям звонков. Только владелец.
    Логин и пароль уходят только на сервер FRANMER и обратно не показываются. Сервер только смотрит список файлов и даёт сводку. */
 /* 11.12 v2297: Артём «Что-то повис… Проверяю…» — запрос к серверу мог висеть без конца. Теперь не дольше 20 с, поля видны сразу. */

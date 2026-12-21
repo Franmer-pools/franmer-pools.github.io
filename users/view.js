@@ -4,13 +4,14 @@
  const key='fr-isolated-route',pk='franmer-partner',vk='franmer-pseen';
  let owner,seen,last;
  try{owner=JSON.parse(localStorage.getItem(pk));seen=sessionStorage.getItem(vk);last=sessionStorage.getItem(key)}catch{}
- const entry=q.get('entry'),office=mgr?q.get('office'):null;
+ const entry=window.frIsoEntry||q.get('entry'),office=window.frIsoOffice?String(window.frIsoOffice):mgr?q.get('office'):null; /* 21.12: отдельные страницы /gendir, /officeR… */
  const dir=entry==='gendir'||location.hash==='#director-view';
  const selected=entry==='officeR'||office==='1'?'officeR':entry==='officeSh'||office==='2'?'officeSh':'';
  const restricted=!!(dir||selected||seen||mgr||!owner?.o||owner.cl||owner.vw);
  const root=document.documentElement;
  const conceal=()=>root.style.setProperty('display','none','important');
  function end(){
+   if(window.frIsoExit){conceal();window.frIsoExit();return}
    conceal();
    for(const k of [vk,'franmer-pview','franmer-padm','franmer-pscr','franmer-pmode'])sessionStorage.removeItem(k);
    sessionStorage.setItem(key,'closed');
@@ -46,7 +47,7 @@
    document.head.append(style);
    const strip=()=>{
      for(const a of document.querySelectorAll('a[href]')){
-       let url;try{url=new URL(a.getAttribute('href'),location.href)}catch{continue}
+       let url;try{url=new URL(a.getAttribute('href'),document.baseURI)}catch{continue}
        if(url.origin===location.origin&&['/','/users','/users/','/users/index.html'].includes(url.pathname)&&!a.getAttribute('href').startsWith('#')){
          a.removeAttribute('href');a.hidden=true;a.style.setProperty('display','none','important')
        }

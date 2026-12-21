@@ -10,7 +10,7 @@
 <script>
 /* Без входа владельца — на экран входа «Инженер». Вход и проверка кода — та же форма, что у офисов. */
 (function(){var p=null;try{p=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
-if(!(p&&p.s&&p.o&&!p.cl&&!p.vw&&p.c&&p.h)){location.replace('/users/?entry=engineer');document.documentElement.style.display='none'}})();
+if(!(p&&p.s&&p.o&&!p.cl&&!p.vw&&p.c&&p.h)){if(window.frIsoExit){window.frIsoExit();return}location.replace('/users/?entry=engineer');document.documentElement.style.display='none'}})();
 </script>
 <style>
 html.eng{--ink:#1c1c1c;--mut:#6b6b6b;--acc:#334cdb;--ice:#193e78;--soft:#eef2ff}
@@ -64,7 +64,7 @@ window.__PM={get PU(){try{return JSON.parse(localStorage.getItem('franmer-partne
 <main id="pmview"><p class="wrap" id="enerr">Раздел не открылся. Обнови страницу.</p></main>
 <nav id="pmnav" aria-hidden="true"></nav>
 <script>
-document.getElementById('enout').onclick=function(){try{localStorage.removeItem('franmer-partner');sessionStorage.removeItem('franmer-pmode')}catch(e){}location.replace('/users/?entry=engineer')};
+document.getElementById('enout').onclick=function(){if(window.frIsoExit){window.frIsoExit();return}try{localStorage.removeItem('franmer-partner');sessionStorage.removeItem('franmer-pmode')}catch(e){}location.replace('/users/?entry=engineer')};
 (function(){var n=0,t=setInterval(function(){var s=document.getElementById('pv-pp');
  if(s){clearInterval(t);s.classList.add('on');return}
  if(++n>75){clearInterval(t);document.getElementById('enerr').style.display='block'}},200)})();

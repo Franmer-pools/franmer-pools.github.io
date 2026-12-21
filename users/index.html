@@ -140,8 +140,9 @@ html body #plog #pf .go:active{background:#85c3f5!important}
 <footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 774301001 · ОГРН 1117746064260</p><p>Юридический адрес: 127410, г. Москва, Алтуфьевское ш., д. 79А, стр. 25, помещ. 4/1</p><p>Политика конфиденциальности · Правила оплаты и возврата · Реквизиты</p><p>В некоторых карточках на фото такая же или похожая модель. Цены указаны в рублях.</p></div></footer>
 <script>
 (()=>{
- const slug=new URLSearchParams(location.search).get('entry');
- if(slug==='engineer'){ /* 20.12: кабинет инженера — после входа сразу отдельная страница eng.html (как офисы) */
+ const slug=window.frIsoEntry||new URLSearchParams(location.search).get('entry');
+ if(slug==='engineer'){
+   if(window.frIso){document.addEventListener('DOMContentLoaded',()=>{const t=document.querySelector('#plog .pfr');if(t)t.textContent='Инженер'},{once:true});return} /* 20.12: кабинет инженера — после входа сразу отдельная страница eng.html (как офисы) */
    try{
      const p=JSON.parse(localStorage.getItem('franmer-partner'));
      if(p?.s&&p.o&&!p.cl&&!p.vw&&p.c&&p.h&&!sessionStorage.getItem('franmer-pseen')){location.replace('/users/eng.html?v=1');return}
@@ -151,7 +152,7 @@ html body #plog #pf .go:active{background:#85c3f5!important}
  }
  const office=slug==='officeR'?1:slug==='officeSh'?2:0;
  if(!office)return;
- try{
+ if(!window.frIso)try{
    const p=JSON.parse(localStorage.getItem('franmer-partner'));
    if(p?.s&&p.o&&!p.vw&&p.c&&p.h&&!sessionStorage.getItem('franmer-pseen')){ /* 20.12 «Выкладывай»: и «Для Клода» (проба) */
      location.replace('/users/mgr.html?office='+office+'&v=13');

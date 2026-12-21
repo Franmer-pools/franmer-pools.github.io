@@ -12,7 +12,7 @@ async function checkVersion(){
   if(!r.ok||!/^\d{4,8}$/.test(v)||Number(v)<=Number(window.frQuote?.release||2303))return;
   const btn=by('frRefresh');btn.hidden=false;btn.textContent='Обновить до версии '+v;
   btn.onclick=()=>{
-   if(!window.frQuote?.dirty()||confirm('Загрузить новую версию? Правки КП в этой вкладке будут сброшены.')){window.frNavigating=true;location.replace('mgr.html?v='+v)}
+   if(!window.frQuote?.dirty()||confirm('Загрузить новую версию? Правки КП в этой вкладке будут сброшены.')){window.frNavigating=true;location.replace(window.frIso?location.pathname:'mgr.html?v='+v)}
   };
   by('frTools').prepend(btn)
  }catch{}finally{versionPending=false}

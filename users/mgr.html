@@ -195,7 +195,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 .frDesk #frStock .wg{border-radius:19px}
 </style>
 <link rel="stylesheet" href="cabinet-clarity.css?v=manager81"><link rel="stylesheet" href="manager-layout-v81.css?v=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=o2012d"><script>(function(){var o=new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="office-glass.css?v=o2012d"><script>(function(){var o=window.frIsoOffice?String(window.frIsoOffice):new URLSearchParams(location.search).get("office");if(o==="1"||o==="2")document.documentElement.classList.add("ofc1b")})()</script></head>
 <body>
 <div class="wrap frDesk">
   <div>
@@ -245,7 +245,7 @@ window.__FRbase=function(){return DEC};})();
 (function(){if(window.__frDb||!window.__FRF)return;window.__frDb=1;
 var K='fr_db',P=/^\/(clients|visits|an|shipments)(\?|$)/,of=window.__FRF;
 function on(){try{return localStorage.getItem(K)==='t'}catch(e){return false}}
-var S=/mgr\.html/.test(location.pathname),T=on(),bar,er;
+var S=/mgr\.html/.test(location.pathname)||!!window.frIsoOffice,T=on(),bar,er;
 function msg(m){if(!er||!m)return;er.textContent=m;er.hidden=false}
 window.__FRF=function(p,o){if(!T||!P.test(p))return of(p,o);
 var q=p+(p.indexOf('?')<0?'?':'&')+'db=t';
@@ -364,7 +364,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function anProfile(){try{return JSON.parse(localStorage.getItem('franmer-partner'))}catch{return null}}
 function anTestMode(){try{return localStorage.getItem('fr_db')==='t'}catch{return false}}
 const anActor=anProfile(),anTest=anTestMode();
-const officeParam=new URLSearchParams(location.search).get('office');
+const officeParam=window.frIsoOffice?String(window.frIsoOffice):new URLSearchParams(location.search).get('office'); /* 21.12: /officeR, /officeSh */
 const personalOffice=!!(anActor?.o&&anActor.s&&anActor.c&&anActor.h&&!anActor.vw&&!window.__PMview&&!sessionStorage.getItem('franmer-pseen')); /* 20.12 Артём «Да, делай»: вход «Для Клода» тоже открывает имитации офисов (только просмотр, проба) */
 const officeNo=personalOffice&&/^[12]$/.test(officeParam)?Number(officeParam):0;
 window.frOffice=officeNo;

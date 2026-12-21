@@ -1,0 +1,68 @@
+/* 21.12 Артём: «пусть будет один и тот же пароль… Только нужно, чтобы с этой страницы он сам никуда не уходил. Никаких users.
+   И на всех так делай… Полностью изолированные страницы».
+   Страница-имитация (/gendir, /engineer, /officeR, /officeSh) остаётся на своём адресе. Вход — тот же код владельца.
+   Сам экран берётся из /users/ (один источник, без копий): файл подгружается и встраивается в эту страницу
+   с <base href="/users/">, поэтому адрес в строке не меняется. В главный кабинет со страницы перейти нельзя. */
+(function(){
+'use strict';
+var CF={
+ gendir:{doc:'index.html',cl:0},
+ engineer:{doc:'eng.html',cl:0},
+ officeR:{doc:'mgr.html',office:1,cl:1},
+ officeSh:{doc:'mgr.html',office:2,cl:1}
+};
+/* Выполняется внутри встроенной страницы до всех её скриптов. */
+function init(){
+ var I=window.frIso,PK='franmer-partner',LS=window.localStorage;
+ window.frIsoEntry=I.entry;
+ if(I.office)window.frIsoOffice=I.office;
+ var ok=function(p){return !!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(I.cl||!p.cl))};
+ window.frIsoOk=ok;
+ /* Чужой профиль (не код владельца) на этой странице не открывается — показываем вход. */
+ var S=Storage.prototype,gi=S.getItem;
+ S.getItem=function(k){var v=gi.call(this,k);if(v&&k===PK&&this===LS){var p=null;try{p=JSON.parse(v)}catch(e){}if(!ok(p))return null}return v};
+ /* «Выйти» и закрытие просмотра — остаёмся на этом же адресе. */
+ window.frIsoExit=function(){
+  try{['franmer-pseen','franmer-pview','franmer-padm','franmer-pscr','franmer-pmode'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}
+  if(I.entry==='engineer'){try{LS.removeItem(PK)}catch(e){}}
+  else{try{sessionStorage.setItem('fr-iso-closed',I.entry)}catch(e){}}
+  location.replace(I.path)
+ };
+ var BLOCK={'/':1,'/index.html':1,'/users':1,'/users/':1,'/users/index.html':1,'/users/mgr.html':1,'/users/eng.html':1,'/users/closed.html':1,'/users/c1mgr.html':1};
+ /* Ссылки в главный кабинет не срабатывают. */
+ document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;
+  var h=a.getAttribute('href')||'';if(h.charAt(0)==='#')return;
+  var u;try{u=new URL(h,document.baseURI)}catch(x){return}
+  if(u.origin===location.origin&&BLOCK[u.pathname]){e.preventDefault()}
+ },true);
+ /* Ссылки «#…» листают эту же страницу (с <base> они вели бы на /users/). */
+ window.addEventListener('click',function(e){
+  if(e.defaultPrevented)return;
+  var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;
+  var h=a.getAttribute('href')||'';if(h.charAt(0)!=='#')return;
+  if(a.target&&a.target!=='_self')return;
+  e.preventDefault();
+  if(h.length>1)location.hash=h;
+ });
+}
+var CLOSED='<meta name="viewport" content="width=device-width,initial-scale=1"><title>FRANMER</title><style>*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#192839;font:16px/1.45 "Exo 2",Arial,sans-serif}main{max-width:760px;margin:auto;padding:16px 12px}</style></head><body><main><h2>Кабинет закрыт</h2><p>Можно закрыть эту вкладку.</p></main></body></html>';
+var FAIL='<meta name="viewport" content="width=device-width,initial-scale=1"><title>FRANMER</title><style>body{margin:0;background:#eef2f7;color:#192839;font:16px/1.45 Arial,sans-serif}main{max-width:760px;margin:auto;padding:16px 12px}</style></head><body><main><h2>Страница не открылась</h2><p>Нет связи. Обнови страницу.</p></main></body></html>';
+window.frIsoStart=function(entry){
+ var c=CF[entry];if(!c)return;
+ var ss=window.sessionStorage,p=null,closed=false;
+ try{closed=ss.getItem('fr-iso-closed')===entry;if(closed)ss.removeItem('fr-iso-closed')}catch(e){}
+ if(closed){document.write(CLOSED);return}
+ try{p=JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){}
+ var ok=!!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(c.cl||!p.cl));
+ if(entry!=='gendir'){try{ss.removeItem('franmer-pseen')}catch(e){}}
+ var doc=entry==='gendir'||!ok?'index.html':c.doc;
+ var x=new XMLHttpRequest();
+ try{x.open('GET','/users/'+doc,false);x.setRequestHeader('Cache-Control','no-cache');x.send()}catch(e){}
+ if(x.status!==200||!x.responseText){document.write(FAIL);return}
+ var cfg={entry:entry,office:c.office||0,cl:c.cl,path:'/'+entry+'/'};
+ var head='<base href="/users/"><script>window.frIso='+JSON.stringify(cfg)+';('+init.toString()+')();<\/script>';
+ var html=x.responseText.replace(/<link rel="manifest"[^>]*>/i,'').replace(/<head([^>]*)>/i,function(m){return m+head});
+ document.write(html);
+};
+})();
