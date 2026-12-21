@@ -54,3 +54,26 @@ html.iso-view body #directorTools small{color:var(--iso-mut)!important}
 html.iso-view body #cats .pmcath,html.iso-view body .pmcath{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important}
 html.iso-view body .pmcs input{background:transparent!important}
 html.iso-view body #tiles .tile{border-radius:16px!important;color:var(--iso-ink)!important}
+
+/* ---- офисы: разделы под плитками (21.12 Артём: «Все это имитация… все кабинеты» — все разделы, не только главный экран) ---- */
+html.iso-office body .frDesk details.frBlock{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important;padding:12px 14px!important}
+html.iso-office body .frDesk .frBlock>summary{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important;letter-spacing:-.01em}
+html.iso-office body .frDesk .frBlock>summary small{font-size:12px!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase;color:var(--iso-mut)!important}
+html.iso-office body .frDesk .fr80-label,html.iso-office body .frDesk .frBlock label{font-size:12px!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase;color:var(--iso-mut)!important}
+html.iso-office body .frDesk .frBlock textarea,html.iso-office body .frDesk .frBlock input[type=text],html.iso-office body .frDesk .frBlock input:not([type]),html.iso-office body .frDesk .frBlock select{background:#eef4fb!important;border:0!important;box-shadow:none!important;border-radius:12px!important;color:var(--iso-ink)!important}
+html.iso-office body .frDesk .wpComposer{background:#eef4fb!important;border:0!important;box-shadow:none!important;border-radius:14px!important}
+html.iso-office body .frDesk #wpVoice{background:#fff!important;color:var(--iso-acc)!important;box-shadow:var(--iso-sh)!important;border:0!important}
+html.iso-office body .frDesk .wpAction span,html.iso-office body .frDesk .frExplain{font-size:13px!important;font-weight:500!important;color:var(--iso-mut)!important}
+html.iso-office body .ofHelp{margin:14px 2px 6px!important;font-size:13px!important;font-weight:500!important;line-height:1.45!important;color:var(--iso-mut)!important}
+html.iso-office body :is(#pmaiw,#pmasw,#pmadmai) .aipl{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important}
+html.iso-office body :is(#pmaiw,#pmasw,#pmadmai) .aipl :is(.ait,.ast) b{font-size:20px!important;font-weight:800!important;color:var(--iso-ice)!important}
+html.iso-office body :is(#pmaiw,#pmasw,#pmadmai) .aipl :is(.ait,.ast) small{font-size:13px!important;font-weight:500!important;color:var(--iso-mut)!important}
+html.iso-office body :is(#pmaiw,#pmasw,#pmadmai) .aicb{background:#eef4fb!important;border:0!important;box-shadow:none!important;border-radius:14px!important}
+html.iso-office body :is(#pmaiw,#pmasw,#pmadmai) .aicb textarea{background:transparent!important}
+html.iso-office body :is(#pmaiw,#pmasw,#pmadmai) .ase{font-size:13px!important;font-weight:500!important;color:var(--iso-mut)!important}
+html.iso-office body .ofSec .ofSecHead{color:var(--iso-ice)!important}
+html.iso-office body .ofSec .ofSecHead span{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important}
+html.iso-office body .ofSec .ofEmpty{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important;color:var(--iso-mut)!important;font-weight:500!important}
+html.iso-office body #frManagerLaunch button[aria-pressed=true]{background:#e6edff!important;box-shadow:var(--iso-sh)!important;border:0!important}
+html.iso-office body #frManagerLaunch button[aria-pressed=true]::before{display:none!important}
+html.iso-office body #frManagerLaunch button[aria-pressed=true] svg{background:var(--iso-acc)!important;stroke:#fff!important;color:#fff!important}

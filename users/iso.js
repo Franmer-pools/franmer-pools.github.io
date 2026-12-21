@@ -37,7 +37,7 @@ function init(){
  if(I.office||I.view){
   var de=document.documentElement;de.classList.add('iso',I.office?'iso-office':'iso-view');
   var hd=document.head||de;
-  [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'],['/users/iso-look.css?v=3']].forEach(function(u){var l=document.createElement('link');l.rel='stylesheet';l.href=u[0];hd.appendChild(l)});
+  [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'],['/users/iso-look.css?v=4']].forEach(function(u){var l=document.createElement('link');l.rel='stylesheet';l.href=u[0];hd.appendChild(l)});
   var el=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;return e};
   var put=function(){
    var q=function(s){return document.querySelector(s)};
