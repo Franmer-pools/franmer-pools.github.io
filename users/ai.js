@@ -341,12 +341,25 @@ async function tgp(){const d=$('aitg');if(!d)return;d.hidden=!d.hidden;if(d.hidd
   else{h+='Бот @'+esc(r.bot)+' подключён · токен …'+esc(r.tail)+'<br>'+(r.hook?'<span style="color:#d0453a">'+esc(r.hook)+'</span>':'Связь Telegram → Google в порядке.');
     if(r.mine)h+='<br>Твой Telegram привязан. Пиши боту вопросы по 1С. <button id="tgu">Отвязать</button>';
     else{const l=await ai({a:'tg',b:'link'},30000);h+=l.ok&&l.url?'<br><a class="gk" id="tgl" href="'+esc(l.url)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:6px">Привязать мой Telegram</a><br>Откроется Telegram, нажми там «Запустить». Ссылка действует 15 минут.':'<br>'+esc(l.message||'Ссылка не получилась.')}
-    h+='<br><button id="tgd">Удалить токен</button>'}
+    h+='<br><button id="tgd">Удалить токен</button><div id="mtkx"></div>'}
   d.innerHTML=h+'<p class="am" id="tgm"></p>';
   const sv=async v=>{const m=$('tgm');m.textContent=v?'Проверяю токен в Telegram…':'Удаляю…';const x=await ai(v?{a:'tg',b:'key',v}:{a:'tg',b:'del'},30000);const i=$('tgk');if(i)i.value='';m.textContent=x.ok?(x.said||'Готово.'):(x.message||'Не получилось.');if(x.ok){d.hidden=true;setTimeout(tgp,1200)}};
   const s=$('tgs');if(s)s.onclick=()=>{const v=$('tgk').value.trim();if(!v){$('tgm').textContent='Вставь токен.';return}sv(v)};
   const dl=$('tgd');if(dl)dl.onclick=()=>{if(confirm('Удалить токен? Бот перестанет отвечать.'))sv('')};
-  const u=$('tgu');if(u)u.onclick=async()=>{const x=await ai({a:'tg',b:'unlink'},30000);$('tgm').textContent=x.ok?(x.said||'Готово.'):(x.message||'Не получилось.');d.hidden=true;setTimeout(tgp,800)}}
+  const u=$('tgu');if(u)u.onclick=async()=>{const x=await ai({a:'tg',b:'unlink'},30000);$('tgm').textContent=x.ok?(x.said||'Готово.'):(x.message||'Не получилось.');d.hidden=true;setTimeout(tgp,800)}
+  mtkp()}
+/* v2319 21.12, Артём: «сводку делал… по вечерам… когда кто-то зашел, не по прямой ссылке», «по каким запросам приходили и что делали на сайте» — ключ Яндекса (Метрика + Вебмастер) только у владельца, хранится в Google (Mtk.gs), сводка приходит в этот бот */
+async function mtkp(){const x=$('mtkx');if(!x)return;const T='<b>Вечерняя сводка по сайту</b>';x.innerHTML=T+'Проверяю…';const r=await ai({a:'mtk',b:'state'},30000);
+  if(!r.ok){x.innerHTML=T+esc(r.message||'Не получилось.');return}
+  let h=T;
+  if(!r.has)h+='Сводка из Яндекс Метрики приходит в этот бот. Вставь ключ со страницы Яндекса (можно весь адрес страницы). Он хранится только в твоём Google, обратно не показывается.<input id="mtkk" type="password" autocomplete="off" placeholder="Ключ Яндекса"><button class="gk" id="mtks">Сохранить ключ</button>';
+  else h+='Ключ …'+esc(r.tail)+(r.saved?' · сохранён '+esc(r.saved):'')+(r.exp?' · действует до '+esc(r.exp):'')+'<label class="tgd"><input type="checkbox" id="mtkon"'+(r.on?' checked':'')+'>Присылать каждый вечер около 21:00</label><button id="mtkn">Прислать сейчас</button> <button id="mtkd">Удалить ключ</button>'+(r.last?'<br>Последняя: '+esc(r.last):'');
+  x.innerHTML=h+'<p class="am" id="mtkm"></p>';
+  const m=$('mtkm'),go=async(b,w)=>{m.textContent=w;const y=await ai(Object.assign({a:'mtk'},b),120000);m.textContent=y.ok?(y.said||'Готово.'):(y.message||'Не получилось.');return y};
+  const s=$('mtks');if(s)s.onclick=async()=>{const v=$('mtkk').value.trim();if(!v){m.textContent='Вставь ключ.';return}s.disabled=true;const y=await go({b:'key',v},'Проверяю ключ в Метрике и собираю пробную сводку…');const i=$('mtkk');if(i)i.value='';s.disabled=false;if(y.ok){const t=m.textContent;await mtkp();const mm=$('mtkm');if(mm)mm.textContent=t}};
+  const c=$('mtkon');if(c)c.onchange=async()=>{c.disabled=true;const y=await go({b:'on',v:c.checked?1:0},'Сохраняю…');if(!y.ok)c.checked=!c.checked;c.disabled=false};
+  const n=$('mtkn');if(n)n.onclick=async()=>{n.disabled=true;await go({b:'now'},'Собираю сводку…');n.disabled=false};
+  const dl=$('mtkd');if(dl)dl.onclick=async()=>{if(!confirm('Удалить ключ Метрики? Сводка перестанет приходить.'))return;const y=await go({b:'del'},'Удаляю…');if(y.ok){const t=m.textContent;await mtkp();const mm=$('mtkm');if(mm)mm.textContent=t}}}
 /* v2291 10.12, Артём «Да, Gemini»: голос распознаёт Gemini — ключ из AI Studio вводит только владелец, хранится только в Google */
 async function gmp(){const d=$('aigm');if(!d)return;d.hidden=!d.hidden;if(d.hidden)return;d.innerHTML='Проверяю…';
   const r=await ai({a:'gem',b:'state'},30000);if(!r.ok){d.innerHTML=esc(r.message||'Не получилось.');return}
