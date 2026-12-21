@@ -160,10 +160,9 @@ function csCard(){const L=S.cs,c=S.cli,k=S.kp;
   if(L.err)return '<div class="c">'+h+'<div class="er" style="margin-top:6px">'+esc(L.err)+'</div><button class="a" data-a="csr">Повторить</button></div>';
   return '<div class="c">'+h+'<div class="cs">'+
    L.map((x,i)=>{const b=bowlByName(x.bowl),on=k&&k.no===x.no;
-    return '<button class="cst'+(on?' on':'')+'" data-a="csv" data-i="'+i+'">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="">':'<span class="cse">нет картинки</span>')+
+    return '<button class="cst'+(on?' on':'')+'" data-a="csp" data-i="'+i+'">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="">':'<span class="cse">нет картинки</span>')+
      '<b>'+esc(b?b.n:(x.bowl||'Чаша не указана'))+'</b><small>КП № '+esc(x.no)+(x.date?' · '+esc(dmy(x.date)):'')+'</small></button>'}).join('')+'</div>'+
-   (k?'<div class="row" style="margin-top:10px"><div class="v">№ '+esc(k.no)+(k.date?' от '+esc(dmy(k.date)):'')+'</div><span class="tg k">'+k.items.length+' позиций</span></div>'+
-     '<div class="s2">Скиммеры '+k.cnt.sk+' · форсунки '+k.cnt.jet+' · прожекторы '+k.cnt.lt+'</div>':'<div class="s2" style="margin-top:8px">Нажми спецификацию, чтобы выбрать.</div>')+'</div>'}
+   (busy==='kp'?'<div class="s2" style="margin-top:8px">беру чашу из спецификации…</div>':k?'':'<div class="s2" style="margin-top:8px">Нажми спецификацию — ниже появится её чаша и чертёж.</div>')+'</div>'}
 function modelCard(){const b=S.bowl;
   return '<div class="c"><div class="row"><span class="l">3 · Бассейн из спецификации</span><button class="a" data-a="mv">Открыть</button></div>'+(b.img?'<img class="mdl" data-a="mv" src="'+esc(b.img)+'" alt="">':'')+
   '<div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div></div>'}
@@ -194,8 +193,8 @@ function s1(){const can=S.bowl&&S.bowl.gen&&S.imgs.length&&!busy;
   const why=busy?'':!S.cli?'Найди клиента: имя, телефон или номер КП':!S.kp||!S.bowl?'Выбери спецификацию клиента':!S.bowl.gen?'Проект пока собирается только для чаши '+okt+'. Чаша «'+S.bowl.n+'» ещё не размечена по схеме (ступени и дно), поэтому дальше не пройти.':!S.imgs.length?'Добавь фото привязок, и кнопка загорится':'';
   return viewBox()+steps()+cliCard()+(S.cli?csCard():'')+(S.bowl?modelCard()+drawCard():'')+photoCard()+
   (why?'<div class="wn" style="font-size:14px">'+esc(why)+'</div>':'')+
-  '<button class="bt" data-a="read"'+(can?'':' disabled')+'>'+(busy==='read'?'Claude читает фото…':'Прочитать фото →')+'</button>'+
-  (can||busy?'<div class="hint">Читает Claude по ключу из «Мозга»</div>':'')}
+  '<button class="bt" data-a="read"'+(can?'':' disabled')+'>'+(busy==='read'?'Claude читает фото…':'Далее →')+'</button>'+
+  (can||busy?'<div class="hint">Claude прочитает фото привязок и заполнит анкету</div>':'')}
 function fld(k,ta){const s=srcOf(k),miss=NEED.includes(k)&&!val(k).trim();
   if(k==='tech_shift_dir'){const o=/торец/.test(val('tech_side'))?['влево','вправо']:['к глубокому торцу','к мелкому торцу'];
     return '<div class="ln"><div class="row"><span class="l">'+LAB[k]+' <span class="s2">(стоя у мелкого торца лицом к глубокому)</span></span><span class="tg '+s[1]+'">'+s[0]+'</span></div><select data-f="tech_shift_dir"><option value="">—</option>'+o.map(x=>'<option'+(x===val(k)?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'}
@@ -224,7 +223,7 @@ function s3(){const j=S.job||{},R=S.res,p=R?100:Math.max(3,Math.min(97,j.pct||0)
     '<div class="hint">Исправь в анкете — проект соберётся заново</div><button class="bt s" data-a="back2">Назад к анкете</button><button class="bt s" data-a="new">Новый проект</button><div class="hint">Проект сохранён в «Истории проектов»</div>':
    R&&!R.ok?'<div class="er">'+esc(R.message||'Не собралось.')+'</div><button class="bt s" data-a="back2">Назад к анкете</button>':'')}
 function draw(){const P=$('pv-pp');if(!P)return;
-  P.innerHTML=(err?'<div class="er">'+esc(err)+'</div>':'')+(S.step===1&&S.hid?histView():S.step===1?'<div class="pph">Проекты бассейнов</div><div class="pps">Новый проект по шаблону FRANMER</div>'+histCard()+'<div class="sec">НОВЫЙ ПРОЕКТ</div>'+s1():S.step===2?s2():s3());
+  P.innerHTML=(err?'<div class="er">'+esc(err)+'</div>':'')+(S.step===1&&S.hid?histView():S.step===1?'<div class="pph">Проекты бассейнов</div><div class="pps">Новый проект по шаблону FRANMER</div>'+s1()+'<div class="sec">ИСТОРИЯ ПРОЕКТОВ</div>'+histCard():S.step===2?s2():s3());
   if(S.pick)bwList('')}
 function bwList(q){const L=$('ppbl');if(!L||!BW)return;q=q.trim().toLowerCase();
   L.innerHTML=BW.filter(b=>!q||b.n.toLowerCase().includes(q)).slice(0,30).map(b=>'<div class="ln row" data-a="bwp" data-id="'+b.id+'" style="cursor:pointer"><div><div class="v" style="font-size:15px">'+esc(b.n)+'</div><div class="s2">'+(b.L||'?')+' × '+(b.W||'?')+' мм'+(b.gen?'':' · чертежи не размечены')+'</div></div><span class="tg '+(b.gen?'s':'g')+'">'+(b.gen?'можно':'позже')+'</span></div>').join('')}
