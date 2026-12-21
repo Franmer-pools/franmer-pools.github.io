@@ -14,8 +14,8 @@ const BOWLS_URL='pp-bowls.json?v=1';
 const ENG=window.frIsoEng||null;
 const SK=()=>'fr_pp_v1:'+((me()||{}).h||'')+(ENG?':'+ENG.id:'');
 let S={step:1,bowl:null,kp:null,imgs:[],form:null,edit:{},job:null,res:null},BW=null,busy='',err='';
-const save=()=>{try{const o=Object.assign({},S,{imgs:S.imgs.map(i=>({mt:i.mt,b64:i.b64.length<1.2e6?i.b64:''})).filter(i=>i.b64)});localStorage.setItem(SK(),JSON.stringify(o))}catch(e){try{localStorage.setItem(SK(),JSON.stringify(Object.assign({},S,{imgs:[]})))}catch(e2){}}};
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(SK())||'null');if(o)S=Object.assign(S,o)}catch(e){}};
+const save=()=>{try{const o=Object.assign({},S,{imgs:S.imgs.map(i=>({mt:i.mt,v:i.v,b64:i.b64.length<1.2e6?i.b64:''})).filter(i=>i.b64)});localStorage.setItem(SK(),JSON.stringify(o))}catch(e){try{localStorage.setItem(SK(),JSON.stringify(Object.assign({},S,{imgs:[]})))}catch(e2){}}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(SK())||'null');if(o)S=Object.assign(S,o);if(S.step===1&&!S.cli){S.kp=null;S.bowl=null;S.cs=null}}catch(e){}};
 
 /* ---------- данные ---------- */
 const gas=b=>fetch(M.GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'pp',k:(me()||{}).c||''},b))})
@@ -45,19 +45,48 @@ async function kpLoad(no){
   const items=lines.map(x=>{const c=names[x['Номенклатура']]||{};return {n:c.Description||'?',a:c['Артикул']||'',u:un[c['ЕдиницаИзмерения_Key']]||'',t:c['ТипНоменклатуры']||'',q:x['Количество'],r:x['Раздел']}});
   items.forEach(it=>{for(const k in KPT)if(KPT[k].test(it.n))cnt[k]+=+it.q||0});
   return {ok:true,kp:{no:no,date:String(d.Date||'').slice(0,10),cl:d['Контрагент_Key']||'',bowl:(names[d['МодельЧаши_Key']]||{}).Description||'',items,cnt}}}
-/* 21.12 Артём: «сначала выбираем спецификацию. После выбора спецификации там подгружается сразу несколько чаш, которые содержатся
-   в разных спецификациях, которые менеджер считал… открываешь этот списочек как каталог, выбираешь конкретную модель бассейна» —
-   все спецификации этого клиента из 1С, по одной плитке на спецификацию: чаша и номер КП. */
-async function clientSpecs(kp){
-  if(!kp||!kp.cl||/^0{8}-/.test(kp.cl))return [{no:kp.no,date:kp.date,bowl:kp.bowl}];
-  const r=await oq("Document_ЛФБ_СпецификацияНаБассейн?$filter=Контрагент_Key eq guid'"+kp.cl+"' and DeletionMark eq false&$select=Number,Date,МодельЧаши_Key&$orderby=Date desc&$top=30");
-  if(!r||r.ok===false)return {err:(r&&r.message)||'1С не ответила.'};
-  const rows=r.rows||[],keys=[...new Set(rows.map(x=>x['МодельЧаши_Key']).filter(k=>k&&!/^0{8}-/.test(k)))],nm={};
+/* 21.12 15:38 Артём: «сначала клиент, потом какая спецификация… одно окошко клиент, второе окошко — все спецификации, сохранённые в 1С.
+   У нас их бывает несколько экземпляров… Третье — картинка бассейна из спецификации, которую я выберу… Четвёртое — чертёж…
+   пятое — разные привязки: вид сверху, вид сбоку и так далее».
+   В 1С один человек часто записан несколькими контрагентами (новый на каждое КП), поэтому клиент = все контрагенты с тем же
+   телефоном (или тем же именем, если телефона нет), а его спецификации = спецификации всех этих контрагентов. */
+const oqs=t=>String(t).replace(/'/g,"''");
+const ph10=t=>[...new Set(String(t||'').split(/[,;]/).map(x=>x.replace(/\D/g,'').slice(-10)).filter(x=>x.length===10))];
+const dmy=d=>d?d.split('-').reverse().join('.'):'';
+async function cliFind(q){
+  q=String(q||'').trim();if(!q)return {ok:false,message:'Впиши имя, телефон или номер КП.'};
+  const d=q.replace(/\D/g,'');let flt;
+  if(/^[\d\s№#-]+$/.test(q)&&d.length&&d.length<9){   /* номер КП → его клиент */
+    const r=await kpLoad(d);if(!r.ok)return r;if(!r.kp.cl||/^0{8}-/.test(r.kp.cl))return {ok:false,message:'В КП № '+d+' не указан клиент.'};
+    const c=await oq("Catalog_Контрагенты?$filter=Ref_Key eq guid'"+r.kp.cl+"'&$select=Ref_Key,Description,НомерТелефонаДляПоиска&$top=1");
+    if(!c||c.ok===false)return {ok:false,message:(c&&c.message)||'1С не ответила.'};
+    const x=(c.rows||[])[0];if(!x)return {ok:false,message:'Клиента из КП № '+d+' в 1С не нашёл.'};
+    const p=ph10(x['НомерТелефонаДляПоиска']);
+    flt=p.length?"substringof('"+p[0]+"',НомерТелефонаДляПоиска)":"Description eq '"+oqs(x.Description)+"'"}
+  else if(d.length>=10&&!/[a-zа-яё]/i.test(q))flt="substringof('"+d.slice(-10)+"',НомерТелефонаДляПоиска)";
+  else{const w=q.split(/\s+/).filter(x=>x.length>1).slice(0,3);if(!w.length)return {ok:false,message:'Впиши хотя бы две буквы имени.'};
+    flt=w.map(x=>"substringof('"+oqs(x)+"',Description)").join(' and ')}
+  const c=await oq('Catalog_Контрагенты?$filter='+flt+' and DeletionMark eq false&$select=Ref_Key,Description,НомерТелефонаДляПоиска&$top=40');
+  if(!c||c.ok===false)return {ok:false,message:(c&&c.message)||'1С не ответила.'};
+  const cs=c.rows||[];if(!cs.length)return {ok:false,message:'Клиента «'+q+'» в 1С не нашёл.'};
+  const sp=[];
+  for(let i=0;i<cs.length;i+=15){const r=await oq('Document_ЛФБ_СпецификацияНаБассейн?$filter=('+cs.slice(i,i+15).map(x=>"Контрагент_Key eq guid'"+x.Ref_Key+"'").join(' or ')+
+      ') and DeletionMark eq false&$select=Number,Date,Контрагент_Key,МодельЧаши_Key&$top=200');
+    if(!r||r.ok===false)return {ok:false,message:(r&&r.message)||'1С не ответила.'};sp.push(...(r.rows||[]))}
+  const G={},by={};
+  cs.forEach(x=>{const p=ph10(x['НомерТелефонаДляПоиска']),k=p.length?'p'+p[0]:'n'+String(x.Description||'').toLowerCase().replace(/\s+/g,' ').trim();
+    const g=G[k]||(G[k]={n:'',ph:p[0]||'',keys:[],specs:[]});g.keys.push(x.Ref_Key);by[x.Ref_Key]={g,n:x.Description||''}});
+  sp.forEach(s=>{const o=by[s['Контрагент_Key']];if(!o)return;const no=String(+String(s.Number||'').replace(/\D/g,'')||'');if(!no)return;
+    o.g.specs.push({no,date:String(s.Date||'').slice(0,10),bk:s['МодельЧаши_Key']||'',n:o.n})});
+  const L=Object.values(G).filter(g=>g.specs.length).map(g=>{g.specs.sort((a,b)=>b.date.localeCompare(a.date));g.n=g.specs[0].n;return g})
+    .sort((a,b)=>b.specs[0].date.localeCompare(a.specs[0].date)).slice(0,12);
+  if(!L.length)return {ok:false,message:'У клиента «'+q+'» в 1С нет спецификаций.'};
+  return {ok:true,list:L}}
+async function specNames(specs){   /* название чаши для каждой спецификации клиента */
+  const keys=[...new Set(specs.map(x=>x.bk).filter(k=>k&&!/^0{8}-/.test(k)))],nm={};
   for(let i=0;i<keys.length;i+=25){const q=await oq('Catalog_Номенклатура?$filter='+keys.slice(i,i+25).map(k=>"Ref_Key eq guid'"+k+"'").join(' or ')+'&$select=Ref_Key,Description&$top=25');
-    if(q&&q.ok!==false)(q.rows||[]).forEach(x=>nm[x.Ref_Key]=x.Description)}
-  const L=rows.map(x=>({no:String(+String(x.Number||'').replace(/\D/g,'')||''),date:String(x.Date||'').slice(0,10),bowl:nm[x['МодельЧаши_Key']]||''})).filter(x=>x.no);
-  if(!L.some(x=>x.no===kp.no))L.unshift({no:kp.no,date:kp.date,bowl:kp.bowl});
-  return L}
+    if(!q||q.ok===false)return {err:(q&&q.message)||'1С не ответила.'};(q.rows||[]).forEach(x=>nm[x.Ref_Key]=x.Description)}
+  return specs.map(x=>({no:x.no,date:x.date,bowl:nm[x.bk]||''}))}
 function bowlByName(n){if(!BW||!n)return null;const s=n.replace(/^Чаша\s+/i,'').toLowerCase();
   return BW.slice().sort((a,b)=>b.n.length-a.n.length).find(b=>s.startsWith(b.n.toLowerCase()))||null}
 function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no('Фото не открылось.');fr.onload=()=>{const im=new Image();
@@ -88,6 +117,7 @@ const CSS='#pv-pp{padding-bottom:110px}#pv-pp .pph{margin:6px 0 2px;font-weight:
 '#pv-pp .vwb{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,31,46,.12)}'+
 '#pv-pp .vwi{display:block;width:100%;height:auto;margin:10px 0;border-radius:12px;background:#f5f8fb}#pv-pp .vwf{display:block;width:100%;height:62vh;border:0;border-radius:12px;margin:10px 0;background:#f5f8fb}'+
 '#pv-pp a.bt{text-align:center;text-decoration:none;box-sizing:border-box}'+
+'#pv-pp label.bt{box-sizing:border-box;text-align:center}#pv-pp .sl{padding:10px 0;border-top:1px solid #f0f3f6}#pv-pp .sl:first-of-type{border-top:0;padding-top:4px}#pv-pp .sl b{font-size:14px;font-weight:700;color:#0f1e2e}#pv-pp .sl .ph{margin:8px 0 0!important}'+
 '#pv-pp .mdl{display:block;width:100%;height:auto;margin:8px 0;border-radius:12px;background:#f5f8fb}'+
 '#pv-pp .c{background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 0 2px rgba(15,31,46,.03),0 2px 10px rgba(15,31,46,.06)}'+
 '#pv-pp .l{font-size:12px;color:#5b6b7c;font-weight:500}#pv-pp .v{font-size:16px;font-weight:700;color:#0f1e2e}#pv-pp .s2{font-size:12px;color:#5b6b7c;font-weight:500}'+
@@ -106,51 +136,61 @@ const CSS='#pv-pp{padding-bottom:110px}#pv-pp .pph{margin:6px 0 2px;font-weight:
 '#pv-pp .ck{background:#f7f9fb;border-radius:12px;padding:10px 12px;margin:8px 0}#pv-pp .ck b{font-weight:700}#pv-pp .sec{font-size:11px;font-weight:700;color:#5b6b7c;letter-spacing:.04em;margin:14px 4px 6px}'+
 '#pmnav.n5{grid-template-columns:repeat(5,1fr)!important}#pmnav.n5 button>span:last-child{font-size:12px!important}';
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h10M9 9.5h6M9 14.5h6"/></svg>';
-function steps(){return '<div class="st">'+['1 Чаша и КП','2 Фото','3 Анкета','4 Проект'].map((t,i)=>'<b class="'+(i<S.step?'on':'')+'">'+t+'</b>').join('')+'</div>'}
+function steps(){return '<div class="st">'+['1 Клиент и КП','2 Фото','3 Анкета','4 Проект'].map((t,i)=>'<b class="'+(i<S.step?'on':'')+'">'+t+'</b>').join('')+'</div>'}
 function bowlCard(){const b=S.bowl;
   return '<div class="c"><div class="row"><span class="l">Чаша</span><button class="a" data-a="bw">'+(b?'Сменить':'Выбрать')+'</button></div>'+
   (b?'<div class="bw" style="margin-top:6px">'+(b.img?'<img src="'+esc(b.img)+'" alt="">':'')+'<div><div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div>'+
     (b.gen?'<span class="tg s">с сайта</span>':'<span class="tg r">чертежи этой чаши ещё не размечены</span>')+'</div></div>':'<div class="s2" style="margin-top:4px">Модели с franmer.ru</div>')+
   (S.pick?'<input id="ppbq" placeholder="Название чаши" autocomplete="off"><div id="ppbl"></div>':'')+'</div>'}
-function kpCard(){const k=S.kp;
-  return '<div class="c"><div class="row"><span class="l">Спецификация из 1С</span>'+(k?'<button class="a" data-a="kpx">Сменить</button>':'')+'</div>'+
-  (k?'<div class="row" style="margin-top:4px"><div class="v">№ '+esc(k.no)+(k.date?' от '+esc(k.date.split('-').reverse().join('.')):'')+'</div><span class="tg k">'+k.items.length+' позиций</span></div>'+
-     '<div class="s2">Скиммеры '+k.cnt.sk+' · форсунки '+k.cnt.jet+' · прожекторы '+k.cnt.lt+'</div>':
-     '<div class="row"><input id="ppkp" inputmode="numeric" placeholder="Номер КП, например 23551"><button class="a" data-a="kp" style="margin-left:8px">Найти</button></div>')+'</div>'}
+function cliCard(){const c=S.cli;
+  if(c)return '<div class="c"><div class="row"><span class="l">1 · Клиент</span><button class="a" data-a="clx">Сменить</button></div>'+
+    '<div class="v" style="margin-top:4px">'+esc(c.n||'Без имени')+'</div><div class="s2">'+(c.ph?'телефон …'+esc(c.ph.slice(-4))+' · ':'')+c.specs.length+' '+(c.specs.length===1?'спецификация':c.specs.length<5?'спецификации':'спецификаций')+' в 1С</div></div>';
+  const R=S.cr;
+  return '<div class="c"><span class="l">1 · Клиент</span><div class="row" style="margin-top:6px"><input id="ppcl" placeholder="Имя, телефон или № КП" autocomplete="off" value="'+esc(S.cq||'')+'">'+
+    '<button class="a" data-a="clf" style="margin-left:8px">'+(busy==='cl'?'Ищу…':'Найти')+'</button></div>'+
+    (R?R.map((g,i)=>'<div class="ln row" data-a="clp" data-i="'+i+'" style="cursor:pointer"><div><div class="v" style="font-size:15px">'+esc(g.n||'Без имени')+'</div>'+
+      '<div class="s2">'+(g.ph?'…'+esc(g.ph.slice(-4))+' · ':'')+'КП № '+esc(g.specs.map(x=>x.no).slice(0,3).join(', '))+(g.specs.length>3?' и ещё '+(g.specs.length-3):'')+'</div></div><span class="tg g">'+g.specs.length+'</span></div>').join(''):'')+'</div>'}
 let CSL=0;
-function csCard(){const L=S.cs;
-  if(!L&&!CSL){CSL=1;const k=S.kp;clientSpecs(k).then(x=>{CSL=0;if(S.kp===k){S.cs=x;save();draw()}})}
-  if(!L)return '<div class="c"><span class="l">Чаши в спецификациях клиента</span><div class="s2" style="margin-top:6px">загружаю из 1С…</div></div>';
-  if(L.err)return '<div class="c"><span class="l">Чаши в спецификациях клиента</span><div class="er" style="margin-top:6px">'+esc(L.err)+'</div><button class="a" data-a="csr">Повторить</button></div>';
-  return '<div class="c"><div class="row"><span class="l">Чаши в спецификациях клиента</span><span class="s2">'+L.length+'</span></div><div class="cs">'+
-   L.map((x,i)=>{const b=bowlByName(x.bowl),on=S.kp&&S.kp.no===x.no&&S.bowl;
+function csCard(){const L=S.cs,c=S.cli,k=S.kp;
+  if(!L&&!CSL){CSL=1;specNames(c.specs).then(x=>{CSL=0;if(S.cli===c){S.cs=x;save();draw()}})}
+  const h='<div class="row"><span class="l">2 · Спецификации клиента</span><span class="s2">'+c.specs.length+'</span></div>';
+  if(!L)return '<div class="c">'+h+'<div class="s2" style="margin-top:6px">загружаю из 1С…</div></div>';
+  if(L.err)return '<div class="c">'+h+'<div class="er" style="margin-top:6px">'+esc(L.err)+'</div><button class="a" data-a="csr">Повторить</button></div>';
+  return '<div class="c">'+h+'<div class="cs">'+
+   L.map((x,i)=>{const b=bowlByName(x.bowl),on=k&&k.no===x.no;
     return '<button class="cst'+(on?' on':'')+'" data-a="csv" data-i="'+i+'">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="">':'<span class="cse">нет картинки</span>')+
-     '<b>'+esc(b?b.n:(x.bowl||'Чаша не указана'))+'</b><small>КП № '+esc(x.no)+(x.date?' · '+esc(x.date.split('-').reverse().join('.')):'')+'</small></button>'}).join('')+'</div></div>'}
+     '<b>'+esc(b?b.n:(x.bowl||'Чаша не указана'))+'</b><small>КП № '+esc(x.no)+(x.date?' · '+esc(dmy(x.date)):'')+'</small></button>'}).join('')+'</div>'+
+   (k?'<div class="row" style="margin-top:10px"><div class="v">№ '+esc(k.no)+(k.date?' от '+esc(dmy(k.date)):'')+'</div><span class="tg k">'+k.items.length+' позиций</span></div>'+
+     '<div class="s2">Скиммеры '+k.cnt.sk+' · форсунки '+k.cnt.jet+' · прожекторы '+k.cnt.lt+'</div>':'<div class="s2" style="margin-top:8px">Нажми спецификацию, чтобы выбрать.</div>')+'</div>'}
 function modelCard(){const b=S.bowl;
-  return '<div class="c"><div class="row"><span class="l">Модель</span><button class="a" data-a="mv">Открыть</button></div>'+(b.img?'<img class="mdl" data-a="mv" src="'+esc(b.img)+'" alt="">':'')+
+  return '<div class="c"><div class="row"><span class="l">3 · Бассейн из спецификации</span><button class="a" data-a="mv">Открыть</button></div>'+(b.img?'<img class="mdl" data-a="mv" src="'+esc(b.img)+'" alt="">':'')+
   '<div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div></div>'}
 let CAD=null;
 function cad(){if(CAD)return;CAD={};fetch('pp-cad/index.json?v=1').then(r=>r.json()).then(j=>{CAD=j||{};draw()}).catch(()=>{})}
 function drawCard(){cad();const b=S.bowl,has=b&&CAD&&CAD[b.id];
-  return '<div class="c"><div class="row"><span class="l">Чертёж модели</span>'+(has?'<button class="a" data-a="dv">Открыть</button>':'')+'</div>'+
+  return '<div class="c"><div class="row"><span class="l">4 · Чертёж чаши</span>'+(has?'<button class="a" data-a="dv">Открыть</button>':'')+'</div>'+
   (has?'<img class="mdl" data-a="dv" src="pp-cad/'+b.id+'.png?v=1" alt="">':'<div class="s2" style="margin-top:6px">Чертежа этой модели пока нет.</div>')+
   '<div class="row" style="justify-content:flex-start;gap:6px;margin-top:4px"><span class="tg '+(has?'s':'g')+'">PDF: '+(has?'есть':'нет')+'</span><span class="tg g">DWG: нет</span></div></div>'}
 /* 21.12 Артём: каждая ячейка открывается нажатием — сначала большое превью, потом при надобности целиком */
-let VIEW=null,ORIG=[];
+let VIEW=null,ORIG={};
 function viewBox(){const v=VIEW;if(!v)return '';
   return '<div class="vw" data-a="vx"><div class="vwb" data-a="vstop"><div class="row"><b>'+esc(v.t)+'</b><button class="a" data-a="vx">Закрыть</button></div>'+v.h+
   (v.full?'<a class="bt" href="'+esc(v.full)+'" target="_blank" rel="noopener">'+esc(v.fl||'Открыть полностью')+'</a>':'')+(v.extra||'')+'</div></div>'}
-function photoCard(){
-  return '<div class="c"><div class="row"><span class="l">Фото плана от руки</span><span class="s2">с привязками</span></div>'+
-  (S.imgs.length?'<div class="ph">'+S.imgs.map((x,i)=>'<div><img data-a="phv" data-i="'+i+'" src="data:'+x.mt+';base64,'+x.b64+'" alt=""><button data-a="rm" data-i="'+i+'">×</button></div>').join('')+'</div>':
-    '<div class="s2" style="margin:6px 0 8px">Сфоткай лист целиком, сверху, чтобы были видны все цифры. Можно 2–3 фото.</div>')+
-  (S.imgs.length<3?'<div class="row"><label class="bt s" style="margin:0">Сделать фото<input type="file" accept="image/*" capture="environment" data-a="add" hidden></label>'+
-    '<label class="bt s" style="margin:0">Из галереи<input type="file" accept="image/*" multiple data-a="add" hidden></label></div>':'')+'</div>'}
+const SLOT=[['top','Вид сверху'],['side','Вид сбоку'],['more','Ещё привязка']];
+const slotOf=(x,i)=>x.v||(SLOT[i]||SLOT[2])[0];
+function sortImgs(){const o={top:0,side:1,more:2};S.imgs.forEach((x,i)=>{x.v=slotOf(x,i)});S.imgs.sort((a,b)=>o[a.v]-o[b.v])}
+function photoCard(){sortImgs();
+  return '<div class="c"><div class="row"><span class="l">5 · Привязки</span><span class="s2">фото от руки</span></div>'+
+  '<div class="s2" style="margin:4px 0 8px">Сфоткай лист целиком, чтобы были видны все цифры.</div>'+
+  SLOT.map(([v,t])=>{const i=S.imgs.findIndex(x=>x.v===v),x=S.imgs[i];
+    return '<div class="sl"><div class="row"><b>'+t+'</b>'+(x?'<button class="a" data-a="rm" data-i="'+i+'">Убрать</button>':'')+'</div>'+
+     (x?'<div class="ph"><div><img data-a="phv" data-i="'+i+'" src="data:'+x.mt+';base64,'+x.b64+'" alt=""></div></div>':
+       '<label class="bt s" style="margin:6px 0 0">Добавить фото<input type="file" accept="image/*" data-a="add" data-v="'+v+'" hidden></label>')+'</div>'}).join('')+'</div>'}
 function s1(){const can=S.bowl&&S.bowl.gen&&S.imgs.length&&!busy;
   /* 20.12 Артём «куда дальше нажимать»: причина, почему кнопка не горит, — одной строкой над кнопкой */
   const ok=(BW||[]).filter(b=>b.gen).map(b=>b.n),okt=ok.length?ok.join(', '):'Орлеан';
-  const why=busy?'':!S.kp?'Найди спецификацию из 1С по номеру':!S.bowl?'Выбери модель бассейна в списке':!S.bowl.gen?'Проект пока собирается только для чаши '+okt+'. Чаша «'+S.bowl.n+'» ещё не размечена по схеме (ступени и дно), поэтому дальше не пройти.':!S.imgs.length?'Добавь фото плана, и кнопка загорится':'';
-  return viewBox()+steps()+kpCard()+(S.kp?csCard():'')+(S.bowl?modelCard()+drawCard():'')+photoCard()+
+  const why=busy?'':!S.cli?'Найди клиента: имя, телефон или номер КП':!S.kp||!S.bowl?'Выбери спецификацию клиента':!S.bowl.gen?'Проект пока собирается только для чаши '+okt+'. Чаша «'+S.bowl.n+'» ещё не размечена по схеме (ступени и дно), поэтому дальше не пройти.':!S.imgs.length?'Добавь фото привязок, и кнопка загорится':'';
+  return viewBox()+steps()+cliCard()+(S.cli?csCard():'')+(S.bowl?modelCard()+drawCard():'')+photoCard()+
   (why?'<div class="wn" style="font-size:14px">'+esc(why)+'</div>':'')+
   '<button class="bt" data-a="read"'+(can?'':' disabled')+'>'+(busy==='read'?'Claude читает фото…':'Прочитать фото →')+'</button>'+
   (can||busy?'<div class="hint">Читает Claude по ключу из «Мозга»</div>':'')}
@@ -234,31 +274,32 @@ async function histEdit(){const j=HI&&HI.job;if(!j)return;await bowls();
 async function act(a,el,ev){err='';
   if(a==='bw'){await bowls();S.pick=!S.pick;draw();const q=$('ppbq');if(q)q.focus();return}
   if(a==='bwp'){S.bowl=BW.find(b=>b.id===+el.dataset.id)||null;S.pick=false;save();draw();return}
-  if(a==='kp'){const v=($('ppkp')||{}).value;busy='kp';el.textContent='Ищу…';const r=await kpLoad(v);busy='';
-    if(!r.ok){err=r.message}else{S.kp=r.kp;S.bowl=null;S.cs=null;await bowls();save()}draw();return}
-  if(a==='kpx'){S.kp=null;S.bowl=null;S.cs=null;save();draw();return}
+  if(a==='clf'){const v=($('ppcl')||{}).value||'';S.cq=v;busy='cl';draw();const r=await cliFind(v);busy='';
+    if(!r.ok){err=r.message;S.cr=null}else if(r.list.length===1){S.cli=r.list[0];S.cr=null;S.cs=null;S.kp=null;S.bowl=null;await bowls()}else{S.cr=r.list;await bowls()}save();draw();return}
+  if(a==='clp'){const g=(S.cr||[])[+el.dataset.i];if(!g)return;S.cli=g;S.cr=null;S.cs=null;S.kp=null;S.bowl=null;await bowls();save();draw();return}
+  if(a==='clx'){S.cli=null;S.cr=null;S.cs=null;S.kp=null;S.bowl=null;save();draw();return}
   if(a==='csr'){S.cs=null;draw();return}
   if(a==='vx'){VIEW=null;draw();return}
   if(a==='vstop')return;
   if(a==='csv'){const i=+el.dataset.i,x=(S.cs||[])[i];if(!x)return;const u='kp/?n='+encodeURIComponent(x.no);
     VIEW={t:'Спецификация № '+x.no+(x.date?' от '+x.date.split('-').reverse().join('.'):''),h:'<div class="s2">'+esc(x.bowl||'')+'</div><iframe class="vwf" src="'+esc(u)+'" title="Спецификация"></iframe>',full:u,
-      extra:'<button class="bt s" data-a="csp" data-i="'+i+'">Выбрать эту чашу</button>'};draw();return}
+      extra:'<button class="bt s" data-a="csp" data-i="'+i+'">Выбрать эту спецификацию</button>'};draw();return}
   if(a==='mv'){const b=S.bowl;if(!b)return;const r=(l,v)=>v?'<div class="ln row"><span class="l">'+l+'</span><b>'+esc(v)+'</b></div>':'';
     VIEW={t:b.n,h:(b.img?'<img class="vwi" src="'+esc(b.img)+'" alt="">':'')+r('Длина × ширина',b.L?b.L+' × '+b.W+' мм':'')+r('Глубина',b.H1?b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+r('Объём',b.V?b.V+' м³':'')+r('Масса',b.M?b.M+' кг':''),
       full:b.img||'',fl:'Открыть картинку целиком'};draw();return}
   if(a==='dv'){const b=S.bowl;if(!b)return;VIEW={t:'Чертёж: '+b.n,h:'<img class="vwi" src="pp-cad/'+b.id+'.png?v=1" alt=""><div class="s2">По разметке схемы с franmer.ru, ступени ±30–50 мм. DWG-файла нет.</div>',full:'pp-cad/'+b.id+'.pdf?v=1',fl:'Открыть на весь лист (PDF)'};draw();return}
   if(a==='phv'){const i=+el.dataset.i,x=S.imgs[i];if(!x)return;const src='data:'+x.mt+';base64,'+x.b64;
-    VIEW={t:'Фото плана '+(i+1),h:'<img class="vwi" src="'+src+'" alt="">',full:ORIG[i]||'',fl:'Открыть исходную картинку'};draw();return}
+    VIEW={t:(SLOT.find(s=>s[0]===x.v)||SLOT[2])[1],h:'<img class="vwi" src="'+src+'" alt="">',full:ORIG[x.v]||'',fl:'Открыть исходную картинку'};draw();return}
   if(a==='csp'){VIEW=null;const x=(S.cs||[])[+el.dataset.i];if(!x)return;await bowls();
-    if(!S.kp||S.kp.no!==x.no){busy='kp';draw();const r=await kpLoad(x.no);busy='';if(!r.ok){err=r.message;draw();return}r.kp.cl=r.kp.cl||(S.kp&&S.kp.cl)||'';S.kp=r.kp}
+    if(!S.kp||S.kp.no!==x.no){busy='kp';draw();const r=await kpLoad(x.no);busy='';if(!r.ok){err=r.message;draw();return}S.kp=r.kp}
     S.bowl=bowlByName(x.bowl)||{id:0,n:x.bowl||'Чаша не указана',gen:0};save();draw();return}
   if(a==='ho'){histOpen(el.dataset.id);return}
   if(a==='hback'){S.hid=null;HI=null;save();draw();return}
   if(a==='hall'){S.hall=1;draw();return}
   if(a==='hedit'){await histEdit();return}
-  if(a==='rm'){S.imgs.splice(+el.dataset.i,1);ORIG.splice(+el.dataset.i,1);save();draw();return}
+  if(a==='rm'){const x=S.imgs[+el.dataset.i];if(x)delete ORIG[x.v];S.imgs.splice(+el.dataset.i,1);save();draw();return}
   if(a==='read'){busy='read';draw();
-    const r=await gas({a:'read',bowl:{name:S.bowl.n,L:S.bowl.L,W:S.bowl.W},imgs:S.imgs});busy='';
+    const r=await gas({a:'read',bowl:{name:S.bowl.n,L:S.bowl.L,W:S.bowl.W},imgs:(sortImgs(),S.imgs.map(x=>({mt:x.mt,b64:x.b64})))});busy='';
     if(!r.ok){err=r.message||'Не прочиталось.';draw();return}
     S.form=r.form;S.edit={};S.step=2;save();draw();window.scrollTo(0,0);return}
   if(a==='anc'){const A=anchors().slice();A.push({from:'',to:'',mm:null,as_written:''});S.edit.anchors=A;save();draw();return}
@@ -293,15 +334,16 @@ function mount(){
   const P=$('pv-pp');
   P.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(t.closest('label'))return;e.preventDefault();act(t.dataset.a,t,e)});
   P.addEventListener('change',async e=>{const t=e.target;if(t.dataset.a!=='add')return;
-    for(const f of [...t.files].slice(0,3-S.imgs.length)){try{S.imgs.push(await shrink(f));ORIG[S.imgs.length-1]=URL.createObjectURL(f)}catch(x){err=String(x)}}save();draw()});
+    const v=t.dataset.v||'more',f=t.files[0];if(f){try{const x=await shrink(f);x.v=v;S.imgs=S.imgs.filter((y,i)=>slotOf(y,i)!==v);S.imgs.push(x);ORIG[v]=URL.createObjectURL(f)}catch(x){err=String(x)}}save();draw()});
   const onIn=e=>{const t=e.target;
     if(t.id==='ppbq'){bwList(t.value);return}
     if(t.dataset.f){S.edit[t.dataset.f]=t.value;save();if(t.dataset.f==='tech_side'||(t.dataset.f==='tech_shift'&&e.type==='change')){draw();return}const b=P.querySelector('[data-a="build"]'),h=b&&b.nextElementSibling,m=missing();if(b){b.disabled=!!m.length;h.textContent=m.length?'Заполни: '+m.join(', '):'Кнопка собирает PDF и DXF по шаблону'}return}
     if(t.dataset.an!=null){const A=anchors().map(a=>Object.assign({},a)),a=A[+t.dataset.an];a[t.dataset.k]=t.dataset.k==='mm'?(parseInt(t.value.replace(/\D/g,''),10)||null):t.value;S.edit.anchors=A;save();
       const b=P.querySelector('[data-a="build"]'),h=b&&b.nextElementSibling,m=missing();if(b){b.disabled=!!m.length;h.textContent=m.length?'Заполни: '+m.join(', '):'Кнопка собирает PDF и DXF по шаблону'}}};
+  P.addEventListener('keydown',e=>{if(e.target.id==='ppcl'&&e.key==='Enter'){e.preventDefault();const b=P.querySelector('[data-a="clf"]');if(b)act('clf',b,e)}});
   P.addEventListener('input',onIn);P.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onIn(e)});
   new MutationObserver(()=>{if(P.classList.contains('on')&&!P.dataset.d){P.dataset.d=1;draw();if(S.job&&S.job.id)poll()}if(!P.classList.contains('on'))delete P.dataset.d}).observe(P,{attributes:true,attributeFilter:['class']});
   return true}
 if(!mount()){const t=setInterval(()=>{if(mount())clearInterval(t)},400);setTimeout(()=>clearInterval(t),120000)}
-window.__frPpTest={get S(){return S},set S(v){S=v},kpLoad,missing,payload,bowlByName,draw,act,bowls};
+window.__frPpTest={get S(){return S},set S(v){S=v},kpLoad,cliFind,missing,payload,bowlByName,draw,act,bowls};
 })();
