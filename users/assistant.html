@@ -5,12 +5,14 @@
  const closePanel=()=>{document.body.replaceChildren();location.replace('./closed.html')};
  document.getElementById('leave').onclick=()=>{window.close();closePanel()};
  const status=document.getElementById('status');
+ /* 21.12: открыт внутри страницы-имитации (/gendir) — там идёт просмотр экрана сотрудника, это не мешает помощнику владельца */
+ const isoIn=(()=>{try{return window.parent!==window&&!!window.parent.frIso}catch(e){return false}})();
  const deny=()=>{status.textContent='Помощник доступен только при действующем входе владельца.'};
  try{
  if(!window.__PM)window.__PM={get PU(){try{return JSON.parse(localStorage.getItem('franmer-partner')||'null')}catch(e){return null}},GAS:'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'};
  sessionStorage.setItem('fr-isolated-route','assistant');
  const u=window.__PM.PU;
- if(!u?.s||!u.o||!u.h||!u.c||u.cl||u.vw||sessionStorage.getItem('franmer-pseen')||localStorage.getItem('fr_db')==='t')return deny();
+ if(!u?.s||!u.o||!u.h||!u.c||u.cl||u.vw||(sessionStorage.getItem('franmer-pseen')&&!isoIn)||localStorage.getItem('fr_db')==='t')return deny();
  window.addEventListener('storage',e=>{if(!e.key||['franmer-partner','fr_db'].includes(e.key))closePanel()});
  window.addEventListener('pagehide',()=>document.body.replaceChildren());
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
