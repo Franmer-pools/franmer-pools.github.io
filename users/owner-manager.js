@@ -3,6 +3,14 @@
  'use strict';
  const by=id=>document.getElementById(id);
  const profile=window.__PM?.PU;
+ /* 21.12 Артём: «под пользователем Claude… чтобы ты их видел» — свой вход «Для Клода», без кабинета владельца */
+ function claude(){
+   try{
+     const p=JSON.parse(localStorage.getItem('franmer-partner'));
+     return !!(profile?.s&&profile.o&&profile.cl&&!profile.vw&&profile.c&&profile.h&&!window.__PMview&&!sessionStorage.getItem('franmer-pseen')&&
+       p?.s&&p.o&&p.cl&&!p.vw&&p.c===profile.c&&p.h===profile.h);
+   }catch{return false}
+ }
  function active(){
    try{
      const p=JSON.parse(localStorage.getItem('franmer-partner'));
@@ -68,7 +76,7 @@
        }
      };
      dlg.oncancel=e=>{e.preventDefault();window.frClosePreview()};
-     if(!active()||dirReturn)return fail('Для просмотра нужен личный вход владельца. Если открыт чужой профиль, выйдите из просмотра.');
+     if(!(active()||(window.frIso&&claude()))||dirReturn)return fail('Для просмотра нужен личный вход владельца. Если открыт чужой профиль, выйдите из просмотра.');
      if(localStorage.getItem('fr_db')==='t')return fail('Переключитесь на рабочую базу в кабинете и откройте ссылку снова.');
      if(!by('pv-adm')?.classList.contains('on'))document.querySelector('#pmnav [data-v=adm]')?.click();
      const panel=by('admbody'),staff=by('adst');
@@ -76,7 +84,7 @@
      let pending=false;
      const check=()=>{
        if(done)return;
-       if(!active())return fail('Сессия владельца изменилась. Войдите снова.');
+       if(!(active()||(window.frIso&&claude())))return fail('Сессия владельца изменилась. Войдите снова.');
        const msg=panel.querySelector('.adm');
        if(msg?.textContent.trim())return fail(msg.id==='adsm'?'Не удалось подтвердить доступ к экрану '+T.w+'.':'Не удалось получить список сотрудников из 1С.');
        if(pending||!by('adsm'))return;
@@ -121,7 +129,7 @@
  const body=by('kbody');
  if(body){
    const refresh=()=>{
-     if(!active()){by('ownerManager')?.remove();return}
+     if(!(active()||claude())){by('ownerManager')?.remove();return}
      if(by('ownerManager')||!body.querySelector('.kf [data-r="a"]')||!body.querySelector('.stf'))return;
      const b=document.createElement('section');b.id='ownerManager';
      b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><ul id="directorList"></ul><h4>Монтажники</h4><ul id="montazhList"></ul><h4>Инженеры</h4><ul id="engList"></ul><p role="status" hidden></p>';
@@ -131,7 +139,7 @@
        link.href='/'+slug;link.target='_blank';link.rel='noopener noreferrer';
        link.innerHTML='<span>'+title+'<small>franmer-shop.ru/'+slug+'</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
        link.onclick=e=>{
-         if(!active()){e.preventDefault();location.reload();return}
+         if(!(active()||claude())){e.preventDefault();location.reload();return}
          if(localStorage.getItem('fr_db')==='t'){
            e.preventDefault();const note=b.querySelector('p');note.hidden=false;
            note.textContent='Выбрана тестовая база. Переключитесь на рабочую 1С.';

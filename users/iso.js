@@ -5,16 +5,18 @@
    с <base href="/users/">, поэтому адрес в строке не меняется. В главный кабинет со страницы перейти нельзя. */
 (function(){
 'use strict';
+/* 21.12 Артём: «чтобы ты видел все кабинеты… под пользователем Claude, чтобы ты их видел и смотрел, что получилось».
+   Вход «Для Клода» (cl) открывает каждую страницу-имитацию — только просмотр. Чужие коды по-прежнему не подходят. */
 var CF={
- gendir:{doc:'index.html',cl:0,view:{g:'d',re:'(^|\\s)Ксения(\\s|$)',t:'Генеральный директор',w:'Ксении'}},
+ gendir:{doc:'index.html',cl:1,view:{g:'d',re:'(^|\\s)Ксения(\\s|$)',t:'Генеральный директор',w:'Ксении'}},
  /* 21.12 Артём: «/montazh37 — вижу все по Анатолию Березинцеву, /montazh23 — Гунькин Денис, /montazh67 — Гонтарь Иван» */
- montazh37:{doc:'index.html',cl:0,view:{g:'b',re:'Березинцев',t:'Монтажник',w:'Анатолия Березинцева'}},
- montazh23:{doc:'index.html',cl:0,view:{g:'b',re:'Гунькин',t:'Монтажник',w:'Дениса Гунькина'}},
- montazh67:{doc:'index.html',cl:0,view:{g:'b',re:'Гонтар',t:'Монтажник',w:'Ивана Гонтаря'}},
- engineer:{doc:'eng.html',cl:0},
+ montazh37:{doc:'index.html',cl:1,view:{g:'b',re:'Березинцев',t:'Монтажник',w:'Анатолия Березинцева'}},
+ montazh23:{doc:'index.html',cl:1,view:{g:'b',re:'Гунькин',t:'Монтажник',w:'Дениса Гунькина'}},
+ montazh67:{doc:'index.html',cl:1,view:{g:'b',re:'Гонтар',t:'Монтажник',w:'Ивана Гонтаря'}},
+ engineer:{doc:'eng.html',cl:1},
  /* 21.12 Артём: «/engineer56 — вижу все по Сморчков Сергей и /engineer42 — вижу все по Андреев Илья» */
- engineer56:{doc:'eng.html',cl:0,eng:{id:'engineer56',n:'Сморчков Сергей'}},
- engineer42:{doc:'eng.html',cl:0,eng:{id:'engineer42',n:'Андреев Илья'}},
+ engineer56:{doc:'eng.html',cl:1,eng:{id:'engineer56',n:'Сморчков Сергей'}},
+ engineer42:{doc:'eng.html',cl:1,eng:{id:'engineer42',n:'Андреев Илья'}},
  officeR:{doc:'mgr.html',office:1,cl:1},
  officeSh:{doc:'mgr.html',office:2,cl:1}
 };
@@ -27,9 +29,13 @@ function init(){
  if(I.office)window.frIsoOffice=I.office;
  var ok=function(p){return !!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(I.cl||!p.cl))};
  window.frIsoOk=ok;
- /* Чужой профиль (не код владельца) на этой странице не открывается — показываем вход. */
  var S=Storage.prototype,gi=S.getItem;
- S.getItem=function(k){var v=gi.call(this,k);if(v&&k===PK&&this===LS){var p=null;try{p=JSON.parse(v)}catch(e){}if(!ok(p))return null}return v};
+ /* Вход «Для Клода» на инженерных страницах: только смотреть, ничего не отправлять на сервер. */
+ if(I.eng||I.entry==='engineer'){var of=window.fetch;window.fetch=function(u,o){var m=String((o&&o.method)||'GET').toUpperCase(),p=null;try{p=JSON.parse(gi.call(LS,PK)||'null')}catch(e){}
+  if(m!=='GET'&&p&&p.cl)return Promise.resolve(new Response(JSON.stringify({ok:false,error:'Только просмотр',message:'Только просмотр'}),{status:200,headers:{'Content-Type':'application/json'}}));
+  return of.apply(this,arguments)}}
+ /* Чужой профиль (не код владельца) на этой странице не открывается — показываем вход. */
+  S.getItem=function(k){var v=gi.call(this,k);if(v&&k===PK&&this===LS){var p=null;try{p=JSON.parse(v)}catch(e){}if(!ok(p))return null}return v};
  /* «Выйти» и закрытие просмотра — остаёмся на этом же адресе. */
  window.frIsoExit=function(){
   try{['franmer-pseen','franmer-pview','franmer-padm','franmer-pscr','franmer-pmode'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}

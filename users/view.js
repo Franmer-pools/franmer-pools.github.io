@@ -19,7 +19,7 @@
  }
  window.frClosePreview=end;
  let valid=false;try{valid=!!JSON.parse(seen)?.c}catch{}
- if(seen&&(!owner?.o||!owner.s||owner.cl||owner.vw||!valid)){
+ if(seen&&(!owner?.o||!owner.s||(owner.cl&&!window.frIso)||owner.vw||!valid)){ /* 21.12: «Для Клода» смотрит страницы-имитации */
    end();return
  }
 
@@ -72,7 +72,7 @@
 var PK='franmer-partner',VK='franmer-pseen';
 var real=null,v=null;try{real=JSON.parse(localStorage.getItem(PK)||'null');v=JSON.parse(sessionStorage.getItem(VK)||'null')}catch(e){}
 if(!v)return;
-if(!(real&&real.o&&!real.cl&&real.s&&v.c)){try{sessionStorage.removeItem(VK)}catch(e){}return}
+if(!(real&&real.o&&(!real.cl||window.frIso)&&real.s&&v.c)){try{sessionStorage.removeItem(VK)}catch(e){}return}
 var VS=JSON.stringify(Object.assign({},v,{vw:1})),S=Storage.prototype,gi=S.getItem,si=S.setItem,ri=S.removeItem;
 S.getItem=function(k){if(this===localStorage&&k===PK)return VS;return gi.call(this,k)};
 S.setItem=function(k,x){if(this===localStorage&&k===PK)return;return si.call(this,k,x)};
