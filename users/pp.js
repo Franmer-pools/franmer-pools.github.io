@@ -7,7 +7,7 @@ if(window.__frPp)return;window.__frPp=1;
 const M=window.__PM;if(!M||!M.GAS||!window.__FRF)return;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const me=()=>{const u=M.PU;return u&&u.o&&!u.cl&&!u.vw&&u.c?u:null};
+const me=()=>{const u=M.PU;return u&&u.o&&(!u.cl||window.frIso)&&!u.vw&&u.c?u:null}; /* 21.12: «Для Клода» смотрит страницы инженеров (отправка на сервер там закрыта) */
 const BOWLS_URL='pp-bowls.json?v=1';
 /* 21.12 Артём: /engineer56 — «вижу все по Сморчков Сергей», /engineer42 — Андреев Илья: «видел только тот список, который был адресован ему».
    На странице инженера новый проект привязывается к нему (поле eng в анкете), история показывает только его проекты. */
