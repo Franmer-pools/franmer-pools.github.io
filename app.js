@@ -154,7 +154,7 @@ function open(i){
   const ph=$('dph');ph.classList.remove('z');ph.innerHTML=pic(x,1);
   let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
   $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2><div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div><div class="detail-value">'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+'</div>'+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div><p class="call">Вопросы по товару: <a href="tel:+74955653270">+7 (495) 565-32-70</a></p>';
-  const d=$('dlg');if(!d.open)d.showModal();fitD();
+  const d=$('dlg');if(!d.open)d.showModal();fitD();ecm('detail',[{x,n:1}]);
 }
 /* 12.12: карточка товара целиком в экране — фото занимает место, которое осталось от текста (Артём 11.12) */
 function fitD(){const d=$('dlg');if(!d.open)return;d.style.setProperty('--dr',(d.querySelector('.dtop').offsetHeight+$('dbody').offsetHeight)+'px')}
@@ -210,7 +210,9 @@ const stk=(x,cls)=>{
   return '<p class="'+cls+'">В наличии: '+x.q+' шт</p>';
 };
 function buyHtml(x){const n=C[x.id]||0;return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В корзине: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В корзину</button>'}
-function setQ(id,n){if(!byId[id])return;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];save();syncCart()}
+/* 21.12 отметки для Метрики (электронная торговля): смотрел товар, положил в корзину, заказал — для вечерней сводки Артёму; имени и телефона здесь нет */
+function ecm(k,L,f){try{window.dataLayer=window.dataLayer||[];const o={products:L.map(({x,n})=>{const p=price(x),r={id:x.id,name:x.n,category:G[x.g]||'',quantity:n||1};if(p!=null)r.price=p;return r})};if(f)o.actionField=f;window.dataLayer.push({ecommerce:{currencyCode:'RUB',[k]:o}})}catch(e){}}
+function setQ(id,n){if(!byId[id])return;const was=C[id]||0;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];const d=(C[id]||0)-was;if(d>0)ecm('add',[{x:byId[id],n:d}]);save();syncCart()}
 function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;
   const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm;
   if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);return true}
@@ -249,7 +251,7 @@ $('of').addEventListener('submit',e=>{e.preventDefault();if(sending||!check())re
     body:JSON.stringify({test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),
       items:lines().map(({x,n})=>({id:x.id,n:x.n+(x.u?' (б/у)':''),q:n,p:price(x),img:x.img||'',a:x.a||''}))})})}catch(err){req=Promise.reject(err)}
   req.then(r=>r.json().catch(()=>({}))).then(j=>{
-    if(j&&(j.success===true||j.success==='true')){const ph=$('ophone').value.trim();C={};save();syncCart();
+    if(j&&(j.success===true||j.success==='true')){const ph=$('ophone').value.trim();if(!TEST)ecm('purchase',lines(),{id:'z'+Date.now()});C={};save();syncCart();
       const d=document.createElement('div');d.className='rbox ok';d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Заказ отправлен</h3><p>Менеджер перезвонит по номеру <b></b> и подтвердит наличие и цену.</p><button type="button" class="rb">Готово</button>';d.querySelector('b').textContent=ph;d.querySelector('.rb').onclick=()=>$('cdlg').close();$('cbody').replaceChildren(d);$('cdlg').querySelector('.dbody').scrollTop=0;$('cdlg').scrollTop=0}
     else fail(j&&j.message?'Сервис отправки ответил: '+j.message:'Сервис отправки ответил ошибкой.');
   }).catch(e=>fail(e&&e.name==='AbortError'?'Сервис отправки не ответил.':'Нет связи с сервисом отправки.')).finally(()=>{clearTimeout(tm);sending=false;go.disabled=false;go.textContent='Отправить заказ'});
