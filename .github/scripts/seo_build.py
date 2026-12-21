@@ -7,7 +7,7 @@ import json, re, os, html, datetime, glob, math
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
-TEL, TELH = '+74955454960', '+7 (495) 545-49-60'
+TEL, TELH = '+74955653270', '+7 (495) 565-32-70'
 ADDR = 'БЦ «Румянцево», Киевское ш., 22-й км, корпус Г, этаж 2, павильон 308Г'
 SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html",
       "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html",
