@@ -32,3 +32,6 @@ html.wp15 body .frDesk #frWork.frManagerTabs > :is(#fmOffers,#frQuote,#frStock,#
  margin:0 0 12px;padding:7px 11px 11px;border:1px solid #fff;border-radius:19px;background:#ffffffb8;
 }
 html.wp15 body .frDesk #frWork.frManagerTabs #frInbox :is(#pmaiw,#pmasw) .aipl{border-radius:19px}
+
+/* 21.12 Артём: на компьютере окно «Спросить 1С» шириной с кабинет (ширину выставляет менеджер), а не 720 px; телефон как был */
+@media(min-width:701px){html body #aidlg{width:min(var(--desk,720px),calc(100vw - 32px))}html body #pmaiw .wrap{display:block;max-width:none;margin:0;padding-inline:0}}
