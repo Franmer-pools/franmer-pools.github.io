@@ -36,15 +36,28 @@
       #directorTools small{display:block;font:400 13px/1.4 "Exo 2",Arial,sans-serif;color:#52677a;margin:7px 4px 0}
      `;
      document.head.append(css);
+     function isoPanel(u){
+       let o=by('isoAsk');
+       if(!o){
+         o=document.createElement('div');o.id='isoAsk';
+         o.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:linear-gradient(170deg,#f5fbff 8%,#d7efff 56%,#91d0f6)';
+         o.innerHTML='<div style="display:flex;justify-content:flex-end;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))"><button type="button" style="border:0;border-radius:14px;background:#fff;color:#193e78;font:700 15px/1 Manrope,Arial,sans-serif;padding:11px 18px;box-shadow:0 0 2px rgba(17,41,146,.03),0 3px 10px rgba(17,41,146,.07)">Закрыть</button></div><iframe title="Помощник" style="flex:1;width:100%;border:0;background:transparent"></iframe>';
+         o.querySelector('button').onclick=()=>{o.querySelector('iframe').src='about:blank';o.remove()};
+         document.body.append(o)
+       }
+       o.querySelector('iframe').src=u
+     }
      const box=document.createElement('div');box.id='directorTools';box.className='wrap';
      const list=document.createElement('section');box.append(list);
      for(const [target,title] of [['ask','Спросить 1С'],['messages','Сообщения помощника']]){
        const a=document.createElement('a');a.href='/users/assistant.html#'+target;
        a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;
+       /* 21.12 Артём: «Никаких users» — на странице-имитации помощник открывается здесь же, адрес в строке не меняется */
+       if(window.frIso)a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();isoPanel(a.href)},true);
        a.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>');
        list.append(a)
      }
-     const help=document.createElement('small');help.textContent='Откроется в новой вкладке от имени владельца.';box.append(help);
+     const help=document.createElement('small');help.textContent=window.frIso?'Откроется здесь же, от имени владельца.':'Откроется в новой вкладке от имени владельца.';box.append(help);
      for(const id of ['pmaiw','pmasw'])by(id)?.style.setProperty('display','none','important');
      pos.before(box)
    };
