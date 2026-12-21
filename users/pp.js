@@ -9,7 +9,10 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const me=()=>{const u=M.PU;return u&&u.o&&!u.cl&&!u.vw&&u.c?u:null};
 const BOWLS_URL='pp-bowls.json?v=1';
-const SK=()=>'fr_pp_v1:'+((me()||{}).h||'');
+/* 21.12 Артём: /engineer56 — «вижу все по Сморчков Сергей», /engineer42 — Андреев Илья: «видел только тот список, который был адресован ему».
+   На странице инженера новый проект привязывается к нему (поле eng в анкете), история показывает только его проекты. */
+const ENG=window.frIsoEng||null;
+const SK=()=>'fr_pp_v1:'+((me()||{}).h||'')+(ENG?':'+ENG.id:'');
 let S={step:1,bowl:null,kp:null,imgs:[],form:null,edit:{},job:null,res:null},BW=null,busy='',err='';
 const save=()=>{try{const o=Object.assign({},S,{imgs:S.imgs.map(i=>({mt:i.mt,b64:i.b64.length<1.2e6?i.b64:''})).filter(i=>i.b64)});localStorage.setItem(SK(),JSON.stringify(o))}catch(e){try{localStorage.setItem(SK(),JSON.stringify(Object.assign({},S,{imgs:[]})))}catch(e2){}}};
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(SK())||'null');if(o)S=Object.assign(S,o)}catch(e){}};
@@ -146,7 +149,12 @@ async function root(){let b=null;try{b=await window.__FRbase()}catch(e){}   /* �
   return b&&/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(b)?b:'https://vm2612045462.vds.ru:8443'}
 async function abs(o){const r=await root();['pdf','dxf','photo'].forEach(k=>{if(o[k]&&/^\/pp\/a\/[0-9a-f]{24}\/(out\.pdf|out\.dxf|photo\.jpg)$/.test(o[k]))o[k]=r+o[k];else if(o[k]&&!/^https:/.test(o[k]))o[k]=''});return o}
 let HL=null,HI=null;   // список архива и открытый проект (не храним на телефоне — всегда свежие с сервера)
-async function histLoad(){const r=await srv('/pp/hist');if(r&&r.ok){for(const x of r.items||[])await abs(x);HL=r.items||[]}else HL={err:(r&&r.message)||'Архив не открылся.'};if(S.step===1&&!S.hid)draw()}
+let HLP=false;
+async function histLoad(){if(HLP)return;HLP=true;try{const r=await srv('/pp/hist');if(r&&r.ok){let L=r.items||[];
+  if(ENG){const keep=[];let i=0;const one=async()=>{while(i<L.length){const x=L[i++];const j=await srv('/pp/hist?'+new URLSearchParams({id:x.id}));
+      if(j&&j.ok&&j.job&&j.job.eng&&j.job.eng.id===ENG.id)keep.push(x)}};
+    await Promise.all([one(),one(),one(),one()]);L=L.filter(x=>keep.includes(x))}
+  for(const x of L)await abs(x);HL=L}else HL={err:(r&&r.message)||'Архив не открылся.'}}finally{HLP=false}if(S.step===1&&!S.hid)draw()}
 async function histOpen(id){S.hid=id;HI=null;draw();const r=await srv('/pp/hist?'+new URLSearchParams({id}));
   if(r&&r.ok){await abs(r.item);HI=r}else HI={err:(r&&r.message)||'Проект не открылся.'};draw();window.scrollTo&&window.scrollTo(0,0)}
 function histCard(){
@@ -205,7 +213,7 @@ async function act(a,el,ev){err='';
 function payload(){const f=S.form||{},n=x=>{const d=parseFloat(String(x).replace(',','.'));return isFinite(d)?d:null};
   const F={};Object.keys(LAB).forEach(k=>F[k]=val(k).trim()||null);F.tech_dist=n(val('tech_dist'));F.tech_shift=n(val('tech_shift'));
   F.anchors=anchors().filter(a=>a.mm).map(a=>({from:a.from,to:a.to,mm:+a.mm,side:a.side||''}));
-  return {v:1,bowl:{id:S.bowl.id,n:S.bowl.n},photo:S.imgs[0]||null,kp:S.kp?{no:S.kp.no,date:S.kp.date,items:S.kp.items,cnt:S.kp.cnt}:null,form:F,
+  return {v:1,eng:ENG?{id:ENG.id,n:ENG.n}:undefined,bowl:{id:S.bowl.id,n:S.bowl.n},photo:S.imgs[0]||null,kp:S.kp?{no:S.kp.no,date:S.kp.date,items:S.kp.items,cnt:S.kp.cnt}:null,form:F,
     src:Object.fromEntries(Object.keys(LAB).map(k=>[k,srcOf(k)[0]])),unreadable:f.unreadable||[],conflicts:f.conflicts||[]}}
 async function poll(){const j=S.job;if(!j||!j.id)return;
   const r=await srv('/pp/job?'+new URLSearchParams({id:j.id}));

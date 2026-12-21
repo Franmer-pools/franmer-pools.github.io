@@ -124,9 +124,9 @@
      if(!active()){by('ownerManager')?.remove();return}
      if(by('ownerManager')||!body.querySelector('.kf [data-r="a"]')||!body.querySelector('.stf'))return;
      const b=document.createElement('section');b.id='ownerManager';
-     b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><ul id="directorList"></ul><h4>Монтажники</h4><ul id="montazhList"></ul><p role="status" hidden></p>';
+     b.innerHTML='<h3>Имитация кабинетов</h3><h4>Менеджеры</h4><ul></ul><h4>Генеральный директор</h4><ul id="directorList"></ul><h4>Монтажники</h4><ul id="montazhList"></ul><h4>Инженеры</h4><ul id="engList"></ul><p role="status" hidden></p>';
      /* 21.12 Артём «тех карта с адресами… в кабинете владельца прям сразу пиши в виде ссылок» */
-     for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh'],['Ксения','gendir'],['Анатолий Березинцев','montazh37'],['Гунькин Денис','montazh23'],['Гонтарь Иван','montazh67']]){
+     for(const [title,slug] of [['Офис (Р) · Экспострой','officeR'],['Офис (Ш)','officeSh'],['Ксения','gendir'],['Анатолий Березинцев','montazh37'],['Гунькин Денис','montazh23'],['Гонтарь Иван','montazh67'],['Сморчков Сергей','engineer56'],['Андреев Илья','engineer42']]){
        const row=document.createElement('li'),link=document.createElement('a');
        link.href='/'+slug;link.target='_blank';link.rel='noopener noreferrer';
        link.innerHTML='<span>'+title+'<small>franmer-shop.ru/'+slug+'</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
@@ -137,7 +137,7 @@
            note.textContent='Выбрана тестовая база. Переключитесь на рабочую 1С.';
          }
        };
-       row.append(link);b.querySelector(slug==='gendir'?'#directorList':/^montazh/.test(slug)?'#montazhList':'ul').append(row);
+       row.append(link);b.querySelector(slug==='gendir'?'#directorList':/^montazh/.test(slug)?'#montazhList':/^engineer/.test(slug)?'#engList':'ul').append(row);
      }
      body.prepend(b);
    };

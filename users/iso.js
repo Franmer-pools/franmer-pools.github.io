@@ -12,6 +12,9 @@ var CF={
  montazh23:{doc:'index.html',cl:0,view:{g:'b',re:'Гунькин',t:'Монтажник',w:'Дениса Гунькина'}},
  montazh67:{doc:'index.html',cl:0,view:{g:'b',re:'Гонтар',t:'Монтажник',w:'Ивана Гонтаря'}},
  engineer:{doc:'eng.html',cl:0},
+ /* 21.12 Артём: «/engineer56 — вижу все по Сморчков Сергей и /engineer42 — вижу все по Андреев Илья» */
+ engineer56:{doc:'eng.html',cl:0,eng:{id:'engineer56',n:'Сморчков Сергей'}},
+ engineer42:{doc:'eng.html',cl:0,eng:{id:'engineer42',n:'Андреев Илья'}},
  officeR:{doc:'mgr.html',office:1,cl:1},
  officeSh:{doc:'mgr.html',office:2,cl:1}
 };
@@ -20,6 +23,7 @@ function init(){
  var I=window.frIso,PK='franmer-partner',LS=window.localStorage;
  window.frIsoEntry=I.entry;
  if(I.view)window.frIsoView=I.view;
+ if(I.eng){window.frIsoEng=I.eng;document.addEventListener('DOMContentLoaded',function(){var t=document.querySelector('#enh .t small');if(t)t.textContent='Инженер · '+I.eng.n;t=document.querySelector('#plog .pfr');if(t)t.textContent='Инженер · '+I.eng.n})}
  if(I.office)window.frIsoOffice=I.office;
  var ok=function(p){return !!(p&&p.s&&p.o&&!p.vw&&p.c&&p.h&&(I.cl||!p.cl))};
  window.frIsoOk=ok;
@@ -29,7 +33,7 @@ function init(){
  /* «Выйти» и закрытие просмотра — остаёмся на этом же адресе. */
  window.frIsoExit=function(){
   try{['franmer-pseen','franmer-pview','franmer-padm','franmer-pscr','franmer-pmode'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}
-  if(I.entry==='engineer'){try{LS.removeItem(PK)}catch(e){}}
+  if(I.entry==='engineer'||I.eng){try{LS.removeItem(PK)}catch(e){}}
   else{try{sessionStorage.setItem('fr-iso-closed',I.entry)}catch(e){}}
   location.replace(I.path)
  };
@@ -65,7 +69,7 @@ window.frIsoStart=function(entry){
  var x=new XMLHttpRequest();
  try{x.open('GET','/users/'+doc,false);x.setRequestHeader('Cache-Control','no-cache');x.send()}catch(e){}
  if(x.status!==200||!x.responseText){document.write(FAIL);return}
- var cfg={entry:entry,office:c.office||0,cl:c.cl,view:c.view||null,path:'/'+entry+'/'};
+ var cfg={entry:entry,office:c.office||0,cl:c.cl,view:c.view||null,eng:c.eng||null,path:'/'+entry+'/'};
  var head='<base href="/users/"><script>window.frIso='+JSON.stringify(cfg)+';('+init.toString()+')();<\/script>';
  var html=x.responseText.replace(/<link rel="manifest"[^>]*>/i,'').replace(/<head([^>]*)>/i,function(m){return m+head});
  document.write(html);
