@@ -84,6 +84,10 @@ const CSS='#pv-pp{padding-bottom:110px}#pv-pp .pph{margin:6px 0 2px;font-weight:
 '#pv-pp .cs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#pv-pp .cst{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:0;border-radius:12px;background:#f3f6f9;padding:8px;font:inherit;color:#0f1e2e;cursor:pointer}'+
 '#pv-pp .cst img{width:100%;height:70px;object-fit:contain;border-radius:8px;background:#fff}#pv-pp .cst .cse{display:flex;width:100%;height:70px;align-items:center;justify-content:center;font-size:11px;color:#8a96a3;background:#fff;border-radius:8px}'+
 '#pv-pp .cst b{font-size:14px;font-weight:700}#pv-pp .cst small{font-size:11px;color:#5b6b7c}#pv-pp .cst.on{background:#0f1e2e;color:#fff}#pv-pp .cst.on small{color:#c9d3dd}'+
+'#pv-pp .vw{position:fixed;inset:0;z-index:80;background:rgba(15,30,46,.45);display:flex;align-items:flex-end;justify-content:center}'+
+'#pv-pp .vwb{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,31,46,.12)}'+
+'#pv-pp .vwi{display:block;width:100%;height:auto;margin:10px 0;border-radius:12px;background:#f5f8fb}#pv-pp .vwf{display:block;width:100%;height:62vh;border:0;border-radius:12px;margin:10px 0;background:#f5f8fb}'+
+'#pv-pp a.bt{text-align:center;text-decoration:none;box-sizing:border-box}'+
 '#pv-pp .mdl{display:block;width:100%;height:auto;margin:8px 0;border-radius:12px;background:#f5f8fb}'+
 '#pv-pp .c{background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 0 2px rgba(15,31,46,.03),0 2px 10px rgba(15,31,46,.06)}'+
 '#pv-pp .l{font-size:12px;color:#5b6b7c;font-weight:500}#pv-pp .v{font-size:16px;font-weight:700;color:#0f1e2e}#pv-pp .s2{font-size:12px;color:#5b6b7c;font-weight:500}'+
@@ -120,16 +124,25 @@ function csCard(){const L=S.cs;
   if(L.err)return '<div class="c"><span class="l">Чаши в спецификациях клиента</span><div class="er" style="margin-top:6px">'+esc(L.err)+'</div><button class="a" data-a="csr">Повторить</button></div>';
   return '<div class="c"><div class="row"><span class="l">Чаши в спецификациях клиента</span><span class="s2">'+L.length+'</span></div><div class="cs">'+
    L.map((x,i)=>{const b=bowlByName(x.bowl),on=S.kp&&S.kp.no===x.no&&S.bowl;
-    return '<button class="cst'+(on?' on':'')+'" data-a="csp" data-i="'+i+'">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="">':'<span class="cse">нет картинки</span>')+
+    return '<button class="cst'+(on?' on':'')+'" data-a="csv" data-i="'+i+'">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="">':'<span class="cse">нет картинки</span>')+
      '<b>'+esc(b?b.n:(x.bowl||'Чаша не указана'))+'</b><small>КП № '+esc(x.no)+(x.date?' · '+esc(x.date.split('-').reverse().join('.')):'')+'</small></button>'}).join('')+'</div></div>'}
 function modelCard(){const b=S.bowl;
-  return '<div class="c"><span class="l">Модель</span>'+(b.img?'<img class="mdl" src="'+esc(b.img)+'" alt="">':'')+
+  return '<div class="c"><div class="row"><span class="l">Модель</span><button class="a" data-a="mv">Открыть</button></div>'+(b.img?'<img class="mdl" data-a="mv" src="'+esc(b.img)+'" alt="">':'')+
   '<div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div></div>'}
-function drawCard(){
-  return '<div class="c"><span class="l">Чертёж модели</span><div class="s2" style="margin-top:6px">Чертежа этой модели пока нет.</div></div>'}
+let CAD=null;
+function cad(){if(CAD)return;CAD={};fetch('pp-cad/index.json?v=1').then(r=>r.json()).then(j=>{CAD=j||{};draw()}).catch(()=>{})}
+function drawCard(){cad();const b=S.bowl,has=b&&CAD&&CAD[b.id];
+  return '<div class="c"><div class="row"><span class="l">Чертёж модели</span>'+(has?'<button class="a" data-a="dv">Открыть</button>':'')+'</div>'+
+  (has?'<img class="mdl" data-a="dv" src="pp-cad/'+b.id+'.png?v=1" alt="">':'<div class="s2" style="margin-top:6px">Чертежа этой модели пока нет.</div>')+
+  '<div class="row" style="justify-content:flex-start;gap:6px;margin-top:4px"><span class="tg '+(has?'s':'g')+'">PDF: '+(has?'есть':'нет')+'</span><span class="tg g">DWG: нет</span></div></div>'}
+/* 21.12 Артём: каждая ячейка открывается нажатием — сначала большое превью, потом при надобности целиком */
+let VIEW=null,ORIG=[];
+function viewBox(){const v=VIEW;if(!v)return '';
+  return '<div class="vw" data-a="vx"><div class="vwb" data-a="vstop"><div class="row"><b>'+esc(v.t)+'</b><button class="a" data-a="vx">Закрыть</button></div>'+v.h+
+  (v.full?'<a class="bt" href="'+esc(v.full)+'" target="_blank" rel="noopener">'+esc(v.fl||'Открыть полностью')+'</a>':'')+(v.extra||'')+'</div></div>'}
 function photoCard(){
   return '<div class="c"><div class="row"><span class="l">Фото плана от руки</span><span class="s2">с привязками</span></div>'+
-  (S.imgs.length?'<div class="ph">'+S.imgs.map((x,i)=>'<div><img src="data:'+x.mt+';base64,'+x.b64+'" alt=""><button data-a="rm" data-i="'+i+'">×</button></div>').join('')+'</div>':
+  (S.imgs.length?'<div class="ph">'+S.imgs.map((x,i)=>'<div><img data-a="phv" data-i="'+i+'" src="data:'+x.mt+';base64,'+x.b64+'" alt=""><button data-a="rm" data-i="'+i+'">×</button></div>').join('')+'</div>':
     '<div class="s2" style="margin:6px 0 8px">Сфоткай лист целиком, сверху, чтобы были видны все цифры. Можно 2–3 фото.</div>')+
   (S.imgs.length<3?'<div class="row"><label class="bt s" style="margin:0">Сделать фото<input type="file" accept="image/*" capture="environment" data-a="add" hidden></label>'+
     '<label class="bt s" style="margin:0">Из галереи<input type="file" accept="image/*" multiple data-a="add" hidden></label></div>':'')+'</div>'}
@@ -137,7 +150,7 @@ function s1(){const can=S.bowl&&S.bowl.gen&&S.imgs.length&&!busy;
   /* 20.12 Артём «куда дальше нажимать»: причина, почему кнопка не горит, — одной строкой над кнопкой */
   const ok=(BW||[]).filter(b=>b.gen).map(b=>b.n),okt=ok.length?ok.join(', '):'Орлеан';
   const why=busy?'':!S.kp?'Найди спецификацию из 1С по номеру':!S.bowl?'Выбери модель бассейна в списке':!S.bowl.gen?'Проект пока собирается только для чаши '+okt+'. Чаша «'+S.bowl.n+'» ещё не размечена по схеме (ступени и дно), поэтому дальше не пройти.':!S.imgs.length?'Добавь фото плана, и кнопка загорится':'';
-  return steps()+kpCard()+(S.kp?csCard():'')+(S.bowl?modelCard()+drawCard():'')+photoCard()+
+  return viewBox()+steps()+kpCard()+(S.kp?csCard():'')+(S.bowl?modelCard()+drawCard():'')+photoCard()+
   (why?'<div class="wn" style="font-size:14px">'+esc(why)+'</div>':'')+
   '<button class="bt" data-a="read"'+(can?'':' disabled')+'>'+(busy==='read'?'Claude читает фото…':'Прочитать фото →')+'</button>'+
   (can||busy?'<div class="hint">Читает Claude по ключу из «Мозга»</div>':'')}
@@ -225,14 +238,25 @@ async function act(a,el,ev){err='';
     if(!r.ok){err=r.message}else{S.kp=r.kp;S.bowl=null;S.cs=null;await bowls();save()}draw();return}
   if(a==='kpx'){S.kp=null;S.bowl=null;S.cs=null;save();draw();return}
   if(a==='csr'){S.cs=null;draw();return}
-  if(a==='csp'){const x=(S.cs||[])[+el.dataset.i];if(!x)return;await bowls();
+  if(a==='vx'){VIEW=null;draw();return}
+  if(a==='vstop')return;
+  if(a==='csv'){const i=+el.dataset.i,x=(S.cs||[])[i];if(!x)return;const u='kp/?n='+encodeURIComponent(x.no);
+    VIEW={t:'Спецификация № '+x.no+(x.date?' от '+x.date.split('-').reverse().join('.'):''),h:'<div class="s2">'+esc(x.bowl||'')+'</div><iframe class="vwf" src="'+esc(u)+'" title="Спецификация"></iframe>',full:u,
+      extra:'<button class="bt s" data-a="csp" data-i="'+i+'">Выбрать эту чашу</button>'};draw();return}
+  if(a==='mv'){const b=S.bowl;if(!b)return;const r=(l,v)=>v?'<div class="ln row"><span class="l">'+l+'</span><b>'+esc(v)+'</b></div>':'';
+    VIEW={t:b.n,h:(b.img?'<img class="vwi" src="'+esc(b.img)+'" alt="">':'')+r('Длина × ширина',b.L?b.L+' × '+b.W+' мм':'')+r('Глубина',b.H1?b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+r('Объём',b.V?b.V+' м³':'')+r('Масса',b.M?b.M+' кг':''),
+      full:b.img||'',fl:'Открыть картинку целиком'};draw();return}
+  if(a==='dv'){const b=S.bowl;if(!b)return;VIEW={t:'Чертёж: '+b.n,h:'<img class="vwi" src="pp-cad/'+b.id+'.png?v=1" alt=""><div class="s2">По разметке схемы с franmer.ru, ступени ±30–50 мм. DWG-файла нет.</div>',full:'pp-cad/'+b.id+'.pdf?v=1',fl:'Открыть на весь лист (PDF)'};draw();return}
+  if(a==='phv'){const i=+el.dataset.i,x=S.imgs[i];if(!x)return;const src='data:'+x.mt+';base64,'+x.b64;
+    VIEW={t:'Фото плана '+(i+1),h:'<img class="vwi" src="'+src+'" alt="">',full:ORIG[i]||'',fl:'Открыть исходную картинку'};draw();return}
+  if(a==='csp'){VIEW=null;const x=(S.cs||[])[+el.dataset.i];if(!x)return;await bowls();
     if(!S.kp||S.kp.no!==x.no){busy='kp';draw();const r=await kpLoad(x.no);busy='';if(!r.ok){err=r.message;draw();return}r.kp.cl=r.kp.cl||(S.kp&&S.kp.cl)||'';S.kp=r.kp}
     S.bowl=bowlByName(x.bowl)||{id:0,n:x.bowl||'Чаша не указана',gen:0};save();draw();return}
   if(a==='ho'){histOpen(el.dataset.id);return}
   if(a==='hback'){S.hid=null;HI=null;save();draw();return}
   if(a==='hall'){S.hall=1;draw();return}
   if(a==='hedit'){await histEdit();return}
-  if(a==='rm'){S.imgs.splice(+el.dataset.i,1);save();draw();return}
+  if(a==='rm'){S.imgs.splice(+el.dataset.i,1);ORIG.splice(+el.dataset.i,1);save();draw();return}
   if(a==='read'){busy='read';draw();
     const r=await gas({a:'read',bowl:{name:S.bowl.n,L:S.bowl.L,W:S.bowl.W},imgs:S.imgs});busy='';
     if(!r.ok){err=r.message||'Не прочиталось.';draw();return}
@@ -269,7 +293,7 @@ function mount(){
   const P=$('pv-pp');
   P.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(t.closest('label'))return;e.preventDefault();act(t.dataset.a,t,e)});
   P.addEventListener('change',async e=>{const t=e.target;if(t.dataset.a!=='add')return;
-    for(const f of [...t.files].slice(0,3-S.imgs.length)){try{S.imgs.push(await shrink(f))}catch(x){err=String(x)}}save();draw()});
+    for(const f of [...t.files].slice(0,3-S.imgs.length)){try{S.imgs.push(await shrink(f));ORIG[S.imgs.length-1]=URL.createObjectURL(f)}catch(x){err=String(x)}}save();draw()});
   const onIn=e=>{const t=e.target;
     if(t.id==='ppbq'){bwList(t.value);return}
     if(t.dataset.f){S.edit[t.dataset.f]=t.value;save();if(t.dataset.f==='tech_side'||(t.dataset.f==='tech_shift'&&e.type==='change')){draw();return}const b=P.querySelector('[data-a="build"]'),h=b&&b.nextElementSibling,m=missing();if(b){b.disabled=!!m.length;h.textContent=m.length?'Заполни: '+m.join(', '):'Кнопка собирает PDF и DXF по шаблону'}return}
