@@ -120,7 +120,7 @@ const CSS='#pv-pp{padding-bottom:110px}#pv-pp .pph{margin:6px 0 2px;font-weight:
 '#pv-pp .vwi{display:block;width:100%;height:auto;margin:10px 0;border-radius:12px;background:#f5f8fb}#pv-pp .vwf{display:block;width:100%;height:62vh;border:0;border-radius:12px;margin:10px 0;background:#f5f8fb}'+
 '#pv-pp a.bt{text-align:center;text-decoration:none;box-sizing:border-box}'+
 '#pv-pp label.bt{box-sizing:border-box;text-align:center}#pv-pp .sl{padding:10px 0;border-top:1px solid #f0f3f6}#pv-pp .sl:first-of-type{border-top:0;padding-top:4px}#pv-pp .sl b{font-size:14px;font-weight:700;color:#0f1e2e}#pv-pp .sl .ph{margin:8px 0 0!important}'+
-'#pv-pp .mdl{display:block;width:100%;height:auto;margin:8px 0;border-radius:12px;background:#f5f8fb}'+
+'#pv-pp .mdl.cad{background:#fff;min-height:120px}#pv-pp .mdl{display:block;width:100%;height:auto;margin:8px 0;border-radius:12px;background:#f5f8fb}'+
 '#pv-pp .c{background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 0 2px rgba(15,31,46,.03),0 2px 10px rgba(15,31,46,.06)}'+
 '#pv-pp .l{font-size:12px;color:#5b6b7c;font-weight:500}#pv-pp .v{font-size:16px;font-weight:700;color:#0f1e2e}#pv-pp .s2{font-size:12px;color:#5b6b7c;font-weight:500}'+
 '#pv-pp .row{display:flex;align-items:center;justify-content:space-between;gap:10px}#pv-pp .ln{padding:8px 0;border-top:1px solid #f0f3f6}#pv-pp .ln:first-of-type{border-top:0}'+
@@ -170,7 +170,7 @@ let CAD=null;
 function cad(){if(CAD)return;CAD={};fetch('pp-cad/index.json?v=1').then(r=>r.json()).then(j=>{CAD=j||{};draw()}).catch(()=>{})}
 function drawCard(){cad();const b=S.bowl,has=b&&CAD&&CAD[b.id];
   return '<div class="c"><div class="row"><span class="l">4 · Чертёж чаши</span>'+(has?'<button class="a" data-a="dv">Открыть</button>':'')+'</div>'+
-  (has?'<img class="mdl" data-a="dv" src="pp-cad/'+b.id+'.png?v=1" alt="">':'<div class="s2" style="margin-top:6px">Чертежа этой модели пока нет.</div>')+
+  (has?'<img class="mdl cad" data-a="dv" src="/users/pp-cad/t/'+b.id+'.png?v=1" alt="Чертёж '+esc(b.n)+'" onerror="this.onerror=null;this.src=\'/users/pp-cad/'+b.id+'.png?v=1\'">':'<div class="s2" style="margin-top:6px">Чертежа этой модели пока нет.</div>')+
   '<div class="row" style="justify-content:flex-start;gap:6px;margin-top:4px"><span class="tg '+(has?'s':'g')+'">PDF: '+(has?'есть':'нет')+'</span><span class="tg g">DWG: нет</span></div></div>'}
 /* 21.12 Артём: каждая ячейка открывается нажатием — сначала большое превью, потом при надобности целиком */
 let VIEW=null,ORIG={};
