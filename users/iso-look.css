@@ -74,6 +74,5 @@ html.iso-office body :is(#pmaiw,#pmasw,#pmadmai) .ase{font-size:13px!important;f
 html.iso-office body .ofSec .ofSecHead{color:var(--iso-ice)!important}
 html.iso-office body .ofSec .ofSecHead span{font-size:22px!important;font-weight:800!important;color:var(--iso-ice)!important}
 html.iso-office body .ofSec .ofEmpty{background:var(--iso-card)!important;border:0!important;border-radius:16px!important;box-shadow:var(--iso-sh)!important;color:var(--iso-mut)!important;font-weight:500!important}
-html.iso-office body #frManagerLaunch button[aria-pressed=true]{background:#e6edff!important;box-shadow:var(--iso-sh)!important;border:0!important}
-html.iso-office body #frManagerLaunch button[aria-pressed=true]::before{display:none!important}
-html.iso-office body #frManagerLaunch button[aria-pressed=true] svg{background:var(--iso-acc)!important;stroke:#fff!important;color:#fff!important}
+html.iso.iso-office body .frDesk #frManagerLaunch>button[aria-pressed=true][aria-pressed]{background:#e6edff!important;box-shadow:var(--iso-sh)!important;border:0!important;color:var(--iso-ice)!important}
+html.iso.iso-office body .frDesk #frManagerLaunch>button[aria-pressed=true][aria-pressed] svg{background:var(--iso-acc)!important;stroke:#fff!important;color:#fff!important}
