@@ -1,6 +1,6 @@
-/* FRANMER 22.12: спецификация, открытая в 1С, сама показывает менеджеру аналоги.
-   Артём 22.12: «любые закладки открыты в виджете… как только менеджер открывает спецификацию… именно поверх всего сразу открываются аналоги»,
-   «зелененькая такая кружочек», «потом, когда пропадет, чтобы пропали аналоги».
+/* FRANMER 22.12: спецификация, открытая в 1С, видна менеджеру в кабинете: карточка с клиентом и зелёная галочка на плитке «Аналоги».
+   Артём 22.12 (звонок): «просто зеленая галочка — это есть аналоги. Чтобы они помнили, что они там есть», «без цифр, все».
+   Само окно аналогов поверх кабинета больше не выходит, только по нажатию.
    Аналоги живут в отдельном кадре (эта же страница с ?ov=1) поверх кабинета, поэтому сам кабинет не меняется совсем:
    набранный текст, черновик, открытый клиент, чертёж и запись голоса остаются как были.
    Чья спецификация, решает сервер (/spec-events, №95): сюда приходят только свои. В 1С отсюда ничего не пишется. */
@@ -18,6 +18,7 @@ if(window.frOv){
  for(let n=document.getElementById('frStock');n&&n!==document.body;n=n.parentElement){n.hidden=false;if(n.id==='frStock')n.open=true;for(const s of n.parentElement.children)if(s!==n&&!/^(SCRIPT|STYLE)$/.test(s.tagName))s.classList.add('ovHide')}
  const w=document.getElementById('frWork');w.classList.add('frManagerTabs');w.dataset.managerTab='stock';
  let at=0,turn=0;
+ window.frOvLeft=()=>cards.length;
  /* цена «в спецификации» на плашке: из строк сигнала (количество, цена и скидка из 1С), а не из сохранённого КП */
  let now=[];
  window.frQuote.sourceTotal=c=>{
@@ -50,10 +51,10 @@ if(window.frOv){
 const office=typeof officeNo!=='undefined'?officeNo:0;
 if(!office&&(anActor.r!=='m'||anActor.vw||window.__PMview))return;
 if(office&&anTest)return;
-const HK='fr-open-hide',AK='fr-open-away';
+const HK='fr-open-hide';
 const mem=k=>{try{return new Set(JSON.parse(sessionStorage.getItem(k)||'[]'))}catch{return new Set()}};
 const keep=(k,s)=>{try{sessionStorage.setItem(k,JSON.stringify([...s].slice(-40)))}catch{}};
-let list=[],hidden=mem(HK),away=mem(AK),cur='',link=true,face='',busy=false,done='',doneId='',failAt=0,win=null,frame=null;
+let list=[],hidden=mem(HK),want='',cur='',link=true,face='',busy=false,done='',doneId='',failAt=0,win=null,frame=null;
 const res=new Map(); /* что вышло по каждой открытой: сколько аналогов, или не загрузилось */
 const hideKey=e=>e.id+':'+e.ch,awayKey=e=>e.id+':'+e.from;
 const visible=()=>list.filter(e=>!hidden.has(hideKey(e)));
@@ -98,7 +99,21 @@ html.ofc1b .officeBody #frOpen1c .o1Hide{right:0;top:0;padding:0!important;backg
 #frOver1c .o1Tabs button{flex:none;max-width:70%;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#fff;box-shadow:0 1px 6px #1229910f;color:#1c1c1c;font:600 13.5px/1.2 inherit;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 #frOver1c .o1Tabs button[aria-pressed=true]{background:#dfe8ff;color:#193e78}
 #frOver1c h2{flex:none;margin:4px 16px 8px;font:700 19px/1.25 inherit;font-family:inherit;color:#193e78}
-#frOver1c iframe{flex:1 1 auto;width:100%;min-height:0;border:0;background:none;color-scheme:light}`);
+#frOver1c iframe{flex:1 1 auto;width:100%;min-height:0;border:0;background:none;color-scheme:light}
+/* плитка «Аналоги»: зелёная галочка горит ровно, сама плашка медленно переливается зелёно-голубым (Артём: «вся чуть подсвечивалась… пульсирует зелено-голубым»). Дуги слева у нажатой плитки «Аналоги» нет: обводок Артём не любит */
+html.ofc1b.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock][aria-pressed=true]{box-shadow:var(--og-sh)!important}
+html.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock].o1On{position:relative;isolation:isolate}
+html.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock].o1On::after{content:"";position:absolute;left:calc(var(--o1L,8px) + 29px);top:calc(50% - 25px);width:17px;height:17px;border-radius:50%;background:#2fa36b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M4.8 8.9l2.5 2.5 5-5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat;pointer-events:none}
+html.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock].o1On::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(100deg,#7fdcaa,#86d3f2,#7fdcaa) 0 0/300% 100%;opacity:0;pointer-events:none;animation:o1Glow 5s ease-in-out infinite,o1Flow 15s linear infinite}
+html.wp15:not(.ofc1b) body .frDesk #frManagerLaunch>button[data-tab=stock].o1On::after{left:calc(50% + 7px);top:6px}
+#ofStockNote[data-o1]{font-size:0!important;max-width:none!important}#ofStockNote[data-o1]::after{content:attr(data-o1);font-size:13.5px;line-height:1.4}
+@keyframes o1Glow{0%,100%{opacity:.06}50%{opacity:.62}}@keyframes o1Flow{from{background-position:0 0}to{background-position:150% 0}}
+/* две зелёные рамки, пока спецификация открыта в 1С: вокруг всего виджета и вокруг карточки клиента. Мягкое свечение, медленно дышит */
+#frGlow{position:absolute;inset:0;z-index:60;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .8s ease}.frDesk.o1Host{position:relative!important}body>#frGlow{position:fixed;border-radius:0}#frGlow.on{opacity:1}
+#frGlow::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 3px 1px #2fa36b8c,inset 0 0 26px 3px #2fa36b73;animation:o1Breath 3.6s ease-in-out infinite alternate}
+#frOpen1c:not(.o1Off) .o1Card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 3px 1px #2fa36b80,0 0 13px 1px #2fa36b61;animation:o1Breath 3.6s ease-in-out infinite alternate}
+@keyframes o1Breath{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock].o1On::before{animation:none;opacity:.3}#frGlow::before,#frOpen1c .o1Card::after{animation:none!important}}`);
 document.head.append(css);
 
 const rub=v=>Number.isFinite(v)?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v)+' ₽':'';
@@ -127,19 +142,50 @@ function mount(){
 }
 /* менеджер сам открыл это же КП: вторая такая же карточка под поиском не нужна */
 function same(){const w=box.closest('.officeBody'),n=String(window.frQuote?.reviewContext?.()?.num||'');if(w)w.classList.toggle('o1Same',!!n&&visible().some(e=>e.num===n))}
-const word=e=>{const r=res.get(e.id);return r?.fail?['Аналоги не загрузились. Повторить','']:r?.n===0?['Аналогов на складе нет','o1Mute']:r?['Открыть аналоги','']:e.id===cur&&!away.has(awayKey(e))?['Подбираю аналоги…','o1Mute']:['Открыть аналоги','']};
+/* ---- галочка на плитке «Аналоги»: у спецификации, открытой в 1С, есть аналоги. Нажатие открывает их, как «Открыть аналоги» на карточке ---- */
+const tileOf=()=>document.querySelector('#frManagerLaunch>button[data-tab=stock]');
+const lit=()=>[now(),...visible()].find(e=>e&&res.get(e.id)?.n>0);
+const glow=$1('div');glow.id='frGlow';glow.setAttribute('aria-hidden','true');
+function frame1(){ /* на телефоне виджет во весь экран: свечение по краю экрана; на компьютере по краю самого виджета */
+ const d=document.querySelector('.wrap.frDesk')||document.querySelector('.frDesk'),to=d&&d.getBoundingClientRect().width<innerWidth-8?d:document.body;
+ d?.classList.toggle('o1Host',to===d);if(glow.parentNode!==to)to.append(glow)
+}
+addEventListener('resize',frame1);
+function lamp(){
+ {const on=link&&visible().length>0;if(on)frame1();if(glow.classList.contains('on')!==on){if(on)void glow.offsetWidth;glow.classList.toggle('on',on)}}
+ const b=tileOf(),l=lit(),on=!!l,e=now(),n=$('ofStockNote'); /* вместо «Сначала откройте КП», пока спецификация открыта в 1С, а в кабинете никого не искали */
+ const t=!e||window.frQuote?.reviewContext?.()?.num?'':on?'Нажмите «Аналоги»: откроются аналоги по спецификации из 1С.':res.get(e.id)?.n===0?'По спецификации, открытой в 1С, аналогов на складе нет.':'';
+ if(n&&(n.dataset.o1||'')!==t)if(t)n.dataset.o1=t;else delete n.dataset.o1;
+ if(!b)return;
+ if(b.classList.contains('o1On')===on)return;
+ b.classList.toggle('o1On',on);
+ if(on){b.setAttribute('aria-description','Есть аналоги по спецификации, открытой в 1С');b.style.setProperty('--o1L',getComputedStyle(b).paddingLeft)}
+ else b.removeAttribute('aria-description')
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest?.('#frManagerLaunch>button');if(!b||b!==tileOf()||anClosed)return;
+ const e=lit()||now();if(!e)return;
+ const none=res.get(e.id)?.n===0;
+ if(none&&window.frQuote?.reviewContext?.()?.num)return;      /* по открытой в 1С аналогов нет, а в кабинете открыто другое КП: как обычно */
+ ev.preventDefault();ev.stopImmediatePropagation();
+ if(none){const c=items.querySelector('[data-o1="'+e.id+'"]');c?.scrollIntoView({block:'nearest'});c?.focus({preventScroll:true})}   /* на карточке написано «Аналогов на складе нет» */
+ else show(e)
+},true);
+const word=e=>{const r=res.get(e.id);return r?.fail?['Аналоги не загрузились. Повторить','']:r?.n===0?[e.lines.length?'Аналогов на складе нет':'Оборудования пока нет','o1Mute']:r?['Открыть аналоги','']:e.id===cur?['Подбираю аналоги…','o1Mute']:['Открыть аналоги','']};
 
 /* ---- окно поверх всего ---- */
 const over=$1('dialog');over.id='frOver1c';over.tabIndex=-1;over.setAttribute('aria-labelledby','frOver1cT');
 const head=$1('div',null,'o1Head'),info=$1('div'),x=$1('button','×','o1X'),tabs=$1('div',null,'o1Tabs'),h2=$1('h2','Аналоги со склада');
 info.id='frOver1cT';x.type='button';x.setAttribute('aria-label','Закрыть аналоги и вернуться');x.title='Вернуться';head.append(capOf('Открыто в 1С'),info,x);over.append(head,tabs,h2);
-const back=()=>{const e=now();if(e){away.add(awayKey(e));keep(AK,away)}shut();draw()}; /* закрыл сам: пока эта спецификация открыта, больше не выскакивает */
+const back=()=>{want='';cur=visible()[0]?.id||'';shut();draw();run()};
 x.onclick=back;over.addEventListener('cancel',e=>{e.preventDefault();back()});
-over.addEventListener('close',()=>{const e=now();if(e&&res.get(e.id)?.n&&!away.has(awayKey(e))&&!busy){away.add(awayKey(e));keep(AK,away);draw()}}); /* кнопка «Назад» телефона */
+over.addEventListener('close',()=>{if(!over.open&&want)back()}); /* кнопка «Назад» телефона */
 function shut(){
  if(!over.open)return;
  /* поправленные в окне цены и «Не подходит» видны и в самом кабинете */
  try{for(const [k,v] of ls.get('prices',[]))anPrices.set(k,v);for(const r of ls.get('rej',[]))rejected.add(r)}catch{}
+ /* убрал в окне все аналоги: галочка гаснет */
+ try{const r=res.get(doneId);if(r?.n>0&&win?.frOvLeft)r.n=win.frOvLeft()}catch{}
  over.close()
 }
 function pop(){if(!over.open&&!anClosed){over.showModal();over.focus({preventScroll:true})}}
@@ -158,8 +204,8 @@ async function ready(){
 }
 function draw(){
  const L=visible();if(!mount())return;
- same();
- const f=JSON.stringify([link,cur,[...away],L.map(e=>[e.id,e.num,e.cl,e.sum,e.date,e.from,e.who,e.chk,e.dirty,word(e)])]);
+ same();lamp();
+ const f=JSON.stringify([link,cur,want,L.map(e=>[e.id,e.num,e.cl,e.sum,e.date,e.from,e.who,e.chk,e.dirty,word(e)])]);
  if(f===face)return;face=f;
  box.hidden=!L.length;for(const n of [box,over])n.classList.toggle('o1Off',!link);
  cap.lastChild.textContent=L.length>1?'Открыто в 1С · '+L.length:'Открыто в 1С';
@@ -180,9 +226,9 @@ function draw(){
 }
 /* нажали на карточку или на вкладку в окне */
 function show(e){
- cur=e.id;away.delete(awayKey(e));keep(AK,away);
+ want=cur=e.id;
  const r=res.get(e.id);if(r?.fail){res.delete(e.id);failAt=0}
- if(done===sig(e)&&res.get(e.id)?.n)pop();else if(!r?.fail&&r?.n===0&&done===sig(e)){draw();return}
+ if(done===sig(e)&&res.get(e.id)?.n)pop();else if(!r?.fail&&r?.n===0&&done===sig(e)){want='';draw();return}
  draw();run()
 }
 
@@ -192,10 +238,11 @@ async function run(){
  try{
   for(;;){
    const e=now();
-   if(!e||away.has(awayKey(e))){shut();break}
+   if(!e){want='';shut();break}
+   const off=want!==e.id;if(off)shut();       /* не просил: подбираем молча, только для плитки */
    if(!e.lines.length&&!e.rd)break;          /* состав ещё дочитывается */
    const key=sig(e);
-   if(key===done){if(res.get(e.id)?.n)pop();else shut();break}
+   if(key===done){if(!off&&res.get(e.id)?.n)pop();else{if(!off)want='';shut()}break}
    if(res.get(e.id)?.fail&&Date.now()-failAt<60000){shut();break}
    if(!e.lines.length){res.set(e.id,{n:0});done=key;doneId=e.id;draw();continue}
    if(!await ready()){res.set(e.id,{fail:1});failAt=Date.now();draw();continue}
@@ -207,16 +254,16 @@ async function run(){
   }
  }finally{busy=false;draw()}
 }
-document.addEventListener('frQuoteTotals',()=>setTimeout(same,0));
+document.addEventListener('frQuoteTotals',()=>setTimeout(()=>{same();lamp()},0));
 function apply(L){
  const old=new Set(list.map(awayKey));list=L;
- const ids=new Set(L.map(e=>e.id)),keys=new Set(L.map(awayKey));
+ const ids=new Set(L.map(e=>e.id));if(!ids.has(want))want='';
  for(const k of [...res.keys()])if(!ids.has(k))res.delete(k);
- let cut=false;for(const k of [...away])if(!keys.has(k)){away.delete(k);cut=true}if(cut)keep(AK,away);
  const V=visible(),fresh=V.find(e=>!old.has(awayKey(e)));
- if(fresh&&V[0]===fresh)cur=fresh.id;               /* открыли ещё одну: показываем последнюю открытую */
- else if(!V.some(e=>e.id===cur))cur=(V.find(e=>!away.has(awayKey(e)))||V[0])?.id||'';
- if(!now())shut();                                   /* закрыли в 1С: аналоги пропали сразу, под ними всё как было */
+ if(want&&V.some(e=>e.id===want))cur=want;           /* смотрит аналоги: не перебиваем */
+ else if(fresh&&V[0]===fresh)cur=fresh.id;          /* открыли ещё одну: плитка про последнюю открытую */
+ else if(!V.some(e=>e.id===cur))cur=V[0]?.id||'';
+ if(!want)shut();                                   /* закрыли в 1С: аналоги пропали сразу, под ними всё как было */
  draw();run()
 }
 
