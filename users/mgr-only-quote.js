@@ -172,6 +172,8 @@ async function mkCall(what,body,ms){
  if(r?.denied)return {ok:false,message:'Для этого входа создание КП закрыто.'};
  return r
 }
+/* сам выбирается только «Тест Claude» у имитаций и полное совпадение имени; новый клиент — только по нажатию */
+const mkPick=r=>r.clients.length===1&&(r.test||norm(r.clients[0].n)===norm(r.client))?r.clients[0].k:'';
 function mkClose(){mkRun++;mkPlan=null;mk.hidden=true;mk.replaceChildren()}
 function mkLock(on){mkBusy=on;make.disabled=on;mk.querySelectorAll('button,input,select').forEach(b=>b.disabled=on)}
 async function makeDraft(){
@@ -185,7 +187,7 @@ async function makeDraft(){
  mkLock(false);if(run!==mkRun)return;
  if(!r){note.textContent='1С не ответила. Нажмите «Создать КП» ещё раз.';return}
  if(!r.ok){note.textContent=r.message||'Не удалось разобрать задание.';return}
- mkPlan={...r,rid:mkId(),text,ck:r.clients.length===1&&norm(r.clients[0].n)===norm(r.client)?r.clients[0].k:'',cnew:r.cname||'',rows:r.rows.map(x=>({...x,i:0}))};
+ mkPlan={...r,rid:mkId(),text,ck:mkPick(r),cnew:r.cname||'',zero:0,rows:r.rows.map(x=>({...x,i:0}))};
  mkDraw();mk.scrollIntoView({block:'nearest'})
 }
 function mkDraw(){
@@ -193,20 +195,41 @@ function mkDraw(){
  note.textContent=p.rows.length?'Проверьте состав. В 1С пока ничего не записано.':'Не нашла товары. Уточните названия.';
  if(p.test&&p.rows.length)note.textContent='Это имитация кабинета: КП создаётся только на клиента «Тест Claude». В 1С пока ничего не записано.';
  mk.append(el('b','Клиент','mkCap'));
- const who=el('select');who.setAttribute('aria-label','Клиент');
- const first=el('option',p.clients.length?'Выберите клиента':'Такого клиента в 1С нет');first.value='';who.append(first);
- for(const c of p.clients){const o=el('option',c.n+(c.s?' · последнее КП № '+c.s:''));o.value=c.k;who.append(o)}
- const add=el('option','Новый клиент');add.value='new';who.append(add);
- const name=el('input');name.type='text';name.maxLength=98;name.placeholder='Имя нового клиента';name.setAttribute('aria-label','Имя нового клиента');name.autocomplete='off';name.value=p.cnew;
- who.value=p.ck||(!p.clients.length&&p.cnew?(p.ck='new'):'');name.hidden=who.value!=='new';
- who.onchange=()=>{p.ck=who.value;name.hidden=p.ck!=='new';if(!name.hidden)name.focus()};
- name.oninput=()=>{p.cnew=name.value};
- mk.append(who,name);
+ if(p.test)mk.append(el('span',p.clients.length?p.clients[0].n:'Клиента «Тест Claude» в 1С нет','mkName'));
+ else{
+  const box=el('div',null,'mkWho');mk.append(box);
+  const paint=()=>{
+   box.replaceChildren();
+   if(p.ck==='new'){
+    const name=el('input'),back=el('button','Не заводить');name.type='text';name.maxLength=98;name.placeholder='Имя нового клиента';name.setAttribute('aria-label','Имя нового клиента');name.autocomplete='off';name.value=p.cnew;
+    name.oninput=()=>{p.cnew=name.value};back.type='button';back.onclick=()=>{p.ck='';paint()};
+    box.append(el('small','Этого клиента заведу в 1С. Проверьте имя.'),name,back);return
+   }
+   if(p.clients.length){
+    const who=el('select'),first=el('option','Выберите клиента');who.setAttribute('aria-label','Клиент');first.value='';who.append(first);
+    for(const c of p.clients){const o=el('option',c.n+(c.s?' · последнее КП № '+c.s:''));o.value=c.k;who.append(o)}
+    who.value=p.ck;who.onchange=()=>{p.ck=who.value};box.append(who)
+   }else box.append(el('small',p.client?'Клиента «'+p.client+'» '+(p.other?'в вашем офисе нет, похожего ведёт другой офис.':'в 1С не нашла.')+' Найдите его или заведите нового.':'Клиент не назван. Кому КП? Впишите фамилию и нажмите «Найти».'));
+   const line=el('div',null,'mkLine mkFind'),q=el('input'),find=el('button','Найти'),add=el('button','Завести нового клиента');
+   q.type='text';q.maxLength=98;q.placeholder='Фамилия клиента';q.setAttribute('aria-label','Фамилия клиента');q.autocomplete='off';
+   find.type=add.type='button';
+   find.onclick=async()=>{
+    const w=q.value.trim();if(!w||mkBusy){q.focus();return}
+    const run=mkRun;mkLock(true);const r=await mkCall('plan',{who:w},45000);mkLock(false);if(run!==mkRun||p!==mkPlan)return;
+    if(!r?.ok){note.textContent=r?.message||'1С не ответила. Нажмите «Найти» ещё раз.';return}
+    p.clients=r.clients;p.client=w;p.other=r.other;p.cnew=r.cname||w;p.ck=mkPick(r);paint()
+   };
+   q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click()}};
+   add.onclick=()=>{p.ck='new';paint();box.querySelector('input')?.focus()};
+   line.append(q,find);box.append(line,add)
+  };
+  paint()
+ }
  if(p.rows.length)mk.append(el('b','Позиции','mkCap'));
- const total=el('b',null,'mkSum'),sum=()=>{total.textContent='Итого '+money(mkSum())+(p.rows.some(r=>!mkP(r))?' без позиций, у которых нет цены':'')};
+ const total=el('b',null,'mkSum'),ask=el('div',null,'mkRow mkZero');ask.hidden=true;const sum=()=>{total.textContent='Итого '+money(mkSum())+(p.rows.some(r=>!mkP(r))?' без позиций, у которых нет цены':'');p.zero=0;ask.replaceChildren();ask.hidden=true};
  p.rows.forEach(r=>{
   const box=el('div',null,'mkRow'),line=el('div',null,'mkLine'),q=el('input'),price=el('span',null,'mkPrice'),off=el('button','Убрать'),own=el('input');
-  const draw=()=>{const a=r.alt[r.i],v=mkP(r);own.hidden=!!a.p;price.textContent=v?nf.format(v)+' ₽ × '+nf.format(r.q||0)+' = '+money(cents(v*(r.q||0)))+(a.pk==='k'?' · цена из последнего КП':''):'Готовой цены в 1С нет';sum()};
+  const draw=()=>{const a=r.alt[r.i],v=mkP(r);own.hidden=!!a.p;price.textContent=v?nf.format(v)+' ₽ × '+nf.format(r.q||0)+' = '+money(cents(v*(r.q||0)))+(a.pk==='k'?' · цена из последнего КП':''):'Цены в 1С нет. Сейчас в КП будет 0 ₽';box.classList.toggle('mkNoP',!v);sum()};
   if(r.alt.length>1){
    const s=el('select');s.setAttribute('aria-label','Товар: '+r.src);
    r.alt.forEach((a,i)=>{const o=el('option',a.n);o.value=i;s.append(o)});s.value=r.i;s.onchange=()=>{r.i=+s.value;r.own=0;own.value='';r.sure=1;hint.hidden=true;draw()};box.append(s)
@@ -222,15 +245,23 @@ function mkDraw(){
  for(const m of p.miss)mk.append(el('p','Не нашла в 1С: '+m,'mkMiss'));
  const bar=el('div',null,'mkBar'),go=el('button','Записать в 1С','mkGo'),no=el('button','Отмена');
  go.type=no.type='button';go.onclick=mkWrite;no.onclick=()=>{mkClose();idleMessage()};
- if(p.rows.length){sum();mk.append(total);bar.append(go)}
+ if(p.rows.length){sum();mk.append(total,ask);bar.append(go)}
  bar.append(no);mk.append(bar)
 }
 async function mkWrite(){
  const p=mkPlan;if(!p||mkBusy)return;
- if(!p.ck||(p.ck==='new'&&!p.cnew.trim())){note.textContent='Выберите клиента или впишите имя нового.';mk.querySelector('select')?.focus();return}
+ if(p.test&&!p.clients.length){note.textContent='Клиента «Тест Claude» в 1С нет, писать не на кого.';return}
+ if(!p.ck||(p.ck==='new'&&!p.cnew.trim())){note.textContent=p.ck?'Впишите имя нового клиента.':'Сначала выберите клиента. Без клиента КП не записываю.';mk.querySelector('.mkWho select,.mkWho input')?.focus();return}
  if(p.rows.some(r=>!(r.q>0))){note.textContent='Проверьте количество.';return}
+ const free=p.rows.filter(r=>!mkP(r));
+ if(free.length&&!p.zero){
+  const ask=mk.querySelector('.mkZero'),yes=el('button','Записать с нулевой ценой'),fix=el('button','Впишу цену');yes.type=fix.type='button';
+  yes.onclick=()=>{p.zero=1;mkWrite()};fix.onclick=()=>{ask.hidden=true;mk.querySelector('.mkNoP>input')?.focus()};
+  const b=el('div',null,'mkBar');b.append(fix,yes);ask.replaceChildren(el('b','Без цены: '+free.map(r=>r.alt[r.i].n).join('; ')),el('span','В КП эти строки встанут по 0 ₽.'),b);ask.hidden=false;ask.scrollIntoView({block:'nearest'});
+  note.textContent='Есть строки без цены. В 1С пока ничего не записано.';return
+ }
  mkLock(true);note.textContent='Записываю в 1С…';
- const r=await mkCall('new',{rid:p.rid,office:window.frOffice||0,text:p.text,client:p.ck==='new'?{new:p.cnew.trim()}:{k:p.ck},rows:p.rows.map(x=>({k:x.alt[x.i].k,q:x.q,...(x.alt[x.i].p||!x.own?{}:{p:x.own})}))},150000);
+ const r=await mkCall('new',{rid:p.rid,office:window.frOffice||0,text:p.text,client:p.ck==='new'?{new:p.cnew.trim(),make:1}:{k:p.ck},zero:p.zero?1:0,rows:p.rows.map(x=>({k:x.alt[x.i].k,q:x.q,...(x.alt[x.i].p||!x.own?{}:{p:x.own})}))},150000);
  mkLock(false);if(p!==mkPlan)return;
  if(!r){note.textContent='Ответ от 1С не пришёл. Нажмите «Записать в 1С» ещё раз, второе КП не появится.';return}
  if(!r.ok){note.textContent=r.message||'КП не создано.';return}
@@ -259,7 +290,7 @@ const help=el('details',null,'mkHelp');
 function setupBoard(){
  if(!work)return;
  document.documentElement.classList.add('wp15');
- {const st=el('style');st.textContent=".mk{display:grid;gap:8px;margin:12px 0}.mk[hidden]{display:none}.mk .mkCap{font-size:13px;font-weight:500;color:#56667f;margin-top:4px}.mk select,.mk input{width:100%;min-height:44px;border:0;border-radius:12px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:inherit;box-shadow:0 1px 6px #123b7010}.mk .mkRow{display:grid;gap:8px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 8px #123b7012}.mk .mkRow select,.mk .mkRow input{background:#f3f6fa;box-shadow:none}.mk .mkName{font-weight:600}.mk small,.mk .mkMiss{color:#af184d;font-size:13px;margin:0}.mk .mkLine{display:flex;align-items:center;gap:10px}.mk .mkLine input{width:84px;flex:none}.mk .mkPrice{flex:1;min-width:0;font-size:14px;color:#334454}.mk button{min-height:44px;border:0;border-radius:14px;padding:0 15px;background:#ffffffc9;font:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer}.mk .mkLine button{padding:0 8px;background:none;font-weight:500;color:#56667f}.mk .mkSum{font-size:18px;font-weight:700}.mk .mkBar{display:flex;flex-wrap:wrap;gap:10px}.mk .mkGo{background:#cbe4ff;color:#123f78}.mk .mkDone{font-size:18px;font-weight:700}.mk p{margin:0;font-size:14px}.mkHelp.mkHelp{margin:10px 0;border:0;border-radius:14px;background:#ffffffc9;box-shadow:0 0 8px #123b700d;font-size:15px;line-height:1.45;color:#334454}.mkHelp.mkHelp summary{display:flex;align-items:center;min-height:44px;padding:0 14px;font-weight:600;color:#123f78;cursor:pointer;list-style:none}.mkHelp.mkHelp summary::-webkit-details-marker{display:none}.mkHelp.mkHelp summary::after{content:'+';margin-left:auto;font-size:22px;font-weight:400}.mkHelp.mkHelp[open] summary::after{content:'−'}.mkHelp.mkHelp ol{margin:0;padding:0 14px 0 34px}.mkHelp.mkHelp li{margin:0 0 8px}.mkHelp.mkHelp b{font-weight:700;color:#142c4d}.mkHelp.mkHelp p{margin:0 14px 8px;padding:10px 12px;border-radius:12px;background:#f3f6fa}.mkHelp.mkHelp p b{display:block}.mkHelp.mkHelp .mkNote{padding:2px 0 8px;background:none;font-size:14px;color:#56667f}";document.head.append(st)}
+ {const st=el('style');st.textContent=".mk{display:grid;gap:8px;margin:12px 0}.mk[hidden]{display:none}.mk .mkCap{font-size:13px;font-weight:500;color:#56667f;margin-top:4px}.mk select,.mk input{width:100%;min-height:44px;border:0;border-radius:12px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:inherit;box-shadow:0 1px 6px #123b7010}.mk .mkRow{display:grid;gap:8px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 8px #123b7012}.mk .mkRow select,.mk .mkRow input{background:#f3f6fa;box-shadow:none}.mk .mkName{font-weight:600}.mk small,.mk .mkMiss{color:#af184d;font-size:13px;margin:0}.mk .mkLine{display:flex;align-items:center;gap:10px}.mk .mkLine input{width:84px;flex:none}.mk .mkPrice{flex:1;min-width:0;font-size:14px;color:#334454}.mk button{min-height:44px;border:0;border-radius:14px;padding:0 15px;background:#ffffffc9;font:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer}.mk .mkLine button{padding:0 8px;background:none;font-weight:500;color:#56667f}.mk .mkSum{font-size:18px;font-weight:700}.mk .mkBar{display:flex;flex-wrap:wrap;gap:10px}.mk .mkGo{background:#cbe4ff;color:#123f78}.mk .mkDone{font-size:18px;font-weight:700}.mk p{margin:0;font-size:14px}.mk,.mk .mkRow,.mk .mkWho{grid-template-columns:minmax(0,1fr)}.mk .mkWho{display:grid;gap:8px}.mk .mkFind input{width:auto;flex:1;min-width:0}.mk .mkFind button{padding:0 15px;background:#cbe4ff;color:#123f78;font-weight:600}.mk .mkNoP{background:#fdeef3}.mk .mkNoP .mkPrice{color:#af184d;font-weight:700}.mk .mkZero[hidden]{display:none}.mk .mkZero{background:#fdeef3}.mkHelp.mkHelp{margin:10px 0;border:0;border-radius:14px;background:#ffffffc9;box-shadow:0 0 8px #123b700d;font-size:15px;line-height:1.45;color:#334454}.mkHelp.mkHelp summary{display:flex;align-items:center;min-height:44px;padding:0 14px;font-weight:600;color:#123f78;cursor:pointer;list-style:none}.mkHelp.mkHelp summary::-webkit-details-marker{display:none}.mkHelp.mkHelp summary::after{content:'+';margin-left:auto;font-size:22px;font-weight:400}.mkHelp.mkHelp[open] summary::after{content:'−'}.mkHelp.mkHelp ol{margin:0;padding:0 14px 0 34px}.mkHelp.mkHelp li{margin:0 0 8px}.mkHelp.mkHelp b{font-weight:700;color:#142c4d}.mkHelp.mkHelp p{margin:0 14px 8px;padding:10px 12px;border-radius:12px;background:#f3f6fa}.mkHelp.mkHelp p b{display:block}.mkHelp.mkHelp .mkNote{padding:2px 0 8px;background:none;font-size:14px;color:#56667f}";document.head.append(st)}
  const style=document.querySelector('link[rel=stylesheet][href^="quote.css"]');
  if(style&&!getComputedStyle(document.documentElement).getPropertyValue('--wp15')){
    const css=el('link');css.rel='stylesheet';css.href='quote.css?v=manager81';document.head.append(css)
