@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-22T11:16+03:00">
+<yml_catalog date="2026-12-22T23:55+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -94,17 +94,6 @@
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/b6c36e1ae685c3.jpg</picture>
 <description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Это запасная часть. Артикул 2523000955. Новый товар со склада в Москве.</description>
-</offer>
-<offer id="afd8fffe30bfd7" available="true">
-<name>LED RGB контроллер 2.4 ГГц, 12 В АС, до 20 ламп E811204500</name>
-<vendorCode>E811204510, Е811204510</vendorCode>
-<url>https://franmer-shop.ru/tovar/led-rgb-kontroller-2-4-ggc-12-v-as-do-20-lamp-e811204500-afd8ff.html</url>
-<price>6313</price>
-<currencyId>RUR</currencyId>
-<categoryId>8</categoryId>
-<picture>https://franmer-shop.ru/img/afd8fffe30bfd7.jpg</picture>
-<description>Подводное освещение бассейна. Это запасная часть. Страна производства Германия, артикул E811204510, Е811204510. Характеристики: напряжение — 12 В. Новый товар со склада в Москве.</description>
-<country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="7cb6597847cacb" available="true">
 <name>Micro корпус форсунки серии P-1005-ХХ</name>
@@ -437,17 +426,6 @@
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/184da553647e79.jpg</picture>
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Страна производства Испания, артикул 0033600000. Новый товар со склада в Москве.</description>
-<country_of_origin>Испания</country_of_origin>
-</offer>
-<offer id="6486fcd7824c31" available="true">
-<name>Дюза ЕВРО (пластик) с гайкой, уплотнениями и вставкой, подключ. нар. резьба 2" x 50 мм</name>
-<vendorCode>0033400000</vendorCode>
-<url>https://franmer-shop.ru/tovar/dyuza-evro-plastik-s-gaykoy-uplotneniyami-i-vstavkoy-podklyuch-nar-rez-6486fc.html</url>
-<price>2241</price>
-<currencyId>RUR</currencyId>
-<categoryId>13</categoryId>
-<picture>https://franmer-shop.ru/img/6486fcd7824c31.jpg</picture>
-<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Страна производства Испания, артикул 0033400000. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="75a12d9ed5bc43" available="true">

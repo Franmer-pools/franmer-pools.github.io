@@ -149,8 +149,9 @@ def c1_block(c1, rows):
         if x.get('t') != x.get('ts'):
             tiers[k] = [x.get('ts'), x.get('t')]
         old = (st.get(k) or {}).get('q', (cat.get(k) or {}).get('q'))
-        if old is not None and int(old or 0) != int(x.get('q') or 0):
-            stock[k] = [old, x.get('q') or 0]
+        q = x.get('q')   # нет числа в ответе — не «ноль»; товар без сохранённого остатка не пропускаем (правило Артёма 22.12)
+        if isinstance(q, (int, float)) and not isinstance(q, bool) and (old is None or int(old or 0) != int(q)):
+            stock[k] = [old, q]
         if x.get('off'):
             off.append(k)
     out = {'t': c1.get('t'), 'err': c1.get('err') or '', 'apply': APPLY, 'ticked': c1.get('ticked'),

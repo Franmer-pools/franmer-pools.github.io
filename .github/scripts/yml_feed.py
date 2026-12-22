@@ -3,6 +3,7 @@
 Те же товары и те же цены, что на сайте: список и цена берутся из seo_build.load()
 (цена = поле rs реестра, розница по Своду правил +10%, см. nacenka.py). Пересобирается вместе со страницами товаров.
 В файл идут только товары с фото: без картинки Яндекс товар не показывает.
+Товар без остатка из 1С в файл не идёт: в файле все товары «в наличии», а на странице было бы «Наличие уточняется».
 """
 import datetime, os, sys
 from xml.sax.saxutils import escape as X
@@ -25,10 +26,13 @@ def main():
         o.append('<category id="%d">%s</category>' % (cid[g], X(G.get(g, g))))
     o.append('</categories>')
     o.append('<offers>')
-    n = skipped = 0
+    n = skipped = nostock = 0
     for x in items:
         if not x.get('img'):
             skipped += 1
+            continue
+        if not S.in_stock(x):
+            nostock += 1
             continue
         sp = dict(S.specs(x))
         cond = 'Б/у' if S.used(x) else 'Новый'
@@ -54,7 +58,7 @@ def main():
         n += 1
     o += ['</offers>', '</shop>', '</yml_catalog>', '']
     open(OUT, 'w', encoding='utf-8').write('\n'.join(o))
-    print('yandex-tovary.xml: товаров %d, без фото не включено %d' % (n, skipped))
+    print('yandex-tovary.xml: товаров %d, без фото не включено %d, без остатка %d' % (n, skipped, nostock))
 
 
 if __name__ == '__main__':

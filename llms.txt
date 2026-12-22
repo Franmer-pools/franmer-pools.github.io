@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с фото, ценой и наличием.
 
-- Сейчас в продаже: 286 позиций (обновлено 2026-12-22)
+- Сейчас в продаже: 284 позиций (обновлено 2026-12-22)
 - Телефон: +7 (495) 565-32-70, пн–пт 10:00–18:00, сб и вс выходные
 - Склад: Москва, БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А
 - Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.
@@ -14,8 +14,8 @@
 - [Фильтрация и клапаны](https://franmer-shop.ru/filtry-dlya-basseyna.html): 35 позиций
 - [Обеззараживание и дозирование](https://franmer-shop.ru/dezinfekciya-vody-basseyna.html): 14 позиций
 - [Химия и реагенты](https://franmer-shop.ru/himiya-dlya-basseyna.html): 9 позиций
-- [Скиммеры, форсунки и стоки](https://franmer-shop.ru/skimmery-forsunki-dlya-basseyna.html): 60 позиций
-- [Подводное освещение](https://franmer-shop.ru/prozhektory-dlya-basseyna.html): 46 позиций
+- [Скиммеры, форсунки и стоки](https://franmer-shop.ru/skimmery-forsunki-dlya-basseyna.html): 59 позиций
+- [Подводное освещение](https://franmer-shop.ru/prozhektory-dlya-basseyna.html): 45 позиций
 - [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 13 позиций
 - [Нагрев и теплообмен](https://franmer-shop.ru/teploobmenniki-i-nagrevateli-dlya-basseyna.html): 7 позиций
 - [Противотоки и гидромассаж](https://franmer-shop.ru/protivotoki-i-gidromassazh-dlya-basseyna.html): 46 позиций
@@ -34,7 +34,6 @@
 - [Flatline водозабор для толщины стенок 2-10 мм](https://franmer-shop.ru/tovar/flatline-vodozabor-dlya-tolschiny-stenok-2-10-mm-5a01c2.html): 3 227 ₽, Австрия
 - [FW-R2D, Приемник, 2 канала,на DIN-рейку](https://franmer-shop.ru/tovar/fw-r2d-priemnik-2-kanala-na-din-reyku-04837b.html): 6 817 ₽, Польша
 - [Kартридж для PXC 95, (США)](https://franmer-shop.ru/tovar/kartridzh-dlya-pxc-95-ssha-b6c36e.html): 11 519 ₽
-- [LED RGB контроллер 2.4 ГГц, 12 В АС, до 20 ламп E811204500](https://franmer-shop.ru/tovar/led-rgb-kontroller-2-4-ggc-12-v-as-do-20-lamp-e811204500-afd8ff.html): 6 313 ₽, Германия
 - [Micro корпус форсунки серии P-1005-ХХ](https://franmer-shop.ru/tovar/micro-korpus-forsunki-serii-p-1005-hh-7cb659.html): 385 ₽, Австрия
 - [MidiJet накладка 0030-10](https://franmer-shop.ru/tovar/midijet-nakladka-0030-10-aa1658.html): 129 ₽, Австрия
 - [MidiJet пластмассовое кольцо 0030-12](https://franmer-shop.ru/tovar/midijet-plastmassovoe-kolco-0030-12-e67204.html): 68 ₽, Австрия
@@ -76,7 +75,6 @@
 - [Донный сток (для сб. и плён. басс.) (серый пласт.)](https://franmer-shop.ru/tovar/donnyy-stok-dlya-sb-i-plen-bass-seryy-plast-69831c.html): 9 347 ₽, Германия
 - [Дюза для подключения пылесоса ЕВРО, с гайкой и уплотн., подключ. нар. резьба 2 х 50 мм](https://franmer-shop.ru/tovar/dyuza-dlya-podklyucheniya-pylesosa-evro-s-gaykoy-i-uplotn-podklyuch-na-184da5.html): 1 748 ₽, Испания
 - [Дюза для подключения пылесоса с фланцем Hugo Lahme (нерж. сталь/бронза) (диам. резьбы 2"), (Германия](https://franmer-shop.ru/tovar/dyuza-dlya-podklyucheniya-pylesosa-s-flancem-hugo-lahme-nerzh-stal-bro-953685.html): 9 832 ₽
-- [Дюза ЕВРО (пластик) с гайкой, уплотнениями и вставкой, подключ. нар. резьба 2" x 50 мм](https://franmer-shop.ru/tovar/dyuza-evro-plastik-s-gaykoy-uplotneniyami-i-vstavkoy-podklyuch-nar-rez-6486fc.html): 2 241 ₽, Испания
 - [Дюза решетка из никелированной бронзы для бетоного бассейна, 1 1/2 х 40 мм (отверстия круглые), (Гер](https://franmer-shop.ru/tovar/dyuza-reshetka-iz-nikelirovannoy-bronzy-dlya-betonogo-basseyna-1-1-2-h-75a12d.html): 7 841 ₽
 - [Дюза: вставка (пробка для закрытия), (серый пласт.)](https://franmer-shop.ru/tovar/dyuza-vstavka-probka-dlya-zakrytiya-seryy-plast-464d3c.html): 1 578 ₽, Германия
 - [Дюза: вставка регулируемая (решетка), (прозрачный пласт.)](https://franmer-shop.ru/tovar/dyuza-vstavka-reguliruemaya-reshetka-prozrachnyy-plast-aca857.html): 756 ₽, Германия
