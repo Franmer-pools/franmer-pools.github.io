@@ -1,8 +1,9 @@
 /* FRANMER 22.12: спецификация, открытая в 1С, видна менеджеру в кабинете: карточка с клиентом и зелёная галочка на плитке «Аналоги».
    Артём 22.12 (звонок): «просто зеленая галочка — это есть аналоги. Чтобы они помнили, что они там есть», «без цифр, все».
-   Само окно аналогов поверх кабинета больше не выходит, только по нажатию.
-   Аналоги живут в отдельном кадре (эта же страница с ?ov=1) поверх кабинета, поэтому сам кабинет не меняется совсем:
-   набранный текст, черновик, открытый клиент, чертёж и запись голоса остаются как были.
+   Аналоги раскрываются внизу, под плитками, в той же плашке «Аналоги со склада», что и у остальных разделов, и только по нажатию
+   (Артём 22.12: «не делать ее отдельно поверх всего… Пусть оно также будет вниз, как все остальное»).
+   Подбор идёт в отдельном кадре (эта же страница с ?ov=1) внутри этой плашки, высота кадра по содержимому, своей прокрутки у него нет.
+   Поэтому сам кабинет не меняется: набранный текст, черновик, открытый клиент, чертёж и запись голоса остаются как были.
    Чья спецификация, решает сервер (/spec-events, №95): сюда приходят только свои. В 1С отсюда ничего не пишется. */
 (()=>{
 'use strict';
@@ -12,13 +13,23 @@ const pad=n=>n?String(n).padStart(11,'0'):'00000000000';
 
 /* ================= внутри кадра: только подбор аналогов ================= */
 if(window.frOv){
- const st=$1('style','html.frOv,html.frOv body{background:none!important;min-height:0!important}html.frOv::before,html.frOv body::before,html.frOv body::after,html.frOv .frDesk::before{display:none!important}html.frOv .ovHide{display:none!important}html.frOv body>.wrap.frDesk{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:0!important;display:block!important;max-width:none!important;width:auto!important;padding:0 12px 24px!important;margin:0!important}'+
+ const st=$1('style','html.frOv,html.frOv body{background:none!important;min-height:0!important;height:auto!important;overflow:hidden!important}html.frOv::before,html.frOv body::before,html.frOv body::after,html.frOv .frDesk::before{display:none!important}html.frOv .ovHide{display:none!important}html.frOv body>.wrap.frDesk{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:0!important;display:block!important;max-width:none!important;width:auto!important;padding:0!important;margin:0!important}'+
   'html.frOv body .frDesk #frWork>#frStock:not([hidden]){display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}html.frOv #frStock>summary,html.frOv #frStock .frExplain,html.frOv #stack .frReplace,html.frOv #stack .coll{display:none!important}');
  document.head.append(st);
  for(let n=document.getElementById('frStock');n&&n!==document.body;n=n.parentElement){n.hidden=false;if(n.id==='frStock')n.open=true;for(const s of n.parentElement.children)if(s!==n&&!/^(SCRIPT|STYLE)$/.test(s.tagName))s.classList.add('ovHide')}
  const w=document.getElementById('frWork');w.classList.add('frManagerTabs');w.dataset.managerTab='stock';
  let at=0,turn=0;
  window.frOvLeft=()=>cards.length;
+ /* высота кадра = высота списка: страница одна, вложенной прокрутки нет */
+ const wrap=document.querySelector('body>.wrap.frDesk')||document.body,up=()=>{try{window.parent.frOpen1c.fit()}catch{}};
+ for(const [k,v] of [['margin','0'],['padding','0'],['width','auto'],['max-width','none'],['min-height','0'],['border','0']])for(const n of new Set([document.body,wrap]))n.style.setProperty(k,v,'important'); /* свои отступы страницы на компьютере внутри плашки не нужны */
+ window.frOvH=()=>Math.ceil(wrap.getBoundingClientRect().height);
+ new ResizeObserver(up).observe(wrap);
+ /* вопрос «Не подходит… Уверены?» встаёт в видимую часть экрана, а не в середину длинного списка */
+ new MutationObserver(()=>{const o=document.querySelector('body>.ov');if(!o||o.dataset.at)return;o.dataset.at=1;
+  try{const t=window.frameElement.getBoundingClientRect().top,a=Math.max(0,-t),b=Math.min(innerHeight,window.parent.innerHeight-t);if(b-a<150)return;o.style.background='none';o.style.inset=a+'px 0 auto 0';o.style.height=b-a+'px'}catch{}
+ }).observe(document.body,{childList:true});
+ window.scrollBy=(x,y)=>{try{const w=window.parent,t=w.scrollY+(typeof x==='object'?x.top||0:y);up();w.scrollTo(0,t)}catch{}}; /* нажатая плашка остаётся под пальцем: двигаем саму страницу */
  /* цена «в спецификации» на плашке: из строк сигнала (количество, цена и скидка из 1С), а не из сохранённого КП */
  let now=[];
  window.frQuote.sourceTotal=c=>{
@@ -32,7 +43,6 @@ if(window.frOv){
   if(Date.now()-at>300000){STK={};SHOP=[];at=Date.now()} /* свежий склад на каждую открытую */
   const d={num:pad(e.num),date:e.date||'',mgr:'',off:'',lines:now=e.lines};
   LIVE={ok:true,live:true,db:anTest?'t':'p',specs:[d]};SNAP=LIVE.specs;
-  if(!keep)scrollTo(0,0);
   anShowDoc(d,d.num,keep);
   const t0=Date.now();
   while(Date.now()-t0<30000){
@@ -54,7 +64,7 @@ if(office&&anTest)return;
 const HK='fr-open-hide';
 const mem=k=>{try{return new Set(JSON.parse(sessionStorage.getItem(k)||'[]'))}catch{return new Set()}};
 const keep=(k,s)=>{try{sessionStorage.setItem(k,JSON.stringify([...s].slice(-40)))}catch{}};
-let list=[],hidden=mem(HK),want='',cur='',link=true,face='',busy=false,done='',doneId='',failAt=0,win=null,frame=null;
+let list=[],hidden=mem(HK),want='',cur='',link=true,face='',busy=false,done='',doneId='',failAt=0,win=null,frame=null,live=false,under=false;
 const res=new Map(); /* что вышло по каждой открытой: сколько аналогов, или не загрузилось */
 const hideKey=e=>e.id+':'+e.ch,awayKey=e=>e.id+':'+e.from;
 const visible=()=>list.filter(e=>!hidden.has(hideKey(e)));
@@ -87,26 +97,24 @@ html.ofc1b .officeBody #frOpen1c .o1Sub{font-size:12px!important;font-weight:400
 html.ofc1b .officeBody #frOpen1c .o1Go{font-size:13px!important;font-weight:600!important;color:#384bd2!important}html.ofc1b .officeBody #frOpen1c .o1Go.o1Mute{color:#6b6b6b!important;font-weight:400!important}
 html.ofc1b .officeBody #frOpen1c .o1Hide{right:0;top:0;padding:0!important;background:none!important;box-shadow:none!important;color:#6b6b6b!important;font-weight:400!important}
 .officeBody.o1Same .ofCard{display:none!important}
-/* аналоги поверх всего */
-#frOver1c{box-sizing:border-box;position:fixed;inset:0;width:min(100vw,760px);max-width:none;height:100vh;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0;background:#f3f7fc;color:#1c1c1c;overflow:hidden;font-family:Manrope,"Exo 2",Arial,sans-serif;box-shadow:0 0 26px #12299121}
-#frOver1c[open]{display:flex;flex-direction:column;animation:o1In .26s cubic-bezier(.2,.85,.3,1)}#frOver1c:focus{outline:none}#frOver1c::backdrop{background:#0f1e2e47}
-@keyframes o1In{from{transform:translateY(38px);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#frOver1c[open]{animation:none}}
-#frOver1c .o1Head{flex:none;position:relative;padding:12px 58px 12px 14px;margin:10px 12px 8px;background:#fff;border-radius:16px;box-shadow:0 1px 8px #1229910f}
-#frOver1c .o1Cap{margin:0 0 5px;font-size:12.5px}
-#frOver1c .o1X{position:absolute;right:6px;top:6px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:14px;background:#eef2fd;color:#193e78;font:400 24px/1 Arial,sans-serif;cursor:pointer}
-#frOver1c .o1X:focus-visible,#frOver1c .o1Tabs button:focus-visible{outline:3px solid #227eae;outline-offset:1px}#frOver1c .o1X:focus:not(:focus-visible){outline:none}
-#frOver1c .o1Tabs{flex:none;display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px}#frOver1c .o1Tabs[hidden]{display:none}
-#frOver1c .o1Tabs button{flex:none;max-width:70%;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#fff;box-shadow:0 1px 6px #1229910f;color:#1c1c1c;font:600 13.5px/1.2 inherit;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-#frOver1c .o1Tabs button[aria-pressed=true]{background:#dfe8ff;color:#193e78}
-#frOver1c h2{flex:none;margin:4px 16px 8px;font:700 19px/1.25 inherit;font-family:inherit;color:#193e78}
-#frOver1c iframe{flex:1 1 auto;width:100%;min-height:0;border:0;background:none;color-scheme:light}
+/* аналоги в плашке под плитками */
+#frStock.o1Live>:not(summary):not(#frIn1c){display:none!important}#frStock:not(.o1Live)>#frIn1c{display:none!important}
+#frIn1c{animation:o1In .28s ease-out;font-family:inherit}@keyframes o1In{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#frIn1c{animation:none}}
+#frIn1c [hidden]{display:none!important}
+#frIn1c .o1For{margin:0 2px 10px;font-size:13px;line-height:1.4;color:#6b6b6b;overflow-wrap:anywhere}#frIn1c .o1For b{font-weight:600;color:#1c1c1c}
+#frIn1c .o1Say{margin:0 2px 6px;font-size:14px;line-height:1.4;color:#1c1c1c}
+html body #frIn1c .o1Tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -2px 6px;padding:2px 2px 6px}
+html body .frDesk #frIn1c button{flex:none;width:auto;min-height:44px;margin:0;padding:0 14px;border:0!important;border-radius:22px;background:#eef2fd;box-shadow:none;color:#1c1c1c;font:600 13.5px/1.2 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+html body .frDesk #frIn1c .o1Tabs button{max-width:70%;overflow:hidden;text-overflow:ellipsis}
+html body .frDesk #frIn1c .o1Tabs button[aria-pressed=true]{background:#d5e2ff;color:#193e78}
+html body .frDesk #frIn1c button:focus-visible{outline:3px solid #227eae;outline-offset:-2px}
+#frIn1c iframe{display:block;width:100%;height:0;border:0;background:none;color-scheme:light}
 /* плитка «Аналоги»: зелёная галочка горит ровно, сама плашка медленно переливается зелёно-голубым (Артём: «вся чуть подсвечивалась… пульсирует зелено-голубым»). Дуги слева у нажатой плитки «Аналоги» нет: обводок Артём не любит */
 html.ofc1b.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock][aria-pressed=true]{box-shadow:var(--og-sh)!important}
 html.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock].o1On{position:relative;isolation:isolate}
 html.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock].o1On::after{content:"";position:absolute;left:calc(var(--o1L,8px) + 29px);top:calc(50% - 25px);width:17px;height:17px;border-radius:50%;background:#2fa36b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M4.8 8.9l2.5 2.5 5-5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat;pointer-events:none}
 html.wp15 body .frDesk #frManagerLaunch>button[data-tab=stock].o1On::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(100deg,#7fdcaa,#86d3f2,#7fdcaa) 0 0/300% 100%;opacity:0;pointer-events:none;animation:o1Glow 5s ease-in-out infinite,o1Flow 15s linear infinite}
 html.wp15:not(.ofc1b) body .frDesk #frManagerLaunch>button[data-tab=stock].o1On::after{left:calc(50% + 7px);top:6px}
-#ofStockNote[data-o1]{font-size:0!important;max-width:none!important}#ofStockNote[data-o1]::after{content:attr(data-o1);font-size:13.5px;line-height:1.4}
 @keyframes o1Glow{0%,100%{opacity:.06}50%{opacity:.62}}@keyframes o1Flow{from{background-position:0 0}to{background-position:150% 0}}
 /* две зелёные рамки, пока спецификация открыта в 1С: вокруг всего виджета и вокруг карточки клиента. Мягкое свечение, медленно дышит */
 #frGlow{position:absolute;inset:0;z-index:60;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .8s ease}.frDesk.o1Host{position:relative!important}body>#frGlow{position:fixed;border-radius:0}#frGlow.on{opacity:1}
@@ -144,6 +152,7 @@ function mount(){
 function same(){const w=box.closest('.officeBody'),n=String(window.frQuote?.reviewContext?.()?.num||'');if(w)w.classList.toggle('o1Same',!!n&&visible().some(e=>e.num===n))}
 /* ---- галочка на плитке «Аналоги»: у спецификации, открытой в 1С, есть аналоги. Нажатие открывает их, как «Открыть аналоги» на карточке ---- */
 const tileOf=()=>document.querySelector('#frManagerLaunch>button[data-tab=stock]');
+const inCab=()=>!!window.frQuote?.reviewContext?.()?.num;
 const lit=()=>[now(),...visible()].find(e=>e&&res.get(e.id)?.n>0);
 const glow=$1('div');glow.id='frGlow';glow.setAttribute('aria-hidden','true');
 function frame1(){ /* на телефоне виджет во весь экран: свечение по краю экрана; на компьютере по краю самого виджета */
@@ -153,47 +162,48 @@ function frame1(){ /* на телефоне виджет во весь экра�
 addEventListener('resize',frame1);
 function lamp(){
  {const on=link&&visible().length>0;if(on)frame1();if(glow.classList.contains('on')!==on){if(on)void glow.offsetWidth;glow.classList.toggle('on',on)}}
- const b=tileOf(),l=lit(),on=!!l,e=now(),n=$('ofStockNote'); /* вместо «Сначала откройте КП», пока спецификация открыта в 1С, а в кабинете никого не искали */
- const t=!e||window.frQuote?.reviewContext?.()?.num?'':on?'Нажмите «Аналоги»: откроются аналоги по спецификации из 1С.':res.get(e.id)?.n===0?'По спецификации, открытой в 1С, аналогов на складе нет.':'';
- if(n&&(n.dataset.o1||'')!==t)if(t)n.dataset.o1=t;else delete n.dataset.o1;
+ const b=tileOf(),on=!!lit();
  if(!b)return;
  if(b.classList.contains('o1On')===on)return;
  b.classList.toggle('o1On',on);
  if(on){b.setAttribute('aria-description','Есть аналоги по спецификации, открытой в 1С');b.style.setProperty('--o1L',getComputedStyle(b).paddingLeft)}
  else b.removeAttribute('aria-description')
 }
-document.addEventListener('click',ev=>{
+document.addEventListener('click',ev=>{ /* дальше плитка работает сама, как все: раскрывает плашку раздела и остаётся под пальцем */
  const b=ev.target.closest?.('#frManagerLaunch>button');if(!b||b!==tileOf()||anClosed)return;
- const e=lit()||now();if(!e)return;
- const none=res.get(e.id)?.n===0;
- if(none&&window.frQuote?.reviewContext?.()?.num)return;      /* по открытой в 1С аналогов нет, а в кабинете открыто другое КП: как обычно */
- ev.preventDefault();ev.stopImmediatePropagation();
- if(none){const c=items.querySelector('[data-o1="'+e.id+'"]');c?.scrollIntoView({block:'nearest'});c?.focus({preventScroll:true})}   /* на карточке написано «Аналогов на складе нет» */
- else show(e)
+ const e=want&&now()||lit()||now();
+ if(!e||res.get(e.id)?.n===0&&inCab()){leave();return} /* по открытой в 1С аналогов нет, а в кабинете открыто другое КП: его аналоги */
+ pick(e)
 },true);
 const word=e=>{const r=res.get(e.id);return r?.fail?['Аналоги не загрузились. Повторить','']:r?.n===0?[e.lines.length?'Аналогов на складе нет':'Оборудования пока нет','o1Mute']:r?['Открыть аналоги','']:e.id===cur?['Подбираю аналоги…','o1Mute']:['Открыть аналоги','']};
 
-/* ---- окно поверх всего ---- */
-const over=$1('dialog');over.id='frOver1c';over.tabIndex=-1;over.setAttribute('aria-labelledby','frOver1cT');
-const head=$1('div',null,'o1Head'),info=$1('div'),x=$1('button','×','o1X'),tabs=$1('div',null,'o1Tabs'),h2=$1('h2','Аналоги со склада');
-info.id='frOver1cT';x.type='button';x.setAttribute('aria-label','Закрыть аналоги и вернуться');x.title='Вернуться';head.append(capOf('Открыто в 1С'),info,x);over.append(head,tabs,h2);
-const back=()=>{want='';cur=visible()[0]?.id||'';shut();draw();run()};
-x.onclick=back;over.addEventListener('cancel',e=>{e.preventDefault();back()});
-over.addEventListener('close',()=>{if(!over.open&&want)back()}); /* кнопка «Назад» телефона */
-function shut(){
- if(!over.open)return;
- /* поправленные в окне цены и «Не подходит» видны и в самом кабинете */
- try{for(const [k,v] of ls.get('prices',[]))anPrices.set(k,v);for(const r of ls.get('rej',[]))rejected.add(r)}catch{}
- /* убрал в окне все аналоги: галочка гаснет */
- try{const r=res.get(doneId);if(r?.n>0&&win?.frOvLeft)r.n=win.frOvLeft()}catch{}
- over.close()
+/* ---- аналоги в плашке «Аналоги со склада», под плитками ---- */
+const st0=()=>$('frStock'),onStock=()=>$('frWork')?.dataset.managerTab==='stock';
+const pane=$1('div'),tabs=$1('div',null,'o1Tabs'),forWho=$1('p',null,'o1For'),say=$1('p',null,'o1Say'),again=$1('button','Повторить');
+pane.id='frIn1c';say.setAttribute('role','status');again.type='button';again.onclick=()=>{const e=now();if(e)show(e)};pane.append(tabs,forWho,say,again);
+function enter(){ /* плашка показывает аналоги спецификации из 1С вместо аналогов КП, открытого в кабинете */
+ const s=st0();if(live||!s)return;
+ if(!pane.isConnected)s.append(pane);
+ under=onStock()&&inCab();live=true;s.classList.add('o1Live')
 }
-function pop(){if(!over.open&&!anClosed){over.showModal();over.focus({preventScroll:true})}}
+function leave(gone){ /* gone: закрыли в 1С или убрали с экрана, плашка сворачивается совсем */
+ want='';if(!live)return;live=false;
+ /* поправленные цены и «Не подходит» видны и в самом кабинете */
+ try{for(const [k,v] of ls.get('prices',[]))anPrices.set(k,v);for(const r of ls.get('rej',[]))rejected.add(r)}catch{}
+ /* убрал все аналоги: галочка гаснет */
+ try{const r=res.get(doneId);if(r?.n>0&&win?.frOvLeft)r.n=win.frOvLeft()}catch{}
+ const s=st0();s?.classList.remove('o1Live');
+ if(gone&&onStock()&&!under)document.dispatchEvent(new CustomEvent('frManagerOpenPanel',{detail:'frManagerCurrent'}));
+ if(!gone){cur=visible()[0]?.id||'';face='';setTimeout(()=>{draw();run()},0)}
+}
 function pageOf(){
  if(frame)return;
- over.isConnected||document.body.append(over);
- frame=$1('iframe');frame.title='Аналоги со склада';frame.src=location.pathname+'?ov=1'+(office&&!window.frIsoOffice?'&office='+office:'');over.append(frame)
+ if(!pane.isConnected)st0()?.append(pane);
+ frame=$1('iframe');frame.title='Аналоги со склада';frame.setAttribute('scrolling','no');frame.hidden=true;frame.src=location.pathname+'?ov=1'+(office&&!window.frIsoOffice?'&office='+office:'');pane.append(frame)
 }
+function fit(){try{
+ if(live&&doneId===want&&res.get(want)?.n>0&&win?.frOvLeft?.()===0){res.get(want).n=0;setTimeout(draw,0);return} /* убрал все аналоги: галочка гаснет, внизу честная строка */
+ const h=frame&&!frame.hidden&&win?.frOvH?.();if(h>0&&frame.style.height!==h+'px')frame.style.height=h+'px'}catch{}}
 async function ready(){
  pageOf();const t0=Date.now();
  while(Date.now()-t0<30000){
@@ -204,10 +214,11 @@ async function ready(){
 }
 function draw(){
  const L=visible();if(!mount())return;
+ if(!live&&!want&&!inCab()&&onStock()&&st0()?.open&&now()){want=cur;enter()} /* раздел «Аналоги» уже раскрыт и пуст: сразу наполняем */
  same();lamp();
- const f=JSON.stringify([link,cur,want,L.map(e=>[e.id,e.num,e.cl,e.sum,e.date,e.from,e.who,e.chk,e.dirty,word(e)])]);
+ const f=JSON.stringify([link,cur,want,live,doneId,L.map(e=>[e.id,e.num,e.cl,e.sum,e.date,e.from,e.who,e.chk,e.dirty,word(e)])]);
  if(f===face)return;face=f;
- box.hidden=!L.length;for(const n of [box,over])n.classList.toggle('o1Off',!link);
+ box.hidden=!L.length;box.classList.toggle('o1Off',!link);
  cap.lastChild.textContent=L.length>1?'Открыто в 1С · '+L.length:'Открыто в 1С';
  note.textContent=!L.length||link?'':'Нет связи с сервером. Список может быть старым.';
  const had=document.activeElement?.dataset?.o1;
@@ -219,31 +230,37 @@ function draw(){
   c.append(m,z);return c
  }));
  if(had)items.querySelector('[data-o1="'+had+'"]')?.focus({preventScroll:true});
- const e=now();if(e)info.replaceChildren(...about(e));
+ const e=now(),r=e&&res.get(e.id),list1=!!e&&doneId===e.id&&r?.n>0;
+ if(e)forWho.replaceChildren('По спецификации, открытой в 1С: ',$1('b',title(e)),e.cl&&e.num?', КП № '+e.num:'');
+ forWho.hidden=!e||L.length>1;say.hidden=list1;again.hidden=!r?.fail;
+ if(!list1&&e)say.textContent=r?.fail?'Аналоги не загрузились.':r?.n>0?'Подбираю аналоги…':word(e)[0]==='Открыть аналоги'?'Подбираю аналоги…':word(e)[0]+(r?.n===0?'.':'');
+ if(frame){frame.hidden=!list1;fit()}
  const held=tabs.contains(document.activeElement);
  tabs.hidden=L.length<2;tabs.replaceChildren(...(L.length<2?[]:L.map(e=>{const b=$1('button',title(e));b.type='button';b.setAttribute('aria-pressed',String(e.id===cur));b.onclick=()=>show(e);return b})));
  if(held)tabs.querySelector('[aria-pressed=true]')?.focus()
 }
-/* нажали на карточку или на вкладку в окне */
-function show(e){
+/* нажали на карточку, на плитку или на вкладку: чьи аналоги показать */
+function pick(e){
  want=cur=e.id;
- const r=res.get(e.id);if(r?.fail){res.delete(e.id);failAt=0}
- if(done===sig(e)&&res.get(e.id)?.n)pop();else if(!r?.fail&&r?.n===0&&done===sig(e)){want='';draw();return}
- draw();run()
+ if(res.get(e.id)?.fail){res.delete(e.id);failAt=0}
+ enter();draw();run()
 }
-
+function show(e){
+ pick(e);const s=st0(),b=tileOf();if(!s)return;
+ if(onStock())s.open=true;else if(b)b.click();
+ const y=s.getBoundingClientRect().top;if(y>innerHeight-160)scrollBy({top:y-innerHeight+320,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+}
 /* ---- подбор: один за раз, всегда самая последняя открытая ---- */
 async function run(){
  if(busy||anClosed)return;busy=true;
  try{
   for(;;){
    const e=now();
-   if(!e){want='';shut();break}
-   const off=want!==e.id;if(off)shut();       /* не просил: подбираем молча, только для плитки */
+   if(!e){leave(true);break}
    if(!e.lines.length&&!e.rd)break;          /* состав ещё дочитывается */
    const key=sig(e);
-   if(key===done){if(!off&&res.get(e.id)?.n)pop();else{if(!off)want='';shut()}break}
-   if(res.get(e.id)?.fail&&Date.now()-failAt<60000){shut();break}
+   if(key===done)break;
+   if(res.get(e.id)?.fail&&Date.now()-failAt<60000)break;
    if(!e.lines.length){res.set(e.id,{n:0});done=key;doneId=e.id;draw();continue}
    if(!await ready()){res.set(e.id,{fail:1});failAt=Date.now();draw();continue}
    let r;try{r=await win.frOvShow(JSON.parse(JSON.stringify(e)),doneId===e.id&&!!res.get(e.id)?.n,typeof anConfirmed!=='undefined'&&anConfirmed)}catch{r={fail:1}}
@@ -254,16 +271,16 @@ async function run(){
   }
  }finally{busy=false;draw()}
 }
-document.addEventListener('frQuoteTotals',()=>setTimeout(()=>{same();lamp()},0));
+document.addEventListener('frQuoteTotals',()=>setTimeout(draw,0));
 function apply(L){
  const old=new Set(list.map(awayKey));list=L;
- const ids=new Set(L.map(e=>e.id));if(!ids.has(want))want='';
+ const ids=new Set(L.map(e=>e.id));
  for(const k of [...res.keys()])if(!ids.has(k))res.delete(k);
- const V=visible(),fresh=V.find(e=>!old.has(awayKey(e)));
- if(want&&V.some(e=>e.id===want))cur=want;           /* смотрит аналоги: не перебиваем */
+ const V=visible();if(want&&!V.some(e=>e.id===want))leave(true); /* закрыли в 1С: аналоги пропали сразу */
+ const fresh=V.find(e=>!old.has(awayKey(e)));
+ if(want)cur=want;                                       /* смотрит аналоги: не перебиваем */
  else if(fresh&&V[0]===fresh)cur=fresh.id;          /* открыли ещё одну: плитка про последнюю открытую */
  else if(!V.some(e=>e.id===cur))cur=V[0]?.id||'';
- if(!want)shut();                                   /* закрыли в 1С: аналоги пропали сразу, под ними всё как было */
  draw();run()
 }
 
@@ -285,7 +302,8 @@ async function loop(){
   if(Date.now()-t0<300)await wait(300)
  }
 }
-window.frOpen1c={doc};
-document.addEventListener('frClearSheet',()=>{if(anClosed){list=[];if(over.open)over.close();frame?.remove();frame=win=null;draw()}});
+window.frOpen1c={doc,fit};
+if($('frWork'))new MutationObserver(()=>{if(live&&!onStock())leave()}).observe($('frWork'),{attributes:true,attributeFilter:['data-manager-tab']}); /* открыли другой раздел */
+document.addEventListener('frClearSheet',()=>{if(anClosed){list=[];leave(true);frame?.remove();frame=win=null;draw()}});
 loop()
 })();
