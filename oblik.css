@@ -295,3 +295,14 @@ body:has(#tiles .tile.all[aria-current="page"]) .mast nav a[href="./#cats"] {
     text-underline-offset:.22em;
   }
 }
+
+/* оплата картой и СБП в корзине */
+.of .paygo{display:grid;justify-items:center;gap:1px;width:100%;min-height:60px;padding:9px 20px;border:0;border-radius:100px;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff;box-shadow:0 2px 12px rgba(24,82,170,.14);cursor:pointer}
+.of .paygo[hidden]{display:none}
+.of .paygo b{font-size:18px;font-weight:700;line-height:1.25}
+.of .paygo span{font-size:13px;font-weight:500;color:#dfeafc;line-height:1.25}
+.of .paygo:active{filter:brightness(.93)}
+.of .paygo:disabled{opacity:.7}
+.rbox .rb+.rb{margin-left:8px}
+.rbox .cpy{font-size:13px;color:var(--muted)}
+@media(hover:hover){.of .paygo:hover{filter:brightness(1.06)}}
