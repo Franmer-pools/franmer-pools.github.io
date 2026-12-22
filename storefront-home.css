@@ -260,8 +260,8 @@
 }
 .storefront-home .store-hero .store-address svg {flex:none;color:#1252ad}
 .storefront-home .store-hero .store-address b {display:block;color:#0e2850;font-size:16px;font-weight:700;line-height:1.25}
-.storefront-home .store-hero .store-address i {font-style:normal;display:inline-block}
+.storefront-home .store-hero .store-address i {display:block;font-style:normal}
 @media(max-width:880px){
-  .storefront-home .store-hero.hero.hbg .store-address {margin-top:12px;padding:9px 14px 9px 11px;font-size:13px}
+  .storefront-home .store-hero.hero.hbg .store-address {width:auto;margin-top:12px;padding:9px 14px 9px 11px;font-size:13px}
   .storefront-home .store-hero .store-address b {font-size:15px}
 }
