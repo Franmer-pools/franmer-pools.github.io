@@ -1,4 +1,0 @@
-<!doctype html><meta charset=utf-8><body style="margin:0;background:#888;display:flex;gap:20px"><script>var p=new URLSearchParams(location.search),h=p.get('h')||844;(p.get('w')||'390').split(',').forEach(function(w,i){var u=(p.get('u')||'index.html').split(',');document.write('<iframe style="border:0;flex:none;width:'+w+'px;height:'+h+'px" src="'+(u[i]||u[0])+'"></iframe>')})
-// замер
-function m(){var o=[];document.querySelectorAll('iframe').forEach(function(f){var d=f.contentDocument,e=d&&d.querySelector('.store-address');var r=e&&e.getBoundingClientRect();o.push(f.style.width+': '+(r?'низ '+Math.round(r.bottom)+', выс '+Math.round(r.height)+', право '+Math.round(r.right):'нет')+', прокрутка вбок '+(d.documentElement.scrollWidth-d.documentElement.clientWidth))});document.title=o.join(' | ')}
-setInterval(m,500)</script>
