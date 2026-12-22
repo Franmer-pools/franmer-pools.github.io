@@ -165,7 +165,7 @@ async function find(){ /* имя поправили руками: ищем ег�
 }
 const short=n=>String(n).replace(/[\s,]*\((?:[А-ЯЁ][а-яё-]+(?:\s[А-ЯЁа-яё-]+)?)?\)?\s*$/,''); /* страна в скобках и обрезанный хвост названия на плашке не нужны */
 const sub=r=>{
- if(!r.alt.length)return 'В 1С не нашла. Нажмите и найдите сами'+(r.ask?'. Уточните: '+r.ask:'');
+ if(!r.alt.length)return 'Уточните: '+(r.ask||'марку или модель'); /* уверенного совпадения нет: чужой товар не предлагаем */
  const v=price(r),a=nf.format(r.q||0)+' шт'+(v?' × '+rub(v):', цены в 1С нет');
  return r.ok?a:'Похоже: '+short(pos(r).n)+', '+a+(r.ask?'. Уточните: '+r.ask:r.noq?'. Количество не назвали':'. Проверьте товар')
 };
@@ -197,9 +197,10 @@ function drawRow(r){
 }
 async function seek(i,use){
  const t=i.value.trim();if(!t||busy){i.focus();return}
- lock(true);const p=cur,r=await api('mk=plan',{text:t},75000);lock(false);if(p!==cur)return;
+ lock(true);const p=cur,r=await api('zv=seek',{q:t},75000);lock(false);if(p!==cur)return;
  const g=r?.ok&&(r.rows||[]).find(x=>x.alt?.length);
- if(!g){msg(r?.ok?'В 1С не нашла: '+t+'. Напишите иначе.':r?.message||'1С не ответила. Повторите.',1);return}
+ i.parentElement.parentElement.querySelector('.zN')?.remove();
+ if(!g){const e=el('p',r?.ok?r.say||'В 1С не нашла: '+t+'. Напишите иначе.':r?.message||'1С не ответила. Повторите.','zM bad zN');e.setAttribute('role','status');i.parentElement.after(e);i.focus();i.select();return} /* ответ рядом с полем, а не внизу у «Создать» */
  msg('');touch();use(g)
 }
 function drawAdd(){
@@ -225,7 +226,7 @@ async function write(){
   if(!p.ck&&p.clients.length&&!p.make){msg('Выберите клиента из похожих или отметьте, что он новый.',1);return}
   if(!p.ck&&p.make!==2){question('Завести в 1С нового клиента «'+p.name.trim()+'»?',p.other?'Похожего клиента уже ведёт другой офис.':'',[['Завести и создать КП',()=>{p.make=2;write()},1],['Нет, исправлю имя',()=>box.querySelector('.zF')?.focus()]]);return}
  }
- if(lost.length&&!p.lost){question('В КП не войдут: '+lost.map(r=>r.what).join('; '),'Этих товаров в 1С не нашла.',[['Создать без них',()=>{p.lost=1;write()},1],['Найду сам',()=>{lost[0].open=1;draw()}]]);return}
+ if(lost.length&&!p.lost){question('В КП не войдут: '+lost.map(r=>r.what).join('; '),'Для них не выбран товар из 1С.',[['Создать без них',()=>{p.lost=1;write()},1],['Найду сам',()=>{lost[0].open=1;draw()}]]);return}
  const doubt=L.filter(r=>!r.ok);
  if(doubt.length&&!p.sure){question('Не уточнено: '+doubt.map(r=>r.what).join('; '),'В КП встанет похожий товар, который показан на жёлтой плашке.',[['Уточню',()=>{doubt[0].open=1;draw();box.querySelector('.zR.q')?.scrollIntoView({block:'center'})},1],['Создать как есть',()=>{p.sure=1;write()}]]);return}
  const free=L.filter(r=>!price(r));
