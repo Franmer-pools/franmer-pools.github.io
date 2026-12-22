@@ -8,7 +8,7 @@ import json, re, os, html, datetime, glob, math
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
 TEL, TELH = '+74955653270', '+7 (495) 565-32-70'
-ADDR = 'БЦ «Румянцево», Киевское ш., 22-й км, корпус Г, этаж 2, павильон 308Г'
+ADDR = 'БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А'
 SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html",
       "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html",
       "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html",
@@ -307,7 +307,7 @@ def page(x, G):
         stock = '<span style="color:var(--red)">Нет в наличии</span>'
     sp = specs(x)
     d = dict(sp)
-    desc = '%s%s.%s %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз из салона. Тел. %s.' % (
+    desc = '%s%s.%s %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз со склада. Тел. %s.' % (
         n, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '', rub(x['price']).replace(' ', ' '), TELH)
     # Только карточка. Выгрузка YML использует прежнее описание по умолчанию.
     text = about_text(x, gname, cond, sp, show_warehouse=available is True)
@@ -360,7 +360,7 @@ def page(x, G):
             '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и отправьте заказ: менеджер перезвонит и подтвердит наличие и цену. Или позвоните <a href="tel:%s">%s</a>, пн–сб 10:00–21:00, вс 10:00–20:00.</p>'
-            '<p>Салон в Москве: %s. Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100%% предоплаты.</p></section></main>\n'
+            '<p>Склад в Москве: %s. Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100%% предоплаты.</p></section></main>\n'
             '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n</body></html>\n') % (
         E(title), E(desc), url, E(title), E(desc), url, img,
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
@@ -437,7 +437,7 @@ def main():
              'Цены в рублях, у каждого товара своя страница с фото, ценой и наличием.' % sum(1 for x in items if used(x)), '',
              '- Сейчас в продаже: %d позиций (обновлено %s)' % (len(items), today),
              '- Телефон: %s, пн–сб 10:00–21:00, вс 10:00–20:00' % TELH,
-             '- Салон продаж: Москва, %s' % ADDR,
+             '- Склад: Москва, %s' % ADDR,
              '- Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.',
              '- Заказ: корзина на сайте, менеджер перезванивает и подтверждает наличие и цену.', '',
              '## Разделы', '']
