@@ -193,9 +193,9 @@ async function makeDraft(){
 function mkDraw(){
  const p=mkPlan;mk.replaceChildren();mk.hidden=false;
  note.textContent=p.rows.length?'Проверьте состав. В 1С пока ничего не записано.':'Не нашла товары. Уточните названия.';
- if(p.test&&p.rows.length)note.textContent='Это имитация кабинета: КП создаётся только на клиента «Тест Claude». В 1С пока ничего не записано.';
+ if(p.fix&&p.rows.length)note.textContent=p.fix.bad||'Это проба: новое КП не создаю, исправлю одно, № '+p.fix.num+'. В 1С пока ничего не записано.';
  mk.append(el('b','Клиент','mkCap'));
- if(p.test)mk.append(el('span',p.clients.length?p.clients[0].n:'Клиента «Тест Claude» в 1С нет','mkName'));
+ if(p.test){mk.append(el('span',p.clients.length?p.clients[0].n:'Клиента «Тест Claude» в 1С нет','mkName'));if(p.fix&&!p.fix.bad)mk.append(el('small','КП № '+p.fix.num+', сейчас в нём '+p.fix.n+' поз. на '+money(cents(Number(p.fix.sum)||0))+'. Эти строки заменятся новыми.'))}
  else{
   const box=el('div',null,'mkWho');mk.append(box);
   const paint=()=>{
@@ -243,9 +243,9 @@ function mkDraw(){
   line.append(q,price,off);box.append(line,own);mk.append(box);draw()
  });
  for(const m of p.miss)mk.append(el('p','Не нашла в 1С: '+m,'mkMiss'));
- const bar=el('div',null,'mkBar'),go=el('button','Записать в 1С','mkGo'),no=el('button','Отмена');
+ const bar=el('div',null,'mkBar'),go=el('button',p.fix?'Исправить КП № '+p.fix.num:'Записать в 1С','mkGo'),no=el('button','Отмена');
  go.type=no.type='button';go.onclick=mkWrite;no.onclick=()=>{mkClose();idleMessage()};
- if(p.rows.length){sum();mk.append(total,ask);bar.append(go)}
+ if(p.rows.length){sum();mk.append(total,ask);if(!p.fix?.bad)bar.append(go)}
  bar.append(no);mk.append(bar)
 }
 async function mkWrite(){
@@ -261,16 +261,17 @@ async function mkWrite(){
   note.textContent='Есть строки без цены. В 1С пока ничего не записано.';return
  }
  mkLock(true);note.textContent='Записываю в 1С…';
- const r=await mkCall('new',{rid:p.rid,office:window.frOffice||0,text:p.text,client:p.ck==='new'?{new:p.cnew.trim(),make:1}:{k:p.ck},zero:p.zero?1:0,rows:p.rows.map(x=>({k:x.alt[x.i].k,q:x.q,...(x.alt[x.i].p||!x.own?{}:{p:x.own})}))},150000);
+ const r=await mkCall('new',{rid:p.rid,office:window.frOffice||0,text:p.text,client:p.ck==='new'?{new:p.cnew.trim(),make:1}:{k:p.ck},zero:p.zero?1:0,...(p.fix?{ver:p.fix.ver}:{}),rows:p.rows.map(x=>({k:x.alt[x.i].k,q:x.q,...(x.alt[x.i].p||!x.own?{}:{p:x.own})}))},150000);
  mkLock(false);if(p!==mkPlan)return;
- if(!r){note.textContent='Ответ от 1С не пришёл. Нажмите «Записать в 1С» ещё раз, второе КП не появится.';return}
+ if(!r){note.textContent='Ответ от 1С не пришёл. Нажмите «'+(p.fix?'Исправить КП № '+p.fix.num:'Записать в 1С')+'» ещё раз, второе КП не появится.';return}
  if(!r.ok){note.textContent=r.message||'КП не создано.';return}
  task.value='';mkClose();mk.hidden=false;
- mk.append(el('b','КП № '+r.num+' создано в 1С','mkDone'),el('p',r.client+' · '+r.n+' поз. · '+money(cents(Number(r.sum)||0))));
+ mk.append(el('b','КП № '+r.num+(r.fixed?' исправлено':' создано')+' в 1С','mkDone'),el('p',r.client+' · '+r.n+' поз. · '+money(cents(Number(r.sum)||0))));
  if(r.newclient)mk.append(el('p','Клиент добавлен в 1С. Телефон и адрес впишите в его карточку.'));
  if(r.noprice)mk.append(el('p','Без цены: '+r.noprice+'. Поставьте цену в 1С.'));
  if(r.noresp)mk.append(el('p','Ответственный не заполнен. Укажите менеджера в 1С.'));
- if(!r.checked)mk.append(el('p','Проверьте состав и сумму в 1С: прочитать КП обратно не удалось.'));
+ if(r.fixed)mk.append(el('p','Если КП открыто в 1С, закройте его и откройте заново: старое окно покажет прежние строки.'));
+ if(!r.checked)mk.append(el('p',r.fixed?'Проверьте состав и сумму в 1С: прочитанное обратно не совпало с тем, что записывала.':'Проверьте состав и сумму в 1С: прочитать КП обратно не удалось.'));
  note.textContent='Готово. Чтобы увидеть КП в истории, обновите список.'
 }
 /* 22.12 Артём: короткая инструкция прямо в «Создать КП»: микрофон, порядок, примеры. Свёрнута. Каждый пример прогнан через разбор (test/run94.py). */
