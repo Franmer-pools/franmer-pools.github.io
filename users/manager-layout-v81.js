@@ -20,7 +20,8 @@ function start(){
  ['draw','Чертежи','M3 21V3l18 18H3zM7 17v-5l5 5zM14 4h7v7']
  ];
  /* 20.12 Артём: «почему нет отдельно кнопки звонки?» — плитка «Звонки» в офисах */
- if(window.frOffice)paths.splice(paths.findIndex(x=>x[0]==='inbox'),0,['calls','Звонки','M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z'],['chats','Сообщения','M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5']);
+ const mgr=window.frOffice===3; /* 22.12: сам менеджер. Звонки сервер отдаёт только владельцу, поэтому этой плитки у него нет */
+ if(window.frOffice)paths.splice(paths.findIndex(x=>x[0]==='inbox'),0,...[['calls','Звонки','M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z'],['chats','Сообщения','M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5']].filter(x=>!mgr||x[0]!=='calls'));
  /* 20.12 Артём «Обнови сайт по последним макетам» (Figma 538-75): плитки «Текущее КП» нет, поиск КП наверху */
  if(window.frOffice){const i=paths.findIndex(x=>x[0]==='current');if(i>=0)paths.splice(i,1);document.documentElement.classList.add('ofc2')}
  const nav=el('nav');nav.id='frManagerLaunch';nav.setAttribute('aria-label','Разделы менеджера');
@@ -196,7 +197,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   document.addEventListener('officeEndFind',()=>{stopFind();say('')});
   async function deepFind(term,id){
    deepStarted=true;deepCtl?.abort();const ac=deepCtl=new AbortController();
-   try{const r=await window.frOldSearch.find(term,ac.signal);if(id!==runFind)return;deep={rows:r}}
+   try{const r=await window.frOldSearch.find(term,ac.signal);if(id!==runFind)return;deep={rows:r,at:Date.now()};if(mgr)setTimeout(()=>drawDeep(id),6100)}
    catch(e){if(id!==runFind)return;deep={rows:[],err:true,why:e?.limit?e.message:e?.denied?'Поиск в 1С закрыт для этого входа.':''}}
    drawDeep(id)
   }
@@ -205,13 +206,13 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    for(const x of matches.querySelectorAll('.deepItem'))x.remove();
    const add=x=>{x.classList.add('deepItem');matches.append(x)};
    const seen=last?.nums||new Set(),mine=[],other=[];
-   for(const h of deep.rows){if(seen.has(String(+h.num)))continue;(h.office===officeNo?mine:other).push(h)}
+   for(const h of deep.rows){if(seen.has(String(+h.num)))continue;(mgr||h.office===officeNo?mine:other).push(h)}
    for(const h of mine){
     const b=button(h.client||'КП № '+h.num,()=>openOld(h));b.dataset.result=h.num;
     b.append(el('small',['№ '+h.num,h.date.split('-').reverse().join('.'),h.mgr].filter(Boolean).join(' · ')));add(b)
    }
    for(const h of other)add(el('div',(h.client||'Клиент')+' — КП № '+h.num+' в офисе '+h.offName+'.','muted'));
-   const found=(last?.count||0)+mine.length,more=last?.waiting||!last?' · Поиск продолжается…':'';
+   const found=(last?.count||0)+mine.length,more=(last?.waiting&&!(mgr&&Date.now()-deep.at>6000))||!last?' · Поиск продолжается…':'';
    if(found&&!deep.err){say('Найдено КП · '+found+more);return}
    if(more&&!deep.err&&!other.length){say('Ищу КП…');return}
    say(deep.err?(found?'Найдено КП · '+found+'. ':'')+(deep.why||'1С не ответила. Повторите поиск.'):found?'Найдено КП · '+found:other.length?'В этом офисе КП не найдены.':'КП не найдены. Проверьте фамилию или номер.',deep.err&&!found)
@@ -234,7 +235,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
     await manual(true,true)
    }
    if(id!==runFind||anClosed||!anSession())return;
-   if(!LIVE||!SNAP?.length){say(!LIVE?'Не удалось получить данные 1С. Повторите поиск.':'Нет доступных КП в этом офисе.',true);return}
+   if(!LIVE||!SNAP?.length){say(!LIVE?'Не удалось получить данные 1С. Повторите поиск.':(mgr?'Нет доступных КП.':'Нет доступных КП в этом офисе.'),true);return}
    const ok=window.frQuote.officeFind(term,(rows,count,unknown,waiting,more)=>{
     if(runFind!==id||anClosed)return;
     const prefix=count?'Найдено КП · '+count:'';
@@ -282,28 +283,28 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
      oldTried.add(n);say('Ищу КП № '+Number(n)+' в 1С…');
      let h=null,why='';try{h=await window.frOldSearch.byNumber(n)}catch{why=' 1С не ответила, повторите.'}
      if(requested!==n||anClosed)return;
-     if(h&&h.office===officeNo){
+     if(h&&(mgr||h.office===officeNo)){
       let ok=false;try{ok=await window.frOldSearch.load(h)}catch{}
       if(requested!==n||anClosed)return;
       if(ok){form.requestSubmit();return}
       say('В КП № '+Number(n)+' нет оборудования для расчёта.',true);return
      }
-     say(h?'КП № '+Number(n)+' относится к офису '+h.offName+'.':'КП № '+Number(n)+' в 1С не найдено. Проверьте номер.'+why,true);return
+     say(h?'КП № '+Number(n)+' относится к офису '+h.offName+'.':'КП № '+Number(n)+(mgr&&!why?' не найдено среди КП вашего офиса. Проверьте номер.':' в 1С не найдено. Проверьте номер.'+why),true);return
     }
-    say(!LIVE?'Не удалось получить данные 1С. Повторите загрузку.':!SNAP?.some(x=>x.num===n)?'КП № '+Number(n)+' нет среди доступных этому офису. Проверьте номер.':'Не удалось открыть состав КП. Повторите загрузку.',true)
+    say(!LIVE?'Не удалось получить данные 1С. Повторите загрузку.':!SNAP?.some(x=>x.num===n)?'КП № '+Number(n)+(mgr?' не найдено среди КП вашего офиса. Проверьте номер.':' нет среди доступных этому офису. Проверьте номер.'):'Не удалось открыть состав КП. Повторите загрузку.',true)
    }
    oldTried.delete(n)
   };
   const oldTried=new Set();
   officeUI=d=>{
    if(!d){forgetQuestion();body.replaceChildren();prev=lastKey='';if(!sec.hidden&&secKind)window.frOfficeSection(secKind);return}
-   if(anClosed||!SNAP?.some(x=>+x.num===+d.num&&matchOffice(x.off)===officeNo))return;
+   if(anClosed||!SNAP?.some(x=>+x.num===+d.num&&(mgr||matchOffice(x.off)===officeNo)))return;
    if(prev!==d.num){forgetQuestion();body.replaceChildren();input.value=d.num;prev=d.num;requested=anNumber(d.num);say('')}
    const key=JSON.stringify(d);if(key===lastKey)return;lastKey=key;
    /* 20.12 Figma 538-75 кадр 2: под поиском — только карточка найденного клиента */
    const card=el('div',null,'ofCard'),top=el('div',null,'ofCardTop');
    top.append(el('b',d.client||(d.pending?'Загружаю клиента…':'Имя клиента недоступно')),el('span',!d.draft&&d.sourceAmount||d.total||''));
-   card.append(top,el('small',['КП '+d.num,d.date?'от '+d.date.split(' · ')[0]:'','· офис '+({1:'Р',2:'Ш'}[officeNo]||'')].filter(Boolean).join(' ')));
+   card.append(top,el('small',['КП '+d.num,d.date?'от '+d.date.split(' · ')[0]:'',(o=>o?'· офис '+o:'')({1:'Р',2:'Ш'}[officeNo||matchOffice(SNAP.find(x=>+x.num===+d.num)?.off)])].filter(Boolean).join(' ')));
    body.replaceChildren(card);
    if(!sec.hidden&&secKind)window.frOfficeSection(secKind,true);
   };
