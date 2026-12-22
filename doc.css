@@ -1,0 +1,23 @@
+/* Документы магазина: политика, правила оплаты и возврата, реквизиты */
+.doc{padding-bottom:96px}
+.doc h1{font-size:clamp(28px,3.6vw,48px);font-weight:600;line-height:1.15;margin:14px 0 20px;overflow-wrap:anywhere;hyphens:auto}
+.doc .sheet{background:#fff;border-radius:30px;box-shadow:var(--sh);padding:30px 34px;line-height:1.6;font-size:16px;overflow-wrap:anywhere}
+.doc .sheet>:first-child{margin-top:0}.doc .sheet>:last-child{margin-bottom:0}
+.doc h2{font-size:clamp(20px,2.2vw,28px);font-weight:600;margin:30px 0 12px}
+.doc p{margin:0 0 14px}
+.doc a{color:#1252ad}
+.doc ul,.doc ol{margin:8px 0 14px;padding:0;list-style:none}
+.doc ul>li{position:relative;padding-left:20px;margin:6px 0}
+.doc ul>li::before{content:'–';position:absolute;left:0}
+.doc ol{counter-reset:p}
+.doc ol>li{counter-increment:p;margin:10px 0}
+.doc ol>li::before{content:counters(p,'.') '. ';font-weight:600}
+.doc .sheet>ol>li{margin-top:28px}
+.doc ol ol ol{padding-left:22px}
+.doc dl{display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:14px 24px;margin:0}
+.doc dt{color:var(--mut)}.doc dd{margin:0;font-weight:700}
+@media(max-width:700px){
+  .doc .sheet{padding:22px 18px;border-radius:24px}
+  .doc dl{grid-template-columns:1fr;gap:2px}.doc dd{margin-bottom:14px}
+  .doc ol ol ol{padding-left:10px}
+}

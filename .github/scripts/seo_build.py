@@ -395,6 +395,10 @@ def fill_grid(path, L):
     return new != s
 
 
+# Документы магазина: лежат готовыми страницами, сборщик их не переписывает, только ставит в карту сайта
+DOCS = ['politika-konfidencialnosti.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html']
+
+
 def main():
     items, G = load()
     today = datetime.date.today().isoformat()
@@ -422,7 +426,7 @@ def main():
     fill_grid(FPAGE['s'], [x for x in items if spec(x)])
     fill_grid(FPAGE['p'], [x for x in items if x.get('p')])
     # карта сайта
-    pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values()))]
+    pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values())), *DOCS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, p, today) for p in pages]
     sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, E(x['url']), today) for x in items]
