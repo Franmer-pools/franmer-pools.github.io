@@ -295,3 +295,8 @@ body:has(#tiles .tile.all[aria-current="page"]) .mast nav a[href="./#cats"] {
     text-underline-offset:.22em;
   }
 }
+
+/* Адрес склада ведёт в Яндекс Карты */
+a.mapa,.icols a.mapa{color:inherit;text-decoration:none}
+a.mapa b{display:block;margin-top:3px;color:#1252ad;font-weight:700}
+a.mapa:hover b{text-decoration:underline}
