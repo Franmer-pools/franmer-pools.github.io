@@ -1,4 +1,4 @@
-/* FRANMER. Read-only 1C input. Drafts never leave this page. */
+/* FRANMER. 1C input. 22.12: new offers are created in 1C only by the «Записать в 1С» button. */
 (function(){
 'use strict';
 const cleanNum=x=>String(x??'').trim().replace(/^0+(?=\d)/,'');
@@ -107,38 +107,46 @@ function openEditor(){
  jump(editor);
 }
 function idleMessage(){
- note.textContent='Задание останется в этой вкладке. Запись в 1С не подключена.'
+ note.textContent='Продиктуйте или впишите клиента, товары и количество.'
 }
 function stopVoice(){const r=dictation;dictation=null;if(r)try{r.abort()}catch{};by('wpVoice')?.classList.remove('wpListening');by('wpVoice')?.setAttribute('aria-pressed','false')}
 const micTimers=new WeakMap();
-function micUnavailable(field=note){
- const message='Микрофон недоступен';
+function micUnavailable(field=note,why){
+ const message=why==='not-allowed'||why==='service-not-allowed'?'Микрофон закрыт. Разрешите его в настройках браузера или диктуйте с клавиатуры телефона.':'Голос здесь не работает. Поставьте курсор в поле и нажмите микрофон на клавиатуре телефона.';
  clearTimeout(micTimers.get(field));
  field.textContent=message;
  micTimers.set(field,setTimeout(()=>{
    if(field.textContent!==message)return;
    if(field===note)idleMessage();else field.textContent=''
- },2400))
+ },9000))
 }
 function speakTask(){
  if(dictation){try{dictation.stop()}catch{stopVoice()}return}
  const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Engine){micUnavailable();task.focus();return}
  try{
- const r=dictation=new Engine();r.lang='ru-RU';r.continuous=false;
+ let heard=false,failed='';
+ const r=dictation=new Engine();r.lang='ru-RU';r.interimResults=false;
+ r.continuous=!/Android/i.test(navigator.userAgent); /* длинное задание с паузами; на Android непрерывный режим повторяет фразы */
  r.onresult=e=>{
   if(dictation!==r)return;
-  const phrase=String(e.results[0][0].transcript||'').trim();
+  let phrase='';
+  for(let i=e.resultIndex||0;i<e.results.length;i++)if(e.results[i].isFinal!==false)phrase+=' '+String(e.results[i][0].transcript||'').trim();
+  phrase=phrase.trim();
   if(!phrase){note.textContent='Не удалось разобрать фразу. Повторите её.';return}
+  heard=true;
   const current=task.value,combined=current+(current&&!/\s$/.test(current)?' ':'')+phrase;
   if(combined.length>task.maxLength){
    note.textContent='Фраза не добавлена. Лимит — '+task.maxLength+' символов. Сократите текст и повторите.';
    return
   }
-  task.value=combined;idleMessage()
+  task.value=combined;note.textContent='Слушаю…'
  };
- r.onerror=()=>{if(dictation===r)micUnavailable()};
- r.onend=()=>{if(dictation===r){stopVoice();if(note.textContent==='Слушаю…')idleMessage()}};
+ r.onerror=e=>{if(dictation===r)failed=e?.error||'error'};
+ r.onend=()=>{if(dictation!==r)return;stopVoice();
+  if(heard)idleMessage();
+  else if(failed&&failed!=='no-speech'&&failed!=='aborted')micUnavailable(note,failed);
+  else note.textContent='Ничего не услышала. Нажмите микрофон и повторите.'};
  note.textContent='Слушаю…';by('wpVoice').classList.add('wpListening');by('wpVoice').setAttribute('aria-pressed','true');r.start()
  }catch{stopVoice();micUnavailable()}
 }
@@ -151,22 +159,139 @@ function selectDoc(d){
 function showMemo(){
  memo.hidden=!briefs.get(doc);memo.textContent=memo.hidden?'':'Задание менеджера · '+briefs.get(doc)+'\nСостав из 1С. Дополнения из задания проверьте вручную.';
 }
-function makeDraft(){
- if(!doc){openEditor();return}
+/* 22.12 Артём: «Создать КП» пишет в рабочую 1С. Сначала разбор задания (/rectr?mk=plan, только чтение), потом по кнопке создание (/rectr?mk=new).
+   Повтор одного запроса второй КП не создаёт: у каждого разбора своя метка rid, её проверяет сервер. */
+const mk=el('div',null,'mk');mk.hidden=true;mk.setAttribute('aria-live','polite');
+let mkRun=0,mkBusy=false,mkPlan=null;
+const mkId=()=>{try{return crypto.randomUUID()}catch{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}};
+const mkP=r=>r.alt[r.i].p||r.own||0;
+const mkSum=()=>mkPlan?mkPlan.rows.reduce((s,r)=>s+cents(mkP(r)*(r.q>0?r.q:0)),0):0;
+async function mkCall(what,body,ms){
+ if(typeof anFetch!=='function'||typeof anSession!=='function'||!anSession())return {ok:false,message:'Войдите заново.'};
+ const r=await anFetch('/rectr?mk='+what,ms,new AbortController().signal,{method:'POST',headers:{'X-Code':anActor.c,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(r?.denied)return {ok:false,message:'Для этого входа создание КП закрыто.'};
+ return r
+}
+/* сам выбирается только «Тест Claude» у имитаций и полное совпадение имени; новый клиент — только по нажатию */
+const mkPick=r=>r.clients.length===1&&(r.test||norm(r.clients[0].n)===norm(r.client))?r.clients[0].k:'';
+function mkClose(){mkRun++;mkPlan=null;mk.hidden=true;mk.replaceChildren()}
+function mkLock(on){mkBusy=on;make.disabled=on;mk.querySelectorAll('button,input,select').forEach(b=>b.disabled=on)}
+async function makeDraft(){
+ if(mkBusy)return;
+ stopVoice();
  const text=task.value.trim();
- const match=text.match(/(?:№\s*|(?:кп|спецификаци[яию])\s*#?\s*|^)(\d{1,11})(?=\s|$|[.,])/i);
- let target=match?docs.find(d=>cleanNum(d.num)===cleanNum(match[1])):doc;
- if(!target){note.textContent='Такого номера в списке нет. Проверьте номер в 1С.';return}
- if(!selectDoc(target)){note.textContent='Дождитесь загрузки спецификации.';return}
- if(text&&text!==match?.[0]?.trim()){
-  if(briefs.has(doc)&&briefs.get(doc)!==text&&!confirm('Заменить текст задания для КП № '+cleanNum(doc.num)+'?'))return;
-  briefs.set(doc,text);task.value=''
+ if(isTest){note.textContent='КП создаётся в рабочей 1С. Переключитесь на рабочую базу.';return}
+ if(!text){note.textContent='Продиктуйте или впишите клиента, товары и количество.';task.focus();return}
+ mkClose();const run=mkRun;mkLock(true);note.textContent='Подбираю товары и цены в 1С…';
+ const r=await mkCall('plan',{text},75000);
+ mkLock(false);if(run!==mkRun)return;
+ if(!r){note.textContent='1С не ответила. Нажмите «Создать КП» ещё раз.';return}
+ if(!r.ok){note.textContent=r.message||'Не удалось разобрать задание.';return}
+ mkPlan={...r,rid:mkId(),text,ck:mkPick(r),cnew:r.cname||'',zero:0,rows:r.rows.map(x=>({...x,i:0}))};
+ mkDraw();mk.scrollIntoView({block:'nearest'})
+}
+function mkDraw(){
+ const p=mkPlan;mk.replaceChildren();mk.hidden=false;
+ note.textContent=p.rows.length?'Проверьте состав. В 1С пока ничего не записано.':'Не нашла товары. Уточните названия.';
+ if(p.fix&&p.rows.length)note.textContent=p.fix.bad||'Это проба: новое КП не создаю, исправлю одно, № '+p.fix.num+'. В 1С пока ничего не записано.';
+ mk.append(el('b','Клиент','mkCap'));
+ if(p.test){mk.append(el('span',p.clients.length?p.clients[0].n:'Клиента «Тест Claude» в 1С нет','mkName'));if(p.fix&&!p.fix.bad)mk.append(el('small','КП № '+p.fix.num+', сейчас в нём '+p.fix.n+' поз. на '+money(cents(Number(p.fix.sum)||0))+'. Эти строки заменятся новыми.'))}
+ else{
+  const box=el('div',null,'mkWho');mk.append(box);
+  const paint=()=>{
+   box.replaceChildren();
+   if(p.ck==='new'){
+    const name=el('input'),back=el('button','Не заводить');name.type='text';name.maxLength=98;name.placeholder='Имя нового клиента';name.setAttribute('aria-label','Имя нового клиента');name.autocomplete='off';name.value=p.cnew;
+    name.oninput=()=>{p.cnew=name.value};back.type='button';back.onclick=()=>{p.ck='';paint()};
+    box.append(el('small','Этого клиента заведу в 1С. Проверьте имя.'),name,back);return
+   }
+   if(p.clients.length){
+    const who=el('select'),first=el('option','Выберите клиента');who.setAttribute('aria-label','Клиент');first.value='';who.append(first);
+    for(const c of p.clients){const o=el('option',c.n+(c.s?' · последнее КП № '+c.s:''));o.value=c.k;who.append(o)}
+    who.value=p.ck;who.onchange=()=>{p.ck=who.value};box.append(who)
+   }else box.append(el('small',p.client?'Клиента «'+p.client+'» '+(p.other?'в вашем офисе нет, похожего ведёт другой офис.':'в 1С не нашла.')+' Найдите его или заведите нового.':'Клиент не назван. Кому КП? Впишите фамилию и нажмите «Найти».'));
+   const line=el('div',null,'mkLine mkFind'),q=el('input'),find=el('button','Найти'),add=el('button','Завести нового клиента');
+   q.type='text';q.maxLength=98;q.placeholder='Фамилия клиента';q.setAttribute('aria-label','Фамилия клиента');q.autocomplete='off';
+   find.type=add.type='button';
+   find.onclick=async()=>{
+    const w=q.value.trim();if(!w||mkBusy){q.focus();return}
+    const run=mkRun;mkLock(true);const r=await mkCall('plan',{who:w},45000);mkLock(false);if(run!==mkRun||p!==mkPlan)return;
+    if(!r?.ok){note.textContent=r?.message||'1С не ответила. Нажмите «Найти» ещё раз.';return}
+    p.clients=r.clients;p.client=w;p.other=r.other;p.cnew=r.cname||w;p.ck=mkPick(r);paint()
+   };
+   q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click()}};
+   add.onclick=()=>{p.ck='new';paint();box.querySelector('input')?.focus()};
+   line.append(q,find);box.append(line,add)
+  };
+  paint()
  }
- showMemo();idleMessage();openEditor()
+ if(p.rows.length)mk.append(el('b','Позиции','mkCap'));
+ const total=el('b',null,'mkSum'),ask=el('div',null,'mkRow mkZero');ask.hidden=true;const sum=()=>{total.textContent='Итого '+money(mkSum())+(p.rows.some(r=>!mkP(r))?' без позиций, у которых нет цены':'');p.zero=0;ask.replaceChildren();ask.hidden=true};
+ p.rows.forEach(r=>{
+  const box=el('div',null,'mkRow'),line=el('div',null,'mkLine'),q=el('input'),price=el('span',null,'mkPrice'),off=el('button','Убрать'),own=el('input');
+  const draw=()=>{const a=r.alt[r.i],v=mkP(r);own.hidden=!!a.p;price.textContent=v?nf.format(v)+' ₽ × '+nf.format(r.q||0)+' = '+money(cents(v*(r.q||0)))+(a.pk==='k'?' · цена из последнего КП':''):'Цены в 1С нет. Сейчас в КП будет 0 ₽';box.classList.toggle('mkNoP',!v);sum()};
+  if(r.alt.length>1){
+   const s=el('select');s.setAttribute('aria-label','Товар: '+r.src);
+   r.alt.forEach((a,i)=>{const o=el('option',a.n);o.value=i;s.append(o)});s.value=r.i;s.onchange=()=>{r.i=+s.value;r.own=0;own.value='';r.sure=1;hint.hidden=true;draw()};box.append(s)
+  }else box.append(el('span',r.alt[0].n,'mkName'));
+  const hint=el('small','Проверьте товар. Вы сказали: '+r.src);hint.hidden=!!r.sure;box.append(hint);
+  q.type='number';q.min='0';q.step='any';q.inputMode='decimal';q.value=r.q;q.setAttribute('aria-label','Количество');
+  q.oninput=()=>{const v=number(q.value);r.q=v>0?v:0;draw()};
+  own.type='number';own.min='0';own.step='any';own.inputMode='decimal';own.placeholder='Впишите цену, ₽';own.setAttribute('aria-label','Цена, ₽: '+r.src);if(r.own)own.value=r.own;
+  own.oninput=()=>{const v=number(own.value);r.own=v>0?v:0;draw()};
+  off.type='button';off.onclick=()=>{p.rows=p.rows.filter(x=>x!==r);mkDraw()};
+  line.append(q,price,off);box.append(line,own);mk.append(box);draw()
+ });
+ for(const m of p.miss)mk.append(el('p','Не нашла в 1С: '+m,'mkMiss'));
+ const bar=el('div',null,'mkBar'),go=el('button',p.fix?'Исправить КП № '+p.fix.num:'Записать в 1С','mkGo'),no=el('button','Отмена');
+ go.type=no.type='button';go.onclick=mkWrite;no.onclick=()=>{mkClose();idleMessage()};
+ if(p.rows.length){sum();mk.append(total,ask);if(!p.fix?.bad)bar.append(go)}
+ bar.append(no);mk.append(bar)
+}
+async function mkWrite(){
+ const p=mkPlan;if(!p||mkBusy)return;
+ if(p.test&&!p.clients.length){note.textContent='Клиента «Тест Claude» в 1С нет, писать не на кого.';return}
+ if(!p.ck||(p.ck==='new'&&!p.cnew.trim())){note.textContent=p.ck?'Впишите имя нового клиента.':'Сначала выберите клиента. Без клиента КП не записываю.';mk.querySelector('.mkWho select,.mkWho input')?.focus();return}
+ if(p.rows.some(r=>!(r.q>0))){note.textContent='Проверьте количество.';return}
+ const free=p.rows.filter(r=>!mkP(r));
+ if(free.length&&!p.zero){
+  const ask=mk.querySelector('.mkZero'),yes=el('button','Записать с нулевой ценой'),fix=el('button','Впишу цену');yes.type=fix.type='button';
+  yes.onclick=()=>{p.zero=1;mkWrite()};fix.onclick=()=>{ask.hidden=true;mk.querySelector('.mkNoP>input')?.focus()};
+  const b=el('div',null,'mkBar');b.append(fix,yes);ask.replaceChildren(el('b','Без цены: '+free.map(r=>r.alt[r.i].n).join('; ')),el('span','В КП эти строки встанут по 0 ₽.'),b);ask.hidden=false;ask.scrollIntoView({block:'nearest'});
+  note.textContent='Есть строки без цены. В 1С пока ничего не записано.';return
+ }
+ mkLock(true);note.textContent='Записываю в 1С…';
+ const r=await mkCall('new',{rid:p.rid,office:window.frOffice||0,text:p.text,client:p.ck==='new'?{new:p.cnew.trim(),make:1}:{k:p.ck},zero:p.zero?1:0,...(p.fix?{ver:p.fix.ver}:{}),rows:p.rows.map(x=>({k:x.alt[x.i].k,q:x.q,...(x.alt[x.i].p||!x.own?{}:{p:x.own})}))},150000);
+ mkLock(false);if(p!==mkPlan)return;
+ if(!r){note.textContent='Ответ от 1С не пришёл. Нажмите «'+(p.fix?'Исправить КП № '+p.fix.num:'Записать в 1С')+'» ещё раз, второе КП не появится.';return}
+ if(!r.ok){note.textContent=r.message||'КП не создано.';return}
+ task.value='';mkClose();mk.hidden=false;
+ mk.append(el('b','КП № '+r.num+(r.fixed?' исправлено':' создано')+' в 1С','mkDone'),el('p',r.client+' · '+r.n+' поз. · '+money(cents(Number(r.sum)||0))));
+ if(r.newclient)mk.append(el('p','Клиент добавлен в 1С. Телефон и адрес впишите в его карточку.'));
+ if(r.noprice)mk.append(el('p','Без цены: '+r.noprice+'. Поставьте цену в 1С.'));
+ if(r.noresp)mk.append(el('p','Ответственный не заполнен. Укажите менеджера в 1С.'));
+ if(r.fixed)mk.append(el('p','Если КП открыто в 1С, закройте его и откройте заново: старое окно покажет прежние строки.'));
+ if(!r.checked)mk.append(el('p',r.fixed?'Проверьте состав и сумму в 1С: прочитанное обратно не совпало с тем, что записывала.':'Проверьте состав и сумму в 1С: прочитать КП обратно не удалось.'));
+ note.textContent='Готово. Чтобы увидеть КП в истории, обновите список.'
+}
+/* 22.12 Артём: короткая инструкция прямо в «Создать КП»: микрофон, порядок, примеры. Свёрнута. Каждый пример прогнан через разбор (test/run94.py). */
+const help=el('details',null,'mkHelp');
+{
+ const steps=el('ol'),li=(...x)=>{const i=el('li');i.append(...x);return i},ex=(t,s)=>{const p=el('p');p.append(el('b',t),'«'+s+'»');return p};
+ steps.append(
+  li(el('b','Микрофон. '),'Нажмите его в поле и разрешите доступ. Не слышит? Диктуйте микрофоном на клавиатуре телефона.'),
+  li(el('b','Клиент, потом товары. '),'Название, марка или размер, количество. Между товарами говорите «запятая».'),
+  li(el('b','Проверка. '),'Нажмите «Создать КП», проверьте товары, впишите цену чаши и доставки. Потом «Записать в 1С».'));
+ help.append(el('summary','Как надиктовать КП'),steps,
+  ex('Только чаша','КП для Иванова Петра, чаша Корсика гранитные цвета, утепление 3 сантиметра, доставка чаши'),
+  ex('Оборудование','КП для Смирновой Анны, насос Мэджик 6, фильтр Солмар 50, песок кварцевый 4 мешка, две форсунки возвратные'),
+  ex('Бассейн целиком','КП для Орлова Олега, чаша Порто бланже, доставка чаши, насос Мэджик 6, теплообменник 30 киловатт, два фонаря 300 ватт, труба гибкая 29 метров, техническая документация'),
+  el('p','Монтаж, пусконаладку и водоподготовку добавьте в 1С: их цена зависит от оборудования.','mkNote'));
 }
 function setupBoard(){
  if(!work)return;
  document.documentElement.classList.add('wp15');
+ {const st=el('style');st.textContent=".mk{display:grid;gap:8px;margin:12px 0}.mk[hidden]{display:none}.mk .mkCap{font-size:13px;font-weight:500;color:#56667f;margin-top:4px}.mk select,.mk input{width:100%;min-height:44px;border:0;border-radius:12px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:inherit;box-shadow:0 1px 6px #123b7010}.mk .mkRow{display:grid;gap:8px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 8px #123b7012}.mk .mkRow select,.mk .mkRow input{background:#f3f6fa;box-shadow:none}.mk .mkName{font-weight:600}.mk small,.mk .mkMiss{color:#af184d;font-size:13px;margin:0}.mk .mkLine{display:flex;align-items:center;gap:10px}.mk .mkLine input{width:84px;flex:none}.mk .mkPrice{flex:1;min-width:0;font-size:14px;color:#334454}.mk button{min-height:44px;border:0;border-radius:14px;padding:0 15px;background:#ffffffc9;font:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer}.mk .mkLine button{padding:0 8px;background:none;font-weight:500;color:#56667f}.mk .mkSum{font-size:18px;font-weight:700}.mk .mkBar{display:flex;flex-wrap:wrap;gap:10px}.mk .mkGo{background:#cbe4ff;color:#123f78}.mk .mkDone{font-size:18px;font-weight:700}.mk p{margin:0;font-size:14px}.mk,.mk .mkRow,.mk .mkWho{grid-template-columns:minmax(0,1fr)}.mk .mkWho{display:grid;gap:8px}.mk .mkFind input{width:auto;flex:1;min-width:0}.mk .mkFind button{padding:0 15px;background:#cbe4ff;color:#123f78;font-weight:600}.mk .mkNoP{background:#fdeef3}.mk .mkNoP .mkPrice{color:#af184d;font-weight:700}.mk .mkZero[hidden]{display:none}.mk .mkZero{background:#fdeef3}.mkHelp.mkHelp{margin:10px 0;border:0;border-radius:14px;background:#ffffffc9;box-shadow:0 0 8px #123b700d;font-size:15px;line-height:1.45;color:#334454}.mkHelp.mkHelp summary{display:flex;align-items:center;min-height:44px;padding:0 14px;font-weight:600;color:#123f78;cursor:pointer;list-style:none}.mkHelp.mkHelp summary::-webkit-details-marker{display:none}.mkHelp.mkHelp summary::after{content:'+';margin-left:auto;font-size:22px;font-weight:400}.mkHelp.mkHelp[open] summary::after{content:'−'}.mkHelp.mkHelp ol{margin:0;padding:0 14px 0 34px}.mkHelp.mkHelp li{margin:0 0 8px}.mkHelp.mkHelp b{font-weight:700;color:#142c4d}.mkHelp.mkHelp p{margin:0 14px 8px;padding:10px 12px;border-radius:12px;background:#f3f6fa}.mkHelp.mkHelp p b{display:block}.mkHelp.mkHelp .mkNote{padding:2px 0 8px;background:none;font-size:14px;color:#56667f}";document.head.append(st)}
  const style=document.querySelector('link[rel=stylesheet][href^="quote.css"]');
  if(style&&!getComputedStyle(document.documentElement).getPropertyValue('--wp15')){
    const css=el('link');css.rel='stylesheet';css.href='quote.css?v=manager81';document.head.append(css)
@@ -210,10 +335,10 @@ function setupBoard(){
  editor.id='wpEditor';editor.append(editHead,content);memo.className='wpMemo';memo.hidden=true;content.querySelector('#fqForm').prepend(memo);
  const composer=el('div',null,'wpComposer'),bar=el('div',null,'wpAction'),foot=el('footer',null,'wpFoot');
  const mic=action('mic','Диктовать задание',speakTask);mic.id='wpVoice';mic.setAttribute('aria-pressed','false');
- task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='Опишите задачу для нового КП';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
- const taskLabel=el('label','Задание для КП','fr80-label');taskLabel.htmlFor=task.id;root.append(taskLabel);composer.append(task,mic);note.setAttribute('role','status');idleMessage();bar.append(note);
+ task.id='wpTask';task.rows=2;task.maxLength=800;task.placeholder='КП для Иванова Петра: насос Speck Magic 6 2 шт, труба 50 30 метров';task.setAttribute('aria-label','Задание для КП');task.autocomplete='off';
+ const taskLabel=el('label','Задание для КП','fr80-label');taskLabel.htmlFor=task.id;root.append(taskLabel);composer.append(task,mic);note.setAttribute('role','status');idleMessage();make.type='button';make.id='wpMake';make.onclick=makeDraft;bar.append(note,make);
  editor.hidden=true;editor.inert=true;
- root.append(composer,bar,editor);root.open=false;
+ root.append(composer,bar,help,mk,editor);root.open=false;
  root.addEventListener('toggle',()=>{if(!root.open)stopVoice()});
  const spec=by('frSpec'),mail=by('frMail');
  board.id='fmOffers';board.open=true;
@@ -727,7 +852,7 @@ window.addEventListener('beforeunload',event=>{
  if(dirty()&&!window.frNavigating){event.preventDefault();event.returnValue=''}
 });
 function clear(){
- cancelRead();stopVoice();task.value='';briefs.clear();memo.textContent='';memo.hidden=true;idleMessage();boardReset();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
+ cancelRead();stopVoice();mkClose();task.value='';briefs.clear();memo.textContent='';memo.hidden=true;idleMessage();boardReset();checks.clear();msg.textContent='';original.removeAttribute('href');original.hidden=true; closePreview();if(rec){rec.abort();rec=null}drafts.clear();docs=[];doc=null;lines=[];source='';
  choose.replaceChildren();list.replaceChildren();search.value='';numberLabel.textContent='';by('fqForm').hidden=true;
  for(const id of ['fqOrigin','fqNote','fqCount','fqDiscount','fqTotal','fqResults','fqSpeech'])by(id).textContent='';
  by('fqParts').querySelector('div').replaceChildren();by('fqHints').querySelector('ul').replaceChildren();

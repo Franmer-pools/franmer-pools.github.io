@@ -222,7 +222,9 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
   </div>
 </div>
 <script src="view.js?v=isolated4"></script>
-<script src="mgr-only-quote.js?v=o2012b"></script>
+<script>/* 22.12 Артём «Делай на рабочий»: у менеджеров тот же вид, что в офисах Р и Ш. Вернуть прежний вид: 1 заменить на 0. Доступы не меняются */
+window.frMgrLook=1;/* кадр «аналоги поверх всего»: эта же страница внутри себя, только подбор */ window.frOv=(function(){try{return window.parent!==window&&!!window.parent.frOpen1c&&new URLSearchParams(location.search).has("ov")}catch(e){return false}})();if(window.frOv)document.documentElement.classList.add("frOv");(function(){try{var p=JSON.parse(localStorage.getItem("franmer-partner")||"null");if(!window.frMgrLook||!p||p.r!=="m"||localStorage.getItem("fr_db")==="t"||window.frIsoOffice||new URLSearchParams(location.search).get("office")!==null)window.frMgrLook=0;else document.documentElement.classList.add("ofc1b","ofMgr")}catch(e){window.frMgrLook=0}})()</script>
+<script src="mgr-only-quote.js?v=kp100"></script>
 <script src="manager-quote.js?v=o2012c"></script>
 <script>
 /* FRANMER сервер v161: сначала обычный адрес (443, через «вахтёра»), при неудаче старый порт 8443 */
@@ -367,7 +369,8 @@ const anActor=anProfile(),anTest=anTestMode();
 const officeParam=window.frIsoOffice?String(window.frIsoOffice):new URLSearchParams(location.search).get('office'); /* 21.12: /officeR, /officeSh */
 const personalOffice=!!(anActor?.o&&anActor.s&&anActor.c&&anActor.h&&!anActor.vw&&!window.__PMview&&!sessionStorage.getItem('franmer-pseen')); /* 20.12 Артём «Да, делай»: вход «Для Клода» тоже открывает имитации офисов (только просмотр, проба) */
 const officeNo=personalOffice&&/^[12]$/.test(officeParam)?Number(officeParam):0;
-window.frOffice=officeNo;
+const newLook=officeNo||(window.frMgrLook&&anActor?.r==='m'&&!anTest&&officeParam===null?3:0); /* 3: вид как в офисах, но КП не фильтруются, вход и права менеджера прежние */
+window.frOffice=window.frOv?0:newLook;
 function officeNotice(t){
  const p=document.getElementById('officeNote');p.textContent=t;p.hidden=!t
 }
@@ -448,7 +451,7 @@ function priceOf(id,r1,tier,rd){
 const secName=s=>String(s||'').replace(/([а-яё])([А-ЯЁ])/g,'$1 $2');
 
 /* ---------- обработка спецификации ---------- */
-async function processSpec(s,run){
+async function processSpec(s,run,known){
   const lm=new Map(),need=new Map();
   anMissing=0;anIncomplete=false;
   for(const l of s.lines){
@@ -489,13 +492,16 @@ async function processSpec(s,run){
         stockId:x.id,an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
     });
   });
-  cards=dedupe(keepP(fresh)); shown.clear(); save(); renderTop();
+  cards=dedupe(keepP(fresh)); shown.clear();
+  if(known)for(const c of cards){const o=known.get(c.id);if(o){c.lvl=o.lvl;c.al=o.al;c.open=o.open;shown.add(c.id)}}
+  save(); renderTop();
   if(fresh.length)setFolded(false);
   // монетка на каждое открытие спецификации: один звон на позицию (Артём, 7 декабря)
   const groups=[...new Set(fresh.map(gk))];
   for(const [i,g] of groups.entries()){
     if(run!==anRun||anClosed)return;
-    fresh.filter(c=>gk(c)===g).forEach(c=>shown.add(c.id));renderStack();ding();
+    const G=fresh.filter(c=>gk(c)===g);if(known&&G.some(c=>known.has(c.id))){G.forEach(c=>shown.add(c.id));continue}
+    G.forEach(c=>shown.add(c.id));renderStack();ding();
     if(ac?.state==='running'&&i<groups.length-1)await sleep(350)
   }
   if(run!==anRun||anClosed)return;
@@ -805,8 +811,16 @@ function anClearCards(){
 window.frChooseDocument=function(num){
   const n=anNumber(num);
   if(!n||!anSession()||anLoading||!anConfirmed)return;
-  const sel=SNAP?.find(d=>d.num===n);if(!sel)return;
-  anField.value=String(+n);anField.removeAttribute('aria-invalid');ls.set('num',n);anClearCards();
+  const sel=window.frOpen1c?.doc(n)||SNAP?.find(d=>d.num===n);if(!sel)return;
+  anShowDoc(sel,n)
+}
+window.frShowLive=function(live,keep){ /* 22.12: спецификация открыта сейчас в 1С, строки пришли сигналом; keep — та же, что на экране */
+  if(!anSession()||anLoading)return false;
+  anShowDoc(live,live.num,keep);return true
+}
+function anShowDoc(sel,n,keep){
+  const known=keep?new Map(cards.map(c=>[c.id,c])):null;
+  anField.value=+n?String(+n):'';anField.removeAttribute('aria-invalid');if(+n&&!window.frOv)ls.set('num',n);if(!known)anClearCards();
   const run=++anRun;
   anBusy(true);
   /* 20.12 Артём «Аналоги… ничего не работает»: в офисах склад и цены не загружались при выборе КП — загружаем здесь */
@@ -826,7 +840,7 @@ window.frChooseDocument=function(num){
     }
     return true
   })();
-  stockReady.then(ok=>ok?processSpec(sel,run):'skip').then(count=>{if(count!=='skip'&&!anClosed&&run===anRun)renderStatus(count?'Варианты для №'+Number(n)+' · '+count:'В доступных остатках нет вариантов для №'+Number(n))})
+  stockReady.then(ok=>ok?processSpec(sel,run,known):'skip').then(count=>{if(count!=='skip'&&!anClosed&&run===anRun)renderStatus(+n?count?'Варианты для №'+Number(n)+' · '+count:'В доступных остатках нет вариантов для №'+Number(n):'Новая спецификация из 1С')})
   .catch(()=>{if(!anClosed&&run===anRun){anClearCards();renderStatus('Не удалось проверить аналоги.')}})
   .finally(()=>{if(!anClosed&&run===anRun)anBusy(false)})
 }
@@ -909,7 +923,7 @@ async function manual(first=false,onlyList=false){
   if(anClosed||anLoading||anButton.disabled||!anSession())return;
   let number=anNumber(anField.value);
   anClearCards();
-  if(!first&&!number&&officeNo)first=true;
+  if(!first&&!number&&newLook)first=true;
   if(!first&&!number){
     anClearQuote();
     anField.setAttribute('aria-invalid','true');anStatus.textContent='Введите номер спецификации от 1 до 11 цифр.';
@@ -934,7 +948,7 @@ async function manual(first=false,onlyList=false){
       anButton.dataset.retry='1';return
     }
     delete anButton.dataset.retry;
-    if(officeNo&&window.frOld?.length){ /* старые КП, найденные поиском в 1С (20.12, Вайно) */
+    if(newLook&&window.frOld?.length){ /* старые КП, найденные поиском в 1С (20.12, Вайно) */
       const have=new Set(W.specs.map(s=>s.num));
       for(const o of window.frOld){const n=anNumber(o.num);if(n&&!have.has(n)&&Array.isArray(o.lines)){have.add(n);W.specs.push({...o,num:n})}}
     }
@@ -945,7 +959,7 @@ async function manual(first=false,onlyList=false){
     }
     LIVE=W;SNAP=W.specs;
     const ns=SNAP.map(x=>+x.num);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';
-    if(officeNo&&onlyList){
+    if(newLook&&onlyList){
       anField.value='';
       window.frQuote.load(W,null,true);
       return
@@ -987,7 +1001,7 @@ async function manual(first=false,onlyList=false){
       const c=classify(o.name);if(!c)continue;
       for(const k of o.ref)if(k)SHOP.push({id,k,n:o.name,c})
     }
-    const count=await processSpec(s,run);
+    const count=await processSpec(window.frOpen1c?.doc(s.num)||s,run);
     if(!valid())return;
     renderStatus(count?'Варианты для №'+Number(number)+' · '+count:'В доступных остатках нет вариантов для №'+Number(number));
   }catch{
@@ -1025,10 +1039,10 @@ anField.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();anS
   
   ME=PU.n||'';
   /* v154: место на сервере для фото, всем (Артём 07.12): при меньше 6 ГБ свободно красная плашка над строкой состояния */
-  {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);window.__FRF('/health',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
+  {const ac=new AbortController();setTimeout(()=>ac.abort(),9000);(window.frOv?Promise.reject():window.__FRF('/health',{cache:'no-store',signal:ac.signal})).then(r=>r.json()).then(h=>{const g=h&&typeof h.free_gb==='number'?h.free_gb:null;if(g===null||g>=6||$('pmdisk'))return;
    $('status').insertAdjacentHTML('beforebegin','<div id="pmdisk" role="alert">На сервере осталось '+String(g).replace('.',',')+' ГБ. При 5 ГБ фото из кабинета перестанут приниматься. Нужно докупить место на nic.ru или удалить старые фото.</div>');
    document.head.insertAdjacentHTML('beforeend','<style>#pmdisk{margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:#d63b3b;box-shadow:0 0 5px rgba(0,0,0,.05);font:600 15px/1.35 "Exo 2",Arial,sans-serif;color:#fff}</style>')}).catch(()=>{})}
-  if(officeNo)return;
+  if(newLook||window.frOv)return;
   await manual(true);
   const sy=ls.get('sy',0);
   if(sy>0&&!anClosed)requestAnimationFrame(()=>window.scrollTo(0,sy));
@@ -1045,7 +1059,7 @@ if(officeNo){
  help.textContent='Выбор офиса фильтрует КП. Для вопроса по конкретному КП укажите его номер. Сообщения общие для вашей учётной записи.';
  slot.append(help);
 }
-document.write(officeNo?'<script src="ai.js?v=2318-own"><\/script>':'<script src="mgr-only-ai.js?v=own1"><\/script>');
+if(!window.frOv)document.write(officeNo?'<script src="ai.js?v=2318-own"><\/script>':'<script src="mgr-only-ai.js?v=own1"><\/script>');
 </script>
 <script>
 (()=>{
@@ -1083,5 +1097,5 @@ size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.v
 })()
 
 </script><script src="office-old.js?v=o2012b"></script>
-<script src="manager-layout-v81.js?v=o2112c" defer></script><script src="owner-manager.js?v=12" defer></script></body>
+<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=o2212m" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=98a" defer></script></body>
 </html>

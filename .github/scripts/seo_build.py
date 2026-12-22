@@ -9,6 +9,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
 TEL, TELH = '+74955653270', '+7 (495) 565-32-70'
 ADDR = 'БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А'
+# Точка в Яндекс Картах: въезд в здание с края блока А
+MAPU = 'https://yandex.ru/maps/?whatshere%5Bpoint%5D=37.438300%2C55.633330&amp;whatshere%5Bzoom%5D=18&amp;ll=37.438300%2C55.633330&amp;z=18'
 SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html",
       "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html",
       "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html",
@@ -352,22 +354,22 @@ def page(x, G):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=98"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=3">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=chasy1">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
             '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
             '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
-            '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и отправьте заказ: менеджер перезвонит и подтвердит наличие и цену. Или позвоните <a href="tel:%s">%s</a>, пн–сб 10:00–21:00, вс 10:00–20:00.</p>'
-            '<p>Склад в Москве: %s. Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100%% предоплаты.</p></section></main>\n'
+            '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и отправьте заказ: менеджер перезвонит и подтвердит наличие и цену. Или позвоните <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
+            '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100%% предоплаты.</p></section></main>\n'
             '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n</body></html>\n') % (
         E(title), E(desc), url, E(title), E(desc), url, img,
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
         E(x['id']), (' data-min="%d"' % x['pr']) if x.get('pr') is not None else '', pic, E(n), used_comparison(x), rub(x['price']), stock, buy, TEL, TELH, rows,
-        ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, ADDR,
+        ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 
 
@@ -391,6 +393,10 @@ def fill_grid(path, L):
     if new != s:
         open(p, 'w', encoding='utf-8').write(new)
     return new != s
+
+
+# Документы магазина: лежат готовыми страницами, сборщик их не переписывает, только ставит в карту сайта
+DOCS = ['politika-konfidencialnosti.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html']
 
 
 def main():
@@ -420,7 +426,7 @@ def main():
     fill_grid(FPAGE['s'], [x for x in items if spec(x)])
     fill_grid(FPAGE['p'], [x for x in items if x.get('p')])
     # карта сайта
-    pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values()))]
+    pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values())), *DOCS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, p, today) for p in pages]
     sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, E(x['url']), today) for x in items]
@@ -436,7 +442,7 @@ def main():
              'Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (%d позиций). '
              'Цены в рублях, у каждого товара своя страница с фото, ценой и наличием.' % sum(1 for x in items if used(x)), '',
              '- Сейчас в продаже: %d позиций (обновлено %s)' % (len(items), today),
-             '- Телефон: %s, пн–сб 10:00–21:00, вс 10:00–20:00' % TELH,
+             '- Телефон: %s, пн–пт 10:00–18:00, сб и вс выходные' % TELH,
              '- Склад: Москва, %s' % ADDR,
              '- Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.',
              '- Заказ: корзина на сайте, менеджер перезванивает и подтверждает наличие и цену.', '',

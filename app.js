@@ -325,7 +325,7 @@ function payShow(j){
   else payBox('wait','Ждём ответ банка',['Банк ещё не подтвердил оплату. Если вы уже заплатили, второй раз платить не нужно.'],[['Проверить ещё раз',()=>payCheck(j.t)]]);
 }
 function payCheck(t,n){n=n||0;if(!n)payBox('wait','Проверяем оплату',['Это займёт несколько секунд.'],[]);
-  payApi('/pay/status?t='+encodeURIComponent(t)).catch(()=>({st:'wait'})).then(j=>{
+  payApi('/stock?pay=status&t='+encodeURIComponent(t)).catch(()=>({st:'wait'})).then(j=>{
     if((!j||!j.st||j.st==='wait')&&n<8)return setTimeout(()=>payCheck(t,n+1),3000);
     payShow(Object.assign({st:'wait'},j,{t}))})}
 function payDemo(t){const i=shipInfo(),z=t.s+(i?i.sum:0);payBox('wait','Здесь откроется страница банка',['К оплате '+rub(z)+(i?', из них доставка '+rub(i.sum):'')+'. Покупатель выберет карту или СБП.','Это копия для проверки, деньги не списываются.'],[
@@ -334,7 +334,7 @@ $('opay').onclick=()=>{if(PAY.busy||sending||!check())return;const t=totals(),se
   if(COPY)return payDemo(t);
   const b=$('opay').querySelector('b');PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
   const done=()=>{PAY.busy=false;$('opay').disabled=false;payDraw(totals())};
-  payApi('/pay/new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
+  payApi('/stock?pay=new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
     if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}location.href=j.url;return}
     done();
     if(j&&j.why==='stock'){Object.entries(j.q||{}).forEach(([id,q])=>{if(byId[id]){byId[id].q=q;setQ(id,Math.min(C[id]||0,q))}});drawCart();return payErr('Пока вы оформляли заказ, остаток изменился. Корзину поправили, проверьте её и нажмите «Оплатить» ещё раз.')}
@@ -342,7 +342,7 @@ $('opay').onclick=()=>{if(PAY.busy||sending||!check())return;const t=totals(),se
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
     payErr('Не получилось открыть оплату. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.');
   }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.')})};
-if(!COPY)payApi('/pay/ready',null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=!!j.ship;if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
+if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=!!j.ship;if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
 window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),t=u.searchParams.get('pay');if(!t||!/^[\w-]{16,64}$/.test(t))return;u.searchParams.delete('pay');history.replaceState(history.state,'',u.href);payCheck(t)},{once:true});
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
   const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;
