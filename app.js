@@ -340,8 +340,8 @@ $('opay').onclick=()=>{if(PAY.busy||sending||!check())return;const t=totals(),se
     if(j&&j.why==='stock'){Object.entries(j.q||{}).forEach(([id,q])=>{if(byId[id]){byId[id].q=q;setQ(id,Math.min(C[id]||0,q))}});drawCart();return payErr('Пока вы оформляли заказ, остаток изменился. Корзину поправили, проверьте её и нажмите «Оплатить» ещё раз.')}
     if(j&&j.why==='ship'){SHIP.key='';payDraw(totals());return payErr('Цена доставки изменилась. Мы её пересчитали, проверьте сумму и нажмите «Оплатить» ещё раз.')}
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
-    payErr('Не получилось открыть оплату. Отправьте заказ без оплаты или позвоните +7 (495) 565-32-70.');
-  }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Отправьте заказ без оплаты или позвоните +7 (495) 565-32-70.')})};
+    payErr('Не получилось открыть оплату. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.');
+  }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.')})};
 if(!COPY)payApi('/pay/ready',null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=!!j.ship;if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
 window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),t=u.searchParams.get('pay');if(!t||!/^[\w-]{16,64}$/.test(t))return;u.searchParams.delete('pay');history.replaceState(history.state,'',u.href);payCheck(t)},{once:true});
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
