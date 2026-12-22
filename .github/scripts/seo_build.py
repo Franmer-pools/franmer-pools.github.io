@@ -297,9 +297,10 @@ def page(x, G):
     hname = hname or gname
     cond = 'Б/у' if used(x) else 'Новый'
     n = x['n'] + (' (б/у)' if used(x) else '')
-    title = '%s — купить в Москве, цена %s | FRANMER' % (n, rub(x['price']).replace(' ', ' '))
+    # Без цены: Яндекс держит заголовок в поиске неделями, и покупатель видел старую цену. Цена есть на странице и в разметке.
     q = x.get('q')
     available = in_stock(x)
+    title = '%s — купить в Москве%s | FRANMER' % (n, ' со склада' if available else '')
     if available is None:
         # Живой числовой ответ заменит весь текст #pst вместе с нейтральным цветом.
         stock = '<span style="color:var(--muted)">Наличие уточняется</span>'
@@ -309,8 +310,8 @@ def page(x, G):
         stock = '<span style="color:var(--red)">Нет в наличии</span>'
     sp = specs(x)
     d = dict(sp)
-    desc = '%s%s.%s %s%s. Цена %s. Фото, наличие, доставка по договору или самовывоз со склада. Тел. %s.' % (
-        n, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '', rub(x['price']).replace(' ', ' '), TELH)
+    desc = '%s%s.%s %s%s. Фото, цена, наличие, доставка по договору или самовывоз со склада. Тел. %s.' % (
+        n, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '', TELH)
     # Только карточка. Выгрузка YML использует прежнее описание по умолчанию.
     text = about_text(x, gname, cond, sp, show_warehouse=available is True)
     img = (SITE + x['img']) if x.get('img') else SITE + 'hero.jpg'
