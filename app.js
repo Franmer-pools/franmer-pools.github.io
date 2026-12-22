@@ -299,11 +299,11 @@ const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum(
  const find=q=>{const my=++n;if(q.length<3&&!COPY)return hide();
    if(COPY){const w=q.toLowerCase().split(/[\s,.]+/).filter(Boolean);return show(DA.map(x=>({v:x[0]})).filter(x=>w.every(t=>x.v.toLowerCase().includes(t))))}
    payApi('/ship/suggest',{q},8000).then(j=>{if(my===n)show((j&&j.list||[]).slice(0,6))}).catch(()=>{if(my===n)hide()})};
- inp.oninput=()=>{SHIP.a=null;SHIP.seq++;SHIP.busy=false;clearTimeout(tm);const q=inp.value.trim();if(!q)hide();else tm=setTimeout(()=>find(q),250);payDraw(totals())};
+ inp.oninput=()=>{$('oerr').hidden=true;SHIP.a=null;SHIP.seq++;SHIP.busy=false;clearTimeout(tm);const q=inp.value.trim();if(!q)hide();else tm=setTimeout(()=>find(q),250);payDraw(totals())};
  inp.onfocus=()=>{if(!SHIP.a&&(COPY||inp.value.trim()))find(inp.value.trim())};
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!box.hidden&&L.length)pick(0)}else if(e.key==='Escape'&&!box.hidden){e.preventDefault();hide()}};
  document.addEventListener('click',e=>{if(!e.target.closest('#oship'))hide()});
- for(const k in SV)$(SI[k]).onchange=e=>{SHIP.s=e.target.checked?k:'';payDraw(totals());if(SHIP.s&&!SHIP.a)inp.focus()}}
+ for(const k in SV)$(SI[k]).onchange=e=>{$('oerr').hidden=true;SHIP.s=e.target.checked?k:'';payDraw(totals());if(SHIP.s&&!SHIP.a)inp.focus()}}
 const payApi=(path,body,ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||20000);
   return window.__FRF(path,body?{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};
 function payDraw(t){const on=PAY.on&&t.s>0&&!t.ask;$('opay').hidden=!on;$('ohowp').hidden=!on;$('ohow').hidden=on;
