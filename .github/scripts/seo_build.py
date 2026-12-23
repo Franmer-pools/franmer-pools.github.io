@@ -11,6 +11,9 @@ TEL, TELH = '+74955653270', '+7 (495) 565-32-70'
 ADDR = 'БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А'
 # Точка в Яндекс Картах: въезд в здание с края блока А
 MAPU = 'https://yandex.ru/maps/?whatshere%5Bpoint%5D=37.438300%2C55.633330&amp;whatshere%5Bzoom%5D=18&amp;ll=37.438300%2C55.633330&amp;z=18'
+# Артём 23.12.2026: «товары, которые стоят до 10 тысяч рублей, мы вообще не будем размещать на сайт… От 10 тысяч и выше».
+# Сравнивается цена на сайте; ровно 10 000 остаётся. То же число — MIN_PRICE в app.js. Кабинетов монтажников и менеджеров не касается.
+MIN_PRICE = 10000
 SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html",
       "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html",
       "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html",
@@ -91,8 +94,8 @@ def load():
     for x in d['items']:
         p = price(x)
         q = x.get('q')
-        if p is None or (isinstance(q, (int, float)) and q <= 0):
-            continue   # на сайте только то, что продаётся: есть цена и свободный остаток
+        if p is None or p < MIN_PRICE or (isinstance(q, (int, float)) and q <= 0):
+            continue   # на сайте только то, что продаётся: есть цена не ниже порога и свободный остаток
         x['price'] = p
         x['url'] = 'tovar/' + slug(x['n'], x['id']) + '.html'
         x['_r'] = rt.get(x['id']) or {}
@@ -433,6 +436,36 @@ def item_list(path, L):
     return new != s
 
 
+PUSTO = 'Сейчас товаров в этом разделе нет.'
+NOIDX = '<meta name="robots" content="noindex,follow" id="pusto">\n'
+
+
+def empty_section(path, on):
+    """Раздел без товаров: страница остаётся (старые ссылки работают) со ссылкой на каталог, но закрыта от поиска.
+    Товар вернулся — всё возвращается само."""
+    p = os.path.join(ROOT, path)
+    s = open(p, encoding='utf-8').read()
+    new = s.replace(NOIDX, '')
+    if on:
+        new = new.replace('</head>', NOIDX + '</head>', 1)
+        new = re.sub(r'\d+ позици[яий], цены от [\d\s\u00a0]+₽\.', PUSTO, new)
+        new = new.replace('<ul class="plist"></ul>', '<div class="empty">%s <a href="./">Весь каталог</a></div>' % PUSTO, 1)
+    else:   # числа потом впишет fill_grid
+        new = re.sub(r'(<section class="hero".*?</section>)', lambda m: m.group(1).replace(PUSTO, '1 позиция, цены от 1 ₽.'), new, count=1, flags=re.S)
+    if new != s:
+        open(p, 'w', encoding='utf-8').write(new)
+    return new != s
+
+
+def tiles(empty):
+    """Плитки пустых разделов прячутся в коде всех страниц (app.js рисует плитки так же)."""
+    for p in glob.glob(os.path.join(ROOT, '*.html')):
+        s = open(p, encoding='utf-8').read()
+        new = re.sub(r'<a class="tile"(?: hidden)? href="([^"]+)"', lambda m: '<a class="tile"%s href="%s"' % (' hidden' if m.group(1) in empty else '', m.group(1)), s)
+        if new != s:
+            open(p, 'w', encoding='utf-8').write(new)
+
+
 # Документы магазина: лежат готовыми страницами, сборщик их не переписывает, только ставит в карту сайта
 DOCS = ['politika-konfidencialnosti.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html']
 
@@ -464,13 +497,18 @@ def main():
         metrika(os.path.basename(f))
     lists = [('index.html', items)] + [(f, [x for x in items if x['g'] == g]) for g, f in SL.items() if g != 'spare']
     lists += [(FPAGE['u'], [x for x in items if used(x)]), (FPAGE['s'], [x for x in items if spec(x)]), (FPAGE['p'], [x for x in items if x.get('p')])]
+    empty = {f for f, L in lists if f in SL.values() and not L}
     for f, L in lists:
+        z = f in SL.values() and not (f in empty) and empty_section(f, False)
         a = fill_grid(f, L)
-        if (f != 'index.html' and item_list(f, L)) or a:
+        if (f != 'index.html' and item_list(f, L)) or a or z:
             changed.add('' if f == 'index.html' else f)
+        if f in empty:
+            empty_section(f, True)
+    tiles(empty)
     # карта сайта
     day = lambda u: today if u in changed else was.get(SITE + u, today)
-    pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values())), *DOCS]
+    pages = [p for p in ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values())), *DOCS] if p not in empty]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, p, day(p)) for p in pages]
     sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, E(x['url']), day(x['url'])) for x in items]
