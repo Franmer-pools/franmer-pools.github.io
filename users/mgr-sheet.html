@@ -42,6 +42,17 @@ function unpack(x){const h=x.head||{};
   dims:(x.dims||[]).filter(q=>P2(q.a)&&P2(q.b)).map(q=>({text:S0(q.text),mm:q.mm>0?q.mm:null,a:q.a,b:q.b,axis:q.x,line:q.l,sure:!!q.sure&&q.mm>0,word:S0(q.word)||null})),
   labels:(x.labels||[]).filter(l=>P2(l.at)&&S0(l.text)).map(l=>({text:S0(l.text),at:l.at,leader:P2(l.to)?l.to:null,sure:!!l.sure})),ask:(x.ask||[]).map(S0).filter(Boolean).slice(0,3),views:(x.views||[]).filter(v=>B4(v.box))};
 }
+/* почти прямые линии (уклон до 3°) ставим ровно; общие углы соседних линий и концы размеров едут вместе с ними */
+function level(d){
+ const L=(d.lines||[]).filter(l=>l.type!=='wavy'),pts=[],seg=[];
+ for(const l of L){const n=l.pts.length;pts.push(...l.pts);for(let k=0;k<(l.closed?n:n-1);k++)seg.push([l.pts[k],l.pts[(k+1)%n]])}
+ for(const q of d.dims||[])pts.push(q.a,q.b);
+ const len=s=>Math.hypot(s[0][0]-s[1][0],s[0][1]-s[1][1]);
+ seg.sort((a,b)=>len(b)-len(a));
+ for(const[a,b]of seg){const i=Math.abs(a[0]-b[0])<Math.abs(a[1]-b[1])?0:1,s=Math.abs(a[i]-b[i]),g=Math.abs(a[1-i]-b[1-i]);
+  if(s<=5||g<60||s>g*.05)continue;const m=(a[i]+b[i])/2,A=a.slice(),B=b.slice();
+  for(const p of pts)if((Math.abs(p[0]-A[0])<=4&&Math.abs(p[1]-A[1])<=4)||(Math.abs(p[0]-B[0])<=4&&Math.abs(p[1]-B[1])<=4))p[i]=m}
+}
 /* ---------- 1. поворот ---------- */
 function turned(d,W,H){
  const t=((d.turn||0)%360+360)%360;
@@ -63,6 +74,7 @@ function turned(d,W,H){
   const L=q.axis==='h'?P([0,q.line]):P([q.line,0]);
   q.a=P(q.a);q.b=P(q.b);if(sw)q.axis=q.axis==='h'?'v':'h';q.line=q.axis==='h'?L[1]:L[0]}
  for(const z of o.doubts||[])if(z.at)z.at=P(z.at);
+ level(o);
  return o;
 }
 /* ---------- 2. выпрямление: узлы по каждой оси, размеры - жёстко ---------- */
@@ -118,7 +130,7 @@ function model(d){
 function dress(o,line,text,hd,opt,scale){
  // оформление листа
  const blue=opt.style==='client',gost=opt.style==='gost',from=hd.date?'По эскизу от '+(hd.date[0]==='.'?'__'+hd.date:hd.date):'По эскизу',cust=opt.client||'';
- const note=scale?[opt.mm===false?'Размеры как на исходном чертеже.':'Размеры в мм, как на эскизе.','Места без размера показаны по эскизу.']:['Лист с исходным чертежом.','Без масштаба.'];
+ const note=scale?[opt.mm===false?'Размеры как на исходном чертеже.':'Размеры в мм, как на эскизе.','Места без размера показаны по эскизу.']:[opt.nod?'На эскизе нет размеров.':'Лист с исходным чертежом.','Без масштаба.'];
  const logo=(x,y,w,h)=>o.push(`<image href="${opt.logo||''}" x="${x}" y="${y}" width="${w}" height="${h}"/>`);
  const contract=opt.contract?'Приложение к договору '+opt.contract:'Приложение к договору № ________';
  if(gost){
@@ -141,7 +153,7 @@ function dress(o,line,text,hd,opt,scale){
  }else{
   const T=blue?'#193e78':'#111';logo(368,9,40,18.5);text(14,21,opt.title,8,'l',0,T,blue?700:400);
   o.push(`<rect x="14" y="30" width="392" height="${blue?.5:.9}" fill="${blue?'#b9d2f0':'#111'}"/><rect x="14" y="272" width="392" height="${blue?.5:.4}" fill="${blue?'#b9d2f0':'#111'}"/>`);
-  text(14,281,contract,4,'l',0,T);text(14,288.5,(cust?cust+'. ':'')+from+'.',3,'l',0,blue?'#345d89':'#333');
+  text(14,281,contract,4,'l',0,T);text(14,288.5,(cust?cust+'. ':'')+from.replace(/\.$/,'')+'.',3,'l',0,blue?'#345d89':'#333');
   text(406,281,note[0],3.2,'r',0,blue?'#345d89':'#333');text(406,288.5,note[1],3,'r',0,blue?'#345d89':'#333');
  }
 }
@@ -186,7 +198,8 @@ function frSheet(src,W,H,opt){
  let wy0=y0,wy1=y1;ws.forEach(w=>w.forEach(p=>{wy0=Math.min(wy0,p[1]);wy1=Math.max(wy1,p[1])}));
  const LAB=(d.labels||[]).some(l=>l.leader)?46:0;
  const SC=[10,15,20,25,40,50,75,100,125,150,200,250,300,400,500];
- const sc=SC.find(s=>(x1-x0)/s+need['v-1']+need['v1']+LAB*.6<=A.w&&Math.max((y1-y0)/s+need['h-1']+need['h1'],(wy1-wy0)/s+need['h1'])<=A.h)||SC[SC.length-1];
+ const nod=opt.nod=!(d.dims||[]).some(q=>q.mm&&q.ka!==q.kb);   // ни одного размера: масштаба нет, чертёж просто вписан в лист
+ const sc=nod?Math.max((x1-x0)/(A.w*.9-8-LAB*.6),Math.max(y1-y0,wy1-wy0)/(A.h*.92-8)):SC.find(s=>(x1-x0)/s+need['v-1']+need['v1']+LAB*.6<=A.w&&Math.max((y1-y0)/s+need['h-1']+need['h1'],(wy1-wy0)/s+need['h1'])<=A.h)||SC[SC.length-1];
  const top=Math.max(need['h-1'],(y0-wy0)/sc),tw=(x1-x0)/sc+need['v-1']+need['v1']+LAB*.6,th=(y1-y0)/sc+top+need['h1'];
  const ox=A.x+(A.w-tw)/2+need['v-1']-x0/sc,oy=A.y+Math.max(0,(A.h-th)/2*(gost?.5:1))+top-y0/sc;
  const U=x=>ox+x/sc,V=y=>oy+y/sc;
@@ -196,15 +209,19 @@ function frSheet(src,W,H,opt){
  // штриховка
  const HID=opt.id||'h1';
  o.push(`<defs><pattern id="${HID}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${HAT}" stroke-width=".36"/></pattern><linearGradient id="${HID}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9efff"/><stop offset="1" stop-color="#a9d9f7"/></linearGradient></defs>`);
- if(!hid.has('hatch'))for(const h of d.hatch||[])o.push(`<path d="M${h.poly.map(p=>f(U(X.soft(p[0])))+' '+f(V(Y.soft(p[1])))).join('L')}Z" fill="url(#${HID})" fill-rule="evenodd"/>`);
+ // штриховка дорожки вокруг чаши (её контур совпал с наружным) ложится поверх белой заливки, остальная под неё
+ const R0=(d.round||[])[0],over=h=>{if(!R0)return false;const xs=h.poly.map(p=>p[0]),ys=h.poly.map(p=>p[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];return b.every((v,j)=>Math.abs(v-R0.box[j])<=Math.max(12,(R0.box[2]-R0.box[0])*.05))};
+ const hatch=h=>o.push(`<path d="M${h.poly.map(p=>f(U(X.soft(p[0])))+' '+f(V(Y.soft(p[1])))).join('L')}Z" fill="url(#${HID})" fill-rule="evenodd"/>`);
+ if(!hid.has('hatch'))for(const h of d.hatch||[])if(!over(h))hatch(h);
  // чаша
- (d.round||[]).forEach((r,j)=>{const[a,b,c,e]=r.m,R=Math.min((r.r||10)*M.k,(c-a)/2,(e-b)/2)/sc;o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((c-a)/sc)}" height="${f((e-b)/sc)}" rx="${f(R)}" fill="${j===0?'#fff':blue?`url(#${HID}w)`:'#fff'}" stroke="${INK}" stroke-width="${j===0?LW.main:LW.thin+.1}"/>`)});
+ (d.round||[]).forEach((r,j)=>{const[a,b,c,e]=r.m,R=Math.min((r.r||10)*M.k,(c-a)/2,(e-b)/2)/sc;o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((c-a)/sc)}" height="${f((e-b)/sc)}" rx="${f(R)}" fill="${j===0?'#fff':blue?`url(#${HID}w)`:'#fff'}" stroke="${INK}" stroke-width="${j===0?LW.main:LW.thin+.1}"/>`);if(j===0&&!hid.has('hatch'))(d.hatch||[]).filter(over).forEach(hatch)});
  for(const s of d.steps||[]){const[a,b,c,e]=s.m,inn=(d.round||[]).some(r=>a>=r.m[0]-300&&c<=r.m[2]+300&&b>=r.m[1]-300&&e<=r.m[3]+300);o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((c-a)/sc)}" height="${f((e-b)/sc)}" fill="${inn&&blue?'none':'#fff'}" stroke="${INK}" stroke-width="${inn?LW.thin+.05:LW.main*.7}"/>`);
   for(let j=1;j<=s.n-1;j++){const k=j/s.n;s.dir==='h'?line(U(a),V(b+(e-b)*k),U(c),V(b+(e-b)*k),LW.thin):line(U(a+(c-a)*k),V(b),U(a+(c-a)*k),V(e),LW.thin)}}
  for(const c of d.cross||[]){const[a,b,q,e]=c.m;o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((q-a)/sc)}" height="${f((e-b)/sc)}" fill="#fff" stroke="${INK}" stroke-width="${LW.main*.8}"/>`);line(U(a),V(b),U(q),V(e),LW.thin);line(U(a),V(e),U(q),V(b),LW.thin)}
  for(const l of d.lines||[]){
   if(l.type==='main')o.push(`<path d="M${l.m.map(p=>f(U(p[0]))+' '+f(V(p[1]))).join('L')}${l.closed?'Z':''}" fill="none" stroke="${INK}" stroke-width="${LW.main}" stroke-linejoin="miter" stroke-linecap="square"/>`);
   else if(l.type==='thin'&&!hid.has('thin'))o.push(`<path d="M${l.pts.map(p=>f(U(X.soft(p[0])))+' '+f(V(Y.soft(p[1])))).join('L')}" fill="none" stroke="${INK}" stroke-width="${LW.thin+.05}" stroke-linecap="round"/>`);
+  else if(l.type==='wavy'&&!hid.has('wavy')&&l.closed){const Q=l.pts.map(p=>[U(X.at(p[0])),V(Y.at(p[1]))]),n=Q.length,md=j=>f((Q[j%n][0]+Q[(j+1)%n][0])/2)+' '+f((Q[j%n][1]+Q[(j+1)%n][1])/2);let s='M'+md(0);for(let j=1;j<=n;j++)s+=`Q${f(Q[j%n][0])} ${f(Q[j%n][1])} ${md(j)}`;o.push(`<path d="${s}Z" fill="none" stroke="${INK}" stroke-width="${LW.thin+.1}"/>`)}
   else if(l.type==='wavy'&&!hid.has('wavy')){const lim=1500,P=l.pts.map(p=>[X.at(p[0]),Y.at(p[1])]).sort((a,b)=>a[0]-b[0]),Q=[];const at=x=>{let j=0;while(j<P.length-2&&x>P[j+1][0])j++;const t=(x-P[j][0])/(P[j+1][0]-P[j][0]||1);return[x,P[j][1]+(P[j+1][1]-P[j][1])*Math.max(0,Math.min(1,t))]};
     const a=Math.max(P[0][0],x0-lim),b=Math.min(P[P.length-1][0],x1+lim);for(let j=0;j<=24;j++)Q.push(at(a+(b-a)*j/24));
     let s=`M${f(U(Q[0][0]))} ${f(V(Q[0][1]))}`;for(let j=1;j<Q.length-1;j++)s+=`Q${f(U(Q[j][0]))} ${f(V(Q[j][1]))} ${f(U((Q[j][0]+Q[j+1][0])/2))} ${f(V((Q[j][1]+Q[j+1][1])/2))}`;o.push(`<path d="${s}" fill="none" stroke="${INK}" stroke-width="${LW.thin+.1}"/>`)}
@@ -239,7 +256,7 @@ function frSheet(src,W,H,opt){
   else text(U(X.at(l.at[0])),V(Y.at(l.at[1])),s,TH*1.55,'c',0,INK,blue?700:400,1)}
  for(const l of opt.extra||[])text(l.x,l.y,l.t,TH,'c',0,INK,blue?700:400,1);
  opt.mm=(d.dims||[]).every(q=>!q.mm||q.text.replace(/\s/g,'')===String(q.mm));
- dress(o,line,text,src.header||{},opt,'1:'+sc);
+ dress(o,line,text,src.header||{},opt,nod?'':'1:'+sc);
  return{svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" class="frsheet" style="background:#fff">${o.join('')}</svg>`,scale:sc,bad:M.bad,flags,
   pin:p=>{const q=turned({turn:src.turn,doubts:[{at:p}]},W,H).doubts[0].at;return[U(X.at(q[0])),V(Y.at(q[1]))]}};
 }
@@ -364,7 +381,7 @@ async function read(box,e){
  const q={a:'read',mt:'image/jpeg',b64:S.img.split(',')[1],w:S.W,h:S.H};
  let r=await call(q);if(e!==epoch)return;
  if(!r.ok&&r.slow){S.fast=1;clock();r=await call(Object.assign({fast:1},q));if(e!==epoch)return}
- clearInterval(tick);S.sec=Math.round((Date.now()-S.t0)/1000);S.cost+=r.cost||0;if(r.my!=null)S.my=r.my;
+ clearInterval(tick);S.sec=Math.round((Date.now()-S.t0)/1000);S.cost+=r.cost||0;if(r.my!=null)S.my=r.my;S.own=r.own?` · прочитала за ${S.sec} ${pl(S.sec,'секунду','секунды','секунд')}, ${(r.cost||0).toFixed(2).replace('.',',')} $`:'';
  if(!r.ok)return fail(r.message||'Не получилось прочитать.',r.lim);
  let d;try{d=frUnpack(r.x)}catch{d=null}
  if(!d||r.x.ok===false)return fail('На фото не нашла чертежа. Сфотографируйте лист целиком, ровно и при свете.');
@@ -394,7 +411,7 @@ function upright(){const k=((S.read.turn%360)/90)|0;if(!k)return S.img;const s=S
 async function turnUp(){const k=((S.read.turn%360)/90)|0,e=epoch,f=S.img;if(!k)return;const i=await loadImg(f),c=canvas(k%2?S.H:S.W,k%2?S.W:S.H),g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(k*Math.PI/2);g.drawImage(i,-S.W/2,-S.H/2);if(e===epoch)S.up={f,k,u:c.toDataURL('image/jpeg',.86)}}
 /* ---- экран ---- */
 function clock(){const s=Math.round((Date.now()-S.t0)/1000),h=$('sec');if(!h)return;h.textContent=(S.fast?'Чертёж сложный, читаю ещё раз быстрее. Прошло ':'Читаю чертёж, прошло ')+s+' '+pl(s,'секунда','секунды','секунд');$('pgi').style.width=Math.min(95,100*(1-Math.exp(-s/32)))+'%';$('wcon').className=S.conOk?'d':'n';$('wcon').firstChild.textContent=S.conOk?'✓':'…'}
-const spis=()=>{if(!(S.my>0))return '';const v=Math.round(S.my*10)/10;return `<p class="m" id="spis" style="text-align:center;margin:0 0 10px">Сегодня списано ${String(v).replace('.',',')} ${v%1?'вопроса':pl(v,'вопрос','вопроса','вопросов')}</p>`};
+const spis=()=>{if(!(S.my>0))return '';const v=Math.round(S.my*10)/10;return `<p class="m" id="spis" style="text-align:center;margin:0 0 10px">Сегодня списано ${String(v).replace('.',',')} ${v%1?'вопроса':pl(v,'вопрос','вопроса','вопросов')}${S.own||''}</p>`};
 const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
 function steps(n){return`<div class="st">${['Загрузите чертёж','Проверьте размеры','Скачайте PDF'].map((t,i)=>`<div class="${i+1<n?'ok':i+1===n?'on':''}"><b>${i+1<n?'✓':i+1}</b>${t}</div>`).join('')}</div>`}
 const why=()=>{const b=bad().length;return b?`Сначала проверьте ${b===1?'красный размер':'красные размеры: '+b}`:''};
@@ -410,7 +427,7 @@ function done(){
  const d=S.read,b=bad(),L=S.con?.list||[];
  return steps(b.length?2:3)+spis()+`<section class="card"><h2>Как оформить</h2><div class="styles">${STY.map(s=>`<button class="sty ${s[0]===S.style?'on':''}" data-a="style" data-v="${s[0]}" aria-pressed="${s[0]===S.style}"><span data-th="${s[0]}"></span>${s[1]}<small>${s[2]}</small></button>`).join('')}</div>${S.views.length>1&&!S.photo?`<p class="m" style="margin-top:12px">На листе несколько рисунков. Начертила «${esc(S.views[S.view].name)}», можно выбрать другой:</p><div class="chips">${S.views.map((v,i)=>`<button data-a="view" data-v="${i}" class="${i===S.view?'on':''}">${esc(v.name)}</button>`).join('')}</div>`:''}${S.pages>1?`<div class="chips"><span class="m">Страница PDF ${S.page} из ${S.pages}</span>${S.page>1?'<button data-a="page" data-v="-1">Предыдущая</button>':''}${S.page<S.pages?'<button data-a="page" data-v="1">Следующая</button>':''}</div>`:''}</section>
 <div class="two">${d?`<section class="card raw"><h2>Было: ваш чертёж</h2><p class="m wide" style="margin-bottom:8px">Сверяйте размеры по нему</p><img class="pic" id="orig" alt="Исходный чертёж" src="${upright()}"></section>`:''}<section class="card now" ${d?'':'style="grid-column:1/-1"'}>${d?`<div class="tabs"><button data-a="tab" data-v="0" class="on">Стало</button><button data-a="tab" data-v="1">Было</button></div><h2 class="wide">Стало: начисто</h2><p class="m wide" style="margin-bottom:8px">Линии ровные, числа с вашего чертежа</p>`:`<h2>Фото на нашем листе</h2><p class="m" style="margin-bottom:8px">Без перерисовки: линии такие, как на фото</p>`}<div id="sheet"></div>${d?'':'<div class="bar"><button data-a="rot">Повернуть</button><button data-a="again">Начертить начисто</button></div>'}</section></div>
-<div class="three">${d?`<section class="card"><h2>Проверьте размеры</h2><p class="m">${b.length?`Прочитала ${d.dims.length}. ${b.length===1?'Красный прочитала неуверенно':'Красные прочитала неуверенно'}: нажмите и сверьте.`:`Все ${d.dims.length} на месте. Нажмите на размер, чтобы сверить или поправить.`}</p><div class="dims">${d.dims.map((q,i)=>`<button data-a="dim" data-v="${i}" class="${!q.sure||!q.mm?'q':''} ${i===S.open?'on':''}">${esc(q.text||'?')}${q.word?' '+esc(q.word.toLowerCase()):''}${!q.sure||!q.mm?' ?':''}</button>`).join('')}</div>${S.open>=0&&d.dims[S.open]?`<div class="one"><canvas id="crop" width="640" height="230" role="img" aria-label="Этот размер на исходном чертеже"></canvas><div class="row"><input id="dimv" inputmode="text" aria-label="Размер" value="${esc(d.dims[S.open].text)}"><button class="pri" data-a="dimok">Верно</button><button data-a="dimdel">Убрать</button></div></div>`:''}<div id="bad"></div>${S.ask.map((t,i)=>`<div class="tip row"><span style="flex:1 1 60%">${esc(t)}</span><button data-a="askdel" data-v="${i}" style="min-height:36px;padding:4px 14px">Понятно</button></div>`).join('')}</section>`:''}
+<div class="three">${d?`<section class="card"><h2>Проверьте размеры</h2><p class="m">${b.length?`Прочитала ${d.dims.length}. ${b.length===1?'Красный прочитала неуверенно':'Красные прочитала неуверенно'}: нажмите и сверьте.`:!d.dims.length?'На чертеже нет ни одного размера. Лист будет без размеров и без масштаба.':`Все ${d.dims.length} на месте. Нажмите на размер, чтобы сверить или поправить.`}</p><div class="dims">${d.dims.map((q,i)=>`<button data-a="dim" data-v="${i}" class="${!q.sure||!q.mm?'q':''} ${i===S.open?'on':''}">${esc(q.text||'?')}${q.word?' '+esc(q.word.toLowerCase()):''}${!q.sure||!q.mm?' ?':''}</button>`).join('')}</div>${S.open>=0&&d.dims[S.open]?`<div class="one"><canvas id="crop" width="640" height="230" role="img" aria-label="Этот размер на исходном чертеже"></canvas><div class="row"><input id="dimv" inputmode="text" aria-label="Размер" value="${esc(d.dims[S.open].text)}"><button class="pri" data-a="dimok">Верно</button><button data-a="dimdel">Убрать</button></div></div>`:''}<div id="bad"></div>${S.ask.map((t,i)=>`<div class="tip row"><span style="flex:1 1 60%">${esc(t)}</span><button data-a="askdel" data-v="${i}" style="min-height:36px;padding:4px 14px">Понятно</button></div>`).join('')}</section>`:''}
 <section class="card"><h2>Надписи на листе</h2><p class="m">Заполнила сама. Поправьте, если не так.</p>
 <label>Заголовок<input data-f="title" maxlength="70" value="${esc(S.title)}"></label>
 <label>Заказчик<input data-f="client" maxlength="90" placeholder="Впишите имя" value="${esc(S.client)}"><span class="src">${esc(S.edit.client?'':S.clientBy||'На чертеже имени нет')}</span></label>
@@ -418,7 +435,7 @@ function done(){
 ${d&&d.labels.length?`<label>Подписи на чертеже</label>${d.labels.map((l,i)=>`<input data-l="${i}" maxlength="50" aria-label="Подпись на чертеже" value="${esc(l.text)}" style="margin-top:6px">`).join('')}`:''}
 <label>Добавить подпись<input id="note" maxlength="50" placeholder="Например, лестница"></label><div class="bar" style="margin-top:8px"><button data-a="put">Поставить на лист</button>${S.extra.length?'<button data-a="unput">Убрать последнюю</button>':''}</div><p class="src" id="puth"></p></section>
 ${d?`<section class="card"><h2>Скажите, как надо</h2><p class="m">Напишите или надиктуйте своими словами</p><textarea id="words" maxlength="800" placeholder="Например: сделайте цветным, уберите кружки, вместо ТП напишите техпомещение">${esc(S.words)}</textarea><div class="bar" style="margin-top:8px"><button class="pri" data-a="words" id="wgo">Переделать</button>${S.undo.length?'<button data-a="undo">Вернуть как было</button>':''}</div><p id="wsay" role="status" class="src">${esc(S.said)}</p><div class="chips"><button data-a="hatch" class="${S.hide.has('hatch')?'on':''}">${S.hide.has('hatch')?'Вернуть штриховку':'Убрать штриховку'}</button><button data-a="big">Цифры крупнее</button><button data-a="small">Мельче</button></div></section>`:''}</div>
-<div class="bar"><button class="pri" data-a="pdf" ${b.length?'disabled':''}>Скачать PDF</button><button data-a="png" ${b.length?'disabled':''}>Картинкой</button><button data-a="pick">Другой чертёж</button><p class="m" id="pdfs">${why()||'Размеры сверили? Можно скачивать.'}</p></div>`}
+<div class="bar"><button class="pri" data-a="pdf" ${b.length?'disabled':''}>Скачать PDF</button><button data-a="png" ${b.length?'disabled':''}>Картинкой</button><button data-a="pick">Другой чертёж</button><p class="m" id="pdfs">${why()||(d&&!d.dims.length?'Размеров на чертеже нет. Сверьте линии, и можно скачивать.':'Размеры сверили? Можно скачивать.')}</p></div>`}
 function draw(){
  if(S.mode!=='done')return;const r=sheet(S.style,'hm'),box=$('sheet');box.innerHTML=r.svg;const sv=box.firstChild;sv.removeAttribute('style');sv.style.background='#fff';
  for(const f of r.flags){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const[k,v]of Object.entries({cx:f.x,cy:f.y,r:11,fill:'#f2495c','fill-opacity':.22}))c.setAttribute(k,v);sv.append(c)}

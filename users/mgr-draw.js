@@ -35,7 +35,7 @@ addEventListener('message',async e=>{
  if(d.frDraw!==1||!Number.isInteger(d.id))return;
  let r;
  if(d.a==='contract')r=await contract();
- else if(d.a==='read')r=await gas({a:'read',mt:d.mt,b64:d.b64,w:d.w,h:d.h,fast:d.fast?1:0});
+ else if(d.a==='read')r=await gas({a:'read',mt:d.mt,b64:d.b64,w:d.w,h:d.h,fast:d.fast?1:0}).then(x=>M.PU?.o&&!M.PU.cl&&x&&x.ok?Object.assign(x,{own:1}):x);   // цену и время видит только владелец
  else if(d.a==='words')r=await gas({a:'words',t:String(d.t||''),now:d.now});
  else return;
  if(document.contains(f))f.contentWindow.postMessage({frDraw:2,id:d.id,r},'*')});
