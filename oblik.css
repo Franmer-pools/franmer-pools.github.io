@@ -424,5 +424,7 @@ main>.ptext{padding-bottom:84px}
 /* выпуск без машин: только склад, часы и адрес */
 .of .ship.po>.yd,.of .ship.po>.shn,.of .ship.po .shc input,.of .ship.po .shc em,.of .ship.po .sn>b{display:none}
 .of .ship.po .shc{grid-template-columns:1fr;cursor:default;background:#fff}
-.of .paygo.soon{margin-top:14px;background:#aab6cc;opacity:1;cursor:default}
-.of .paygo.soon span{color:#fff}
+.of .ship.po~.paygo{margin-top:14px}
+/* «Поделиться» в шапке корзины */
+.ib.shr{display:grid;place-items:center;color:#1852aa}
+.ib.shr[hidden]{display:none}
