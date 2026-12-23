@@ -97,6 +97,7 @@ const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
 const old=x=>!spec(x)&&x.pr==null&&x.np!=null?x.np:null;
 let RT={};
 // везде розница, без скидок; не ниже закупки (цена сайта pr)
+const MIN_PRICE=10000;/* Артём 23.12: дешевле 10 000 ₽ на сайт не ставим; то же число в .github/scripts/seo_build.py */
 const price=x=>{const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py */let v=r.rs||r.r;if(r.pr>1&&v<r.pr)v=r.pr;/* ниже закупки никогда (Артём 04.12) */if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
 function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
@@ -132,7 +133,7 @@ function render(){
   const s=st.sort,by=(a,b)=>a.n.localeCompare(b.n,'ru');
   list.sort(s==='ph'?(a,b)=>(!!b.u&&!spec(b))-(!!a.u&&!spec(a))||spec(b)-spec(a)||hasPh(b)-hasPh(a)||(price(b)!=null)-(price(a)!=null)||by(a,b):s==='az'?by:(a,b)=>{const pa=price(a),pb=price(b);if(pa==null)return pb==null?by(a,b):1;if(pb==null)return -1;return s==='lo'?pa-pb:pb-pa});
   const v=list.slice(0,shown);
-  $('grid').innerHTML=v.length?v.map(card).join(''):'<div class="empty">Ничего не нашлось. Попробуйте другое слово или снимите фильтры.</div>';
+  $('grid').innerHTML=v.length?v.map(card).join(''):st.g!=='all'&&!D.items.some(x=>x.g===st.g)?'<div class="empty">Сейчас товаров в этом разделе нет. <a href="./">Весь каталог</a></div>':'<div class="empty">Ничего не нашлось. Попробуйте другое слово или снимите фильтры.</div>';
   $('ttl').textContent=st.flags.has('u')&&st.g==='all'?'Б/у оборудование':st.flags.has('p')&&st.g==='all'?'Запчасти для бассейна':st.g==='all'?(st.flags.has('s')?'Распродажа':'Весь каталог'):G[st.g];
   const left=list.length-v.length;$('more').hidden=left<=0;$('more').textContent='Показать ещё';
   ctrls();
@@ -226,10 +227,10 @@ function syncCart(){
   if($('cdlg').open)drawCart();
 }
 function drawCart(){
-  const L=lines(),t=totals();
+  const L=lines(),t=totals(),gone=Object.keys(C).length-L.length,note=gone>0?'<p class="cask">'+gone+' поз. из вашей корзины больше нет в продаже, в заказ они не войдут.</p>':'';
   $('of').hidden=!L.length;
-  if(!L.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
-  $('cbody').innerHTML='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+  if(!L.length){$('cbody').innerHTML=note+'<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
+  $('cbody').innerHTML=note+'<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
 }
 function orderText(){
@@ -389,7 +390,7 @@ Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
   /* 12.12: 1С режет «Наименование» на 100 знаках («…6,12м на»); полное — из «Полного наименования» (retail.json), без страны в конце */
   d.items.forEach(x=>{const r=RT[x.id];if(!r||!r.name||!x.n||x.n.length<94)return;let f=r.name.replace(/^б\/у\s+/i,'').trim();if(!f.startsWith(x.n.trim()))return;f=f.replace(/,?\s*\([А-ЯЁ][а-яёА-ЯЁ -]*\)\s*$/,'').replace(/[,\s]+$/,'');if(f.length>x.n.trim().length)x.n=f});
-  d.items=d.items.filter(x=>price(x)!=null&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
+  d.items=d.items.filter(x=>price(x)>=MIN_PRICE&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар от 10 000 ₽ со свободным остатком из 1С
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
   tiles();render();syncCart();goHash();liveNums();window.dispatchEvent(new Event('franmer:ready'));
 }).catch(()=>{window.dispatchEvent(new Event('franmer:failed'));$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});

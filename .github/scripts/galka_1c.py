@@ -7,7 +7,8 @@
 товара ещё нет, поэтому розница 1С минус 15% (Артём 16.12: «Тогда смотришь нашу розницу, да, и минус тоже 15%»).
 
 Сбой — это не «галку сняли»: нет ответа, старые или неполные данные, слишком много изменений за раз — ничего не меняем.
-Не ставим сами и пишем в отчёт montazh/galka-night.json: товар без розницы в 1С; товар, у которого цена сайта вышла бы ниже
+Не ставим сами и пишем в отчёт montazh/galka-night.json: товар дешевле 10 000 ₽ на сайте (Артём 23.12: «От 10 тысяч и выше»;
+подорожает в 1С — встанет сам, а уже стоящие подешевевшие прячут app.js и seo_build.py); товар без розницы в 1С; товар, у которого цена сайта вышла бы ниже
 себестоимости остатка; пачку больше MAX_NEW (первую пачку разрешает Артём, её товары вписываются в ALLOW).
 """
 import datetime, json, os, re, sys, time, urllib.request
@@ -19,9 +20,11 @@ PATCH, CATALOG, RETAIL, REPORT = 'patch.json', 'catalog.json', 'montazh/retail.j
 MAX_AGE_H = 12
 MIN_SHARE = 0.9     # сервер должен знать не меньше 90% товаров сайта
 MAX_OFF = 10        # снято галок за раз больше — похоже на сбой, не убираем, пишем в отчёт
+MIN_PRICE = 10000   # цена на сайте, как в seo_build.py и app.js
 MAX_NEW = 10        # новых за раз больше — ждём разрешения
 ALLOW = set()       # коды новых товаров, разрешённых Артёмом сверх MAX_NEW
 HOLD = {'9428caad87ca11db9a2a001558177c42'}   # не ставить: PN-400/230-N, розницу 78 403 ₽ проверяет Ксения (23.12)
+SKIDKA = .85        # цена сайта без магазинов для сравнения: розница 1С минус 15% (nacenka.py)
 WHY = 'в 1С снята галка «Выводить на сайт приоритетной продажи»'
 WHY_AUTO = 'нет свободного остатка или снята галка в 1С'
 MSK = datetime.timezone(datetime.timedelta(hours=3))
@@ -81,7 +84,7 @@ def apply(catalog, patch, retail, d):
     auto = {x['id']: x for x in patch.get('add') or [] if x and x.get('k1')}
     site = {x['id']: x for x in catalog['items']}
     site.update({x['id']: x for x in patch.get('add') or [] if x and x.get('id') and x['id'] not in auto})
-    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': []}
+    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'cheap': [], 'wait': [], 'hold': [], 'hold_off': []}
     nm = lambda i: (retail.get(i) or {}).get('name') or site.get(i, {}).get('n') or i
 
     # 1. галку сняли / вернули
@@ -109,6 +112,8 @@ def apply(catalog, patch, retail, d):
             rep['noprice'].append(row)
         elif x.get('low'):
             rep['low'].append(row)
+        elif i not in auto and round(x['r'] * SKIDKA) < MIN_PRICE:
+            rep['cheap'].append(row)
         elif i not in auto:
             fresh.append((i, x, row))
     many = len([1 for i, _, _ in fresh if i not in ALLOW]) > MAX_NEW
@@ -155,8 +160,8 @@ def main(source=None):
         for n, v in ((PATCH, patch), (RETAIL, retail)):
             json.dump(v, open(p(n), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(rep, open(p(REPORT), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('галки 1С на %s: убрано %d, вернулось %d, новых %d, ждут цену %d, ниже себестоимости %d, ждут разрешения %d, подозрительно много снято %d'
-          % tuple([d.get('t')] + [len(rep[k]) for k in ('off', 'back', 'new', 'noprice', 'low', 'wait', 'hold_off')]))
+    print('галки 1С на %s: убрано %d, вернулось %d, новых %d, ждут цену %d, ниже себестоимости %d, дешевле 10 000 ₽ %d, ждут разрешения %d, подозрительно много снято %d'
+          % tuple([d.get('t')] + [len(rep[k]) for k in ('off', 'back', 'new', 'noprice', 'low', 'cheap', 'wait', 'hold_off')]))
     return 0
 
 
