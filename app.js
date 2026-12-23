@@ -291,8 +291,12 @@ const plus10=v=>Math.round(v*1.1);
 function demoQuote(v){const r=DA.find(x=>x[0]===v)||[v,-1,-1],f=n=>n>0?{ok:true,sum:plus10(n)}:{ok:false,no:n===0};return{car:f(r[1]),truck:f(r[2])}}
 const shipQ=k=>SHIP.q&&SHIP.q[k],shipSum=()=>SHIP.s&&shipQ(SHIP.s)&&shipQ(SHIP.s).ok?shipQ(SHIP.s).sum:0;
 const shipBad=r=>r.no?'не возит сюда':'не отвечает';
+/* машина выбрана, а отвезти нельзя: отметку снимаем и оплату не даём, пока не выбран самовывоз, другая машина или другой адрес */
+function shipStop(){const r=SHIP.on&&SHIP.s&&SHIP.a&&shipQ(SHIP.s);if(!r||r.ok)return '';
+  if(shipQ(SHIP.s==='car'?'truck':'car').ok)return 'Эта машина сюда не поедет. Выберите другую машину или отметьте «Заберу сам».';
+  return (r.no?'Яндекс сюда не возит':'Яндекс не ответил, цены доставки нет')+'. Отметьте «Заберу сам» или укажите другой адрес.'}
 function shipDraw(){$('os0').checked=!SHIP.s;
-  for(const k in SV){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
+  for(const k in SV){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k&&!no;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
     b.querySelector('em').textContent=r?(r.ok?rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':'')}
   $('ovt').innerHTML=lines().map(({x,n})=>'<span>'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.n)+'">':'<i>'+esc(x.n)+'</i>')+'<b>'+n+' шт</b></span>').join('');
   const both=SHIP.q&&!shipQ('car').ok&&!shipQ('truck').ok;
@@ -307,7 +311,7 @@ function shipAsk(){if(!SHIP.a){SHIP.q=null;SHIP.key='';return}
 function shipErr(){if(!SHIP.on||!SHIP.s)return '';
   if(!SHIP.a)return $('oaddr').value.trim()?'Выберите адрес доставки из подсказок.':'Укажите адрес доставки или отметьте «Заберу сам».';
   if(SHIP.busy)return 'Считаем доставку, подождите пару секунд.';
-  if(!shipSum())return shipQ(SHIP.s)&&shipQ(SHIP.s).no?'Яндекс сюда не возит. Отметьте «Заберу сам» или укажите другой адрес.':'Доставку по этому адресу не посчитать. Отметьте «Заберу сам» или укажите другой адрес.';
+  if(!shipSum())return shipStop()||'Доставку по этому адресу не посчитать. Отметьте «Заберу сам» или укажите другой адрес.';
   return ''}
 const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum()}:null;
 {const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0;
@@ -348,11 +352,13 @@ function twoDraw(on){let e=$('opart');if(!e){e=document.createElement('div');e.i
   const P=on?twoParts():null,no=on?lack():'';e.hidden=!P&&!no;e.classList.toggle('no',!!no);if(no)e.textContent=no;if(!P)return null;e.innerHTML='<h4>'+FR2+'</h4>'+partsHtml(P);return P}
 function payDraw(t){const on=PAY.on&&t.s>0&&!t.ask;$('opay').hidden=!on;$('ohowp').hidden=!on;$('ohow').hidden=on;
   const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;$('oship').hidden=!sh;$('osum').hidden=!sh;$('oobtn').hidden=sh;$('ocoml').textContent=sh?'Квартира, подъезд, комментарий':'Адрес доставки или комментарий';$('cdlg').classList.toggle('sh',sh);
-  if(sh){shipDraw();const D=d,w=SHIP.s?(D?'+ ':'')+'Доставка, '+SV[SHIP.s].toLowerCase():'Самовывоз со склада',r=SHIP.s?(D?rub(D):SHIP.busy?'считаю…':SHIP.q?'нет цены':'укажите адрес'):'0 ₽';
+  if(sh){shipDraw();const D=d,w=shipStop()?'Способ получения':SHIP.s?(D?'+ ':'')+'Доставка, '+SV[SHIP.s].toLowerCase():'Самовывоз со склада',r=shipStop()?'не выбран':SHIP.s?(D?rub(D):SHIP.busy?'считаю…':SHIP.q?'нет цены':'укажите адрес'):'0 ₽';
     $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+r+'</b></p><p class="all"><span>Итого</span><b>'+rub(t.s+D)+'</b></p>'}
   if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').innerHTML=(d?'<b class="dp">+ доставка</b>':'')+'картой или по СБП';
     const P=twoDraw(on);if(P)$('opay').querySelector('b').textContent='Оплатить часть 1: '+rub(P[0].s);
-    $('opay').disabled=on&&!!lack()}}
+    const st=sh?shipStop():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
+    e.hidden=!st;e.textContent=st?'Оплатить пока нельзя. '+st:'';if(st){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
+    $('opay').disabled=on&&(!!lack()||!!st)}}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
 function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rbox '+(k==='ok'?'ok':'pay');d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true">'+PIC[k]+'</svg><h3></h3>';d.querySelector('h3').textContent=h;
