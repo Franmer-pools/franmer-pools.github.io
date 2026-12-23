@@ -421,3 +421,8 @@ main>.ptext{padding-bottom:84px}
 .of .agr[hidden]{display:none}
 /* часы склада на 15% меньше (Артём 23.12, 19:10Z) */
 .shc .sn .pk:nth-of-type(2){font-size:12.75px}
+/* выпуск без машин: только склад, часы и адрес */
+.of .ship.po>.yd,.of .ship.po>.shn,.of .ship.po .shc input,.of .ship.po .shc em,.of .ship.po .sn>b{display:none}
+.of .ship.po .shc{grid-template-columns:1fr;cursor:default;background:#fff}
+.of .paygo.soon{margin-top:14px;background:#aab6cc;opacity:1;cursor:default}
+.of .paygo.soon span{color:#fff}

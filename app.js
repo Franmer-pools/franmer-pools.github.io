@@ -282,9 +282,12 @@ $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 // ---- оплата картой и СБП: сумму считает сервер, деньги принимает страница банка. Кнопка видна, только когда сервер ответил, что оплата включена.
+/* ПЕРЕКЛЮЧАТЕЛИ ВЫПУСКА. CARS — выбор машины Яндекса и галочка с условиями: на рабочем false, пока нет кабинетов Яндекса и настоящих цен.
+   PICK — карточка «склад, часы, адрес» в корзине. SOON — серая кнопка «Оплатить», пока сервер не ответил, что банк подключён (тогда заказ уходит кнопкой «Отправить заказ», как раньше). Откат: PICK и SOON в false и поднять ?v= */
+const CARS=COPY,PICK=true,SOON=true;
 const PAY={on:COPY,busy:false},PK='franmer-pay';
 // ---- доставка: самовывоз или Яндекс Доставка. Машину выбирает покупатель, сайт выбор не проверяет. Цену с наценкой считает сервер, здесь её только показываем.
-const SHIP={on:COPY,a:null,q:null,key:'',s:'',seq:0,busy:false},SV={car:'Обычная машина',truck:'Грузовая машина'},SI={car:'oscar',truck:'ostruck'};
+const SHIP={on:CARS&&COPY,a:null,q:null,key:'',s:'',seq:0,busy:false},SV={car:'Обычная машина',truck:'Грузовая машина'},SI={car:'oscar',truck:'ostruck'};
 /* копия для проверки: адреса и цены учебные, это НЕ цены Яндекса. 0 — по адресу не возят, -1 — не ответили */
 const DA=[['Москва, ул. Тверская, д. 13',1364,2727],['Московская обл., г. Химки, ул. Московская, д. 15',2000,4000],['Республика Саха (Якутия), г. Верхоянск, ул. Ленина, д. 1',0,0],['Учебный адрес, где Яндекс не ответил',-1,-1]];
 const plus10=v=>Math.round(v*1.1);
@@ -351,8 +354,8 @@ function payTwo(P,paid,bad){const all=paid>=2,z=P[0].s+P[1].s;
 function bankTwo(P,paid){payBox('wait','Здесь откроется страница банка',['Часть '+(paid+1)+' из 2, к оплате '+rub(P[paid].s)+'.','Это копия для проверки, деньги не списываются.'],[['Оплата прошла',()=>payTwo(P,paid+1)],['Не прошла',()=>paid?payTwo(P,paid,true):payShow({st:'fail'})]])}
 function twoDraw(on){let e=$('opart');if(!e){e=document.createElement('div');e.id='opart';e.className='p2w';$('opay').before(e)}
   const P=on?twoParts():null,no=on?lack():'';e.hidden=!P&&!no;e.classList.toggle('no',!!no);if(no)e.textContent=no;if(!P)return null;e.innerHTML='<h4>'+FR2+'</h4>'+partsHtml(P);return P}
-function payDraw(t){const on=PAY.on&&t.s>0&&!t.ask;$('opay').hidden=!on;$('ohowp').hidden=!on;$('ohow').hidden=on;
-  const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;$('oship').hidden=!sh;$('osum').hidden=!sh;$('oobtn').hidden=sh;$('ocoml').textContent=sh?'Квартира, подъезд, комментарий':'Адрес доставки или комментарий';$('cdlg').classList.toggle('sh',sh);
+function payDraw(t){const can=t.s>0&&!t.ask,on=PAY.on&&can,soon=SOON&&!PAY.on&&can;$('opay').hidden=!on&&!soon;$('opay').classList.toggle('soon',soon);$('ohowp').hidden=!on;$('ohow').hidden=on;
+  const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;const po=PICK&&!sh&&can;$('oship').hidden=!sh&&!po;$('oship').classList.toggle('po',po);$('oship').querySelector('h4').textContent=po?'Можно забрать самому':'Как получить заказ';if(po)$('os0').checked=true;$('osum').hidden=!sh;$('oobtn').hidden=sh;$('ocoml').textContent=sh?'Квартира, подъезд, комментарий':'Адрес доставки или комментарий';$('cdlg').classList.toggle('sh',sh);
   if(sh){shipDraw();const D=d,w=shipStop()?'Способ получения':SHIP.s?(D?'+ ':'')+'Доставка, '+SV[SHIP.s].toLowerCase():'Самовывоз со склада',r=shipStop()?'не выбран':SHIP.s?(D?rub(D):SHIP.busy?'считаю…':SHIP.q?'нет цены':'укажите адрес'):'0 ₽';
     $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+r+'</b></p><p class="all"><span>Итого</span><b>'+rub(t.s+D)+'</b></p>'}
   if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').innerHTML=(d?'<b class="dp">+ доставка</b>':'')+'картой или по СБП';
@@ -362,7 +365,7 @@ function payDraw(t){const on=PAY.on&&t.s>0&&!t.ask;$('opay').hidden=!on;$('ohowp
     let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
     g.hidden=!d;const na=!!d&&!$('oagc').checked;e.classList.toggle('soft',na);
     e.hidden=!st&&!na;e.textContent=st?'Оплатить пока нельзя. '+st:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
-    $('opay').disabled=on&&(!!lack()||!!st||na)}}
+    $('opay').disabled=soon||on&&(!!lack()||!!st||na);if(soon)$('opay').querySelector('span').textContent='Скоро заработает: картой и по СБП'}}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
 function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rbox '+(k==='ok'?'ok':'pay');d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true">'+PIC[k]+'</svg><h3></h3>';d.querySelector('h3').textContent=h;
@@ -395,7 +398,7 @@ $('opay').onclick=()=>{if(PAY.busy||sending||!check())return;const t=totals(),se
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
     payErr('Не получилось открыть оплату. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.');
   }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.')})};
-if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=!!j.ship;if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
+if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=CARS&&!!j.ship;if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
 window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),t=u.searchParams.get('pay');if(!t||!/^[\w-]{16,64}$/.test(t))return;u.searchParams.delete('pay');history.replaceState(history.state,'',u.href);payCheck(t)},{once:true});
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
   const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;
