@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с фото, ценой и наличием.
 
-- Сейчас в продаже: 284 позиций (обновлено 2026-12-23)
+- Сейчас в продаже: 283 позиций (обновлено 2026-12-23)
 - Телефон: +7 (495) 565-32-70, пн–пт 10:00–18:00, сб и вс выходные
 - Склад: Москва, БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А
 - Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.
@@ -10,7 +10,7 @@
 
 ## Разделы
 
-- [Насосы](https://franmer-shop.ru/nasosy-dlya-basseyna.html): 16 позиций
+- [Насосы](https://franmer-shop.ru/nasosy-dlya-basseyna.html): 15 позиций
 - [Фильтрация и клапаны](https://franmer-shop.ru/filtry-dlya-basseyna.html): 35 позиций
 - [Обеззараживание и дозирование](https://franmer-shop.ru/dezinfekciya-vody-basseyna.html): 14 позиций
 - [Химия и реагенты](https://franmer-shop.ru/himiya-dlya-basseyna.html): 9 позиций
@@ -142,7 +142,6 @@
 - [Модуль WiFi Fairland для насосов серии BPNR](https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html): 8 953 ₽, Китай
 - [Накладка водозабора 5031-2](https://franmer-shop.ru/tovar/nakladka-vodozabora-5031-2-8b1d1f.html): 303 ₽, Австрия
 - [Насос 1,5 кВт 400 Вт 42 м3/час](https://franmer-shop.ru/tovar/nasos-1-5-kvt-400-vt-42-m3-chas-098e77.html): 141 078 ₽, Германия
-- [Насос BETTAR / BADU Top 14, 14 м3/час, 220 В](https://franmer-shop.ru/tovar/nasos-bettar-badu-top-14-14-m3-chas-220-v-baduto.html): 53 121 ₽, Германия
 - [Насос Espa SILENPLUS 2M, 30 куб./ч, 230 Вт](https://franmer-shop.ru/tovar/nasos-espa-silenplus-2m-30-kub-ch-230-vt-2244ff.html): 182 928 ₽, Испания
 - [Насос LME Niagara NI 200T](https://franmer-shop.ru/tovar/nasos-lme-niagara-ni-200t-011670.html): 66 122 ₽, Германия
 - [Насос SM Hydromassage 40 куб.м/ч., 220 В](https://franmer-shop.ru/tovar/nasos-sm-hydromassage-40-kub-m-ch-220-v-ac6227.html): 66 449 ₽, Турция
