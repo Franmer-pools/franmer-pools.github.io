@@ -410,3 +410,14 @@ main>.ptext{padding-bottom:84px}
 .shno a{font-size:20px;font-weight:800;color:#1852aa;white-space:nowrap}
 .of .shc.no.far em{color:#c8161f;font-weight:750}
 .of .ostop{margin:4px 0 0;font-size:17px;font-weight:700;line-height:1.35;color:#c8161f}
+/* галочка согласия с условиями доставки */
+.of .agr{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:12px;margin:4px 0 0;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 10px rgba(17,41,146,.07);font-size:17px;font-weight:650;line-height:1.3;color:var(--ink);cursor:pointer}
+.of .agr input{appearance:none;-webkit-appearance:none;width:30px;height:30px;margin:0;padding:0;border-radius:9px;background:#d5deef;box-shadow:none;cursor:pointer}
+.of .agr input:checked{background:#1852aa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/30px no-repeat}
+.of .agr input:focus-visible{outline:2px solid #1852aa;outline-offset:2px}
+.of .agr:has(input:checked){background:#eaf1fd}
+.of .agr a{color:#1852aa;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.of .ostop.soft{font-size:16px;font-weight:650}
+.of .agr[hidden]{display:none}
+/* часы склада на 15% меньше (Артём 23.12, 19:10Z) */
+.shc .sn .pk:nth-of-type(2){font-size:12.75px}

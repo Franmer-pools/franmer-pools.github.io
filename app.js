@@ -312,6 +312,7 @@ function shipErr(){if(!SHIP.on||!SHIP.s)return '';
   if(!SHIP.a)return $('oaddr').value.trim()?'Выберите адрес доставки из подсказок.':'Укажите адрес доставки или отметьте «Заберу сам».';
   if(SHIP.busy)return 'Считаем доставку, подождите пару секунд.';
   if(!shipSum())return shipStop()||'Доставку по этому адресу не посчитать. Отметьте «Заберу сам» или укажите другой адрес.';
+  if($('oagc')&&!$('oagc').checked)return 'Поставьте галочку «Согласен с условиями доставки».';
   return ''}
 const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum()}:null;
 {const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0;
@@ -357,8 +358,11 @@ function payDraw(t){const on=PAY.on&&t.s>0&&!t.ask;$('opay').hidden=!on;$('ohowp
   if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').innerHTML=(d?'<b class="dp">+ доставка</b>':'')+'картой или по СБП';
     const P=twoDraw(on);if(P)$('opay').querySelector('b').textContent='Оплатить часть 1: '+rub(P[0].s);
     const st=sh?shipStop():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
-    e.hidden=!st;e.textContent=st?'Оплатить пока нельзя. '+st:'';if(st){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
-    $('opay').disabled=on&&(!!lack()||!!st)}}
+    /* согласие с условиями доставки: только при доставке Яндексом, по умолчанию не стоит (Артём 23.12, 19:09Z) */
+    let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
+    g.hidden=!d;const na=!!d&&!$('oagc').checked;e.classList.toggle('soft',na);
+    e.hidden=!st&&!na;e.textContent=st?'Оплатить пока нельзя. '+st:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
+    $('opay').disabled=on&&(!!lack()||!!st||na)}}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
 function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rbox '+(k==='ok'?'ok':'pay');d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true">'+PIC[k]+'</svg><h3></h3>';d.querySelector('h3').textContent=h;
@@ -367,7 +371,7 @@ function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rb
   $('of').hidden=true;$('cbody').replaceChildren(d);if(!$('cdlg').open)$('cdlg').showModal();$('cdlg').querySelector('.dbody').scrollTop=0;return d}
 const payBack=()=>drawCart(),payClose=()=>$('cdlg').close();
 function payShow(j){
-  if(j.st==='paid'){if(!TEST)ecm('purchase',lines(),{id:'p'+j.no});C={};SHIP.a=null;SHIP.q=null;SHIP.key='';SHIP.s='';$('oaddr').value='';save();syncCart();try{localStorage.removeItem(PK)}catch(e){}
+  if(j.st==='paid'){if(!TEST)ecm('purchase',lines(),{id:'p'+j.no});C={};SHIP.a=null;SHIP.q=null;SHIP.key='';SHIP.s='';$('oaddr').value='';if($('oagc'))$('oagc').checked=false;save();syncCart();try{localStorage.removeItem(PK)}catch(e){}
     const d=payBox('ok','Оплата прошла',['Заказ № '+j.no+' на '+rub(j.sum)+' оплачен.',j.ship?'Доставка: '+(SV[j.ship.s]||'').toLowerCase()+', '+j.ship.v+'.':'Самовывоз со склада.','Вопросы по заказу: +7 (495) 565-32-70.'],[['Готово',payClose]]);if(j.ship)d.querySelectorAll('p')[1].className='dl'}
   else if(j.st==='fail'){try{localStorage.removeItem(PK)}catch(e){}payBox('no','Оплата не прошла',['Банк не подтвердил оплату. Товары остались в корзине.'],[['Вернуться в корзину',payBack]])}
   else payBox('wait','Ждём ответ банка',['Банк ещё не подтвердил оплату. Если вы уже заплатили, второй раз платить не нужно.'],[['Проверить ещё раз',()=>payCheck(j.t)]]);
