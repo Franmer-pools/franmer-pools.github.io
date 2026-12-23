@@ -3,7 +3,8 @@
 - Сняли галку в 1С: товар убирается с сайта (в реестре цен off=1 с нашей пометкой).
 - Вернули галку: пометка снимается, товар возвращается, если есть остаток и цена.
 - Новый товар с галкой, свободным остатком Основного склада и розницей 1С: сам попадает на сайт.
-Данные — с сервера: /q.json?gal=1 (рабочая 1С, только чтение). Цену считает nacenka.py по тем же правилам, что и у всех.
+Данные — с сервера: /q.json?gal=1 (рабочая 1С, только чтение). Цену считает nacenka.py: магазинов для сравнения у нового
+товара ещё нет, поэтому розница 1С минус 15% (Артём 16.12: «Тогда смотришь нашу розницу, да, и минус тоже 15%»).
 
 Сбой — это не «галку сняли»: нет ответа, старые или неполные данные, слишком много изменений за раз — ничего не меняем.
 Не ставим сами и пишем в отчёт montazh/galka-night.json: товар без розницы в 1С; товар, у которого цена сайта вышла бы ниже
@@ -20,6 +21,7 @@ MIN_SHARE = 0.9     # сервер должен знать не меньше 90%
 MAX_OFF = 10        # снято галок за раз больше — похоже на сбой, не убираем, пишем в отчёт
 MAX_NEW = 10        # новых за раз больше — ждём разрешения
 ALLOW = set()       # коды новых товаров, разрешённых Артёмом сверх MAX_NEW
+HOLD = {'9428ca6787ca11db9a2a001558177c42'}   # не ставить: PN-400/230-N, розницу 78 403 ₽ проверяет Ксения (23.12)
 WHY = 'в 1С снята галка «Выводить на сайт приоритетной продажи»'
 WHY_AUTO = 'нет свободного остатка или снята галка в 1С'
 MSK = datetime.timezone(datetime.timedelta(hours=3))
@@ -79,7 +81,7 @@ def apply(catalog, patch, retail, d):
     auto = {x['id']: x for x in patch.get('add') or [] if x and x.get('k1')}
     site = {x['id']: x for x in catalog['items']}
     site.update({x['id']: x for x in patch.get('add') or [] if x and x.get('id') and x['id'] not in auto})
-    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold_off': []}
+    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': []}
     nm = lambda i: (retail.get(i) or {}).get('name') or site.get(i, {}).get('n') or i
 
     # 1. галку сняли / вернули
@@ -101,7 +103,9 @@ def apply(catalog, patch, retail, d):
     fresh = []
     for i, x in new.items():
         row = [i, x.get('n') or '', x.get('q'), x.get('r')]
-        if not x.get('r'):
+        if i in HOLD:
+            rep['hold'].append(row)
+        elif not x.get('r'):
             rep['noprice'].append(row)
         elif x.get('low'):
             rep['low'].append(row)
@@ -119,7 +123,7 @@ def apply(catalog, patch, retail, d):
         patch.setdefault('add', []).append(a)
         auto[i] = a
         rep['new'].append(row + [a['g']])
-    good = {i for i, x in new.items() if x.get('r') and not x.get('low')}
+    good = {i for i, x in new.items() if x.get('r') and not x.get('low') and i not in HOLD}
     for i, a in auto.items():   # цена и остаток поставленных раньше — из 1С каждую ночь
         x, e = new.get(i), retail.get(i) or {}
         if i in good:
