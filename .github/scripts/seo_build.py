@@ -11,6 +11,8 @@ TEL, TELH = '+74955653270', '+7 (495) 565-32-70'
 ADDR = 'БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А'
 # Точка в Яндекс Картах: въезд в здание с края блока А
 MAPU = 'https://yandex.ru/maps/?whatshere%5Bpoint%5D=37.438300%2C55.633330&amp;whatshere%5Bzoom%5D=18&amp;ll=37.438300%2C55.633330&amp;z=18'
+# Минимальный заказ (Артём 23.12): число стоит в app.js, здесь только читаем — пометка на страницах товаров дешевле него
+MIN_ORDER = int(re.search(r'const MIN_ORDER=(\d+)', open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read()).group(1))
 SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html",
       "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html",
       "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html",
@@ -378,7 +380,7 @@ def page(x, G):
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
             '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
-            '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
+            '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>%s'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и отправьте заказ: менеджер перезвонит и подтвердит наличие и цену. Или позвоните <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100%% предоплаты.</p></section></main>\n'
@@ -387,7 +389,8 @@ def page(x, G):
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
-        E(x['id']), (' data-min="%d"' % x['pr']) if x.get('pr') is not None else '', pic, E(n), used_comparison(x), rub(x['price']), stock, buy, TEL, TELH, rows,
+        E(x['id']), (' data-min="%d"' % x['pr']) if x.get('pr') is not None else '', pic, E(n), used_comparison(x), rub(x['price']), stock, buy, TEL, TELH,
+        '<p class="pmin" style="margin:14px 0 0">Минимальный заказ %s. Можно набрать из разных товаров.</p>' % rub(MIN_ORDER) if x['price'] < MIN_ORDER else '', rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 
