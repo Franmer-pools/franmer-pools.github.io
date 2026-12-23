@@ -344,3 +344,27 @@ main>.ptext{padding-bottom:84px}
 .osum .all{padding-top:6px;font-size:20px;color:var(--ink);font-weight:800}
 .osum .all b{font-weight:800}
 #cdlg.sh .ctot{display:none}
+
+/* макет: заказ на две компании, два платежа */
+.p2w{display:grid;gap:10px;padding:18px 16px 16px;border-radius:22px;background:#fff;box-shadow:0 0 14px rgba(17,41,146,.08)}
+.p2w[hidden]{display:none}
+.p2w h4{margin:0 0 6px;font-size:18px;font-weight:750;line-height:1.35;color:var(--ink)}
+.p2{display:grid;gap:8px;width:100%;margin:0;padding:0;list-style:none;text-align:left}
+.p2 li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#f3f5fb}
+.p2 li>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dbe5f7;color:#1852aa;font-style:normal;font-size:17px;font-weight:800}
+.p2 li>div{display:grid;gap:2px;min-width:0}
+.p2 b{font-size:17px;font-weight:750;line-height:1.25;color:var(--ink)}
+.p2 span{font-size:14px;font-weight:450;line-height:1.35;color:var(--muted)}
+.p2 .r{justify-items:end;text-align:right;white-space:nowrap}
+.p2 .r b{font-size:18px;font-weight:800}
+.p2 li.ok{background:#e9f6ec}
+.p2 li.ok>i{background:#2f8a3e;color:#fff}
+.p2 li.ok .r span{color:#23702f;font-weight:700}
+.p2 li.now{background:#eaf1fd}
+.p2 li.now>i{background:#1852aa;color:#fff}
+.p2 li.now .r span{color:#b3261e;font-weight:700}
+.rbox .p2{margin:14px 0 4px}
+.rbox .p2go+.cpy{margin-top:16px}
+.p2go{display:grid;justify-items:center;gap:1px;width:100%;min-height:60px;margin:10px 0 4px;padding:9px 20px;border:0;border-radius:100px;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff;box-shadow:0 2px 12px rgba(24,82,170,.14);font:inherit;cursor:pointer}
+.p2go b{font-size:18px;font-weight:700;line-height:1.25}
+.p2go span{font-size:13px;font-weight:500;color:#dfeafc;line-height:1.25}

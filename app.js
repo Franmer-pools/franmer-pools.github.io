@@ -319,11 +319,27 @@ const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum(
  for(const k in SV)$(SI[k]).onchange=e=>{$('oerr').hidden=true;SHIP.s=e.target.checked?k:'';payDraw(totals());if(SHIP.s&&!SHIP.a)inp.focus()}}
 const payApi=(path,body,ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||20000);
   return window.__FRF(path,body?{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};
+/* 23.12 МАКЕТ, только на копии: заказ на две компании. Одной не хватает товара, заказ делится на два платежа. Остатки по компаниям учебные: треть у второй.
+   Фразу покупателю Артём ещё не выбрал: ?fraza=a или ?fraza=b, без неё объяснения нет. Очередь компаний покупателю не показываем. */
+const FR2=COPY?({a:['Товар лежит на двух складах, поэтому оплата двумя частями.'],b:['Оплата двумя частями, придут два чека: от Франмер Пулс и Франмер Бас. Это наши компании.','Франмер Пулс','Франмер Бас']}[new URLSearchParams(location.search).get('fraza')]||['']):null;
+function twoParts(){if(!FR2)return null;const L=lines(),b=x=>Math.floor((x.q||0)/3),a=x=>(x.q||0)-b(x);
+  if(!L.length||L.every(l=>l.n<=a(l.x))||L.every(l=>l.n<=b(l.x)))return null;
+  const A=L.map(l=>({x:l.x,n:Math.min(l.n,a(l.x)),of:l.n})),B=L.map((l,i)=>({x:l.x,n:l.n-A[i].n,of:l.n})),d=SHIP.on?shipSum():0;
+  return[A,B].map((K,i)=>{K=K.filter(l=>l.n>0);return{L:K,s:K.reduce((s,l)=>s+price(l.x)*l.n,0)+(i?0:d),d:i?0:d}})}
+function partsHtml(P,paid){return '<ol class="p2">'+P.map((p,i)=>'<li class="'+(i<paid?'ok':i===paid?'now':'')+'"><i>'+(i<paid?'✓':i+1)+'</i><div><b>'+(FR2[i+1]||'Часть '+(i+1))+'</b><span>'+(FR2[i+1]?'Часть '+(i+1)+': ':'')+(lines().length===1?p.L[0].n+' шт из '+p.L[0].of:p.L.map(l=>esc(l.x.n)+', '+l.n+' шт').join('<br>'))+(p.d?' и доставка':'')+'</span></div><div class="r"><b>'+rub(p.s)+'</b>'+(paid==null?'':'<span>'+(i<paid?'Оплачено':'Не оплачено')+'</span>')+'</div></li>').join('')+'</ol>'}
+function payTwo(P,paid,bad){const all=paid>=2,z=P[0].s+P[1].s;
+  if(all){const h=partsHtml(P,2);C={};save();syncCart();const d=payBox('ok','Весь заказ оплачен',['Заказ № ТЕСТ на '+rub(z)+'.','Вопросы по заказу: +7 (495) 565-32-70.'],[['Готово',payClose]]);d.querySelector('h3').insertAdjacentHTML('afterend',h);return}
+  const d=payBox(bad?'no':'wait',bad?'Часть '+(paid+1)+' не оплачена':'Осталось оплатить часть 2',[],[]);
+  d.insertAdjacentHTML('beforeend',partsHtml(P,paid)+'<button type="button" class="p2go"><b>Оплатить часть '+(paid+1)+': '+rub(P[paid].s)+'</b><span>картой или по СБП</span></button><p class="cpy">Вопросы по заказу: +7 (495) 565-32-70.</p>');d.querySelector('.p2go').onclick=()=>bankTwo(P,paid)}
+function bankTwo(P,paid){payBox('wait','Здесь откроется страница банка',['Часть '+(paid+1)+' из 2, к оплате '+rub(P[paid].s)+'.','Это копия для проверки, деньги не списываются.'],[['Оплата прошла',()=>payTwo(P,paid+1)],['Не прошла',()=>paid?payTwo(P,paid,true):payShow({st:'fail'})]])}
+function twoDraw(on){let e=$('opart');if(!e){e=document.createElement('div');e.id='opart';e.className='p2w';$('opay').before(e)}
+  const P=on?twoParts():null;e.hidden=!P;if(!P)return null;e.innerHTML='<h4>'+(FR2[0]||'Оплата двумя частями')+'</h4>'+partsHtml(P);return P}
 function payDraw(t){const on=PAY.on&&t.s>0&&!t.ask;$('opay').hidden=!on;$('ohowp').hidden=!on;$('ohow').hidden=on;
   const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;$('oship').hidden=!sh;$('osum').hidden=!sh;$('oobtn').hidden=sh;$('ocoml').textContent=sh?'Квартира, подъезд, комментарий':'Адрес доставки или комментарий';$('cdlg').classList.toggle('sh',sh);
   if(sh){shipDraw();const D=d,w=SHIP.s?(shipQ(SHIP.s)?'Доставка, '+SV[SHIP.s]:'Доставка'):($('oaddr').value.trim()?'Доставка':'Самовывоз со склада'),r=SHIP.s?(D?rub(D):(SHIP.busy?'считаю…':'выберите адрес')):($('oaddr').value.trim()?'отметьте службу':'0 ₽');
     $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p><span>'+w+'</span><b>'+r+'</b></p><p class="all"><span>Итого</span><b>'+rub(t.s+D)+'</b></p>'}
-  if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').textContent=(d?'вместе с доставкой, ':'')+'картой или по СБП'}}
+  if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').textContent=(d?'вместе с доставкой, ':'')+'картой или по СБП';
+    const P=twoDraw(on);if(P)$('opay').querySelector('b').textContent='Оплатить часть 1: '+rub(P[0].s)}}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
 function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rbox '+(k==='ok'?'ok':'pay');d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true">'+PIC[k]+'</svg><h3></h3>';d.querySelector('h3').textContent=h;
@@ -341,7 +357,8 @@ function payCheck(t,n){n=n||0;if(!n)payBox('wait','Проверяем оплат
   payApi('/stock?pay=status&t='+encodeURIComponent(t)).catch(()=>({st:'wait'})).then(j=>{
     if((!j||!j.st||j.st==='wait')&&n<8)return setTimeout(()=>payCheck(t,n+1),3000);
     payShow(Object.assign({st:'wait'},j,{t}))})}
-function payDemo(t){const i=shipInfo(),z=t.s+(i?i.sum:0);payBox('wait','Здесь откроется страница банка',['К оплате '+rub(z)+(i?', из них доставка '+rub(i.sum):'')+'. Покупатель выберет карту или СБП.','Это копия для проверки, деньги не списываются.'],[
+function payDemo(t){const P=twoParts();if(P)return bankTwo(P,0);
+  const i=shipInfo(),z=t.s+(i?i.sum:0);payBox('wait','Здесь откроется страница банка',['К оплате '+rub(z)+(i?', из них доставка '+rub(i.sum):'')+'. Покупатель выберет карту или СБП.','Это копия для проверки, деньги не списываются.'],[
   ['Оплата прошла',()=>payShow({st:'paid',no:'ТЕСТ',sum:z,ship:i&&{s:i.s,v:i.addr.v}})],['Не прошла',()=>payShow({st:'fail'})]])}
 $('opay').onclick=()=>{if(PAY.busy||sending||!check())return;const t=totals(),se=shipErr();if(se)return payErr(se);
   if(COPY)return payDemo(t);
