@@ -1,4 +1,4 @@
-/* FRANMER 23.12, пакет 115: готовые наборы оборудования в «Создать КП» по звонку.
+/* FRANMER 23.12, пакеты 115 и 117: готовые наборы оборудования в «Создать КП» по звонку.
    Артём 23.12: «он что, в это маленькое поле впишет весь список из 20 наименований?», «бюджетная, среднее, дорогое… чтобы он выбрал, и чтобы она посчитала»,
    «цитаты из разговора… добавлять в виде тегов… он выберет вот эту фразу».
    Наборы и цены даёт сервер (/rectr?zv=nabor), только чтение. Позиции ложатся обычными строками cur.rows с пометкой nb, поэтому «Итого», проверки и запись прежние. */
@@ -17,6 +17,8 @@ const css=`
 .frDesk #frQuote .zv .nbQ[aria-pressed=true],.frDesk #frQuote .zv .nbQ[aria-pressed=true]:hover{background:#bfe8d1;color:#0f5230;font-weight:700}.zv .nbQ[aria-pressed=true] small{color:#2f6b4c}
 .zv .nbY{display:block;margin-top:5px;font-size:14.5px;line-height:19px;font-weight:600;color:#14603a}
 .zv .nbX{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:#fff5e2;border-radius:14px;padding:12px 14px;box-shadow:0 1px 6px #123b700d}.zv .nbX p{font-size:15px;line-height:20px;font-weight:700;color:#6b4200}.zv .nbX small{grid-column:1;color:#8a5200}.zv .nbX .zB{grid-column:2;grid-row:1/span 2}.frDesk #frQuote .zv .nbX .zB,.frDesk #frQuote .zv .nbX .zB:hover{background:#ffe1ab;color:#6b4200}
+.zv .nbX>div{min-width:0;overflow-wrap:anywhere}.zv .nbX>div small{margin-top:3px}.zv .nbX>div+.zB{grid-row:auto}.zv .nbX.g{background:#e3f6ec}.zv .nbX.g p{color:#14603a}.zv .nbX.g small{color:#2f6b4c}.frDesk #frQuote .zv .nbX.g .zB,.frDesk #frQuote .zv .nbX.g .zB:hover{background:#fff;color:#14603a}
+.zv .nbV{display:grid;gap:7px}.zv .nbV p{font-size:13.5px;color:#56667f}.frDesk #frQuote .zv .nbV .nbQ,.frDesk #frQuote .zv .nbV .nbQ:hover{background:var(--c)}
 .zv .nbA{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 -4px 2px}.zv .nbA p{font-size:14.5px;line-height:19px;font-weight:600;color:#14603a}.zv .nbA .nbB{margin:0;flex:none}
 .zv .nbZ{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.zv .nbZ button{grid-column:span 2;border-radius:14px;min-height:54px;padding:6px 4px;font-size:15px;line-height:19px;font-weight:700;color:#23436d;box-shadow:0 1px 6px #123b700d}.zv .nbZ button:nth-child(n+4){grid-column:span 3}.zv .nbZ small{font-size:12.5px;line-height:16px}
 .frDesk #frQuote .zv .nbZ button,.frDesk #frQuote .zv .nbZ button:hover{background:var(--c)}
@@ -32,7 +34,7 @@ const css=`
 .frDesk #frQuote .zv :is(.nbG>button,.nbI>button),.frDesk #frQuote .zv :is(.nbG>button,.nbI>button):hover{background:none;box-shadow:none}
 .zv .nbI{margin:0 8px;border-radius:12px}.zv .nbI.o{background:var(--d)}.zv .nbI:last-of-type{margin-bottom:8px}
 .zv .nbI>button{display:block;width:100%;text-align:left;padding:8px;min-height:44px;font-size:14.5px;line-height:19px;font-weight:500;overflow-wrap:anywhere}.zv .nbI>button small{font-size:13.5px}
-.zv .nbE{display:grid;gap:9px;padding:2px 8px 10px}.zv .nbE :is(input,select){background:var(--c)}.zv .nbE label{display:grid;gap:4px;font-size:13.5px;color:#56667f}
+.zv .nbE{display:grid;gap:9px;padding:2px 8px 10px}.zv .nbE input{background:var(--c)}.zv .nbE label{display:grid;gap:4px;font-size:13.5px;color:#56667f}
 .frDesk #frQuote .zv .nbE .zB,.frDesk #frQuote .zv .nbE .zB:hover{background:#e3eaf3;color:#23436d}
 .zv .nbB{justify-self:start;margin:0 8px 8px;min-height:44px;padding:0 8px;font-size:14.5px;font-weight:600;color:#3a5a86}.frDesk #frQuote .zv .nbB,.frDesk #frQuote .zv .nbB:hover{background:none;box-shadow:none}`;
 const OKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -62,6 +64,8 @@ const IN=/^(?:подогрев|нагрев|обогрев|теплообмен|
 const part=z=>!z.nb&&!z.set&&!z.alt.length&&(IN.test(low(z.what))||CO.test(low(z.what)));
 /* названо в разговоре, но в наборах нет и отдельной строкой не пришло: предлагаем найти в 1С */
 const MISS=[[/гидромассаж/,'Гидромассаж'],[/аэромассаж|гейзер/,'Аэромассаж'],[/водопад/,'Водопад'],[/теплов\S+ насос/,'Тепловой насос'],[/робот|пылесос-робот/,'Робот-пылесос']];
+/* №117: просят без этого, а в наборе оно есть. Канистры идут к дозаторам, таблетки и порошок для ручной химии остаются */
+const BEZ={'автоматика':['автоматики',z=>/^авт\S*\s+установка|^установка для водоподготовки|^ячейка отбора|хранения электродов|канистр|жидк[а-я]+,? 2\d кг/.test(low(z.alt[z.i].n))],'подогрев':['подогрева',z=>z.sec==='ПодогревВоды'],'подсветка':['подсветки',z=>z.sec==='Электрооборудование'&&/^прожектор|^фонарь|^светильник|^распределительная коробка|^трансформатор|лампа/.test(low(z.alt[z.i].n))]};
 function ensure(cur){ /* слова «оборудование» в разговоре не было, но подогрев или подсветку назвали: карточка с наборами всё равно нужна */
  if(cur.nbOff||cur.rows.some(r=>r.solo||is(r)))return;
  const i=cur.rows.findIndex(part);if(i<0&&!cur.phr?.some(p=>(p.tema||[]).includes('оборудование')))return;
@@ -137,9 +141,17 @@ function row(r,x){
   const T=said(n);if(!S.lv)return;
   const cv=cur.rows.filter(z=>z.cov===r).map(z=>low(z.what));if(cv.length)n.append(el('p','Уже внутри набора: '+cv.join(', '),'nbC'));
   const dbl=cur.rows.filter(z=>!z.nb&&z!==r&&z.alt.length&&(IN.test(low(z.what))||/^насос(?! .*противоток)/.test(low(z.what))));if(dbl.length)n.append(el('p','Есть и отдельной строкой: '+dbl.map(z=>low(z.what)).join(', ')+'. Лишнее уберите, чтобы не посчитать дважды','nbC w'));
-  if(exd()&&!S.ex&&(/противоток/.test(T)||cur.rows.some(z=>!z.nb&&!z.alt.length&&CO.test(low(z.what))))&&d.ex['противоток']){const m=el('div',null,'nbX'),c=el('button','Добавить','zB');m.append(el('p','Просят противоток, в наборе его нет'),el('small','Самый частый в КП этого года, '+LV[S.lv][0].toLowerCase()+' вариант: '+rub(exd().sum)),c);c.onclick=()=>{S.ex=1;S.gr['Противоток']=1;sync()};n.append(m)}
+  if(exd()&&!S.ex&&(/противоток/.test(T)||cur.rows.some(z=>!z.nb&&!z.alt.length&&CO.test(low(z.what))))&&d.ex['противоток']){const m=el('div',null,'nbX'),c=el('button','Добавить','zB');m.append(el('p','Просят противоток, в наборе его нет'),el('small','Самый частый в КП этого года, вариант «'+LV[S.lv][0].toLowerCase()+'»: '+rub(exd().sum)),c);c.onclick=()=>{S.ex=1;S.gr['Противоток']=1;sync()};n.append(m)}
   for(const [re,name] of MISS)if(re.test(T)&&!cur.rows.some(z=>!z.nb&&re.test(low(z.what)))){const m=el('div',null,'nbX'),c=el('button','Найти в 1С','zB');m.append(el('p',name+': в наборе этого нет'),c);c.onclick=async()=>{c.disabled=true;c.textContent='Ищу в 1С…';const a=await x.api('zv=seek',{q:name},75000),g=a?.ok&&(a.rows||[]).find(z=>z.alt?.length);if(!g){c.replaceWith(el('small',a?.ok?'В 1С не нашла. Добавьте сами кнопкой «Добавить товар»':a?.message||'1С не ответила. Повторите.'));return}cur.rows.push({what:name,say:'',ask:'',q:1,noq:0,sure:0,alt:g.alt,i:0,own:0,open:1,ok:0});x.touch();x.draw()};n.append(m)}
-  const A=list(S.z+'-'+S.lv);n.append(el('p','Что внутри. Нажмите, чтобы изменить','nbC'));
+  const A=list(S.z+'-'+S.lv);
+  for(const f of cur.bez||[]){
+   const [name,hit]=BEZ[f.w]||[],L=hit?A.filter(hit):[];if(!L.length)continue;
+   const on=L.filter(z=>!z.off),m=el('div',null,'nbX'+(on.length?'':' g')),c=el('button',on.length?'Убрать':'Вернуть','zB'),d=el('div');
+   d.append(el('p',on.length?'Говорили без '+name+', а в наборе есть':'Без '+name+': убрано'),el('small',(f.who?'Сказал '+f.who:'В разговоре')+': «'+f.t+'»'),el('small',on.length?on.length+' '+plural(on.length,'позиция','позиции','позиций')+', '+rub(sum(on)):L.length+' '+plural(L.length,'позиция','позиции','позиций')));
+   m.append(d,c);c.onclick=()=>{L.forEach(z=>{z.off=on.length?1:0;z.open=0});sync()};n.append(m)
+  }
+  const no=[...(d.lv[S.lv].gone||[]),...(S.ex?exd()?.gone||[]:[])];if(no.length)n.append(el('p','Не вошло в набор, среди товаров для КП в 1С этого нет: '+no.map(t=>t.replace(/\s*#\s*$/,'')).join('; '),'nbC w'));
+  n.append(el('p','Что внутри. Нажмите, чтобы изменить','nbC'));
   for(const [sec,name] of GR){const L=A.filter(z=>z.sec===sec);if(L.length)n.append(group(sec,name,L))}
  }
  function group(sec,name,L){
@@ -152,7 +164,10 @@ function row(r,x){
   const w=el('div',null,'nbI'+(z.open?' o':'')),b=el('button'),v=()=>x.price(z),say=()=>nf.format(z.q||0)+' '+(/^труба|^шланг/i.test(z.alt[z.i].n)?'м':'шт')+(v()?z.q===1?', '+rub(v()):' × '+rub(v())+' = '+rub(v()*(z.q||0)):', цены в 1С нет')+(z.own&&z.med?', цена по похожим КП':'');
   const s=el('small',say());b.append(document.createTextNode(short(z.alt[z.i].n)),s);b.setAttribute('aria-expanded',String(!!z.open));b.onclick=()=>{z.open=z.open?0:1;body()};w.append(b);if(!z.open)return w;
   const e=el('div',null,'nbE');
-  if(z.alt.length>1){const q=el('select');q.setAttribute('aria-label','Заменить: '+z.what);z.alt.forEach((a,i)=>{const o=el('option',short(a.n)+(a.p?' · '+rub(a.p):''));o.value=i;q.append(o)});q.value=z.i;q.onchange=()=>{z.i=+q.value;z.own=0;x.touch();again()};const t=el('label','Заменить на');t.append(q);e.append(t)}
+  if(z.alt.length>1){ /* не список телефона: там длинное название обрезано и цен не видно */
+   const g=el('div',null,'nbV');g.setAttribute('role','group');g.setAttribute('aria-label','Заменить: '+z.what);g.append(el('p','Заменить на'));
+   z.alt.forEach((a,i)=>{if(i===z.i)return;const c=el('button',short(a.n),'nbQ');c.append(el('small',a.p?rub(a.p):'цены в 1С нет'));c.onclick=()=>{z.i=i;z.own=0;sync()};g.append(c)});e.append(g)
+  }
   const l=el('div',null,'zL'),q=el('input',null,'n'),off=el('button','Убрать','zB');q.type='text';q.inputMode='decimal';q.value=String(z.q).replace('.',',');q.setAttribute('aria-label','Количество: '+z.what);
   q.oninput=()=>{const t=q.value.trim().replace(',','.');z.q=/^\d+(\.\d+)?$/.test(t)?+t:0;x.touch();s.textContent=say();head()};q.onchange=()=>body();l.append(q);
   if(!z.alt[z.i].p){const c=el('input');c.type='text';c.inputMode='decimal';c.placeholder='Цена, ₽';c.setAttribute('aria-label','Цена, ₽: '+z.what);if(z.own)c.value=String(z.own).replace('.',',');c.oninput=()=>{const t=c.value.replace(/\s/g,'').replace(',','.');z.own=/^\d+(\.\d+)?$/.test(t)?+t:0;z.med=0;x.touch();s.textContent=say();head()};c.onchange=()=>body();l.append(c)}
