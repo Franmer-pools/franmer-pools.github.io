@@ -30,7 +30,8 @@ def urls_since(rev):
             res.append(SITE)
         elif re.fullmatch(r'(tovar/)?[a-z0-9-]+\.html', f) and not f.startswith('_'):
             res.append(SITE + f)
-    return res
+    skip = ('google', 'yandex_')  # файлы подтверждения сайта поисковикам не страницы
+    return [u for u in res if not u[len(SITE):].startswith(skip)]
 
 
 def main():

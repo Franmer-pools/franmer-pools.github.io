@@ -189,6 +189,7 @@ body>.wrap.frDesk{display:block;width:100%;max-width:var(--desk,760px);box-sizin
 #frTools label{display:flex;align-items:center;gap:8px}
 #frTools input{width:128px}
 .frDesk :is(button,summary,input):focus-visible{outline:2px solid #286bb0;outline-offset:2px}
+html.wp15 body .frDesk .wpSizes{justify-content:center}@media(max-width:600px){html.wp15 body .frDesk .wpSizes>*{display:none!important}html.wp15 body .frDesk .wpSizes::before{content:'Виджет уже во всю ширину окна'}}
 @media(max-width:600px){#frTools label{display:none}.frDesk details.frBlock{padding:7px}.frDesk #stack{overflow-x:auto}.frDesk .top strong{font-size:15px}}
 </style><link rel="stylesheet" href="quote.css?v=manager81"><link rel="stylesheet" href="mgr-cards.css?v=manager81">
 <style id="fr-manager-design-patch">
@@ -1090,12 +1091,27 @@ if(statusNode&&hint){
  new MutationObserver(syncHint).observe(statusNode.parentNode,{childList:true,subtree:true})
  syncHint()
 }
-const width=document.getElementById('frWidth')
-function size(){document.documentElement.style.setProperty('--desk',width.value+'px')}
-try{width.value=localStorage.getItem('fr-desk-size')||760}catch{}
-size();width.oninput=()=>{size();try{localStorage.setItem('fr-desk-size',width.value)}catch{}}
+/* 23.12: линейка ширины. Виджет стоит по центру, и пока ползунок прижат к его краю, он уезжал из-под мыши: каждое движение давало
+   новую ширину, та сдвигала ползунок, экран моргал и ширина возвращалась. Теперь место ползунка запоминается при нажатии. */
+const width=document.getElementById('frWidth'),desk=width.closest('.frDesk'),MIN=540,THUMB=16
+let want=780,max=1100,drag=null
+const size=()=>document.documentElement.style.setProperty('--desk',want+'px')
+const put=v=>{want=Math.round(Math.min(max,Math.max(MIN,v)));width.value=want;size();try{localStorage.setItem('fr-desk-size',want)}catch{}}
+const room=()=>{if(drag)return;const b=desk.parentElement,c=getComputedStyle(b) /* шире окна виджет не станет: дальше ползунок и не ведём */
+ max=Math.max(MIN+10,Math.min(1100,Math.floor(b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))));width.max=max;width.value=want}
+const lead=()=>put(MIN+(drag.x-drag.zero)*drag.per)
+try{want=Math.min(1100,Math.max(MIN,+localStorage.getItem('fr-desk-size')||780))}catch{}
+width.step=1;size();room();addEventListener('resize',room);addEventListener('load',room)
+const [down,move,up]=window.PointerEvent?['pointerdown','pointermove','pointerup']:['mousedown','mousemove','mouseup']
+width.addEventListener(down,e=>{if(e.button)return
+ room();const r=width.getBoundingClientRect(),run=r.width-THUMB,at=r.left+THUMB/2+run*(width.value-MIN)/(max-MIN),off=e.clientX-at
+ drag={id:e.pointerId,x:e.clientX,zero:r.left+THUMB/2+(Math.abs(off)<=THUMB?off:0),per:(max-MIN)/run}})
+addEventListener(move,e=>{if(drag&&e.pointerId===drag.id){drag.x=e.clientX;lead()}},true)
+for(const t of [up,'pointercancel','blur'])addEventListener(t,e=>{if(drag&&(t==='blur'?e.target===window:e.pointerId===drag.id)){drag=null;room()}},true)
+width.oninput=e=>{if(drag)lead();else if(e.isTrusted)put(+width.value);else{want=780;size();room();try{localStorage.setItem('fr-desk-size',want)}catch{}}} /* не от руки: кнопка «Исходная ширина» */
+width.addEventListener('keydown',e=>{const d={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10}[e.key];if(d){e.preventDefault();put(+width.value+d)}})
 })()
 
 </script><script src="office-old.js?v=o2012b"></script>
-<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=o2212m" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=98a" defer></script></body>
+<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=o2212n" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=103a" defer></script><script src="mgr-call.js?v=112a" defer></script></body>
 </html>

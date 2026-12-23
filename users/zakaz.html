@@ -1,0 +1,43 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Заказы магазина FRANMER</title>
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f4f6f8;color:#16202b;font:400 17px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:0 auto;padding:22px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}.top img{height:26px;width:auto;display:block}h1{font-size:24px;line-height:1.2;font-weight:700;margin:0 0 14px}
+.c{background:#fff;border-radius:16px;padding:18px;box-shadow:0 0 14px rgba(20,32,45,.05);margin:0 0 12px}.s{color:#66727f;font-size:15px;margin:0}
+label{display:block;font-weight:600;margin:0 0 8px}input{width:100%;border:0;border-radius:12px;background:#eef1f4;padding:14px;font:inherit;color:inherit}input:focus{outline:2px solid #0b62d6}
+#q{background:#fff;box-shadow:0 0 14px rgba(20,32,45,.05);margin:0 0 12px}
+button,.b{display:block;width:100%;border:0;border-radius:12px;background:#0b62d6;color:#fff;font:inherit;font-weight:600;padding:15px;margin:12px 0 0;text-align:center;text-decoration:none;cursor:pointer}button:disabled{opacity:.55}.b.g{background:#eaf1fb;color:#0b62d6}
+button.l{width:auto;background:none;color:#0b62d6;font-weight:500;padding:8px 0;margin:0}button.o{color:inherit;text-align:left;font-weight:400;background:#fff;border-radius:16px;padding:15px 18px;box-shadow:0 0 14px rgba(20,32,45,.05);margin:0 0 10px}
+.r{display:flex;justify-content:space-between;gap:12px}.r b{font-weight:600}.big{font-size:22px;line-height:1.3;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}.k{color:#66727f;font-size:14px;margin:16px 0 2px}.v{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+ol{margin:0;padding:0;list-style:none}li{padding:10px 0}li p{margin:0;overflow-wrap:anywhere}.m{font-weight:500;margin:0 0 12px;padding:14px;border-radius:12px;background:#fdecec;color:#a4161f}.t{color:#a4161f}.p{color:#1d6b2b;font-weight:600}</style></head><body><main>
+<div class="top"><img src="../logo.png" alt="FRANMER"><button class="l" id="out" type="button" hidden>Выйти</button></div>
+<p class="m" id="m" role="alert" hidden></p>
+<form class="c" id="a" autocomplete="off"><label for="k">Ваш код кабинета</label><input id="k" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required><button>Открыть</button></form>
+<section id="L" hidden><h1>Заказы магазина</h1><input id="q" type="search" placeholder="Номер заказа, имя или телефон" aria-label="Поиск" autocomplete="off"><div id="ls"></div></section>
+<section id="O" hidden><button class="l" id="bk" type="button">← Все заказы</button><div id="ob"></div></section>
+</main><script>(function(){'use strict';
+var H='https://vm2612045462.vds.ru',KS='franmer-zakaz',K='',ALL=null,seq=0,$=function(i){return document.getElementById(i)};
+try{K=localStorage.getItem(KS)||'';if(!K){var u=JSON.parse(localStorage.getItem('franmer-partner')||'null');if(u&&u.s&&u.c&&(u.r==='o'||u.r==='a'))K=String(u.c)}}catch(e){}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function rub(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+' ₽'}
+function tot(s,a){return rub(s)+(a?' + '+a+' поз. по запросу':'')}
+function msg(t){$('m').hidden=!t;$('m').textContent=t||''}
+function get(p){var o=function(){return{headers:{'X-Code':K},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}},bad={401:1,404:1,405:1,421:1,502:1,504:1};
+  return fetch(H+p,o()).then(function(r){if(bad[r.status])throw 0;return r}).catch(function(){return fetch(H+':8443'+p,o())}).then(function(r){return r.json().then(function(j){j.s=r.status;return j})}).catch(function(){return{message:'Нет связи с сервером заказов. Попробуйте ещё раз через минуту.'}})}
+function view(w){$('a').hidden=w!=='a';$('L').hidden=w!=='L';$('O').hidden=w!=='O';$('out').hidden=w==='a';scrollTo(0,0)}
+function no(j){msg(j.message||'Не получилось. Попробуйте ещё раз.');if(j.s===403){try{localStorage.removeItem(KS)}catch(e){}K='';view('a')}}
+function row(o){var b=el('button','o'),r=el('div','r');b.type='button';r.append(el('b','',o.test?'Пробный заказ':o.no?'№ '+o.no:'Номер ещё не присвоен'),el('span','s',o.at));b.append(r,el('div','',o.name+', '+o.phone));
+  var s=el('div','s',tot(o.sum,o.ask));if(o.paid)s.append(el('span','p',' · оплачен'));if(!o.told)s.append(el('span','t',' · письмо ещё не ушло'));b.append(s);b.onclick=function(){location.hash=o.id};return b}
+function draw(){var q=$('q').value.trim().toLowerCase(),d=q.replace(/\D/g,''),L=(ALL||[]).filter(function(o){return !q||o.name.toLowerCase().indexOf(q)>=0||(d&&(String(o.no).indexOf(d)>=0||o.phone.replace(/\D/g,'').indexOf(d)>=0))});
+  $('ls').replaceChildren.apply($('ls'),L.length?L.map(row):[el('p','s',q?'Ничего не нашлось.':'Заказов на сервере пока нет. Заказы до переезда остались в письмах.')])}
+function list(){var my=++seq;return get('/rectr?shz=list').then(function(j){if(my!==seq)return;if(!j.ok)return no(j);msg('');ALL=j.list;draw();view('L')})}
+function one(i){var my=++seq;return get('/rectr?shz=one&id='+i).then(function(o){if(my!==seq)return;if(!o.ok)return no(o);msg('');
+  var c=el('div','c'),s=0,a=0,tel=o.phone.replace(/[^\d+]/g,'');c.append(el('p','s',(o.test?'Пробный заказ':o.no?'Заявка № '+o.no:'Номер ещё не присвоен')+' от '+o.at));if(o.note)c.append(el('p','p',o.note));
+  c.append(el('p','k','Имя'),el('p','big',o.name),el('p','k','Телефон'),el('p','big',o.phone));var t=el('a','b','Позвонить');t.href='tel:'+tel;c.append(t);
+  if(o.email){c.append(el('p','k','Почта'),el('p','v',o.email));var e=el('a','b g','Написать на почту');e.href='mailto:'+encodeURIComponent(o.email).replace('%40','@')+'?subject='+encodeURIComponent('FRANMER, заявка'+(o.no?' № '+o.no:''));c.append(e)}
+  if(o.comment)c.append(el('p','k','Комментарий'),el('p','v',o.comment));
+  var g=el('div','c'),ol=el('ol');o.items.forEach(function(x){var li=el('li');if(x.p==null)a++;else s+=x.p*x.q;li.append(el('p','',x.n+(x.a?', арт. '+x.a:'')),el('p','s',x.q+' шт'+(x.p==null?', цена по запросу':' × '+rub(x.p)+' = '+rub(x.p*x.q))));ol.append(li)});
+  var r=el('div','r');r.append(el('b','','Итого'),el('b','',tot(s,a)));g.append(el('b','','Товары'),ol,r);$('ob').replaceChildren(c,g);view('O')})}
+function go(){if(!K)return view('a');var i=location.hash.slice(1);return /^[0-9a-f]{32}$/.test(i)?one(i):list()}
+$('a').onsubmit=function(e){e.preventDefault();var b=$('a').querySelector('button');if(b.disabled)return;K=$('k').value.replace(/\D/g,'');b.disabled=true;b.textContent='Проверяю…';Promise.resolve(go()).then(function(){b.disabled=false;b.textContent='Открыть';if($('a').hidden){$('k').value='';try{localStorage.setItem(KS,K)}catch(x){}}else K=''})};
+$('q').oninput=draw;$('bk').onclick=function(){if(location.hash){location.hash=''}else go()};$('out').onclick=function(){try{localStorage.removeItem(KS)}catch(e){}seq++;K='';ALL=null;$('ob').replaceChildren();$('ls').replaceChildren();msg('');view('a')};
+addEventListener('hashchange',go);go();
+})()</script></body></html>

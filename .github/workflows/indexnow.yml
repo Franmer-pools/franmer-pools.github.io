@@ -1,0 +1,26 @@
+name: Сообщить Bing и Яндексу о правках (IndexNow)
+# Правки страниц, выложенные руками. Ночная проверка сообщает о своих сама (night-prices.yml).
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', 'tovar/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: indexnow
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - name: Подождать, пока сайт обновится
+        run: sleep 150
+      - run: |
+          B="${{ github.event.before }}"
+          if [ -n "$B" ] && git fetch -q --depth=1 origin "$B"; then
+            python3 .github/scripts/indexnow.py "$B"
+          else
+            python3 .github/scripts/indexnow.py --all
+          fi

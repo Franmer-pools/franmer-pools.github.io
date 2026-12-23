@@ -241,17 +241,30 @@ function orderText(){
 }
 function check(){const err=!$('oname').value.trim()?'Укажите имя.':($('ophone').value.replace(/\D/g,'').length<10?'Укажите телефон, чтобы мы могли перезвонить.':'');$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
 function showText(head,txt){const d=$('odone');d.hidden=false;d.className='done';d.removeAttribute('role');d.innerHTML='';const p=document.createElement('div');p.textContent=head;const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;d.append(p,ta);return ta}
+/* 22.12 заказ принимает сервер FRANMER в России (имя, телефон, почта и комментарий остаются на нём). Не ответил за 18 секунд — заказ уходит как раньше, через Google, с пометкой srv: по ней Артёму приходит письмо о сбое. Вернуть прежнюю отправку: OWN=false */
+const OWN=true,ajax=(f,ms,ctl)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms),ab=()=>c.abort();ctl.signal.addEventListener('abort',ab);return f(c.signal).then(r=>r.json().catch(()=>({}))).finally(()=>{clearTimeout(tm);ctl.signal.removeEventListener('abort',ab)})},
+  post=(b,sg)=>({method:'POST',signal:sg,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
+let RID='',RK='';
+function sendOrder(o,ctl){
+  const google=b=>ajax(sg=>fetch(GAS,post(b,sg)),25000,ctl);
+  if(!OWN)return google(o);
+  const k=JSON.stringify(o);if(k!==RK){RK=k;RID=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')} /* повторное нажатие с тем же заказом второго не заведёт */
+  const rid=RID;
+  return ajax(sg=>window.__FRF('/stock?shz=new',post(Object.assign({rid},o),sg)),18000,ctl).catch(()=>({})).then(j=>{
+    if(j.success!==true)return google(Object.assign({rid,srv:j.why||'net'},o));
+    if(!j.mail)google({kind:'zk',id:rid,test:o.test,com:o.comment?1:0,items:o.items}).catch(()=>{}); /* сервер заказ сохранил, но сам до Google не достучался: письмо без имени и телефона отправляет сайт */
+    return j}).then(j=>{if(j&&(j.success===true||j.success==='true'))RK='';return j});
+}
 let sending=false;
 $('of').addEventListener('submit',e=>{e.preventDefault();if(sending||!check())return;
   const txt=orderText(),go=$('of').querySelector('.go'),t=totals();
   sending=true;go.disabled=true;go.innerHTML='<span class="spin"></span>Отправляю…';$('odone').hidden=true;
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
   const fail=why=>{const d=$('odone');d.hidden=false;d.className='rbox no';d.setAttribute('role','alert');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><h3>Заказ не отправлен</h3><p></p><p>Позвоните нам, и мы оформим заказ по телефону:</p><a class="tel" href="tel:+74955653270">+7 (495) 565-32-70</a><p>Или скопируйте заказ ниже и отправьте на '+MAIL+'.</p><textarea readonly></textarea>';d.querySelector('p').textContent=why;d.querySelector('textarea').value=txt;try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(err){}};
   let req;
-  try{req=fetch(GAS,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),
-      items:lines().map(({x,n})=>({id:x.id,n:x.n+(x.u?' (б/у)':''),q:n,p:price(x),img:x.img||'',a:x.a||''}))})})}catch(err){req=Promise.reject(err)}
-  req.then(r=>r.json().catch(()=>({}))).then(j=>{
+  try{req=sendOrder({test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),
+      items:lines().map(({x,n})=>({id:x.id,n:x.n+(x.u?' (б/у)':''),q:n,p:price(x),img:x.img||'',a:x.a||''}))},ctl)}catch(err){req=Promise.reject(err)}
+  req.then(j=>{
     if(j&&(j.success===true||j.success==='true')){const ph=$('ophone').value.trim();if(!TEST)ecm('purchase',lines(),{id:'z'+Date.now()});C={};save();syncCart();
       const d=document.createElement('div');d.className='rbox ok';d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Заказ отправлен</h3><p>Менеджер перезвонит по номеру <b></b> и подтвердит наличие и цену.</p><button type="button" class="rb">Готово</button>';d.querySelector('b').textContent=ph;d.querySelector('.rb').onclick=()=>$('cdlg').close();$('cbody').replaceChildren(d);$('cdlg').querySelector('.dbody').scrollTop=0;$('cdlg').scrollTop=0}
     else fail(j&&j.message?'Сервис отправки ответил: '+j.message:'Сервис отправки ответил ошибкой.');

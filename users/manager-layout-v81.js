@@ -128,7 +128,7 @@ function start(){
  const orderBtn=button('Порядок разделов',()=>{if(!settings.hidden)menu?.click();render();status.textContent='';dlg.showModal();dt.focus()});
  orderBtn.setAttribute('aria-haspopup','dialog');settings.prepend(orderBtn);document.body.append(dlg);
  dlg.addEventListener('close',()=>menu?.focus({preventScroll:true}));
- document.addEventListener('frManagerOpenPanel',e=>{const k={fmOffers:'history',frQuote:'quote',wpEditor:'quote',frSpec:'history',frStock:'stock'}[e.detail];if(k&&k!==current)choose(k,false,false)});
+ document.addEventListener('frManagerOpenPanel',e=>{const k={fmOffers:'history',frQuote:'quote',wpEditor:'quote',frSpec:'history',frStock:'stock',frManagerCurrent:'current'}[e.detail];if(k&&k!==current)choose(k,false,false)});
  let officeUI=null;
  if(window.frOffice&&!anTest){
   const style=el('style',`
