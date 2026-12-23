@@ -221,7 +221,7 @@ function lines(){return Object.keys(C).filter(id=>byId[id]).map(id=>({x:byId[id]
 function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
 const lack=()=>{const t=totals();return t.ask?0:Math.max(0,MIN_ORDER-t.s)}; /* сколько не хватает до заказа; с товаром «цена по запросу» сумма неизвестна, заказ не запираем */
 const minNote=x=>{const p=price(x);return p!=null&&p<MIN_ORDER?'<p class="pmin">Минимальный заказ '+rub(MIN_ORDER)+'. Можно набрать из разных товаров.</p>':''};
-document.head.insertAdjacentHTML('beforeend','<style>.pmin{margin:12px 0 0;font-size:15px;line-height:1.35;color:var(--ink,#1c1c1c)}.cmin{margin:12px 0 4px;padding:18px;border-radius:20px;background:var(--soft,#eef2ff);text-align:center}.cmin b{display:block;font-size:20px;font-weight:800;line-height:1.25}.cmin p{margin:6px 0 0;font-size:17px;line-height:1.35}.cmin i{display:block;height:8px;margin:14px 0 0;border-radius:8px;background:#d7e0f7;overflow:hidden}.cmin i u{display:block;height:100%;border-radius:8px;background:#334cdb}.cmin button{width:100%;min-height:56px;margin:16px 0 0}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.pmin{margin:12px 0 0;font-size:15px;line-height:1.35;color:var(--ink,#1c1c1c)}.cmin{margin:12px 0 4px;padding:18px;border-radius:20px;background:var(--soft,#eef2ff);text-align:center}.cmin b{display:block;font-size:20px;font-weight:800;line-height:1.25}.cmin p{margin:6px 0 0;font-size:17px;line-height:1.35}.cmin i{display:block;height:8px;margin:14px 0 0;border-radius:8px;background:#d7e0f7;overflow:hidden}.cmin i u{display:block;height:100%;border-radius:8px;background:#334cdb}.cmin .obtn{margin:16px 0 0}</style>');
 function syncCart(){
   document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(x)el.innerHTML=buyHtml(x)});
   const t=totals();$('cartn').hidden=!t.q;$('cartn').textContent=t.q;
@@ -235,7 +235,7 @@ function drawCart(){
   if(!L.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
   $('cbody').innerHTML='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'')
-   +(no?'<div class="cmin" role="status"><b>Минимальный заказ '+rub(MIN_ORDER)+'</b><p>Добавьте товаров ещё на '+rub(no)+'</p><i><u style="width:'+Math.floor(t.s/MIN_ORDER*100)+'%"></u></i><button type="button" class="go" id="cmore">Выбрать ещё товары</button></div>':'');
+   +(no?'<div class="cmin" role="status"><b>Минимальный заказ '+rub(MIN_ORDER)+'</b><p>Добавьте товаров ещё на '+rub(no)+'</p><i><u style="width:'+Math.floor(t.s/MIN_ORDER*100)+'%"></u></i><div class="obtn"><button type="button" class="go" id="cmore">Выбрать ещё товары</button></div></div>':'');
 }
 function orderText(){
   const t=totals();
