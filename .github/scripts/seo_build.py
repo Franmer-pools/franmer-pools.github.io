@@ -115,7 +115,7 @@ def home(x):
 
 def plist(L, pre=''):
     return '<ul class="plist">' + ''.join(
-        '<li><a href="%s%s">%s%s</a> — <b>%s</b></li>' % (pre, E(x['url']), E(x['n']), ' (б/у)' if used(x) else '', rub(x['price'])) for x in L) + '</ul>'
+        '<li><a href="%s%s">%s%s</a> — <b>%s</b></li>' % (pre, E(x['url']), E(disp(x)), ' (б/у)' if used(x) else '', rub(x['price'])) for x in L) + '</ul>'
 
 
 # ---- характеристики из наименования 1С (другого источника характеристик в 1С нет: поле описания пустое) ----
@@ -135,6 +135,19 @@ def full_name(x):
 
 def no_country(t):
     return re.sub(r',?\s*\([А-ЯЁ][а-яё]+(?:\s[А-ЯЁа-яё]+)?\)\s*$', '', t.strip()).rstrip(' ,.')
+
+
+def disp(x):
+    """Имя для страницы и списков: в каталоге имена обрезаны на 100 знаках («…, (Герм»), целиком они есть в 1С."""
+    n = x['n']
+    if len(n) < 98 and n.count('(') == n.count(')'):
+        return n
+    c, raw = n.rstrip(' ,.('), full_name(x)
+    if len(raw) > len(n):   # в 1С имя целиком
+        return no_country(raw)
+    if n.count('(') != n.count(')'):   # обрезано и там: убираем недописанную скобку
+        return n[:n.rindex('(')].rstrip(' ,.')
+    return c.rsplit(', ', 1)[0] if len(n) >= 100 and not re.search(r'[)»"]$|двойная$|Pools$', c) else c
 
 
 def brand(name):
@@ -296,11 +309,13 @@ def page(x, G):
     href, hname = home(x)
     hname = hname or gname
     cond = 'Б/у' if used(x) else 'Новый'
-    n = x['n'] + (' (б/у)' if used(x) else '')
+    n = disp(x) + (' (б/у)' if used(x) else '')
     # Без цены: Яндекс держит заголовок в поиске неделями, и покупатель видел старую цену. Цена есть на странице и в разметке.
     q = x.get('q')
     available = in_stock(x)
-    title = '%s — купить в Москве%s | FRANMER' % (n, ' со склада' if available else '')
+    # «для бассейна» — если этого слова нет в имени: люди и нейросети ищут «лампа PAR56 для бассейна», а не «лампа для фонаря»
+    pool = '' if 'басс' in n.lower() else ' для бассейна'
+    title = '%s — купить%s в Москве%s | FRANMER' % (n, pool, ' со склада' if available else '')
     if available is None:
         # Живой числовой ответ заменит весь текст #pst вместе с нейтральным цветом.
         stock = '<span style="color:var(--muted)">Наличие уточняется</span>'
@@ -310,19 +325,22 @@ def page(x, G):
         stock = '<span style="color:var(--red)">Нет в наличии</span>'
     sp = specs(x)
     d = dict(sp)
-    desc = '%s%s.%s %s%s. Фото, цена, наличие, доставка по договору или самовывоз со склада. Тел. %s.' % (
-        n, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '', TELH)
+    desc = '%s%s%s.%s %s%s. %s, наличие, доставка по договору или самовывоз со склада. Тел. %s.' % (
+        n, pool, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '',
+        'Фото, цена' if x.get('img') else 'Цена', TELH)
     # Только карточка. Выгрузка YML использует прежнее описание по умолчанию.
     text = about_text(x, gname, cond, sp, show_warehouse=available is True)
     img = (SITE + x['img']) if x.get('img') else SITE + 'hero.jpg'
     url = SITE + x['url']
-    ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "url": url, "image": img, "description": text,
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "url": url, "description": text,
           "category": hname,
           "offers": {"@type": "Offer", "url": url, "priceCurrency": "RUB", "price": x['price'],
                      **({"availability": "https://schema.org/" + ("InStock" if available else "OutOfStock")}
                         if available is not None else {}),
                      "itemCondition": "https://schema.org/UsedCondition" if used(x) else "https://schema.org/NewCondition",
-                     "seller": {"@type": "Organization", "name": "FRANMER"}}}
+                     "seller": {"@type": "Organization", "@id": SITE + "#org", "name": "FRANMER"}}}
+    if x.get('img'):   # нет фото — в разметке не выдаём за фото товара общую картинку магазина
+        ld["image"] = img
     if x.get('c'):
         ld["countryOfOrigin"] = x['c']
     if d.get('Бренд'):
@@ -379,6 +397,10 @@ def plural(n):
     return 'позиция' if a == 1 and b != 11 else 'позиции' if 2 <= a <= 4 and not 12 <= b <= 14 else 'позиций'
 
 
+def pcs(n):
+    return '%d %s' % (n, plural(n))
+
+
 def fill_grid(path, L):
     """Список товаров со ссылками прямо в коде страницы (скрипт сайта потом рисует свои карточки поверх).
     Число позиций в заголовке, описании и тексте страницы — по этому же списку (как liveNums() в app.js)."""
@@ -396,6 +418,21 @@ def fill_grid(path, L):
     return new != s
 
 
+def item_list(path, L):
+    """Разметка списка товаров раздела: название, цена, наличие и адрес, те же, что видны на странице."""
+    p = os.path.join(ROOT, path)
+    s = open(p, encoding='utf-8').read()
+    ld = {"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(L), "itemListElement": [
+        {"@type": "ListItem", "position": i, "url": SITE + x['url'], "name": disp(x) + (' (б/у)' if used(x) else '')} for i, x in enumerate(L, 1)]}
+    tag = '<script type="application/ld+json" id="ld-spisok">%s</script>' % json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')
+    new = re.sub(r'<script type="application/ld\+json" id="ld-spisok">.*?</script>\n?', '', s, flags=re.S)
+    if L:
+        new = new.replace('</head>', tag + '\n</head>', 1)
+    if new != s:
+        open(p, 'w', encoding='utf-8').write(new)
+    return new != s
+
+
 # Документы магазина: лежат готовыми страницами, сборщик их не переписывает, только ставит в карту сайта
 DOCS = ['politika-konfidencialnosti.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html']
 
@@ -403,6 +440,12 @@ DOCS = ['politika-konfidencialnosti.html', 'pravila-oplaty-i-vozvrata.html', 're
 def main():
     items, G = load()
     today = datetime.date.today().isoformat()
+    # дата в карте сайта — день, когда страница на самом деле поменялась (иначе поисковики перестают ей верить)
+    try:
+        was = dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>', open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read()))
+    except OSError:
+        was = {}
+    changed = set()
     os.makedirs(os.path.join(ROOT, 'tovar'), exist_ok=True)
     keep = set()
     for x in items:
@@ -412,25 +455,25 @@ def main():
         old = open(p, encoding='utf-8').read() if os.path.exists(p) else None
         if old != h:
             open(p, 'w', encoding='utf-8').write(h)
+            changed.add(x['url'])
     for f in glob.glob(os.path.join(ROOT, 'tovar', '*.html')):   # товар ушёл из продажи — его страницы больше нет
         if 'tovar/' + os.path.basename(f) not in keep:
             os.remove(f)
     # списки в разделах и на главной
     for f in sorted(glob.glob(os.path.join(ROOT, '*.html'))):   # код Метрики на всех страницах витрины
         metrika(os.path.basename(f))
-    fill_grid('index.html', items)
-    for g, f in SL.items():
-        if g == 'spare':
-            continue
-        fill_grid(f, [x for x in items if x['g'] == g])
-    fill_grid(FPAGE['u'], [x for x in items if used(x)])
-    fill_grid(FPAGE['s'], [x for x in items if spec(x)])
-    fill_grid(FPAGE['p'], [x for x in items if x.get('p')])
+    lists = [('index.html', items)] + [(f, [x for x in items if x['g'] == g]) for g, f in SL.items() if g != 'spare']
+    lists += [(FPAGE['u'], [x for x in items if used(x)]), (FPAGE['s'], [x for x in items if spec(x)]), (FPAGE['p'], [x for x in items if x.get('p')])]
+    for f, L in lists:
+        a = fill_grid(f, L)
+        if (f != 'index.html' and item_list(f, L)) or a:
+            changed.add('' if f == 'index.html' else f)
     # карта сайта
+    day = lambda u: today if u in changed else was.get(SITE + u, today)
     pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values())), *DOCS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, p, today) for p in pages]
-    sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, E(x['url']), today) for x in items]
+    sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, p, day(p)) for p in pages]
+    sm += ['<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (SITE, E(x['url']), day(x['url'])) for x in items]
     sm.append('</urlset>')
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
     # llms.txt — краткая справка о магазине для нейросетей
@@ -440,9 +483,9 @@ def main():
     lines = ['# FRANMER — новое оборудование для бассейнов по оптовым ценам со склада в Москве', '',
              '> Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. '
              'Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. '
-             'Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (%d позиций). '
-             'Цены в рублях, у каждого товара своя страница с фото, ценой и наличием.' % sum(1 for x in items if used(x)), '',
-             '- Сейчас в продаже: %d позиций (обновлено %s)' % (len(items), today),
+             'Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (%s). '
+             'Цены в рублях, у каждого товара своя страница с ценой и наличием, почти у всех есть фото.' % pcs(sum(1 for x in items if used(x))), '',
+             '- Сейчас в продаже: %s (обновлено %s)' % (pcs(len(items)), today),
              '- Телефон: %s, пн–пт 10:00–18:00, сб и вс выходные' % TELH,
              '- Склад: Москва, %s' % ADDR,
              '- Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.',
@@ -450,10 +493,10 @@ def main():
              '## Разделы', '']
     for g, f in SL.items():
         if g in cnt:
-            lines.append('- [%s](%s%s): %d позиций' % (G.get(g, g), SITE, f, cnt[g]))
-    lines.append('- [Б/у оборудование](%s%s): %d позиций' % (SITE, FPAGE['u'], sum(1 for x in items if used(x))))
+            lines.append('- [%s](%s%s): %s' % (G.get(g, g), SITE, f, pcs(cnt[g])))
+    lines.append('- [Б/у оборудование](%s%s): %s' % (SITE, FPAGE['u'], pcs(sum(1 for x in items if used(x)))))
     lines += ['', '## Товары', '']
-    lines += ['- [%s](%s%s): %s%s' % (x['n'] + (' (б/у)' if used(x) else ''), SITE, x['url'], rub(x['price']).replace(' ', ' '),
+    lines += ['- [%s](%s%s): %s%s' % (disp(x) + (' (б/у)' if used(x) else ''), SITE, x['url'], rub(x['price']).replace(' ', ' '),
                                       (', ' + x['c']) if x.get('c') else '') for x in items]
     open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     print('товаров:', len(items), 'страниц в карте сайта:', len(pages) + len(items))
