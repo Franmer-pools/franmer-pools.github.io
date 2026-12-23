@@ -72,7 +72,8 @@ let calls=[],cur=null,own=false,busy=false,done=null,run=0;
 const tile=()=>document.querySelector('#frManagerLaunch>button[data-tab=quote]');
 async function api(q,body,ms){
  if(!anSession())return {ok:false,message:'Войдите заново.'};
- const r=await anFetch('/rectr?'+q,ms,new AbortController().signal,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),headers:{'X-Code':anActor.c,...(body?{'Content-Type':'application/json'}:{})}});
+ /* №120: /officeR и /officeSh показывают владельцу только звонки своего офиса */const of=/^zv=(?:list|one)$/.test(q)&&(window.frOffice===1||window.frOffice===2)?'&office='+window.frOffice:'';
+ const r=await anFetch('/rectr?'+q+of,ms,new AbortController().signal,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),headers:{'X-Code':anActor.c,...(body?{'Content-Type':'application/json'}:{})}});
  return r?.denied?{ok:false,denied:1,message:'Для этого входа создание КП закрыто.'}:r
 }
 const isOpen=()=>root.open&&!root.closest('[hidden]')&&root.offsetParent!==null;
@@ -163,7 +164,7 @@ async function load(id){
  cur={id,c,wait:1,t0:Date.now()};mode();draw();
  const r=await offer(id,my);if(my!==run)return;
  if(!r?.ok){cur={id,c,err:BAD[r?.bad]||[r?.message||'1С не ответила','Нажмите «Повторить».']};draw();return}
- cur={id,c,rid:uid(),offer:r.name||'',name:r.name||'',by1c:!!r.name&&r.name===r.c1,ck:'',clients:r.clients||[],asked:norm(r.name),other:r.other||0,away:r.away||0,test:r.test||0,fix:r.fix||null,note:r.note||'',phr:r.phr||null,lev:r.lev||null,zero:0,make:0,ld:r.ld||null,
+ cur={id,c,rid:uid(),offer:r.name||'',name:r.name||'',by1c:!!r.name&&r.name===r.c1,ck:'',clients:r.clients||[],asked:norm(r.name),other:r.other||0,away:r.away||0,test:r.test||0,fix:r.fix||null,note:r.note||'',phr:r.phr||null,lev:r.lev||null,bez:r.bez||null,zero:0,make:0,ld:r.ld||null,
   rows:(r.rows||[]).map(x=>({...x,i:0,own:0,open:0,ok:x.sure&&!x.noq?1:0}))};
  match();draw()
 }

@@ -937,7 +937,7 @@ async function manual(first=false,onlyList=false){
   anBusy(true);anStatus.textContent='Получаю спецификации из 1С…';
   LIVE=SNAP=null;STK={};RT={};SHOP=[];
   try{
-    const W=await anFetch('/an',90000,req.signal,{headers:{'X-Code':anActor.c}});
+    const W=await anFetch('/an'+(officeNo?'?office='+officeNo:''),90000,req.signal,{headers:{'X-Code':anActor.c}});
     if(!valid())return;
     if(!anValidate(W)){
       anClearQuote();
@@ -1113,5 +1113,5 @@ width.addEventListener('keydown',e=>{const d={ArrowRight:10,ArrowUp:10,ArrowLeft
 })()
 
 </script><script src="office-old.js?v=o2012b"></script>
-<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=o2212n" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=103a" defer></script><script src="mgr-nabor.js?v=115a" defer></script><script src="mgr-call.js?v=115a" defer></script></body>
+<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=o2212n" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=103a" defer></script><script src="mgr-nabor.js?v=117a" defer></script><script src="mgr-call.js?v=120a" defer></script></body>
 </html>
