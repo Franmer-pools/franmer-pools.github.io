@@ -81,7 +81,8 @@ return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(func
   }, true);
 })();
 {
-const $0=id=>document.getElementById(id);document.querySelector('.mast .wrap').insertAdjacentHTML('beforeend','<button class="cartb" id="cartb" aria-label="Корзина"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><b id="cartn" hidden></b></button>');$0('catalog').insertAdjacentHTML('beforebegin','<div class="bar" id="bar"><div class="wrap"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Модель, бренд или название" autocomplete="off" aria-label="Поиск"><button class="x" id="qx" hidden aria-label="Очистить">×</button></label><div class="flags" id="flags"></div></div></div>');$0('ttl').insertAdjacentHTML('afterend','<select id="sort" aria-label="Сортировка"><option value="ph">Рекомендуемые</option><option value="lo">Сначала дешевле</option><option value="hi">Сначала дороже</option><option value="az">По названию</option></select>');document.body.insertAdjacentHTML('beforeend','<div class="cartbar" id="cartbar" hidden><button id="cartgo"><span id="cartbt">Корзина</span><span>Оформить →</span></button></div><dialog id="cdlg" aria-labelledby="ch"><div class="dtop"><span id="ch">Корзина</span><button class="ib" id="cclose" aria-label="Закрыть">×</button></div><div class="dbody"><div id="cbody"></div><form class="of" id="of" novalidate hidden><label>Имя<input id="oname" autocomplete="name" required></label><label>Телефон<input id="ophone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+7"></label><label>Эл. почта, если удобно<input id="omail" type="email" autocomplete="email"></label><label>Адрес доставки или комментарий<textarea id="ocom" rows="2"></textarea></label><p class="err" id="oerr" hidden></p><div class="obtn"><button class="go" type="submit">Отправить заказ</button><button type="button" id="ocopy">Скопировать заказ</button></div><p class="ohow">Заказ придёт менеджеру на почту, он перезвонит и подтвердит наличие и цену. Если не получится отправить, позвоните +7 (495) 565-32-70.</p><div class="done" id="odone" hidden></div></form></div></dialog><dialog id="dlg"><div class="dtop"><span id="dpos"></span><button class="ib" id="close" aria-label="Закрыть">×</button></div><div class="dph" id="dph"></div><div class="dbody" id="dbody"></div></dialog>');
+const PRIMER=/(^|\.)githack\.com$/.test(location.hostname)&&/[?&]primer=1/.test(location.search);/* только копия: учебная цена для картинки */
+const $0=id=>document.getElementById(id);document.querySelector('.mast .wrap').insertAdjacentHTML('beforeend','<button class="cartb" id="cartb" aria-label="Корзина"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><b id="cartn" hidden></b></button>');$0('catalog').insertAdjacentHTML('beforebegin','<div class="bar" id="bar"><div class="wrap"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Модель, бренд или название" autocomplete="off" aria-label="Поиск"><button class="x" id="qx" hidden aria-label="Очистить">×</button></label><div class="flags" id="flags"></div></div></div>');$0('ttl').insertAdjacentHTML('afterend','<select id="sort" aria-label="Сортировка"><option value="ph">Рекомендуемые</option><option value="lo">Сначала дешевле</option><option value="hi">Сначала дороже</option><option value="az">По названию</option></select>');document.body.insertAdjacentHTML('beforeend','<div class="cartbar" id="cartbar" hidden><button id="cartgo"><span id="cartbt">Корзина</span><span>Оформить →</span></button></div><dialog id="cdlg" aria-labelledby="ch"><div class="dtop"><span id="ch">Корзина</span><button type="button" class="ib shr" id="cshare" aria-label="Поделиться заказом" title="Поделиться" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 2.5l4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></button><button class="ib" id="cclose" aria-label="Закрыть">×</button></div><div class="dbody"><div id="cbody"></div><form class="of" id="of" novalidate hidden><label>Имя<input id="oname" autocomplete="name" required></label><label>Телефон<input id="ophone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+7"></label><label>Эл. почта, если удобно<input id="omail" type="email" autocomplete="email"></label><div class="ship" id="oship" hidden><h4>Как получить заказ</h4><label class="shc"><input type="radio" name="osh" id="os0" checked><span class="sn"><b>Заберу сам</b><i class="pk">Со склада, <a href="https://yandex.ru/maps/?whatshere%5Bpoint%5D=37.438300%2C55.633330&amp;whatshere%5Bzoom%5D=18&amp;ll=37.438300%2C55.633330&amp;z=18" target="_blank" rel="noopener">БЦ «Румянцево»</a></i><i class="pk">Пн–пт с 10:00 до 18:00, суббота и воскресенье выходные</i><i class="pk">Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А</i></span><em>0 ₽</em></label><div class="yd"><h4>Привезёт Яндекс Доставка</h4><label for="oaddr">Адрес доставки</label><input id="oaddr" autocomplete="off" placeholder="Город, улица, дом" role="combobox" aria-expanded="false" aria-controls="oadl"><div class="adl" id="oadl" role="listbox" hidden></div><div class="shno" id="oshno" role="alert" hidden><b>Яндекс сюда не возит</b><p>Заберите заказ сами со склада или позвоните нам, подскажем:</p><a href="tel:+74955653270">+7 (495) 565-32-70</a></div><p class="vq">Посмотрите на свои товары и выберите машину</p><div class="vt" id="ovt"></div><div class="shs"><label class="shc v"><input type="radio" name="osh" id="oscar"><span class="sn"><b>Обычная машина</b></span><em></em><svg class="vh" viewBox="0 0 120 64" aria-hidden="true"><ellipse cx="60" cy="58" rx="52" ry="4" fill="#dfe5f0"/><path d="M8 44c0-9 5-12 16-14l14-3 13-13c3-3 6-4 10-4h20c5 0 8 1 11 5l9 12 7 2c5 2 7 5 7 10v8c0 3-2 5-5 5H13c-3 0-5-2-5-5z" fill="#2670d6"/><path d="M44 27l10-10c2-2 4-3 7-3h7v13zM72 14h8c4 0 6 1 8 4l7 9H72z" fill="#dcebff"/><rect x="8" y="37" width="8" height="5" rx="2.5" fill="#ffd66b"/><circle cx="32" cy="50" r="10" fill="#1b2437"/><circle cx="32" cy="50" r="4.5" fill="#c9d2e4"/><circle cx="90" cy="50" r="10" fill="#1b2437"/><circle cx="90" cy="50" r="4.5" fill="#c9d2e4"/></svg><span class="vd"><b>До 20 кг.</b> Одна небольшая коробка, до 100 × 50 × 50 см.</span></label><label class="shc v"><input type="radio" name="osh" id="ostruck"><span class="sn"><b>Грузовая машина</b></span><em></em><svg class="vh" viewBox="0 0 120 64" aria-hidden="true"><ellipse cx="60" cy="59" rx="57" ry="4" fill="#dfe5f0"/><rect x="38" y="3" width="79" height="46" rx="5" fill="#2670d6"/><path d="M56 3v46M75 3v46M96 3v46" stroke="#1f5fba" stroke-width="2"/><path d="M4 51V34c0-3 1-5 3-7l7-11c2-3 4-4 7-4h14v39z" fill="#1852aa"/><path d="M12 29l6-9c1-2 2-2 4-2h8v11z" fill="#dcebff"/><rect x="3" y="38" width="7" height="5" rx="2.5" fill="#ffd66b"/><rect x="4" y="48" width="113" height="5" rx="2" fill="#1b2437"/><circle cx="24" cy="52" r="9.5" fill="#1b2437"/><circle cx="24" cy="52" r="4" fill="#c9d2e4"/><circle cx="96" cy="52" r="9.5" fill="#1b2437"/><circle cx="96" cy="52" r="4" fill="#c9d2e4"/></svg><span class="vd"><b>До 700 кг.</b> Крупное и тяжёлое, до 260 × 130 × 150 см.</span></label></div><p class="vw">Если груз не поместится или окажется тяжёлым, водитель может отказаться. Деньги будут возвращены вам на карту за минусом стоимости подачи.</p></div><p class="shn" id="oshn"></p></div><label><span id="ocoml">Адрес доставки или комментарий</span><textarea id="ocom" rows="2"></textarea></label><p class="err" id="oerr" hidden></p><div class="osum" id="osum" hidden></div><button type="button" class="paygo" id="opay" hidden><b></b><span>картой или по СБП</span></button><div class="obtn" id="oobtn"><button class="go" type="submit">Отправить заказ</button></div><p class="ohow" id="ohowp" hidden>Перед оплатой сайт сам проверяет наличие и цену. Вопросы: +7 (495) 565-32-70.</p><p class="ohow" id="ohow">Заказ придёт менеджеру на почту, он перезвонит и подтвердит наличие и цену. Если не получится отправить, позвоните +7 (495) 565-32-70.</p><div class="done" id="odone" hidden></div></form></div></dialog><dialog id="dlg"><div class="dtop"><span id="dpos"></span><button class="ib" id="close" aria-label="Закрыть">×</button></div><div class="dph" id="dph"></div><div class="dbody" id="dbody"></div></dialog>');
 const $=id=>document.getElementById(id);
 const SL={"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html", "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html", "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html", "jets": "protivotoki-i-gidromassazh-dlya-basseyna.html", "cover": "pokryvala-dlya-basseyna.html", "access": "lestnicy-dlya-basseyna.html", "plumbing": "armatura-dlya-basseyna.html", "p": "zapchasti-dlya-basseyna.html", "u": "bu-oborudovanie-dlya-basseyna.html", "s": "rasprodazha-oborudovaniya-dlya-basseyna.html", "spare": "zapchasti-dlya-basseyna.html"},B=document.body.dataset;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -97,7 +98,7 @@ const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
 const old=x=>!spec(x)&&x.pr==null&&x.np!=null?x.np:null;
 let RT={};
 // везде розница, без скидок; не ниже закупки (цена сайта pr)
-const price=x=>{const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py */let v=r.rs||r.r;if(r.pr>1&&v<r.pr)v=r.pr;/* ниже закупки никогда (Артём 04.12) */if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
+const price=x=>{if(PRIMER&&x.id==='146b5d5a841186')return 10000;const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py */let v=r.rs||r.r;if(r.pr>1&&v<r.pr)v=r.pr;/* ниже закупки никогда (Артём 04.12) */if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
 function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
   return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
@@ -200,10 +201,10 @@ $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('dph').onclick=()=>{if($('dph').querySelector('img'))$('dph').classList.toggle('z')};
 new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-1px 0px 0px 0px'}).observe($('cats'));
 // ---- cart
-const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',COPY=/(^|\.)githack\.com$/.test(location.hostname)/* копия для проверки: заказы только с пометкой ТЕСТ */,TEST=COPY||/[?&]test=1(&|$)/.test(location.search),MAILS=['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=MAILS.join(' и '),KEY='franmer-cart';
+const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',COPY=/(^|\.)githack\.com$/.test(location.hostname)/* копия для проверки: заказы только с пометкой ТЕСТ */,TEST=COPY||/[?&]test=1(&|$)/.test(location.search),KEY='franmer-cart';
 let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
 const byId={};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(Object.entries(C).filter(e=>e[1]>0))))}catch(e){}}
 const stk=(x,cls)=>{
   if(!Number.isFinite(x.q))return '<p class="'+cls+'" style="color:var(--muted)">Наличие уточняется</p>';
   if(x.q<=0)return '<p class="'+cls+'" style="color:var(--red)">Нет в наличии</p>';
@@ -213,10 +214,13 @@ function buyHtml(x){const n=C[x.id]||0;return n?'<div class="qty"><button data-d
 /* 21.12 отметки для Метрики (электронная торговля): смотрел товар, положил в корзину, заказал — для вечерней сводки Артёму; имени и телефона здесь нет */
 function ecm(k,L,f){try{window.dataLayer=window.dataLayer||[];const o={products:L.map(({x,n})=>{const p=price(x),r={id:x.id,name:x.n,category:G[x.g]||'',quantity:n||1};if(p!=null)r.price=p;return r})};if(f)o.actionField=f;window.dataLayer.push({ecommerce:{currencyCode:'RUB',[k]:o}})}catch(e){}}
 function setQ(id,n){if(!byId[id])return;const was=C[id]||0;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];const d=(C[id]||0)-was;if(d>0)ecm('add',[{x:byId[id],n:d}]);save();syncCart()}
+/* минус на одной штуке в корзине: товар стоит с нулём ZERO мс и сам пропадает, плюс возвращает его (Артём 23.12). Ноль не считается ни в сумме, ни в заказе, ни в оплате */
+const ZERO=4000,ZT={};
+function zeroQ(id){C[id]=0;save();syncCart();clearTimeout(ZT[id]);ZT[id]=setTimeout(()=>{if(C[id]!==0)return;delete C[id];if(!$('cbody').querySelector('.rbox'))syncCart()},ZERO)}
 function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;
   const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm;
-  if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);return true}
-function lines(){return Object.keys(C).filter(id=>byId[id]).map(id=>({x:byId[id],n:C[id]}))}
+  if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec){if(C[id]===1&&b.closest('.cl'))zeroQ(id);else setQ(id,(C[id]||0)-1)}else setQ(id,0);return true}
+function lines(z){return Object.keys(C).filter(id=>byId[id]&&(z||C[id]>0)).map(id=>({x:byId[id],n:C[id]}))}
 function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
 function syncCart(){
   document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(x)el.innerHTML=buyHtml(x)});
@@ -227,19 +231,18 @@ function syncCart(){
 }
 function drawCart(){
   const L=lines(),t=totals();
-  $('of').hidden=!L.length;
-  if(!L.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
-  $('cbody').innerHTML='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+  $('of').hidden=!L.length;$('cshare').hidden=!canShare||!L.length;
+  payDraw(t);
+  const V=lines(1);if(!V.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
+  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
 }
-function orderText(){
-  const t=totals();
-  return 'Заказ с сайта FRANMER\n\n'+lines().map(({x,n},i)=>{const p=price(x);return (i+1)+'. '+x.n+(x.u?' (б/у)':'')+' — '+n+' шт × '+(p==null?'цена по запросу':rub(p)+' = '+rub(p*n))}).join('\n')
-   +'\n\nИтого: '+rub(t.s)+(t.ask?' + '+t.ask+' поз. с ценой по запросу':'')
-   +'\n\nИмя: '+$('oname').value.trim()+'\nТелефон: '+$('ophone').value.trim()+($('omail').value.trim()?'\nПочта: '+$('omail').value.trim():'')+($('ocom').value.trim()?'\nКомментарий: '+$('ocom').value.trim():'');
-}
+/* «Поделиться» вместо «Скопировать заказ» (Артём 23.12, 19:20Z): системное окно телефона, в тексте только товары, количество и сумма */
+function shareText(){const t=totals();
+  return 'Заказ на сайте franmer-shop.ru\n\n'+lines().map(({x,n},i)=>{const p=price(x);return (i+1)+'. '+x.n+(x.u?' (б/у)':'')+', '+n+' шт, '+(p==null?'цена по запросу':rub(p*n))}).join('\n')
+   +'\n\nИтого: '+rub(t.s)+(t.ask?' и '+t.ask+' поз. с ценой по запросу':'')}
+const canShare=typeof navigator.share==='function';
 function check(){const err=!$('oname').value.trim()?'Укажите имя.':($('ophone').value.replace(/\D/g,'').length<10?'Укажите телефон, чтобы мы могли перезвонить.':'');$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
-function showText(head,txt){const d=$('odone');d.hidden=false;d.className='done';d.removeAttribute('role');d.innerHTML='';const p=document.createElement('div');p.textContent=head;const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;d.append(p,ta);return ta}
 /* 22.12 заказ принимает сервер FRANMER в России (имя, телефон, почта и комментарий остаются на нём). Не ответил за 18 секунд — заказ уходит как раньше, через Google, с пометкой srv: по ней Артёму приходит письмо о сбое. Вернуть прежнюю отправку: OWN=false */
 const OWN=true,ajax=(f,ms,ctl)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms),ab=()=>c.abort();ctl.signal.addEventListener('abort',ab);return f(c.signal).then(r=>r.json().catch(()=>({}))).finally(()=>{clearTimeout(tm);ctl.signal.removeEventListener('abort',ab)})},
   post=(b,sg)=>({method:'POST',signal:sg,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
@@ -255,11 +258,11 @@ function sendOrder(o,ctl){
     return j}).then(j=>{if(j&&(j.success===true||j.success==='true'))RK='';return j});
 }
 let sending=false;
-$('of').addEventListener('submit',e=>{e.preventDefault();if(sending||!check())return;
-  const txt=orderText(),go=$('of').querySelector('.go'),t=totals();
+$('of').addEventListener('submit',e=>{e.preventDefault();if($('oobtn').hidden||sending||!check())return;
+  const go=$('of').querySelector('.go'),t=totals();
   sending=true;go.disabled=true;go.innerHTML='<span class="spin"></span>Отправляю…';$('odone').hidden=true;
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
-  const fail=why=>{const d=$('odone');d.hidden=false;d.className='rbox no';d.setAttribute('role','alert');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><h3>Заказ не отправлен</h3><p></p><p>Позвоните нам, и мы оформим заказ по телефону:</p><a class="tel" href="tel:+74955653270">+7 (495) 565-32-70</a><p>Или скопируйте заказ ниже и отправьте на '+MAIL+'.</p><textarea readonly></textarea>';d.querySelector('p').textContent=why;d.querySelector('textarea').value=txt;try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(err){}};
+  const fail=why=>{const d=$('odone');d.hidden=false;d.className='rbox no';d.setAttribute('role','alert');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><h3>Заказ не отправлен</h3><p></p><p>Позвоните нам, и мы оформим заказ по телефону:</p><a class="tel" href="tel:+74955653270">+7 (495) 565-32-70</a>';d.querySelector('p').textContent=why;try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(err){}};
   let req;
   try{req=sendOrder({test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),
       items:lines().map(({x,n})=>({id:x.id,n:x.n+(x.u?' (б/у)':''),q:n,p:price(x),img:x.img||'',a:x.a||''}))},ctl)}catch(err){req=Promise.reject(err)}
@@ -269,13 +272,136 @@ $('of').addEventListener('submit',e=>{e.preventDefault();if(sending||!check())re
     else fail(j&&j.message?'Сервис отправки ответил: '+j.message:'Сервис отправки ответил ошибкой.');
   }).catch(e=>fail(e&&e.name==='AbortError'?'Сервис отправки не ответил.':'Нет связи с сервисом отправки.')).finally(()=>{clearTimeout(tm);sending=false;go.disabled=false;go.textContent='Отправить заказ'});
 });
-$('ocopy').onclick=()=>{if(!check())return;const txt=orderText();const ta=showText('Текст заказа ниже. Отправьте его на '+MAIL+' или в мессенджер.',txt);
-  try{navigator.clipboard.writeText(txt).then(()=>{$('odone').firstChild.textContent='Заказ скопирован. Отправьте его на '+MAIL+'.'}).catch(()=>{ta.select()})}catch(err){ta.select()}};
+$('cshare').onclick=()=>{if(!lines().length)return;try{const r=navigator.share({title:'Заказ FRANMER',text:shareText()});if(r&&r.catch)r.catch(()=>{})}catch(e){}}; /* закрыл окно «Поделиться» — ничего не делаем */
 $('cbody').onclick=e=>{cartClick(e)};
 const openCart=()=>{drawCart();$('odone').hidden=true;$('odone').className='done';$('oerr').hidden=true;$('cdlg').showModal()};
 $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
+// ---- оплата картой и СБП: сумму считает сервер, деньги принимает страница банка. Кнопка видна, только когда сервер ответил, что оплата включена.
+/* ПЕРЕКЛЮЧАТЕЛИ (Артём 23.12, 19:21Z: «Делай рабочую версию, просто она не будет работать, потому что ничего не подключено. А так пусть все кнопки жмутся»).
+   SHOW — вся корзина с «Оплатить» видна, хотя банк не подключён: кнопка нажимается и ничего не делает. Банк ответит серверу — станет настоящей сама.
+   CARS — выбор машины и галочка. Пока банк не подключён, цены машин примерные (EST), Яндекс не спрашиваем, «не возит» не показываем никогда.
+   SEND — «Отправить заказ» письмом. ВЕРНУТЬ ЗАКАЗЫ ПИСЬМОМ: SEND=true и поднять ?v= у app.js на страницах. PICK — карточка склада, когда машины выключены. */
+const SHOW=true,CARS=true,SEND=false,PICK=true,EST={car:1500,truck:3000};
+const PAY={on:COPY,busy:false},PK='franmer-pay';
+// ---- доставка: самовывоз или Яндекс Доставка. Машину выбирает покупатель, сайт выбор не проверяет. Цену с наценкой считает сервер, здесь её только показываем.
+const est=()=>!PAY.on;
+const SHIP={on:CARS,a:null,q:null,key:'',s:'',seq:0,busy:false},SV={car:'Обычная машина',truck:'Грузовая машина'},SI={car:'oscar',truck:'ostruck'};
+/* копия для проверки: адреса и цены учебные, это НЕ цены Яндекса. 0 — по адресу не возят, -1 — не ответили */
+const DA=[['Москва, ул. Тверская, д. 13',1364,2727],['Московская обл., г. Химки, ул. Московская, д. 15',2000,4000],['Республика Саха (Якутия), г. Верхоянск, ул. Ленина, д. 1',0,0],['Учебный адрес, где Яндекс не ответил',-1,-1]];
+const plus10=v=>Math.round(v*1.1);
+function demoQuote(v){const r=DA.find(x=>x[0]===v)||[v,-1,-1],f=n=>n>0?{ok:true,sum:plus10(n)}:{ok:false,no:n===0};return{car:f(r[1]),truck:f(r[2])}}
+const shipQ=k=>SHIP.q&&SHIP.q[k],shipSum=()=>SHIP.s&&shipQ(SHIP.s)&&shipQ(SHIP.s).ok?shipQ(SHIP.s).sum:0;
+const shipBad=r=>r.no?'не возит сюда':'не отвечает';
+/* машина выбрана, а отвезти нельзя: отметку снимаем и оплату не даём, пока не выбран самовывоз, другая машина или другой адрес */
+function shipStop(){const r=SHIP.on&&SHIP.s&&SHIP.a&&shipQ(SHIP.s);if(!r||r.ok)return '';
+  if(shipQ(SHIP.s==='car'?'truck':'car').ok)return 'Эта машина сюда не поедет. Выберите другую машину или отметьте «Заберу сам».';
+  return (r.no?'Яндекс сюда не возит':'Яндекс не ответил, цены доставки нет')+'. Отметьте «Заберу сам» или укажите другой адрес.'}
+function shipDraw(){$('os0').checked=!SHIP.s;
+  for(const k in SV){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k&&!no;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
+    b.querySelector('em').innerHTML=r?(r.ok?(est()?'<small>примерно</small>':'')+rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':'')}
+  $('ovt').innerHTML=lines().map(({x,n})=>'<span>'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.n)+'">':'<i>'+esc(x.n)+'</i>')+'<b>'+n+' шт</b></span>').join('');
+  const both=SHIP.q&&!shipQ('car').ok&&!shipQ('truck').ok;
+  const far=both&&shipQ('car').no&&shipQ('truck').no;$('oshno').hidden=!far;$('oaddr').classList.toggle('far',!!far);
+  $('oshn').textContent=(both&&!far?'Яндекс сейчас не отвечает, цену не посчитать. Можно забрать самому или позвонить: +7 (495) 565-32-70.':'')+(COPY?' Копия для проверки: цены доставки учебные.':'');
+}
+function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,sum:EST.truck}};return}
+  if(!SHIP.a){SHIP.q=null;SHIP.key='';return}
+  const items=lines().map(({x,n})=>({id:x.id,q:n})),key=JSON.stringify([SHIP.a.v,items]);if(key===SHIP.key)return;
+  const my=++SHIP.seq;SHIP.key=key;SHIP.q=null;SHIP.busy=true;
+  (COPY?new Promise(r=>setTimeout(()=>r(demoQuote(SHIP.a.v)),500)):payApi('/ship/quote',{addr:SHIP.a,items},15000)).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
+    const bad={ok:false};SHIP.busy=false;SHIP.q={car:j&&j.car||bad,truck:j&&j.truck||bad};if(!j)SHIP.key='';payDraw(totals())})}
+function shipErr(){if(!SHIP.on||!SHIP.s)return '';
+  if(!SHIP.a)return $('oaddr').value.trim()?'Выберите адрес доставки из подсказок.':'Укажите адрес доставки или отметьте «Заберу сам».';
+  if(SHIP.busy)return 'Считаем доставку, подождите пару секунд.';
+  if(!shipSum())return shipStop()||'Доставку по этому адресу не посчитать. Отметьте «Заберу сам» или укажите другой адрес.';
+  if($('oagc')&&!$('oagc').checked)return 'Поставьте галочку «Согласен с условиями доставки».';
+  return ''}
+const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum()}:null;
+{const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0;
+ const hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
+ const show=v=>{L=v;box.replaceChildren(...(v.length?v.map((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.textContent=x.v;b.onclick=()=>pick(i);return b}):[Object.assign(document.createElement('p'),{textContent:COPY?'На копии работают только учебные адреса: Тверская, Химки, Верхоянск (туда не возят).':'Адрес не нашёлся. Добавьте город и номер дома.'})]));box.hidden=false;inp.setAttribute('aria-expanded','true')};
+ const pick=i=>{n++;SHIP.a=L[i];inp.value=L[i].v;hide();payDraw(totals())};
+ const find=q=>{const my=++n;if(q.length<3&&!COPY)return hide();
+   if(COPY){const w=q.toLowerCase().split(/[\s,.]+/).filter(Boolean);return show(DA.map(x=>({v:x[0]})).filter(x=>w.every(t=>x.v.toLowerCase().includes(t))))}
+   payApi('/ship/suggest',{q},8000).then(j=>{if(my===n)show((j&&j.list||[]).slice(0,6))}).catch(()=>{if(my===n)hide()})};
+ inp.oninput=()=>{$('oerr').hidden=true;SHIP.a=null;SHIP.seq++;SHIP.busy=false;clearTimeout(tm);const q=inp.value.trim();if(est()){SHIP.a=q?{v:q}:null;return payDraw(totals())}if(!q)hide();else tm=setTimeout(()=>find(q),250);payDraw(totals())};
+ inp.onfocus=()=>{if(!est()&&!SHIP.a&&(COPY||inp.value.trim()))find(inp.value.trim())};
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!box.hidden&&L.length)pick(0)}else if(e.key==='Escape'&&!box.hidden){e.preventDefault();hide()}};
+ document.addEventListener('click',e=>{if(!e.target.closest('#oship'))hide()});
+ for(const k of['','car','truck'])$(SI[k]||'os0').onchange=()=>{$('oerr').hidden=true;SHIP.s=k;payDraw(totals());if(k&&!SHIP.a)inp.focus()}}
+const payApi=(path,body,ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||20000);
+  return window.__FRF(path,body?{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};
+/* 23.12 МАКЕТ, только на копии: заказ с двух складов. Чей склад списываем, туда и платёж за товар вместе с доставкой. Название получателя на сайте не пишем: покупатель увидит его на странице банка (Артём 23.12, 18:33Z).
+   Товар есть у обеих: фирмы чередуются (здесь по счётчику в браузере, в работе — на сервере). Нет целиком ни у одной: два платежа, доставка целиком в первом.
+   Деление включается отдельно: SPLIT, на копии ?delenie=0 выключает. Остатки по фирмам учебные: треть у второй. ?primer=1 — учебная цена товара 10 000 ₽ для картинки. */
+const QP=new URLSearchParams(location.search),FK='franmer-kopiya-firma';
+/* фразу выбрал Артём 23.12, 18:28Z */const FR2=COPY?'Товар лежит на двух складах, поэтому оплата двумя частями.':null,SPLIT=COPY&&QP.get('delenie')!=='0';
+const onB=x=>Math.floor((x.q||0)/3),onA=x=>(x.q||0)-onB(x),fits=(L,f)=>L.every(l=>l.n<=f(l.x));
+const turn=()=>{try{return localStorage.getItem(FK)==='1'?1:0}catch(e){return 0}},nextTurn=()=>{try{localStorage.setItem(FK,turn()?'0':'1')}catch(e){}};
+/* 0 или 1 — продавец, -1 — целиком нет ни у одной, null — не копия или пусто */
+function seller(){const L=lines();if(!COPY||!L.length)return null;if(PRIMER)return 1;const a=fits(L,onA),b=fits(L,onB);return a&&b?turn():a?0:b?1:-1}
+/* деление выключено, а целиком нет ни у одной: говорим, сколько можно купить одним платежом */
+function lack(){if(SPLIT||seller()!==-1)return '';const L=lines(),w=f=>L.reduce((s,l)=>s+price(l.x)*Math.min(l.n,f(l.x)),0),f=w(onA)>=w(onB)?onA:onB;
+  return 'Такого количества сейчас нет. Можно купить: '+L.filter(l=>l.n>f(l.x)).map(l=>l.x.n+', '+f(l.x)+' шт').join('; ')+'. Уменьшите количество или позвоните +7 (495) 565-32-70.'}
+function twoParts(){if(!SPLIT||seller()!==-1)return null;const L=lines(),A=L.map(l=>({x:l.x,n:Math.min(l.n,onA(l.x)),of:l.n})),B=L.map((l,i)=>({x:l.x,n:l.n-A[i].n,of:l.n})),d=SHIP.on?shipSum():0;
+  return[A,B].map((K,i)=>{K=K.filter(l=>l.n>0);return{L:K,s:K.reduce((s,l)=>s+price(l.x)*l.n,0)+(i?0:d),d:i?0:d}})}
+function partsHtml(P,paid){return '<ol class="p2">'+P.map((p,i)=>'<li class="'+(i<paid?'ok':i===paid?'now':'')+'"><i>'+(i<paid?'✓':i+1)+'</i><div><b>Часть '+(i+1)+'</b><span>'+(lines().length===1?p.L[0].n+' шт из '+p.L[0].of:p.L.map(l=>esc(l.x.n)+', '+l.n+' шт').join('<br>'))+'</span>'+(p.d?'<em>+ доставка '+rub(p.d)+'</em>':'')+'</div><div class="r"><b>'+rub(p.s)+'</b>'+(paid==null?'':'<span>'+(i<paid?'Оплачено':'Не оплачено')+'</span>')+'</div></li>').join('')+'</ol>'}
+function payTwo(P,paid,bad){const all=paid>=2,z=P[0].s+P[1].s;
+  if(all){const h=partsHtml(P,2);C={};save();syncCart();const d=payBox('ok','Весь заказ оплачен',['Заказ № ТЕСТ на '+rub(z)+'.','Вопросы по заказу: +7 (495) 565-32-70.'],[['Готово',payClose]]);d.querySelector('h3').insertAdjacentHTML('afterend',h);return}
+  const d=payBox(bad?'no':'wait',bad?'Часть '+(paid+1)+' не оплачена':'Осталось оплатить часть 2',[],[]);
+  d.insertAdjacentHTML('beforeend',partsHtml(P,paid)+'<button type="button" class="p2go"><b>Оплатить часть '+(paid+1)+': '+rub(P[paid].s)+'</b><span>картой или по СБП</span></button><p class="cpy">Вопросы по заказу: +7 (495) 565-32-70.</p>');d.querySelector('.p2go').onclick=()=>bankTwo(P,paid)}
+function bankTwo(P,paid){payBox('wait','Здесь откроется страница банка',['Часть '+(paid+1)+' из 2, к оплате '+rub(P[paid].s)+'.','Это копия для проверки, деньги не списываются.'],[['Оплата прошла',()=>payTwo(P,paid+1)],['Не прошла',()=>paid?payTwo(P,paid,true):payShow({st:'fail'})]])}
+function twoDraw(on){let e=$('opart');if(!e){e=document.createElement('div');e.id='opart';e.className='p2w';$('opay').before(e)}
+  const P=on?twoParts():null,no=on?lack():'';e.hidden=!P&&!no;e.classList.toggle('no',!!no);if(no)e.textContent=no;if(!P)return null;e.innerHTML='<h4>'+FR2+'</h4>'+partsHtml(P);return P}
+const HOW=$('ohow').textContent;
+function payDraw(t){const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,snd=SEND&&!(PAY.on&&can);$('opay').hidden=!on;const real=PAY.on&&can;$('ohowp').hidden=!real;$('ohow').hidden=real;$('ohow').textContent=snd?HOW:'Вопросы и заказ по телефону: +7 (495) 565-32-70.';
+  const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;const po=PICK&&!sh&&can;$('oship').hidden=!sh&&!po;$('oship').classList.toggle('po',po);$('oship').querySelector('h4').textContent=po?'Можно забрать самому':'Как получить заказ';if(po)$('os0').checked=true;$('osum').hidden=!sh;$('oobtn').hidden=!snd;$('ocoml').textContent=sh?'Квартира, подъезд, комментарий':'Адрес доставки или комментарий';$('cdlg').classList.toggle('sh',sh);
+  if(sh){shipDraw();const D=d,w=shipStop()?'Способ получения':SHIP.s?(D?'+ ':'')+'Доставка, '+SV[SHIP.s].toLowerCase():'Самовывоз со склада',r=shipStop()?'не выбран':SHIP.s?(D?rub(D):SHIP.busy?'считаю…':SHIP.q?'нет цены':'укажите адрес'):'0 ₽';
+    $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+(D&&est()?'<small>примерно</small>':'')+r+'</b></p><p class="all"><span>Итого</span><b>'+(D&&est()?'<small>примерно</small>':'')+rub(t.s+D)+'</b></p>'}
+  if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').innerHTML=(d?'<b class="dp">+ доставка</b>':'')+'картой или по СБП';
+    const P=twoDraw(on);if(P)$('opay').querySelector('b').textContent='Оплатить часть 1: '+rub(P[0].s);
+    const st=sh?shipStop():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
+    /* согласие с условиями доставки: только при доставке Яндексом, по умолчанию не стоит (Артём 23.12, 19:09Z) */
+    let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
+    g.hidden=!d;const na=!!d&&!$('oagc').checked;e.classList.toggle('soft',na);
+    e.hidden=!st&&!na;e.textContent=st?'Оплатить пока нельзя. '+st:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
+    $('opay').disabled=on&&(!!lack()||!!st||na)}}
+function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
+function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rbox '+(k==='ok'?'ok':'pay');d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true">'+PIC[k]+'</svg><h3></h3>';d.querySelector('h3').textContent=h;
+  ps.forEach(t=>{const p=document.createElement('p');p.textContent=t;d.append(p)});
+  bs.forEach(([t,f])=>{const b=document.createElement('button');b.type='button';b.className='rb';b.textContent=t;b.onclick=f;d.append(b)});
+  $('of').hidden=true;$('cbody').replaceChildren(d);if(!$('cdlg').open)$('cdlg').showModal();$('cdlg').querySelector('.dbody').scrollTop=0;return d}
+const payBack=()=>drawCart(),payClose=()=>$('cdlg').close();
+function payShow(j){
+  if(j.st==='paid'){if(!TEST)ecm('purchase',lines(),{id:'p'+j.no});C={};SHIP.a=null;SHIP.q=null;SHIP.key='';SHIP.s='';$('oaddr').value='';if($('oagc'))$('oagc').checked=false;save();syncCart();try{localStorage.removeItem(PK)}catch(e){}
+    const d=payBox('ok','Оплата прошла',['Заказ № '+j.no+' на '+rub(j.sum)+' оплачен.',j.ship?'Доставка: '+(SV[j.ship.s]||'').toLowerCase()+', '+j.ship.v+'.':'Самовывоз со склада.','Вопросы по заказу: +7 (495) 565-32-70.'],[['Готово',payClose]]);if(j.ship)d.querySelectorAll('p')[1].className='dl'}
+  else if(j.st==='fail'){try{localStorage.removeItem(PK)}catch(e){}payBox('no','Оплата не прошла',['Банк не подтвердил оплату. Товары остались в корзине.'],[['Вернуться в корзину',payBack]])}
+  else payBox('wait','Ждём ответ банка',['Банк ещё не подтвердил оплату. Если вы уже заплатили, второй раз платить не нужно.'],[['Проверить ещё раз',()=>payCheck(j.t)]]);
+}
+function payCheck(t,n){n=n||0;if(!n)payBox('wait','Проверяем оплату',['Это займёт несколько секунд.'],[]);
+  payApi('/stock?pay=status&t='+encodeURIComponent(t)).catch(()=>({st:'wait'})).then(j=>{
+    if((!j||!j.st||j.st==='wait')&&n<8)return setTimeout(()=>payCheck(t,n+1),3000);
+    payShow(Object.assign({st:'wait'},j,{t}))})}
+function payDemo(t){const P=twoParts();if(P)return bankTwo(P,0);
+  const i=shipInfo(),z=t.s+(i?i.sum:0);payBox('wait','Здесь откроется страница банка',['К оплате '+rub(z)+(i?', из них доставка '+rub(i.sum):'')+'. Покупатель выберет карту или СБП.','Это копия для проверки, деньги не списываются.'],[
+  ['Оплата прошла',()=>{nextTurn();payShow({st:'paid',no:'ТЕСТ',sum:z,ship:i&&{s:i.s,v:i.addr.v}})}],['Не прошла',()=>payShow({st:'fail'})]])}
+$('opay').onclick=()=>{if(!PAY.on)return;if(PAY.busy||sending||!check())return;const t=totals(),se=shipErr();if(se)return payErr(se);
+  if(COPY)return payDemo(t);
+  const b=$('opay').querySelector('b');PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
+  const done=()=>{PAY.busy=false;$('opay').disabled=false;payDraw(totals())};
+  payApi('/stock?pay=new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
+    if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}location.href=j.url;return}
+    done();
+    if(j&&j.why==='stock'){Object.entries(j.q||{}).forEach(([id,q])=>{if(byId[id]){byId[id].q=q;setQ(id,Math.min(C[id]||0,q))}});drawCart();return payErr('Пока вы оформляли заказ, остаток изменился. Корзину поправили, проверьте её и нажмите «Оплатить» ещё раз.')}
+    if(j&&j.why==='ship'){SHIP.key='';payDraw(totals());return payErr('Цена доставки изменилась. Мы её пересчитали, проверьте сумму и нажмите «Оплатить» ещё раз.')}
+    if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
+    payErr('Не получилось открыть оплату. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.');
+  }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.')})};
+if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=CARS&&!!j.ship;SHIP.a=SHIP.q=null;SHIP.key='';if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
+window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),t=u.searchParams.get('pay');if(!t||!/^[\w-]{16,64}$/.test(t))return;u.searchParams.delete('pay');history.replaceState(history.state,'',u.href);payCheck(t)},{once:true});
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
   const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;
   const n=L.length,a=n%10,b=n%100,w=a===1&&b!==11?'позиция':a>=2&&a<=4&&(b<12||b>14)?'позиции':'позиций',lo=rub(Math.min(...L.map(price)));

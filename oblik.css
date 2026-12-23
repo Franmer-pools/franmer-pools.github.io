@@ -303,3 +303,130 @@ a.mapa:hover b{text-decoration:underline}
 
 /* Страница товара: подвал заходит вверх на 50px, поэтому тексту нужен запас, иначе строка об оплате под ним */
 main>.ptext{padding-bottom:84px}
+
+/* оплата картой и СБП в корзине */
+.of .paygo{display:grid;justify-items:center;gap:1px;width:100%;min-height:60px;padding:9px 20px;border:0;border-radius:100px;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff;box-shadow:0 2px 12px rgba(24,82,170,.14);cursor:pointer}
+.of .paygo[hidden]{display:none}
+.of .paygo b{font-size:18px;font-weight:700;line-height:1.25}
+.of .paygo span{font-size:13px;font-weight:500;color:#dfeafc;line-height:1.25}
+.of .paygo:active{filter:brightness(.93)}
+.of .paygo:disabled{opacity:.7}
+.rbox .rb+.rb{margin-left:8px}
+.rbox .cpy{font-size:13px;color:var(--muted)}
+@media(hover:hover){.of .paygo:hover{filter:brightness(1.06)}}
+
+/* доставка в корзине: адрес с подсказками и две службы на выбор */
+.of .ship{display:grid;gap:10px}
+.of .ship[hidden],.of .osum[hidden],.obtn[hidden]{display:none}
+.of .ship>label[for]{margin-bottom:-6px}
+.adl{display:grid;padding:6px;border-radius:16px;background:#fff;box-shadow:0 1px 14px rgba(17,41,146,.09)}
+.adl[hidden]{display:none}
+.adl button{min-height:46px;padding:10px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.adl button:hover,.adl button:focus-visible{background:#eaf1fd;outline:0}
+.adl p{margin:0;padding:10px 12px;font-size:14px;color:var(--muted)}
+.shs{display:grid;gap:8px}
+.of .shc{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:12px;min-height:62px;padding:10px 16px;border-radius:18px;background:#fff;box-shadow:0 0 10px rgba(17,41,146,.07);cursor:pointer}
+.of .shc input{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;padding:0;border-radius:8px;background:#e6ebf6;box-shadow:none;cursor:pointer}
+.of .shc input:checked{background:#1852aa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.of .shc input:focus-visible{outline:2px solid #1852aa;outline-offset:2px}
+.of .shc:has(input:checked){background:#eaf1fd}
+.shc .sn{display:grid;gap:1px}
+.shc .sn b{font-size:16px;font-weight:700}
+.shc .sn i{font-style:normal;font-size:13px;font-weight:450;color:var(--muted);line-height:1.3}
+.shc em{font-style:normal;font-size:16px;font-weight:750;white-space:nowrap}
+.of .shc.no{background:#f5f6f9;box-shadow:none;cursor:default}
+.shc.no b{color:var(--muted)}
+.shn{margin:0;font-size:13px;color:var(--muted);line-height:1.35}
+.shn:empty{display:none}
+.osum{display:grid;gap:6px;padding-top:4px}
+.osum p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:15px;color:var(--muted)}
+.osum p b{color:var(--ink);font-weight:650;white-space:nowrap}
+.osum .all{padding-top:6px;font-size:20px;color:var(--ink);font-weight:800}
+.osum .all b{font-weight:800}
+#cdlg.sh .ctot{display:none}
+
+/* макет: заказ на две компании, два платежа */
+.p2w{display:grid;gap:10px;padding:18px 16px 16px;border-radius:22px;background:#fff;box-shadow:0 0 14px rgba(17,41,146,.08)}
+.p2w[hidden]{display:none}
+.p2w h4{margin:0 0 6px;font-size:18px;font-weight:750;line-height:1.35;color:var(--ink)}
+.p2{display:grid;gap:8px;width:100%;margin:0;padding:0;list-style:none;text-align:left}
+.p2 li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#f3f5fb}
+.p2 li>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dbe5f7;color:#1852aa;font-style:normal;font-size:17px;font-weight:800}
+.p2 li>div{display:grid;gap:2px;min-width:0}
+.p2 b{font-size:17px;font-weight:750;line-height:1.25;color:var(--ink)}
+.p2 span{font-size:14px;font-weight:450;line-height:1.35;color:var(--muted)}
+.p2 .r{justify-items:end;text-align:right;white-space:nowrap}
+.p2 .r b{font-size:18px;font-weight:800}
+.p2 li.ok{background:#e9f6ec}
+.p2 li.ok>i{background:#2f8a3e;color:#fff}
+.p2 li.ok .r span{color:#23702f;font-weight:700}
+.p2 li.now{background:#eaf1fd}
+.p2 li.now>i{background:#1852aa;color:#fff}
+.p2 li.now .r span{color:#b3261e;font-weight:700}
+.rbox .p2{margin:14px 0 4px}
+.rbox .p2go+.cpy{margin-top:16px}
+.p2go{display:grid;justify-items:center;gap:1px;width:100%;min-height:60px;margin:10px 0 4px;padding:9px 20px;border:0;border-radius:100px;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff;box-shadow:0 2px 12px rgba(24,82,170,.14);font:inherit;cursor:pointer}
+.p2go b{font-size:18px;font-weight:700;line-height:1.25}
+.p2go span{font-size:13px;font-weight:500;color:#dfeafc;line-height:1.25}
+
+/* копия: Яндекс Доставка, машину выбирает покупатель */
+.of .ship h4{margin:0;font-size:18px;font-weight:800}
+.of .yd{display:grid;gap:10px;margin-top:8px}
+.of .yd>label{margin-bottom:-6px}
+.yd .vq{margin:6px 0 0;font-size:15px;font-weight:650;line-height:1.3}
+.vt{display:flex;gap:10px;overflow-x:auto;padding:2px}
+.vt span{flex:none;width:92px;display:grid;gap:4px;justify-items:center;font-size:13px}
+.vt img,.vt i{width:92px;height:76px;border-radius:14px;background:#fff;object-fit:contain;box-shadow:0 0 8px rgba(17,41,146,.06)}
+.vt i{display:grid;place-items:center;padding:6px;overflow:hidden;font-style:normal;font-size:12px;line-height:1.2;text-align:center}
+.vt b{font-weight:650}
+.of .shc input[type=radio]{border-radius:50%}
+.of .shc.v{row-gap:8px;padding:14px 16px}
+.shc.v .sn b,.shc .sn b{font-size:17px;font-weight:750}
+.shc.v em{font-size:18px;font-weight:800}
+.shc.v .vh{grid-column:1/-1;grid-row:2;width:112px;height:60px}
+.shc.v .vd{grid-column:1/-1;grid-row:2;margin-left:126px;font-size:14px;font-weight:450;line-height:1.35;color:var(--muted)}
+.shc.v .vd b{font-weight:750;color:var(--ink,#10182b)}
+.shc.no .vh{opacity:.35}
+.of .shc.no em{font-size:14px;font-weight:650;color:var(--muted)}
+.yd .vw{margin:0;padding:12px 16px;border-radius:16px;background:#fff3d6;font-size:14px;font-weight:600;line-height:1.35;color:#4a3300}
+.paygo:disabled{opacity:.45;box-shadow:none}
+.p2w.no{padding:14px 16px;border-radius:16px;background:#fff3d6;font-size:15px;font-weight:600;line-height:1.4;color:#4a3300}
+/* доставка в платеже должна бросаться в глаза (Артём 23.12) */
+.osum .dl,.osum .dl b{font-size:18px;font-weight:800;color:#1f7a30}
+.p2 em{justify-self:start;margin-top:4px;padding:4px 10px;border-radius:10px;background:#dff3e3;font-style:normal;font-size:17px;font-weight:800;line-height:1.25;color:#1f7a30;white-space:nowrap}
+.p2 li.ok em{background:#fff}
+.rbox p.dl{font-size:18px;font-weight:750;color:#1f7a30}
+.of .paygo .dp{display:inline-block;margin:3px 8px 1px 0;padding:2px 10px;border-radius:9px;background:#dff3e3;font-size:15px;font-weight:800;color:#1f7a30}
+/* товар с нулём в корзине: бледный, скоро пропадёт */
+.cl .z .cim,.cl .z .cn,.cl .z .sum,.cl .z .qty span,.cl .z [data-dec]{opacity:.4}
+/* самовывоз: склад со ссылкой на карту и часы (Артём 23.12) */
+.shc .sn .pk{font-size:16px;font-weight:500;line-height:1.35;color:var(--ink)}
+.shc .sn .pk+.pk{margin-top:3px;font-size:15px}
+.shc .pk a{color:#1852aa;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+/* Яндекс не возит по адресу: крупно и красным (Артём 23.12, 18:55Z) */
+.of .shno{margin:2px 0;padding:14px 16px;border-radius:18px;background:#fdecec;box-shadow:0 0 10px rgba(17,41,146,.05)}
+.shno b{display:block;font-size:22px;font-weight:800;line-height:1.2;color:#c8161f}
+.shno p{margin:6px 0 4px;font-size:16px;font-weight:500;line-height:1.35;color:var(--ink)}
+.shno a{font-size:20px;font-weight:800;color:#1852aa;white-space:nowrap}
+.of .shc.no.far em{color:#c8161f;font-weight:750}
+.of .ostop{margin:4px 0 0;font-size:17px;font-weight:700;line-height:1.35;color:#c8161f}
+/* галочка согласия с условиями доставки */
+.of .agr{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:12px;margin:4px 0 0;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 10px rgba(17,41,146,.07);font-size:17px;font-weight:650;line-height:1.3;color:var(--ink);cursor:pointer}
+.of .agr input{appearance:none;-webkit-appearance:none;width:30px;height:30px;margin:0;padding:0;border-radius:9px;background:#d5deef;box-shadow:none;cursor:pointer}
+.of .agr input:checked{background:#1852aa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/30px no-repeat}
+.of .agr input:focus-visible{outline:2px solid #1852aa;outline-offset:2px}
+.of .agr:has(input:checked){background:#eaf1fd}
+.of .agr a{color:#1852aa;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.of .ostop.soft{font-size:16px;font-weight:650}
+.of .agr[hidden]{display:none}
+/* часы склада на 15% меньше (Артём 23.12, 19:10Z) */
+.shc .sn .pk:nth-of-type(2){font-size:12.75px}
+/* выпуск без машин: только склад, часы и адрес */
+.of .ship.po>.yd,.of .ship.po>.shn,.of .ship.po .shc input,.of .ship.po .shc em,.of .ship.po .sn>b{display:none}
+.of .ship.po .shc{grid-template-columns:1fr;cursor:default;background:#fff}
+.of .ship.po~.paygo{margin-top:14px}
+/* «Поделиться» в шапке корзины */
+.ib.shr{display:grid;place-items:center;color:#1852aa}
+.ib.shr[hidden]{display:none}
+/* пока цены машин примерные */
+.of .osum b small,.shc em small{display:block;font-size:13px;font-weight:600;line-height:1.1;text-align:right;color:var(--muted)}
