@@ -153,7 +153,7 @@ function open(i){
     history.replaceState({shopProduct:x.id},'');
   const ph=$('dph');ph.classList.remove('z');ph.innerHTML=pic(x,1);
   let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
-  $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2><div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div><div class="detail-value">'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+'</div>'+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div><p class="call">Вопросы по товару: <a href="tel:+74955653270">+7 (495) 565-32-70</a></p>';
+  $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2><div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div><div class="detail-value">'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+'</div>'+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div>'+minNote(x)+'<p class="call">Вопросы по товару: <a href="tel:+74955653270">+7 (495) 565-32-70</a></p>';
   const d=$('dlg');if(!d.open)d.showModal();fitD();ecm('detail',[{x,n:1}]);
 }
 /* 12.12: карточка товара целиком в экране — фото занимает место, которое осталось от текста (Артём 11.12) */
@@ -201,6 +201,7 @@ $('dph').onclick=()=>{if($('dph').querySelector('img'))$('dph').classList.toggle
 new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-1px 0px 0px 0px'}).observe($('cats'));
 // ---- cart
 const GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec',COPY=/(^|\.)githack\.com$/.test(location.hostname)/* копия для проверки: заказы только с пометкой ТЕСТ */,TEST=COPY||/[?&]test=1(&|$)/.test(location.search),MAILS=['service@franmerpools.ru','Kozhevnikova.kseniya@franmerpools.ru'],MAIL=MAILS.join(' и '),KEY='franmer-cart';
+const MIN_ORDER=10000; /* 23.12 Артём: «корзину от 10 тысяч надо набрать», тогда заказ выполняем. Одна настройка: отсюда же число берёт .github/scripts/seo_build.py. Доставка в сумму не входит, 0 — без минимума */
 let C={};try{C=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){C={}}
 const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
@@ -218,6 +219,9 @@ function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec]
   if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec)setQ(id,(C[id]||0)-1);else setQ(id,0);return true}
 function lines(){return Object.keys(C).filter(id=>byId[id]).map(id=>({x:byId[id],n:C[id]}))}
 function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
+const lack=()=>{const t=totals();return t.ask?0:Math.max(0,MIN_ORDER-t.s)}; /* сколько не хватает до заказа; с товаром «цена по запросу» сумма неизвестна, заказ не запираем */
+const minNote=x=>{const p=price(x);return p!=null&&p<MIN_ORDER?'<p class="pmin">Минимальный заказ '+rub(MIN_ORDER)+'. Можно набрать из разных товаров.</p>':''};
+document.head.insertAdjacentHTML('beforeend','<style>.pmin{margin:12px 0 0;font-size:15px;line-height:1.35;color:var(--ink,#1c1c1c)}.cmin{margin:12px 0 4px;padding:18px;border-radius:20px;background:var(--soft,#eef2ff);text-align:center}.cmin b{display:block;font-size:20px;font-weight:800;line-height:1.25}.cmin p{margin:6px 0 0;font-size:17px;line-height:1.35}.cmin i{display:block;height:8px;margin:14px 0 0;border-radius:8px;background:#d7e0f7;overflow:hidden}.cmin i u{display:block;height:100%;border-radius:8px;background:#334cdb}.cmin .obtn{margin:16px 0 0}</style>');
 function syncCart(){
   document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(x)el.innerHTML=buyHtml(x)});
   const t=totals();$('cartn').hidden=!t.q;$('cartn').textContent=t.q;
@@ -227,11 +231,12 @@ function syncCart(){
 }
 function drawCart(){
   const L=lines(),t=totals();
-  $('of').hidden=!L.length;
+  const no=lack();$('of').hidden=!L.length||no>0; /* меньше минимума: ни заказа, ни оплаты */
   payDraw(t);
   if(!L.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
   $('cbody').innerHTML='<ul class="cl">'+L.map(({x,n})=>{const p=price(x);return '<li><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
-   +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
+   +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'')
+   +(no?'<div class="cmin" role="status"><b>Минимальный заказ '+rub(MIN_ORDER)+'</b><p>Добавьте товаров ещё на '+rub(no)+'</p><i><u style="width:'+Math.floor(t.s/MIN_ORDER*100)+'%"></u></i><div class="obtn"><button type="button" class="go" id="cmore">Выбрать ещё товары</button></div></div>':'');
 }
 function orderText(){
   const t=totals();
@@ -239,7 +244,7 @@ function orderText(){
    +'\n\nИтого: '+rub(t.s)+(t.ask?' + '+t.ask+' поз. с ценой по запросу':'')
    +'\n\nИмя: '+$('oname').value.trim()+'\nТелефон: '+$('ophone').value.trim()+($('omail').value.trim()?'\nПочта: '+$('omail').value.trim():'')+($('ocom').value.trim()?'\nКомментарий: '+$('ocom').value.trim():'');
 }
-function check(){const err=!$('oname').value.trim()?'Укажите имя.':($('ophone').value.replace(/\D/g,'').length<10?'Укажите телефон, чтобы мы могли перезвонить.':'');$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
+function check(){const no=lack();if(no){drawCart();return false}const err=!$('oname').value.trim()?'Укажите имя.':($('ophone').value.replace(/\D/g,'').length<10?'Укажите телефон, чтобы мы могли перезвонить.':'');$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
 function showText(head,txt){const d=$('odone');d.hidden=false;d.className='done';d.removeAttribute('role');d.innerHTML='';const p=document.createElement('div');p.textContent=head;const ta=document.createElement('textarea');ta.readOnly=true;ta.value=txt;d.append(p,ta);return ta}
 /* 22.12 заказ принимает сервер FRANMER в России (имя, телефон, почта и комментарий остаются на нём). Не ответил за 18 секунд — заказ уходит как раньше, через Google, с пометкой srv: по ней Артёму приходит письмо о сбое. Вернуть прежнюю отправку: OWN=false */
 const OWN=true,ajax=(f,ms,ctl)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms),ab=()=>c.abort();ctl.signal.addEventListener('abort',ab);return f(c.signal).then(r=>r.json().catch(()=>({}))).finally(()=>{clearTimeout(tm);ctl.signal.removeEventListener('abort',ab)})},
@@ -272,7 +277,7 @@ $('of').addEventListener('submit',e=>{e.preventDefault();if(sending||!check())re
 });
 $('ocopy').onclick=()=>{if(!check())return;const txt=orderText();const ta=showText('Текст заказа ниже. Отправьте его на '+MAIL+' или в мессенджер.',txt);
   try{navigator.clipboard.writeText(txt).then(()=>{$('odone').firstChild.textContent='Заказ скопирован. Отправьте его на '+MAIL+'.'}).catch(()=>{ta.select()})}catch(err){ta.select()}};
-$('cbody').onclick=e=>{cartClick(e)};
+$('cbody').onclick=e=>{if(e.target.closest('#cmore')){$('cdlg').close();$('catalog').scrollIntoView();return}cartClick(e)};
 const openCart=()=>{drawCart();$('odone').hidden=true;$('odone').className='done';$('oerr').hidden=true;$('cdlg').showModal()};
 $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 $('cclose').onclick=()=>$('cdlg').close();
@@ -351,6 +356,7 @@ $('opay').onclick=()=>{if(PAY.busy||sending||!check())return;const t=totals(),se
     if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}location.href=j.url;return}
     done();
     if(j&&j.why==='stock'){Object.entries(j.q||{}).forEach(([id,q])=>{if(byId[id]){byId[id].q=q;setQ(id,Math.min(C[id]||0,q))}});drawCart();return payErr('Пока вы оформляли заказ, остаток изменился. Корзину поправили, проверьте её и нажмите «Оплатить» ещё раз.')}
+    if(j&&j.why==='min')return drawCart();
     if(j&&j.why==='ship'){SHIP.key='';payDraw(totals());return payErr('Цена доставки изменилась. Мы её пересчитали, проверьте сумму и нажмите «Оплатить» ещё раз.')}
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
     payErr('Не получилось открыть оплату. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.');
