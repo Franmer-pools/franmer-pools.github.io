@@ -397,3 +397,9 @@ main>.ptext{padding-bottom:84px}
 .p2 li.ok em{background:#fff}
 .rbox p.dl{font-size:18px;font-weight:750;color:#1f7a30}
 .of .paygo .dp{display:inline-block;margin:3px 8px 1px 0;padding:2px 10px;border-radius:9px;background:#dff3e3;font-size:15px;font-weight:800;color:#1f7a30}
+/* товар с нулём в корзине: бледный, скоро пропадёт */
+.cl .z .cim,.cl .z .cn,.cl .z .sum,.cl .z .qty span,.cl .z [data-dec]{opacity:.4}
+/* самовывоз: склад со ссылкой на карту и часы (Артём 23.12) */
+.shc .sn .pk{font-size:16px;font-weight:500;line-height:1.35;color:var(--ink)}
+.shc .sn .pk+.pk{margin-top:3px;font-size:15px}
+.shc .pk a{color:#1852aa;font-weight:750;text-decoration:underline;text-underline-offset:3px}
