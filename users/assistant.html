@@ -29,7 +29,7 @@ return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(func
 window.__FRF=function(p,o){o=o||{};return DEC.then(function(b){if(b&&b!==H)return of(b+p,o).catch(function(e){if(o.signal&&o.signal.aborted)throw e;if(TR.test(b)){st('');TP=null}return ch(p,o)});return ch(p,o)})};
 window.__FRbase=function(){return DEC};})();
  const script=document.createElement('script');
- script.src='ai.js?v=2316-ask1';
+ script.src='ai.js?v=2320-drw';
  script.onerror=()=>status.textContent='Не удалось открыть помощника. Обновите страницу.';
  script.onload=()=>{
    const b=document.getElementById(location.hash==='#messages'?'pmaso':'pmaio');
