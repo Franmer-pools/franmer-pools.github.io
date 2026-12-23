@@ -428,3 +428,5 @@ main>.ptext{padding-bottom:84px}
 /* «Поделиться» в шапке корзины */
 .ib.shr{display:grid;place-items:center;color:#1852aa}
 .ib.shr[hidden]{display:none}
+/* пока цены машин примерные */
+.of .osum b small,.shc em small{display:block;font-size:13px;font-weight:600;line-height:1.1;text-align:right;color:var(--muted)}

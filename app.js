@@ -279,13 +279,15 @@ $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 // ---- оплата картой и СБП: сумму считает сервер, деньги принимает страница банка. Кнопка видна, только когда сервер ответил, что оплата включена.
-/* ПЕРЕКЛЮЧАТЕЛИ ВЫПУСКА. CARS — выбор машины Яндекса и галочка с условиями: на рабочем false, пока нет кабинетов Яндекса и настоящих цен.
-   PICK — карточка «склад, часы, адрес» в корзине. SOON — «Оплатить» видна, пока банк не подключён, и по нажатию ничего не делает (Артём 23.12, 19:19Z: «пусть она работает, просто ничего она пока не вызывает»); заказ уходит кнопкой «Отправить заказ», как раньше. Банк ответит серверу — та же кнопка станет настоящей. Откат: PICK и SOON в false и поднять ?v= */
-/* SEND — «Отправить заказ», пока банк не подключён. Когда оплата работает, этой кнопки нет: оплата последнее действие, заказ уходит сам (Артём 23.12, 19:21Z) */
-const CARS=COPY,PICK=true,SOON=true,SEND=true;
+/* ПЕРЕКЛЮЧАТЕЛИ (Артём 23.12, 19:21Z: «Делай рабочую версию, просто она не будет работать, потому что ничего не подключено. А так пусть все кнопки жмутся»).
+   SHOW — вся корзина с «Оплатить» видна, хотя банк не подключён: кнопка нажимается и ничего не делает. Банк ответит серверу — станет настоящей сама.
+   CARS — выбор машины и галочка. Пока банк не подключён, цены машин примерные (EST), Яндекс не спрашиваем, «не возит» не показываем никогда.
+   SEND — «Отправить заказ» письмом. ВЕРНУТЬ ЗАКАЗЫ ПИСЬМОМ: SEND=true и поднять ?v= у app.js на страницах. PICK — карточка склада, когда машины выключены. */
+const SHOW=true,CARS=true,SEND=false,PICK=true,EST={car:1500,truck:3000};
 const PAY={on:COPY,busy:false},PK='franmer-pay';
 // ---- доставка: самовывоз или Яндекс Доставка. Машину выбирает покупатель, сайт выбор не проверяет. Цену с наценкой считает сервер, здесь её только показываем.
-const SHIP={on:CARS&&COPY,a:null,q:null,key:'',s:'',seq:0,busy:false},SV={car:'Обычная машина',truck:'Грузовая машина'},SI={car:'oscar',truck:'ostruck'};
+const est=()=>!PAY.on;
+const SHIP={on:CARS,a:null,q:null,key:'',s:'',seq:0,busy:false},SV={car:'Обычная машина',truck:'Грузовая машина'},SI={car:'oscar',truck:'ostruck'};
 /* копия для проверки: адреса и цены учебные, это НЕ цены Яндекса. 0 — по адресу не возят, -1 — не ответили */
 const DA=[['Москва, ул. Тверская, д. 13',1364,2727],['Московская обл., г. Химки, ул. Московская, д. 15',2000,4000],['Республика Саха (Якутия), г. Верхоянск, ул. Ленина, д. 1',0,0],['Учебный адрес, где Яндекс не ответил',-1,-1]];
 const plus10=v=>Math.round(v*1.1);
@@ -298,13 +300,14 @@ function shipStop(){const r=SHIP.on&&SHIP.s&&SHIP.a&&shipQ(SHIP.s);if(!r||r.ok)r
   return (r.no?'Яндекс сюда не возит':'Яндекс не ответил, цены доставки нет')+'. Отметьте «Заберу сам» или укажите другой адрес.'}
 function shipDraw(){$('os0').checked=!SHIP.s;
   for(const k in SV){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k&&!no;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
-    b.querySelector('em').textContent=r?(r.ok?rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':'')}
+    b.querySelector('em').innerHTML=r?(r.ok?(est()?'<small>примерно</small>':'')+rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':'')}
   $('ovt').innerHTML=lines().map(({x,n})=>'<span>'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.n)+'">':'<i>'+esc(x.n)+'</i>')+'<b>'+n+' шт</b></span>').join('');
   const both=SHIP.q&&!shipQ('car').ok&&!shipQ('truck').ok;
   const far=both&&shipQ('car').no&&shipQ('truck').no;$('oshno').hidden=!far;$('oaddr').classList.toggle('far',!!far);
   $('oshn').textContent=(both&&!far?'Яндекс сейчас не отвечает, цену не посчитать. Можно забрать самому или позвонить: +7 (495) 565-32-70.':'')+(COPY?' Копия для проверки: цены доставки учебные.':'');
 }
-function shipAsk(){if(!SHIP.a){SHIP.q=null;SHIP.key='';return}
+function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,sum:EST.truck}};return}
+  if(!SHIP.a){SHIP.q=null;SHIP.key='';return}
   const items=lines().map(({x,n})=>({id:x.id,q:n})),key=JSON.stringify([SHIP.a.v,items]);if(key===SHIP.key)return;
   const my=++SHIP.seq;SHIP.key=key;SHIP.q=null;SHIP.busy=true;
   (COPY?new Promise(r=>setTimeout(()=>r(demoQuote(SHIP.a.v)),500)):payApi('/ship/quote',{addr:SHIP.a,items},15000)).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
@@ -323,8 +326,8 @@ const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum(
  const find=q=>{const my=++n;if(q.length<3&&!COPY)return hide();
    if(COPY){const w=q.toLowerCase().split(/[\s,.]+/).filter(Boolean);return show(DA.map(x=>({v:x[0]})).filter(x=>w.every(t=>x.v.toLowerCase().includes(t))))}
    payApi('/ship/suggest',{q},8000).then(j=>{if(my===n)show((j&&j.list||[]).slice(0,6))}).catch(()=>{if(my===n)hide()})};
- inp.oninput=()=>{$('oerr').hidden=true;SHIP.a=null;SHIP.seq++;SHIP.busy=false;clearTimeout(tm);const q=inp.value.trim();if(!q)hide();else tm=setTimeout(()=>find(q),250);payDraw(totals())};
- inp.onfocus=()=>{if(!SHIP.a&&(COPY||inp.value.trim()))find(inp.value.trim())};
+ inp.oninput=()=>{$('oerr').hidden=true;SHIP.a=null;SHIP.seq++;SHIP.busy=false;clearTimeout(tm);const q=inp.value.trim();if(est()){SHIP.a=q?{v:q}:null;return payDraw(totals())}if(!q)hide();else tm=setTimeout(()=>find(q),250);payDraw(totals())};
+ inp.onfocus=()=>{if(!est()&&!SHIP.a&&(COPY||inp.value.trim()))find(inp.value.trim())};
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!box.hidden&&L.length)pick(0)}else if(e.key==='Escape'&&!box.hidden){e.preventDefault();hide()}};
  document.addEventListener('click',e=>{if(!e.target.closest('#oship'))hide()});
  for(const k of['','car','truck'])$(SI[k]||'os0').onchange=()=>{$('oerr').hidden=true;SHIP.s=k;payDraw(totals());if(k&&!SHIP.a)inp.focus()}}
@@ -352,10 +355,11 @@ function payTwo(P,paid,bad){const all=paid>=2,z=P[0].s+P[1].s;
 function bankTwo(P,paid){payBox('wait','Здесь откроется страница банка',['Часть '+(paid+1)+' из 2, к оплате '+rub(P[paid].s)+'.','Это копия для проверки, деньги не списываются.'],[['Оплата прошла',()=>payTwo(P,paid+1)],['Не прошла',()=>paid?payTwo(P,paid,true):payShow({st:'fail'})]])}
 function twoDraw(on){let e=$('opart');if(!e){e=document.createElement('div');e.id='opart';e.className='p2w';$('opay').before(e)}
   const P=on?twoParts():null,no=on?lack():'';e.hidden=!P&&!no;e.classList.toggle('no',!!no);if(no)e.textContent=no;if(!P)return null;e.innerHTML='<h4>'+FR2+'</h4>'+partsHtml(P);return P}
-function payDraw(t){const can=t.s>0&&!t.ask,on=PAY.on&&can,soon=SOON&&!PAY.on&&can;$('opay').hidden=!on&&!soon;const ns=on||!SEND&&can;$('ohowp').hidden=!ns;$('ohow').hidden=ns;
-  const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;const po=PICK&&!sh&&can;$('oship').hidden=!sh&&!po;$('oship').classList.toggle('po',po);$('oship').querySelector('h4').textContent=po?'Можно забрать самому':'Как получить заказ';if(po)$('os0').checked=true;$('osum').hidden=!sh;$('oobtn').hidden=ns;$('ocoml').textContent=sh?'Квартира, подъезд, комментарий':'Адрес доставки или комментарий';$('cdlg').classList.toggle('sh',sh);
+const HOW=$('ohow').textContent;
+function payDraw(t){const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,snd=SEND&&!(PAY.on&&can);$('opay').hidden=!on;const real=PAY.on&&can;$('ohowp').hidden=!real;$('ohow').hidden=real;$('ohow').textContent=snd?HOW:'Вопросы и заказ по телефону: +7 (495) 565-32-70.';
+  const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;const po=PICK&&!sh&&can;$('oship').hidden=!sh&&!po;$('oship').classList.toggle('po',po);$('oship').querySelector('h4').textContent=po?'Можно забрать самому':'Как получить заказ';if(po)$('os0').checked=true;$('osum').hidden=!sh;$('oobtn').hidden=!snd;$('ocoml').textContent=sh?'Квартира, подъезд, комментарий':'Адрес доставки или комментарий';$('cdlg').classList.toggle('sh',sh);
   if(sh){shipDraw();const D=d,w=shipStop()?'Способ получения':SHIP.s?(D?'+ ':'')+'Доставка, '+SV[SHIP.s].toLowerCase():'Самовывоз со склада',r=shipStop()?'не выбран':SHIP.s?(D?rub(D):SHIP.busy?'считаю…':SHIP.q?'нет цены':'укажите адрес'):'0 ₽';
-    $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+r+'</b></p><p class="all"><span>Итого</span><b>'+rub(t.s+D)+'</b></p>'}
+    $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+(D&&est()?'<small>примерно</small>':'')+r+'</b></p><p class="all"><span>Итого</span><b>'+(D&&est()?'<small>примерно</small>':'')+rub(t.s+D)+'</b></p>'}
   if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').innerHTML=(d?'<b class="dp">+ доставка</b>':'')+'картой или по СБП';
     const P=twoDraw(on);if(P)$('opay').querySelector('b').textContent='Оплатить часть 1: '+rub(P[0].s);
     const st=sh?shipStop():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
@@ -396,7 +400,7 @@ $('opay').onclick=()=>{if(!PAY.on)return;if(PAY.busy||sending||!check())return;c
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
     payErr('Не получилось открыть оплату. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.');
   }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.')})};
-if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=CARS&&!!j.ship;if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
+if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=CARS&&!!j.ship;SHIP.a=SHIP.q=null;SHIP.key='';if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
 window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),t=u.searchParams.get('pay');if(!t||!/^[\w-]{16,64}$/.test(t))return;u.searchParams.delete('pay');history.replaceState(history.state,'',u.href);payCheck(t)},{once:true});
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
   const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;
