@@ -27,12 +27,24 @@ html.wp15 body .frDesk #frManagerLaunch>button[data-tab=quote].zvOn::after{conte
 .zv button:focus-visible,.zv input:focus-visible,.zv select:focus-visible,.zv textarea:focus-visible{outline:2px solid #6aa5e8;outline-offset:2px}
 .zv .zT{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:#56667f;padding-left:5px}.zv .zT i{width:11px;height:11px;border-radius:50%;background:#22a861;box-shadow:0 0 0 4px #22a86126;flex:none}
 .zv .zCalls{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 7px;margin:-3px;scrollbar-width:none}.zv .zCalls::-webkit-scrollbar{display:none}.zv .zCalls.m{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);padding-right:44px}
-.zv .zCalls button{flex:none;min-height:44px;border-radius:14px;background:#ffffffb8;padding:6px 14px;font-size:14px;font-weight:500;color:#56667f;box-shadow:0 1px 6px #123b700d;white-space:nowrap}.zv .zCalls button[aria-pressed=true]{background:#dff3e8;color:#14603a;font-weight:700}
+.zv .zCalls button{flex:none;min-height:44px;border-radius:14px;background:#ffffffb8;padding:6px 14px;font-size:14px;font-weight:500;color:#56667f;box-shadow:0 1px 6px #123b700d;white-space:nowrap}.zv .zCalls button[aria-pressed=true]{background:#bfe8d1;color:#0f5230;font-weight:700;box-shadow:0 1px 8px #14603a1f}
+/* №112. Общий стиль кабинета на :hover красит кнопку белым, а айфон держит :hover после касания: выбранный звонок становился белым */
+.frDesk #frQuote .zv .zCalls button:hover{background:#ffffffb8;box-shadow:0 1px 6px #123b700d}.frDesk #frQuote .zv .zCalls button[aria-pressed=true]:hover{background:#bfe8d1;box-shadow:0 1px 8px #14603a1f}
+.frDesk #frQuote .zv .zS:hover{background:#e3f6ec}.frDesk #frQuote .zv .zGo:hover{background:linear-gradient(145deg,#d9ecff,#bcdcff)}.frDesk #frQuote .zv .zDn:hover,.frDesk #frQuote .zv .zTx:hover{background:none;box-shadow:none}.frDesk #frQuote .zv .zB:hover{background:#eef3fa}.frDesk #frQuote .zv :is(.zR.q,.zAsk) .zB:hover{background:#ffe7bd}.frDesk #frQuote .zv .zAsk .y:hover{background:#22a861}
+.zv .zWt{display:grid;gap:9px;background:#eefaf3;border-radius:14px;padding:13px 14px;box-shadow:0 1px 8px #123b7012}.zv .zWt .t{display:flex;align-items:center;gap:12px}.zv .zWt b{display:block;font-size:16px;line-height:21px;font-weight:700;color:#0f5230}.zv .zWt small{display:block;font-size:13.5px;line-height:18px;color:#3f6b54;font-variant-numeric:tabular-nums}
+.zv .zClk{flex:none;width:34px;height:34px;color:#22a861}.zv .zClk .h{transform-origin:12px 12px;animation:zvHand 2s linear infinite}.zv .zClk .m{transform-origin:12px 12px;animation:zvHand 12s linear infinite}@keyframes zvHand{to{transform:rotate(360deg)}}
+.zv .zRun{height:4px;border-radius:4px;background:#22a86126;overflow:hidden}.zv .zRun i{display:block;width:38%;height:100%;border-radius:4px;background:#22a861;animation:zvRun 1.5s ease-in-out infinite}@keyframes zvRun{0%{transform:translateX(-105%)}100%{transform:translateX(268%)}}
+.zv .zGhost{display:grid;gap:8px}.zv .zGhost i{display:block;height:50px;border-radius:14px;background:#e9eff6;animation:zvPale 1.5s ease-in-out infinite}.zv .zGhost i+i{animation-delay:.25s}@keyframes zvPale{50%{opacity:.42}}
+.zv .zBad{display:grid;gap:11px;justify-items:start;background:#fdeceb;border-radius:14px;padding:13px 14px;box-shadow:0 1px 8px #123b7012}.zv .zBad b{font-size:16px;line-height:21px;font-weight:700;color:#8f1d1d}.zv .zBad p{font-size:14.5px;line-height:20px;color:#5b3131}.frDesk #frQuote .zv .zBad .zB,.frDesk #frQuote .zv .zBad .zB:hover{background:#fff;color:#8f1d1d;font-weight:700}
+@media(prefers-reduced-motion:reduce){.zv .zClk *,.zv .zRun i,.zv .zGhost i{animation:none}}
 .zv .zC{font-size:14px;font-weight:500;color:#56667f;margin:8px 0 -2px 2px}
 .zv input,.zv select,.zv textarea{width:100%;min-height:48px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 8px #123b7012;padding:0 14px;font:inherit;font-size:16px;color:inherit;margin:0}
 .zv .zF{font-size:17px;font-weight:700}.zv input::placeholder,.zv textarea::placeholder{font-weight:400;color:#8a97a8}
-.zv .zS{display:flex;align-items:center;gap:10px;border-radius:14px;background:#e6f6ee;padding:8px 8px 8px 14px}.zv .zS p{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}.zv small{display:block;font-weight:400;font-size:13.5px;line-height:18px;color:#56667f}.zv .zS small{color:#4c6a5a}
-.zv .zS button,.zv .zAsk .y{background:#22a861;color:#fff;border-radius:12px;min-height:44px;padding:0 16px;font-size:15px;font-weight:700;white-space:nowrap}
+.zv .zFw{position:relative}.zv .zFw .zF{padding-right:54px;text-overflow:ellipsis;transition:background-color .35s,color .35s}.zv .zFw.on .zF{background:#dff3e8;color:#14603a}
+.zv .zGh{position:absolute;left:0;right:0;top:0;z-index:3;min-height:48px;border-radius:14px;box-shadow:0 1px 8px #123b7012;color:#14603a;font-weight:700;font-size:17px;pointer-events:none;overflow:hidden;white-space:nowrap}.zv .zGh span{position:absolute;top:0;line-height:48px}.zv .zFw.go .zF{background:#fff!important;color:transparent!important;transition:none}.zv .zFw.go .zDn{opacity:0}
+.zv .zDn{position:absolute;right:2px;top:2px;width:44px;height:44px;padding:0;background:none;color:#14603a;display:grid;place-items:center}.zv .zDn svg{width:20px;height:20px}.zv .zNt{margin-top:6px}.zv .zNt p{font-size:13.5px;line-height:18px;color:#2b7a4f;padding-left:14px}
+.zv .zSl{position:relative;z-index:1;margin-top:10px}.zv .zS{display:block;width:100%;min-height:50px;border-radius:14px;background:#e3f6ec;color:#14603a;font-weight:700;font-size:17px;line-height:22px;box-shadow:0 1px 8px #123b7012;padding:8px 14px;overflow-wrap:anywhere}.zv small{display:block;font-weight:400;font-size:13.5px;line-height:18px;color:#56667f}
+.zv .zAsk .y{background:#22a861;color:#fff;border-radius:12px;min-height:44px;padding:0 16px;font-size:15px;font-weight:700;white-space:nowrap}
 .zv .zOk{font-size:13.5px;line-height:18px;color:#2b7a4f;margin:-3px 0 0 3px}.zv .zOk.w{color:#9a5b00}
 .zv .zLd{background:#eaf3ff;border-radius:14px;padding:11px 14px;font-weight:700;font-size:15px;overflow-wrap:anywhere}.zv .zLd small{margin-top:2px;color:#41587a}.zv .zLn{font-size:13.5px;line-height:18px;color:#56667f;padding-left:5px;margin-top:-4px}
 .zv .zR{background:#fff;border-radius:14px;box-shadow:0 1px 8px #123b7010;overflow:hidden}.zv .zR.q{background:#fff5e2}
@@ -61,6 +73,8 @@ async function api(q,body,ms){
  return r?.denied?{ok:false,denied:1,message:'Для этого входа создание КП закрыто.'}:r
 }
 const isOpen=()=>root.open&&!root.closest('[hidden]')&&root.offsetParent!==null;
+/* Артём 23.12: один звонок за день — дата и время, несколько — только время. Дата у первого из них, иначе не видно, какой это день */
+const today=()=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit'}).format(new Date()),mark=(c,i)=>{const d=x=>x.day||today();return (i&&d(calls[i-1])===d(c)?'':d(c)+' ')+c.at};
 const when=c=>(c.day?c.day+' в ':'')+c.at;
 function paintTile(){
  const b=tile();if(!b)return;
@@ -79,18 +93,51 @@ function mode(){const on=!own&&(!!done||!!calls.length);root.classList.toggle('z
 async function poll(){
  if(document.hidden||busy)return;
  const r=await api('zv=list',null,15000);if(!r?.ok||!Array.isArray(r.calls))return;
- const old=calls.map(c=>c.id).join();calls=r.calls;
+ const old=calls.map(c=>c.id).join();calls=r.calls;srv={z2:r.z2||0,usual:r.usual||0};
  if(cur&&!calls.some(c=>c.id===cur.id)&&!cur.touched)cur=null;
  paintTile();mode();if(old!==calls.map(c=>c.id).join()&&!done)draw();look()
 }
+const drafts=new Map();
+/* №112. Артём 23.12: «непонятно, сколько это будет длиться… зависла сессия или нет». Сервер №112 отвечает не дольше двух секунд: готово или «ещё идёт» и что делается.
+   Обрыв связи подбор не теряет: спрашиваем снова. 40 секунд без ответа — говорим причину и даём «Повторить». Со старым сервером один запрос, как раньше */
+let srv={z2:0,usual:0};const LIM=40000,nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function offer(id,my){
+ if(!srv.z2)return await api('zv=one',{id},LIM)||{bad:navigator.onLine===false?'net':'none'};
+ const w=uid();let t0=Date.now(),was=t0,miss=0,seen=0;
+ for(;;){
+  const gap=Date.now()-was;if(gap>12000){t0+=gap;cur.t0+=gap}was=Date.now(); /* телефон усыпил страницу: это время не считаем */
+  const r=await api('zv=one',{id,w},9000);if(my!==run)return null;
+  if(r&&!r.wait)return r;
+  if(r){miss=0;seen=1;cur.say=r.say}else{miss++;cur.say=navigator.onLine===false?'Нет интернета, жду связь':'Связь прервалась, пробую ещё раз'}
+  tick();if(Date.now()-t0>LIM)return {bad:miss?'net':seen?'slow':'none'};
+  await nap(r?250:1200);if(my!==run)return null
+ }
+}
+const BAD={net:['Нет связи с сервером','Проверьте интернет и нажмите «Повторить».'],slow:['1С отвечает слишком долго','Прошло 40 секунд, список не готов. Нажмите «Повторить», подбор продолжится.'],none:['Сервер не ответил','Прошло 40 секунд. Нажмите «Повторить».']};
+function tick(){ /* часы идут по телефону, а не по ответам сервера: стоят только если встала сама страница */
+ const e=box.querySelector('.zWt');if(!e||!cur?.wait)return;const s=Math.floor((Date.now()-cur.t0)/1000),u=srv.usual,b=e.querySelector('b'),m=e.querySelector('small');
+ const a=cur.say||'Подбираю товары и цены в 1С',n=!s?u?'обычно до '+u+' '+plural(u,'секунды','секунд','секунд'):'сейчас покажу':s+' '+plural(s,'секунда','секунды','секунд')+(u&&s<=u?', обычно до '+u:s>Math.max(u,8)?', дольше обычного, жду ещё':'');
+ if(b.textContent!==a)b.textContent=a;if(m.textContent!==n)m.textContent=n
+}
+setInterval(tick,250);
+function waitBox(){
+ const w=el('div',null,'zWt'),t=el('div',null,'t'),d=el('div'),l=el('div',null,'zRun'),g=el('div',null,'zGhost');
+ t.innerHTML='<svg class="zClk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" opacity=".35"/><path class="m" d="M12 12V7.6"/><path class="h" d="M12 12V5.2"/></svg>';
+ d.append(el('b'),el('small'));t.append(d);l.append(el('i'));w.append(t,l);w.setAttribute('role','status');g.setAttribute('aria-hidden','true');g.append(el('i'),el('i'));box.append(w,g);tick()
+}
+function badBox(){
+ const w=el('div',null,'zBad'),b=el('button','Повторить','zB');b.onclick=()=>load(cur.id);w.setAttribute('role','alert');w.append(el('b',cur.err[0]));if(cur.err[1])w.append(el('p',cur.err[1]));w.append(b);box.append(w)
+}
 async function load(id){
  const c=calls.find(x=>x.id===id);if(!c)return;
- const my=++run;done=null;cur={id,c,wait:1};mode();draw();
- const r=await api('zv=one',{id},75000);if(my!==run)return;
- if(!r?.ok){cur={id,c,err:r?.message||'1С не ответила.'};draw();return}
- cur={id,c,rid:uid(),offer:r.name||'',name:'',ck:'',clients:r.clients||[],asked:norm(r.name),other:r.other||0,test:r.test||0,fix:r.fix||null,note:r.note||'',zero:0,make:0,ld:r.ld||null,
+ if(cur?.touched&&!cur.wait&&!cur.err)drafts.set(cur.id,cur); /* правки менеджера не теряются, пока он смотрит другой звонок */
+ const my=++run;done=null;const d=drafts.get(id);if(d){drafts.delete(id);cur=d;cur.c=c;mode();draw();find();return}
+ cur={id,c,wait:1,t0:Date.now()};mode();draw();
+ const r=await offer(id,my);if(my!==run)return;
+ if(!r?.ok){cur={id,c,err:BAD[r?.bad]||[r?.message||'1С не ответила','Нажмите «Повторить».']};draw();return}
+ cur={id,c,rid:uid(),offer:r.name||'',name:r.name||'',by1c:!!r.name&&r.name===r.c1,ck:'',clients:r.clients||[],asked:norm(r.name),other:r.other||0,away:r.away||0,test:r.test||0,fix:r.fix||null,note:r.note||'',zero:0,make:0,ld:r.ld||null,
   rows:(r.rows||[]).map(x=>({...x,i:0,own:0,open:0,ok:x.sure&&!x.noq?1:0}))};
- draw()
+ match();draw()
 }
 const pos=(r)=>r.alt[r.i],price=r=>r.alt.length?(pos(r).p||r.own||0):0;
 const total=()=>cur.rows.filter(r=>r.alt.length).reduce((s,r)=>s+Math.round(price(r)*(r.q>0?r.q:0)*100),0)/100;
@@ -100,7 +147,7 @@ function lock(on){busy=on;box.querySelectorAll('button,input,select,textarea').f
 function strip(){
  if(calls.length<2)return;
  const s=el('div',null,'zCalls');s.setAttribute('role','group');s.setAttribute('aria-label','Звонки');
- for(const c of calls){const b=el('button',(c.day||c.at)+(c.name?' · '+c.name.split(' ')[0]:''));b.setAttribute('aria-pressed',String(c.id===cur?.id));b.onclick=()=>{if(!busy&&c.id!==cur?.id)load(c.id)};s.append(b)}
+ for(const [i,c] of calls.entries()){const b=el('button',mark(c,i)+(c.name?' · '+c.name.split(' ')[0]:''));b.setAttribute('aria-pressed',String(c.id===cur?.id));b.onclick=()=>{if(!busy&&c.id!==cur?.id)load(c.id)};s.append(b)}
  box.append(s);const a=s.querySelector('[aria-pressed=true]');s.classList.toggle('m',s.scrollWidth>s.clientWidth+2);if(a)s.scrollLeft=Math.max(0,a.offsetLeft-s.offsetLeft-20)
 }
 function foot(){
@@ -109,15 +156,20 @@ function foot(){
  off.onclick=async()=>{const id=cur?.id;if(!id||busy)return;lock(true);const r=await api('zv=drop',{id},20000);lock(false);if(!r?.ok){msg(r?.message||'Не получилось. Повторите.',1);return}gone(id)};
  f.append(mine,off);box.append(f)
 }
-function gone(id){calls=calls.filter(c=>c.id!==id);cur=null;run++;paintTile();mode();if(calls.length)load(calls[0].id);else draw()}
+function gone(id){drafts.delete(id);calls=calls.filter(c=>c.id!==id);cur=null;run++;paintTile();mode();if(calls.length)load(calls[0].id);else draw()}
+/* №112. Пока список короче прежнего, высоту держим: иначе страница прыгает и звонок уезжает из-под пальца */
 function draw(){
+ box.style.minHeight=box.offsetHeight+'px';box.style.alignContent='start';drawIn();
+ if(!cur||done||!(cur.wait||cur.err))box.style.minHeight=''
+}
+function drawIn(){
  const y=box.contains(document.activeElement)?null:0;box.replaceChildren();
  if(done){drawDone();return}
  if(!cur)return;
  strip();
  const c=cur.c,t=el('div',null,'zT');t.append(el('i'),el('span','По звонку '+(c.day?c.day+' ':'')+'в '+c.at+', '+c.min+' '+plural(c.min,'минута','минуты','минут')));box.append(t);
- if(cur.wait){box.append(el('p','Подбираю товары и цены в 1С…','zM'));foot();return}
- if(cur.err){const b=el('button','Повторить','zB');b.onclick=()=>load(cur.id);box.append(el('p',cur.err,'zM bad'),b);foot();return}
+ if(cur.wait){waitBox();foot();return}
+ if(cur.err){badBox();foot();return}
  drawLead();drawClient();
  box.append(el('p','Предлагаю посчитать','zC'));
  if(!cur.rows.length)box.append(el('p','Товаров в разговоре не назвали. Добавьте их сами.','zM'));
@@ -138,22 +190,49 @@ function drawLead(){ /* №105: заявка с сайта по номеру з�
  if(l.st!=='ok'){box.append(el('p',l.say,'zLn'));return}
  const p=el('p',l.say,'zLd');if(l.ask)p.append(el('small',l.ask));box.append(p)
 }
+/* №106. Артём 23.12 выбрал вид 1А: «оно уже попало, если что, убираешь». Имя из разговора сразу в поле; крестик, и оно вываливается вниз кнопкой «Вернуть: …». */
+const XX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate;
+function slide(e,open){ /* место под полем плавно открывается и закрывается */
+ if(!e||e._o===open)return;const first=e._o===undefined;e._o=open;e._a?.cancel();e.style.overflow='';
+ if(first||calm()){e.hidden=!open;return}
+ e.hidden=false;const z={height:'0px',marginTop:'0px',opacity:0},f={height:e.offsetHeight+'px',marginTop:getComputedStyle(e).marginTop,opacity:1};e.style.overflow='hidden';
+ const a=e._a=e.animate(open?[z,f]:[f,z],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});a.onfinish=()=>{if(e._a!==a)return;e.hidden=!open;e.style.overflow='';a.cancel()}
+}
 function drawClient(){
- const h=el('div');h.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:10px';box.append(el('p','Клиент','zC'),h);cur.paint=()=>{
+ const h=el('div');h.style.cssText='display:grid;grid-template-columns:minmax(0,1fr)';box.append(el('p','Клиент','zC'),h);cur.paint=()=>{
   h.replaceChildren();
-  const f=el('input',null,'zF');f.type='text';f.maxLength=98;f.autocomplete='off';f.placeholder='Имя клиента';f.setAttribute('aria-label','Имя клиента');f.value=cur.name;
+  const fw=el('div',null,'zFw'),f=el('input',null,'zF'),x=el('button',null,'zDn');f.type='text';f.maxLength=98;f.autocomplete='off';f.placeholder='Имя клиента';f.setAttribute('aria-label','Имя клиента');f.value=cur.name;
+  x.innerHTML=XX;x.setAttribute('aria-label','Стереть имя');x.onclick=()=>drop();cur.fEl=f;cur.dnEl=x;cur.gone?.();cur.gone=null;
   f.oninput=()=>{cur.name=f.value;cur.ck='';cur.make=0;touch();hint()};f.onchange=()=>find();
-  h.append(f);
-  if(cur.offer&&!cur.name.trim()){const s=el('div',null,'zS'),p=el('p',cur.offer),b=el('button','В поле');p.append(el('small','из разговора'));b.onclick=()=>put();s.append(p,b);h.append(s);cur.sug=s}else cur.sug=null;
-  const w=el('div');w.style.cssText='display:grid;gap:8px';w.hidden=true;h.append(w);cur.hintEl=w;hint()
+  fw.append(f,x);h.append(fw);cur.sug=cur.cap=null;
+  if(cur.offer){const sl=el('div',null,'zSl'),s=el('button','Вернуть: ','zS'),c=el('div',null,'zNt');s.append(el('span',cur.offer));s.onclick=()=>lift();sl.append(s);
+   c.append(el('p',cur.by1c?'Имя из 1С по номеру телефона':'Имя из разговора'));h.append(sl,c);cur.sug=sl;cur.cap=c} /* в разговоре не представился: имя нашлось по номеру, так и пишем */
+  const w=el('div');w.style.cssText='display:grid;gap:8px;margin-top:10px';w.hidden=true;h.append(w);cur.hintEl=w;hint()
  };cur.paint()
 }
-function put(){cur.name=cur.offer;cur.make=0;touch();match();cur.paint()}
-function match(){const x=cur.clients.filter(c=>norm(c.n)===norm(cur.name));cur.ck=!cur.test&&x.length===1?x[0].k:''}
+function fly(up){ /* имя само летит с кнопки в поле и вываливается обратно; к концу полёта на экране уже настоящие поле и кнопка */
+ const c=cur,f=c.fEl,w=f.parentElement,sl=c.sug,b=sl.firstChild;c.gone?.();if(calm())return;
+ const W=w.getBoundingClientRect(),hid=sl.hidden;sl.hidden=false;const B=b.getBoundingClientRect(),N=b.lastChild.getBoundingClientRect();sl.hidden=hid;
+ const g=el('div',null,'zGh'),n=el('span',c.offer),t=el('span','Вернуть:'),o={duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'},K=(x,y)=>up?[x,y]:[y,x];
+ n.style.left='14px';t.style.right=(B.right-N.left+4)+'px';g.append(t,n);g.style.height=f.offsetHeight+'px';w.append(g);w.classList.add('go');b.style.visibility='hidden';
+ const A=[g.animate(K({transform:'translateY('+(f.offsetHeight+10)+'px)',backgroundColor:'#e3f6ec'},{transform:'none',backgroundColor:'#dff3e8'}),o),
+  n.animate(K({transform:'translateX('+Math.max(0,N.left-W.left-14)+'px)'},{transform:'none'}),o),t.animate(K({opacity:1},{opacity:0}),{...o,duration:180,delay:up?0:240})];
+ c.gone=()=>{c.gone=null;A.forEach(x=>{x.onfinish=null;x.cancel()});g.remove();w.classList.remove('go');b.style.visibility=''};A[0].onfinish=()=>c.gone?.()
+}
+function lift(){
+ if(busy||!cur?.offer)return;fly(1);cur.name=cur.offer;cur.ck='';cur.make=0;cur.fEl.value=cur.name;touch();if(norm(cur.name)===cur.asked)match();hint();find()
+}
+function drop(){ /* своё, вписанное имя просто стирается, вываливается только имя из разговора */
+ if(busy)return;if(cur.sug&&norm(cur.name)===norm(cur.offer))fly(0);cur.name='';cur.ck='';cur.make=0;cur.fEl.value='';touch();hint();if(!cur.sug)cur.fEl.focus({preventScroll:true})
+}
+function match(){ /* №108: одно имя без фамилии («Николай») само к клиенту 1С не привязывается, его выбирают в списке. Имя по номеру телефона или полное — привязывается */
+ const one=!norm(cur.name).includes(' ')&&!(cur.by1c&&norm(cur.name)===norm(cur.offer)),x=one?[]:cur.clients.filter(c=>norm(c.n)===norm(cur.name));cur.ck=!cur.test&&x.length===1?x[0].k:''}
 function hint(){ /* что будет с именем: клиент есть в 1С, похожие на выбор или новый */
- const w=cur.hintEl;if(!w)return;w.replaceChildren();w.hidden=true;if(cur.sug)cur.sug.hidden=!!cur.name.trim();
+ const w=cur.hintEl;if(!w)return;w.replaceChildren();w.hidden=true;const has=!!cur.name.trim();slide(cur.sug,!has);slide(cur.cap,has&&norm(cur.name)===norm(cur.offer));cur.dnEl.hidden=!has;cur.fEl.parentElement.classList.toggle('on',has); /* имя в поле: вид как у выбранного звонка */
  if(!cur.name.trim()||cur.test)return;w.hidden=false;
- if(norm(cur.name)!==cur.asked){w.hidden=true;return}
+ if(cur.away)w.append(el('p','По номеру телефона это клиент другого офиса. Уточните у руководителя.','zOk w')); /* №108 */
+ if(norm(cur.name)!==cur.asked){w.hidden=!cur.away;return}
  if(cur.ck){const c=cur.clients.find(x=>x.k===cur.ck);w.append(el('p','Есть в 1С'+(c?.s?', последнее КП № '+c.s:''),'zOk'));if(cur.clients.length<2)return}
  if(cur.clients.length){
   const s=el('select');s.setAttribute('aria-label','Клиент в 1С');const o=el('option','Похожие в 1С: выберите');o.value='';s.append(o);
@@ -226,7 +305,7 @@ function question(t,sm,btns){
 /* ---------- запись: только по кнопке ---------- */
 async function write(){
  const p=cur;if(!p||busy||p.wait||p.err)return;msg('');
- if(!p.name.trim()){if(!p.offer){msg('Впишите имя клиента.',1);box.querySelector('.zF')?.focus();return}put()} /* «если создать, то Николай Владимирович попадает в ячейку уже» */
+ if(!p.name.trim()){msg('Впишите имя клиента.',1);box.querySelector('.zF')?.focus();return} /* стёртое крестиком само не возвращается */
  const L=p.rows.filter(r=>r.alt.length),lost=p.rows.filter(r=>!r.alt.length);
  if(!L.length){msg('В КП нет ни одного товара. Добавьте хотя бы один.',1);return}
  if(L.some(r=>!(r.q>0))){msg('Проверьте количество.',1);return}
