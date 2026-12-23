@@ -430,3 +430,5 @@ main>.ptext{padding-bottom:84px}
 .ib.shr[hidden]{display:none}
 /* пока цены машин примерные */
 .of .osum b small,.shc em small{display:block;font-size:13px;font-weight:600;line-height:1.1;text-align:right;color:var(--muted)}
+/* подпись службы подсказок под списком адресов (23.12) */
+.adl .ddn{padding:6px 12px 4px;font-size:12px}

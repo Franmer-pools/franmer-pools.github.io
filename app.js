@@ -284,6 +284,9 @@ $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
    CARS — выбор машины и галочка. Пока банк не подключён, цены машин примерные (EST), Яндекс не спрашиваем, «не возит» не показываем никогда.
    SEND — «Отправить заказ» письмом. ВЕРНУТЬ ЗАКАЗЫ ПИСЬМОМ: SEND=true и поднять ?v= у app.js на страницах. PICK — карточка склада, когда машины выключены. */
 const SHOW=true,CARS=true,SEND=false,PICK=true,EST={car:1500,truck:3000};
+/* SUG — подсказки адреса из реестра (DaData через наш сервер). От банка и Яндекса не зависят: сервер ответил «ключа нет» или промолчал — поле остаётся обычным вводом.
+   ВЫКЛАДЫВАТЬ ТОЛЬКО ПОСЛЕ сервера с /stock?ship=suggest. DDN — подпись под списком: на бесплатном тарифе DaData показывает в подсказках своё имя. */
+const SUG=true,DDN='Подсказки: DaData';
 const PAY={on:COPY,busy:false},PK='franmer-pay';
 // ---- доставка: самовывоз или Яндекс Доставка. Машину выбирает покупатель, сайт выбор не проверяет. Цену с наценкой считает сервер, здесь её только показываем.
 const est=()=>!PAY.on;
@@ -313,22 +316,30 @@ function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,su
   (COPY?new Promise(r=>setTimeout(()=>r(demoQuote(SHIP.a.v)),500)):payApi('/ship/quote',{addr:SHIP.a,items},15000)).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
     const bad={ok:false};SHIP.busy=false;SHIP.q={car:j&&j.car||bad,truck:j&&j.truck||bad};if(!j)SHIP.key='';payDraw(totals())})}
 function shipErr(){if(!SHIP.on||!SHIP.s)return '';
-  if(!SHIP.a)return $('oaddr').value.trim()?'Выберите адрес доставки из подсказок.':'Укажите адрес доставки или отметьте «Заберу сам».';
+  if(!SHIP.a)return $('oaddr').value.trim()?'Выберите адрес с номером дома из подсказок.':'Укажите адрес доставки или отметьте «Заберу сам».';
   if(SHIP.busy)return 'Считаем доставку, подождите пару секунд.';
   if(!shipSum())return shipStop()||'Доставку по этому адресу не посчитать. Отметьте «Заберу сам» или укажите другой адрес.';
   if($('oagc')&&!$('oagc').checked)return 'Поставьте галочку «Согласен с условиями доставки».';
   return ''}
 const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum()}:null;
-{const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0;
+{const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0,off=!SUG,miss=0,got='';
  const hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
- const show=v=>{L=v;box.replaceChildren(...(v.length?v.map((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.textContent=x.v;b.onclick=()=>pick(i);return b}):[Object.assign(document.createElement('p'),{textContent:COPY?'На копии работают только учебные адреса: Тверская, Химки, Верхоянск (туда не возят).':'Адрес не нашёлся. Добавьте город и номер дома.'})]));box.hidden=false;inp.setAttribute('aria-expanded','true')};
- const pick=i=>{n++;SHIP.a=L[i];inp.value=L[i].v;hide();payDraw(totals())};
+ const note=t=>Object.assign(document.createElement('p'),{textContent:t});
+ const show=v=>{L=v;if(!v.length&&est())return hide();
+  box.replaceChildren(...(v.length?v.map((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.textContent=x.v;b.onclick=()=>pick(i);return b}):[note(COPY?'На копии работают только учебные адреса: Тверская, Химки, Верхоянск (туда не возят).':'Адрес не нашёлся. Добавьте город и номер дома.')]));
+  if(v.length&&DDN){const p=note(DDN);p.className='ddn';box.append(p)}box.hidden=false;inp.setAttribute('aria-expanded','true')};
+ /* выбрали улицу без дома: оставляем курсор в поле, чтобы дописать номер, и сразу показываем дома */
+ const pick=i=>{n++;clearTimeout(tm);const x=L[i];if(x.h===false){inp.value=got=x.v+', ';SHIP.a=est()?{v:x.v}:null;inp.focus();find(x.v);return payDraw(totals())}
+  got=inp.value=x.v;SHIP.a={v:x.v};hide();payDraw(totals())};
+ /* подсказок нет: адрес принимаем таким, как набрали */
+ const plain=q=>{hide();L=[];if(!est()&&!SHIP.a&&q&&inp.value.trim()===q){SHIP.a={v:q};payDraw(totals())}};
  const find=q=>{const my=++n;if(q.length<3&&!COPY)return hide();
    if(COPY){const w=q.toLowerCase().split(/[\s,.]+/).filter(Boolean);return show(DA.map(x=>({v:x[0]})).filter(x=>w.every(t=>x.v.toLowerCase().includes(t))))}
-   payApi('/ship/suggest',{q},8000).then(j=>{if(my===n)show((j&&j.list||[]).slice(0,6))}).catch(()=>{if(my===n)hide()})};
- inp.oninput=()=>{$('oerr').hidden=true;SHIP.a=null;SHIP.seq++;SHIP.busy=false;clearTimeout(tm);const q=inp.value.trim();if(est()){SHIP.a=q?{v:q}:null;return payDraw(totals())}if(!q)hide();else tm=setTimeout(()=>find(q),250);payDraw(totals())};
- inp.onfocus=()=>{if(!est()&&!SHIP.a&&(COPY||inp.value.trim()))find(inp.value.trim())};
- inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!box.hidden&&L.length)pick(0)}else if(e.key==='Escape'&&!box.hidden){e.preventDefault();hide()}};
+   if(off)return plain(q);
+   payApi('/stock?ship=suggest',{q},6000).then(j=>{if(j&&j.off)off=true;if(my!==n)return;if(j&&j.ok&&Array.isArray(j.list)){miss=0;show(j.list.filter(x=>x&&typeof x.v==='string').slice(0,6))}else plain(q)}).catch(()=>{if(++miss>2)off=true;if(my===n)plain(q)})};
+ inp.oninput=()=>{$('oerr').hidden=true;SHIP.a=null;SHIP.seq++;SHIP.busy=false;n++;got='';clearTimeout(tm);const q=inp.value.trim();if(est())SHIP.a=q?{v:q}:null;if(!q)hide();else tm=setTimeout(()=>find(q),300);payDraw(totals())};
+ inp.onfocus=()=>{const q=inp.value.trim();if(COPY?!SHIP.a:q&&inp.value!==got&&!off)find(q)};
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(est()){clearTimeout(tm);n++;hide()}else if(!box.hidden&&L.length)pick(0)}else if(e.key==='Escape'&&!box.hidden){e.preventDefault();hide()}};
  document.addEventListener('click',e=>{if(!e.target.closest('#oship'))hide()});
  for(const k of['','car','truck'])$(SI[k]||'os0').onchange=()=>{$('oerr').hidden=true;SHIP.s=k;payDraw(totals());if(k&&!SHIP.a)inp.focus()}}
 const payApi=(path,body,ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||20000);
