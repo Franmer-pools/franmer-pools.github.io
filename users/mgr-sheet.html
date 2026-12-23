@@ -9,7 +9,7 @@ main{max-width:1240px;margin:auto;padding:14px}h2{font-size:17px;font-weight:650
 button{font:inherit;border:0;border-radius:100px;min-height:46px;padding:9px 18px;background:#fff;color:var(--ice);font-weight:650;box-shadow:var(--sh);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{filter:brightness(.95)}:focus{outline:none}button:focus-visible{background:#dcebff}
 .pri{background:linear-gradient(155deg,#e2efff,#bcd9ff);font-weight:750}button:disabled{background:#ffffff80;color:#8b99ab;box-shadow:none;cursor:default}
 .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.sty{border-radius:18px;padding:9px;text-align:left;min-height:0;color:var(--ink);font-weight:600;line-height:1.25}.sty svg{display:block;width:100%;height:auto;border-radius:9px;margin-bottom:8px;pointer-events:none}.sty small{display:block;color:var(--mut);font-weight:500;font-size:13px}.sty.on{background:var(--fill)}.sty.on:after{content:'✓ Выбран';display:block;color:var(--ice);font-size:13px;margin-top:3px;font-weight:700}
-.two{display:grid;grid-template-columns:1fr 1.45fr;gap:12px;margin:12px 0;align-items:start}.pic{border-radius:14px;width:100%;display:block}#sheet svg{display:block;border-radius:14px;width:100%;height:auto}#sheet.put{cursor:crosshair}#sheet.put svg{filter:brightness(.97)}
+.two{display:grid;grid-template-columns:1fr 1.45fr;gap:12px;margin:12px 0;align-items:start}.pic{border-radius:14px;width:100%;display:block}#sheet svg{display:block;border-radius:14px;width:100%;height:auto}#sheet.put{cursor:crosshair}.zoom{position:relative;overflow:hidden;border-radius:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.zoom.on{touch-action:none;cursor:grab;background:#fff}.zoom.on .zin{position:absolute;max-width:none}.zoom img{-webkit-user-drag:none}.zb{display:flex;align-items:center;gap:8px;margin-top:10px}.zb button{min-height:40px;min-width:46px;padding:6px 12px}.zb .zh{flex:1}.zb .za{display:none}.zb.on .za{display:block}#sheet.put svg{filter:brightness(.97)}
 .three{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;align-items:start}
 .dims{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.dims button{border-radius:13px;padding:6px 12px;min-height:40px;font-weight:700;color:var(--ink)}.dims .q{background:#fde4e6;color:#b3261e}.dims .on{background:var(--fill)}
 .one{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:12px;margin:4px 0 10px}.one canvas{width:100%;border-radius:12px;display:block;margin-bottom:8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1 1 90px;margin:0;width:0}.warn{background:#fde4e6;color:#8c1d18;border-radius:14px;padding:9px 12px;margin-top:8px}
@@ -182,7 +182,9 @@ function frSheet(src,W,H,opt){
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ext=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)};
  const solid=[];
  const box=(b)=>[X.snap(b[0]),Y.snap(b[1]),X.snap(b[2]),Y.snap(b[3])];
- for(const l of d.lines||[])if(l.type==='main'){l.m=l.pts.map(p=>[X.snap(p[0]),Y.snap(p[1])]);l.m.forEach(p=>ext(...p));solid.push([Math.min(...l.m.map(p=>p[0])),Math.min(...l.m.map(p=>p[1])),Math.max(...l.m.map(p=>p[0])),Math.max(...l.m.map(p=>p[1]))])}
+ for(const l of d.lines||[])if(l.type==='main'){const n=l.pts.length,fl=(a,b)=>{if(!a||!b)return false;const s=Math.abs(a[0]-b[0]),t=Math.abs(a[1]-b[1]);return Math.min(s,t)<=Math.max(s,t)*.2};
+  l.m=l.pts.map((p,j)=>n<4||fl(p,l.pts[j+1]||(l.closed?l.pts[0]:null))||fl(p,l.pts[j-1]||(l.closed?l.pts[n-1]:null))?[X.snap(p[0]),Y.snap(p[1])]:[X.at(p[0]),Y.at(p[1])]);   // точки дуги к узлам не тянем
+  l.m.forEach(p=>ext(...p));solid.push([Math.min(...l.m.map(p=>p[0])),Math.min(...l.m.map(p=>p[1])),Math.max(...l.m.map(p=>p[0])),Math.max(...l.m.map(p=>p[1]))])}
  for(const k of['round','cross','steps'])for(const r of d[k]||[]){r.m=box(r.box);ext(r.m[0],r.m[1]);ext(r.m[2],r.m[3]);solid.push(r.m)}
  for(const m of d.marks||[]){const x=X.at(m.at[0]),y=Y.at(m.at[1]);if(m.kind==='circle'){ext(x-m.size*M.k/2,y);ext(x+m.size*M.k/2,y)}}
  // ряды размеров
@@ -213,8 +215,9 @@ function frSheet(src,W,H,opt){
  const R0=(d.round||[])[0],over=h=>{if(!R0)return false;const xs=h.poly.map(p=>p[0]),ys=h.poly.map(p=>p[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];return b.every((v,j)=>Math.abs(v-R0.box[j])<=Math.max(12,(R0.box[2]-R0.box[0])*.05))};
  const hatch=h=>o.push(`<path d="M${h.poly.map(p=>f(U(X.soft(p[0])))+' '+f(V(Y.soft(p[1])))).join('L')}Z" fill="url(#${HID})" fill-rule="evenodd"/>`);
  if(!hid.has('hatch'))for(const h of d.hatch||[])if(!over(h))hatch(h);
- // чаша
- (d.round||[]).forEach((r,j)=>{const[a,b,c,e]=r.m,R=Math.min((r.r||10)*M.k,(c-a)/2,(e-b)/2)/sc;o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((c-a)/sc)}" height="${f((e-b)/sc)}" rx="${f(R)}" fill="${j===0?'#fff':blue?`url(#${HID}w)`:'#fff'}" stroke="${INK}" stroke-width="${j===0?LW.main:LW.thin+.1}"/>`);if(j===0&&!hid.has('hatch'))(d.hatch||[]).filter(over).forEach(hatch)});
+ // чаша: вода только в самом внутреннем контуре (в нём нет других), площадка вокруг белая
+ const inn=(p,q)=>p!==q&&p.box[0]>=q.box[0]-3&&p.box[1]>=q.box[1]-3&&p.box[2]<=q.box[2]+3&&p.box[3]<=q.box[3]+3,water=r=>(d.round||[]).some(q=>inn(r,q))&&!(d.round||[]).some(q=>inn(q,r));
+ (d.round||[]).forEach((r,j)=>{const[a,b,c,e]=r.m,R=Math.min((r.r||10)*M.k,(c-a)/2,(e-b)/2)/sc;o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((c-a)/sc)}" height="${f((e-b)/sc)}" rx="${f(R)}" fill="${blue&&water(r)?`url(#${HID}w)`:'#fff'}" stroke="${INK}" stroke-width="${j===0?LW.main:LW.thin+.1}"/>`);if(j===0&&!hid.has('hatch'))(d.hatch||[]).filter(over).forEach(hatch)});
  for(const s of d.steps||[]){const[a,b,c,e]=s.m,inn=(d.round||[]).some(r=>a>=r.m[0]-300&&c<=r.m[2]+300&&b>=r.m[1]-300&&e<=r.m[3]+300);o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((c-a)/sc)}" height="${f((e-b)/sc)}" fill="${inn&&blue?'none':'#fff'}" stroke="${INK}" stroke-width="${inn?LW.thin+.05:LW.main*.7}"/>`);
   for(let j=1;j<=s.n-1;j++){const k=j/s.n;s.dir==='h'?line(U(a),V(b+(e-b)*k),U(c),V(b+(e-b)*k),LW.thin):line(U(a+(c-a)*k),V(b),U(a+(c-a)*k),V(e),LW.thin)}}
  for(const c of d.cross||[]){const[a,b,q,e]=c.m;o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((q-a)/sc)}" height="${f((e-b)/sc)}" fill="#fff" stroke="${INK}" stroke-width="${LW.main*.8}"/>`);line(U(a),V(b),U(q),V(e),LW.thin);line(U(a),V(e),U(q),V(b),LW.thin)}
@@ -222,6 +225,7 @@ function frSheet(src,W,H,opt){
   if(l.type==='main')o.push(`<path d="M${l.m.map(p=>f(U(p[0]))+' '+f(V(p[1]))).join('L')}${l.closed?'Z':''}" fill="none" stroke="${INK}" stroke-width="${LW.main}" stroke-linejoin="miter" stroke-linecap="square"/>`);
   else if(l.type==='thin'&&!hid.has('thin'))o.push(`<path d="M${l.pts.map(p=>f(U(X.soft(p[0])))+' '+f(V(Y.soft(p[1])))).join('L')}" fill="none" stroke="${INK}" stroke-width="${LW.thin+.05}" stroke-linecap="round"/>`);
   else if(l.type==='wavy'&&!hid.has('wavy')&&l.closed){const Q=l.pts.map(p=>[U(X.at(p[0])),V(Y.at(p[1]))]),n=Q.length,md=j=>f((Q[j%n][0]+Q[(j+1)%n][0])/2)+' '+f((Q[j%n][1]+Q[(j+1)%n][1])/2);let s='M'+md(0);for(let j=1;j<=n;j++)s+=`Q${f(Q[j%n][0])} ${f(Q[j%n][1])} ${md(j)}`;o.push(`<path d="${s}Z" fill="none" stroke="${INK}" stroke-width="${LW.thin+.1}"/>`)}
+  else if(l.type==='wavy'&&!hid.has('wavy')&&l.pts.some((p,j)=>j>1&&(p[0]-l.pts[j-1][0])*(l.pts[j-1][0]-l.pts[j-2][0])<0||j&&Math.abs(p[1]-l.pts[j-1][1])>2*Math.abs(p[0]-l.pts[j-1][0]))){const Q=l.pts.map(p=>[U(X.at(p[0])),V(Y.at(p[1]))]),n=Q.length;let s=`M${f(Q[0][0])} ${f(Q[0][1])}`;for(let j=1;j<n-1;j++)s+=`Q${f(Q[j][0])} ${f(Q[j][1])} ${f(j===n-2?Q[n-1][0]:(Q[j][0]+Q[j+1][0])/2)} ${f(j===n-2?Q[n-1][1]:(Q[j][1]+Q[j+1][1])/2)}`;if(n===2)s+=`L${f(Q[1][0])} ${f(Q[1][1])}`;o.push(`<path d="${s}" fill="none" stroke="${INK}" stroke-width="${LW.thin+.1}"/>`)}
   else if(l.type==='wavy'&&!hid.has('wavy')){const lim=1500,P=l.pts.map(p=>[X.at(p[0]),Y.at(p[1])]).sort((a,b)=>a[0]-b[0]),Q=[];const at=x=>{let j=0;while(j<P.length-2&&x>P[j+1][0])j++;const t=(x-P[j][0])/(P[j+1][0]-P[j][0]||1);return[x,P[j][1]+(P[j+1][1]-P[j][1])*Math.max(0,Math.min(1,t))]};
     const a=Math.max(P[0][0],x0-lim),b=Math.min(P[P.length-1][0],x1+lim);for(let j=0;j<=24;j++)Q.push(at(a+(b-a)*j/24));
     let s=`M${f(U(Q[0][0]))} ${f(V(Q[0][1]))}`;for(let j=1;j<Q.length-1;j++)s+=`Q${f(U(Q[j][0]))} ${f(V(Q[j][1]))} ${f(U((Q[j][0]+Q[j+1][0])/2))} ${f(V((Q[j][1]+Q[j+1][1])/2))}`;o.push(`<path d="${s}" fill="none" stroke="${INK}" stroke-width="${LW.thin+.1}"/>`)}
@@ -230,6 +234,8 @@ function frSheet(src,W,H,opt){
  for(const m of d.marks||[]){const x=U(X.at(m.at[0])),y=V(Y.at(m.at[1])),z=Math.max(1.6,m.size*M.k/sc/2),t=m.to&&[U(X.at(m.to[0])),V(Y.at(m.to[1]))];
   if(m.kind==='circle'){if(hid.has('circle'))continue;o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(z)}" fill="#fff" stroke="${INK}" stroke-width="${LW.thin+.1}"/><circle cx="${f(x)}" cy="${f(y)}" r=".5" fill="${INK}"/>`)}
   else if(m.kind==='box')o.push(`<rect x="${f(x-z)}" y="${f(y-z)}" width="${f(2*z)}" height="${f(2*z)}" fill="#fff" stroke="${INK}" stroke-width=".4"/>`),line(x-z,y-z,x+z,y+z,.2),line(x-z,y+z,x+z,y-z,.2);
+  else if(!t&&m.kind==='other'){for(let j=0;j<8;j++){const w=j*Math.PI/4;line(x+z*.4*Math.cos(w),y+z*.4*Math.sin(w),x+z*Math.cos(w),y+z*Math.sin(w),.25)}}   // форсунка без направления
+  else if(!t)o.push(`<circle cx="${f(x)}" cy="${f(y)}" r=".8" fill="${INK}"/>`);
   else if(t){const an=Math.atan2(t[1]-y,t[0]-x);if(m.kind==='arrow'){line(x,y,t[0],t[1],.35);arrow(t[0],t[1],an,2.6);o.push(`<circle cx="${f(x)}" cy="${f(y)}" r=".8" fill="${INK}"/>`)}
    else{const L=Math.hypot(t[0]-x,t[1]-y);for(const w of[-.42,-.2,0,.2,.42])line(x+1.8*Math.cos(an+w),y+1.8*Math.sin(an+w),x+L*Math.cos(an+w),y+L*Math.sin(an+w),.25)}}}
  // размеры
@@ -421,12 +427,12 @@ function paint(){
  else if(m==='work')h=steps(1)+`<section class="card"><h2 id="sec" role="status">${esc(S.msg||'Читаю чертёж')}</h2><p class="m">Обычно хватает минуты. Страницу не закрывайте.</p><div class="pg"><i id="pgi"></i></div><ul class="wl"><li class="${S.img?'d':'n'}"><b>${S.img?'✓':'…'}</b>Чертёж загружен</li><li class="${S.img?'n':''}"><b>${S.img?'…':''}</b>Читаю линии, размеры и надписи</li><li id="wcon" class="n"><b>…</b>Смотрю договор в 1С</li></ul>${S.img?`<img class="wait" alt="Ваш чертёж" src="${S.img}">`:''}</section><div class="bar"><button data-a="stop">Отменить</button></div>`;
  else if(m==='fail')h=steps(1)+`<section class="card"><h2>${S.lim?'На сегодня всё':'Не получилось'}</h2><p role="alert">${esc(S.msg)}</p><p class="m" style="margin-top:4px">Чертёж не потерялся, он здесь.</p><div class="bar">${S.lim?'<button class="pri" data-a="photo">Оставить фото на листе</button>':'<button class="pri" data-a="again">Ещё раз</button><button data-a="photo">Оставить фото на листе</button>'}<button data-a="pick">Другой чертёж</button></div>${S.img?`<img class="wait" style="margin-top:12px" alt="Ваш чертёж" src="${S.img}">`:''}</section>`;
  else h=done();
- A.innerHTML=h;if(m==='done'){crop();draw()}
+ A.innerHTML=h;if(m==='done'){crop();draw();zinit()}else zreset()
 }
 function done(){
  const d=S.read,b=bad(),L=S.con?.list||[];
  return steps(b.length?2:3)+spis()+`<section class="card"><h2>Как оформить</h2><div class="styles">${STY.map(s=>`<button class="sty ${s[0]===S.style?'on':''}" data-a="style" data-v="${s[0]}" aria-pressed="${s[0]===S.style}"><span data-th="${s[0]}"></span>${s[1]}<small>${s[2]}</small></button>`).join('')}</div>${S.views.length>1&&!S.photo?`<p class="m" style="margin-top:12px">На листе несколько рисунков. Начертила «${esc(S.views[S.view].name)}», можно выбрать другой:</p><div class="chips">${S.views.map((v,i)=>`<button data-a="view" data-v="${i}" class="${i===S.view?'on':''}">${esc(v.name)}</button>`).join('')}</div>`:''}${S.pages>1?`<div class="chips"><span class="m">Страница PDF ${S.page} из ${S.pages}</span>${S.page>1?'<button data-a="page" data-v="-1">Предыдущая</button>':''}${S.page<S.pages?'<button data-a="page" data-v="1">Следующая</button>':''}</div>`:''}</section>
-<div class="two">${d?`<section class="card raw"><h2>Было: ваш чертёж</h2><p class="m wide" style="margin-bottom:8px">Сверяйте размеры по нему</p><img class="pic" id="orig" alt="Исходный чертёж" src="${upright()}"></section>`:''}<section class="card now" ${d?'':'style="grid-column:1/-1"'}>${d?`<div class="tabs"><button data-a="tab" data-v="0" class="on">Стало</button><button data-a="tab" data-v="1">Было</button></div><h2 class="wide">Стало: начисто</h2><p class="m wide" style="margin-bottom:8px">Линии ровные, числа с вашего чертежа</p>`:`<h2>Фото на нашем листе</h2><p class="m" style="margin-bottom:8px">Без перерисовки: линии такие, как на фото</p>`}<div id="sheet"></div>${d?'':'<div class="bar"><button data-a="rot">Повернуть</button><button data-a="again">Начертить начисто</button></div>'}</section></div>
+<div class="two">${d?`<section class="card raw"><h2>Было: ваш чертёж</h2><p class="m wide" style="margin-bottom:8px">Сверяйте размеры по нему</p><div class="zoom" data-z="orig"><div class="zin"><img class="pic" id="orig" draggable="false" alt="Исходный чертёж" src="${upright()}"></div></div>${zbar('orig')}</section>`:''}<section class="card now" ${d?'':'style="grid-column:1/-1"'}>${d?`<div class="tabs"><button data-a="tab" data-v="0" class="on">Стало</button><button data-a="tab" data-v="1">Было</button></div><h2 class="wide">Стало: начисто</h2><p class="m wide" style="margin-bottom:8px">Линии ровные, числа с вашего чертежа</p>`:`<h2>Фото на нашем листе</h2><p class="m" style="margin-bottom:8px">Без перерисовки: линии такие, как на фото</p>`}<div class="zoom" data-z="sheet"><div class="zin" id="sheet"></div></div>${zbar('sheet')}${d?'':'<div class="bar"><button data-a="rot">Повернуть</button><button data-a="again">Начертить начисто</button></div>'}</section></div>
 <div class="three">${d?`<section class="card"><h2>Проверьте размеры</h2><p class="m">${b.length?`Прочитала ${d.dims.length}. ${b.length===1?'Красный прочитала неуверенно':'Красные прочитала неуверенно'}: нажмите и сверьте.`:!d.dims.length?'На чертеже нет ни одного размера. Лист будет без размеров и без масштаба.':`Все ${d.dims.length} на месте. Нажмите на размер, чтобы сверить или поправить.`}</p><div class="dims">${d.dims.map((q,i)=>`<button data-a="dim" data-v="${i}" class="${!q.sure||!q.mm?'q':''} ${i===S.open?'on':''}">${esc(q.text||'?')}${q.word?' '+esc(q.word.toLowerCase()):''}${!q.sure||!q.mm?' ?':''}</button>`).join('')}</div>${S.open>=0&&d.dims[S.open]?`<div class="one"><canvas id="crop" width="640" height="230" role="img" aria-label="Этот размер на исходном чертеже"></canvas><div class="row"><input id="dimv" inputmode="text" aria-label="Размер" value="${esc(d.dims[S.open].text)}"><button class="pri" data-a="dimok">Верно</button><button data-a="dimdel">Убрать</button></div></div>`:''}<div id="bad"></div>${S.ask.map((t,i)=>`<div class="tip row"><span style="flex:1 1 60%">${esc(t)}</span><button data-a="askdel" data-v="${i}" style="min-height:36px;padding:4px 14px">Понятно</button></div>`).join('')}</section>`:''}
 <section class="card"><h2>Надписи на листе</h2><p class="m">Заполнила сама. Поправьте, если не так.</p>
 <label>Заголовок<input data-f="title" maxlength="70" value="${esc(S.title)}"></label>
@@ -442,6 +448,36 @@ function draw(){
  for(const t of document.querySelectorAll('[data-th]'))t.innerHTML=sheet(t.dataset.th,'t'+t.dataset.th).svg;
  const w=$('bad');if(w)w.innerHTML=r.bad.length?`<div class="warn">Размеры спорят между собой: ${esc([...new Set(r.bad.map(x=>x.text))].join(', '))}. Проверьте их по чертежу.</div>`:'';
 }
+/* ---- увеличение листа внутри его окна: страница при этом не увеличивается ----
+   s во сколько раз, x и y сдвиг в долях окна. Точка под серединой щипка стоит на месте, пока пальцы раздвигают. */
+const z0=()=>({s:1,x:0,y:0});let Z={sheet:z0(),orig:z0()},zmoved=false;
+const zbox=n=>document.querySelector(`.zoom[data-z=${n}]`),zreset=()=>{Z={sheet:z0(),orig:z0()}};
+const zbar=n=>`<div class="zb" data-zb="${n}"><button data-a="zout" data-v="${n}" aria-label="Уменьшить">−</button><button data-a="zin" data-v="${n}" aria-label="Увеличить">＋</button><span class="m zh"></span><button class="za" data-a="zall" data-v="${n}">Весь лист</button></div>`;
+function zapply(n){const w=zbox(n);if(!w)return;const z=Z[n],i=w.firstChild,b=document.querySelector(`[data-zb=${n}]`),on=z.s>1;
+ if(on&&!w.classList.contains('on')&&i.offsetHeight&&!w.style.aspectRatio)w.style.aspectRatio=w.clientWidth+'/'+i.offsetHeight;
+ if(on){const c=v=>Math.max(.3-z.s,Math.min(.7,v));z.x=c(z.x);z.y=c(z.y)}else Object.assign(z,z0());
+ w.classList.toggle('on',on);i.style.cssText=on?`width:${z.s*100}%;left:${z.x*100}%;top:${z.y*100}%`:'';if(!on)w.style.aspectRatio='';
+ b.classList.toggle('on',on);b.querySelector('.zh').textContent=on?'Двигайте лист пальцем':'Раздвиньте двумя пальцами, лист увеличится'}
+function zat(n,s,px,py,b){b=b||Z[n];s=Math.max(1,Math.min(8,s));const k=s/b.s;Z[n]={s,x:px-(px-b.x)*k,y:py-(py-b.y)*k};zapply(n)}   // px, py: точка окна в долях
+function zstep(n,k){const s=Z[n].s*k;if(s<1.05){Z[n]=z0();zapply(n)}else zat(n,s,.5,.5)}
+function zinit(){for(const w of document.querySelectorAll('.zoom')){const n=w.dataset.z,at=(x,y)=>{const r=w.getBoundingClientRect();return[(x-r.left)/r.width,(y-r.top)/r.height]};let g=null,tap=null;
+  const pan=(x,y)=>({t:'pan',p:at(x,y),b:{...Z[n]}}),move=(x,y)=>{const p=at(x,y);Z[n]={s:g.b.s,x:g.b.x+p[0]-g.p[0],y:g.b.y+p[1]-g.p[1]};zapply(n)};
+  const two=e=>{const[a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),p:at((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}};
+  w.addEventListener('touchstart',e=>{
+   if(e.touches.length===2){e.preventDefault();const q=two(e);g={t:'pinch',d:q.d,p:q.p,b:{...Z[n]}};zmoved=true;tap=null}
+   else if(e.touches.length===1){const t=e.touches[0];zmoved=false;g=Z[n].s>1?pan(t.clientX,t.clientY):null;tap={x:t.clientX,y:t.clientY,t:Date.now(),last:tap&&tap.end&&Date.now()-tap.end<400&&Math.hypot(tap.x-t.clientX,tap.y-t.clientY)<30}}},{passive:false});
+  w.addEventListener('touchmove',e=>{const t=e.touches[0];if(tap&&Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>8){tap=null;if(g)zmoved=true}
+   if(!g)return;if(e.cancelable)e.preventDefault();
+   if(g.t==='pinch'&&e.touches.length>1)zat(n,g.b.s*two(e).d/g.d,g.p[0],g.p[1],g.b);else if(g.t==='pan'&&e.touches.length===1&&!tap)move(t.clientX,t.clientY)},{passive:false});
+  const end=e=>{if(g&&g.t==='pinch'&&Z[n].s<1.05){Z[n]=z0();zapply(n)}
+   if(e.touches.length===1&&Z[n].s>1){const t=e.touches[0];g=pan(t.clientX,t.clientY);tap=null;return}
+   if(e.touches.length)return;g=null;
+   if(tap&&Date.now()-tap.t<350){if(tap.last&&!S.put){if(e.cancelable)e.preventDefault();const p=at(tap.x,tap.y);if(Z[n].s>1){Z[n]=z0();zapply(n)}else zat(n,3,p[0],p[1]);tap=null}else tap.end=Date.now()}};
+  w.addEventListener('touchend',end,{passive:false});w.addEventListener('touchcancel',()=>{g=null;tap=null});
+  for(const t of['gesturestart','gesturechange'])w.addEventListener(t,e=>e.preventDefault(),{passive:false});   // Safari
+  w.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const p=at(e.clientX,e.clientY),s=Z[n].s*Math.exp(-e.deltaY/(Math.abs(e.deltaY)>40?300:90));if(s<1.02){Z[n]=z0();zapply(n)}else zat(n,s,p[0],p[1])},{passive:false});
+  w.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;zmoved=false;if(Z[n].s<=1)return;e.preventDefault();g=pan(e.clientX,e.clientY);const x=e.clientX,y=e.clientY,mv=q=>{if(Math.hypot(q.clientX-x,q.clientY-y)>4)zmoved=true;if(zmoved&&g)move(q.clientX,q.clientY)},up=()=>{g=null;removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  const im=w.querySelector('img');if(im&&!im.complete)im.onload=()=>zapply(n);zapply(n)}}
 /* кусок исходника вокруг размера, повёрнутый так, чтобы число читалось */
 function crop(){const c=$('crop');if(!c||!S.read)return;const q=S.read.dims[S.open],i=new Image;i.onload=()=>{const g=c.getContext('2d'),mx=q.axis==='h'?(q.a[0]+q.b[0])/2:q.line,my=q.axis==='h'?q.line:(q.a[1]+q.b[1])/2,t=S.read.turn%360,along=q.axis==='h'?Math.abs(q.a[0]-q.b[0]):Math.abs(q.a[1]-q.b[1]);
  let a=t*Math.PI/180;const vert=(q.axis==='v')!==(t===90||t===270);if(vert)a+=Math.PI/2;
@@ -472,19 +508,20 @@ function dimSave(){const q=S.read.dims[S.open],t=$('dimv').value.trim(),num=t.re
  q.sure=true;S.open=S.read.dims.findIndex(z=>!z.sure||!z.mm);paint()}
 const act={
  pick(){const i=$('file');i.value='';i.click()},stop(){epoch++;clearInterval(tick);S=Object.assign(fresh(),{style:S.style});paint()},
- again(){S.edit={};S.photo=0;read(S.views[S.view]&&S.view?S.views[S.view].box:null,++epoch)},photo(){toPhoto()},rot(){S.rot=((S.rot||0)+1)%4;draw()},
+ again(){S.edit={};S.photo=0;read(S.views[S.view]&&S.view?S.views[S.view].box:null,++epoch)},photo(){toPhoto()},rot(){S.rot=((S.rot||0)+1)%4;Z.sheet=z0();zapply('sheet');draw()},
  style(v){S.style=v;for(const b of document.querySelectorAll('.sty')){const o=b.dataset.v===v;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}draw()},
  view(v){v=+v;if(v===S.view)return;S.view=v;S.edit.title=0;const b=S.views[v].box,p=.04*Math.max(b[2]-b[0],b[3]-b[1]);read([Math.max(0,b[0]-p),Math.max(0,b[1]-p),Math.min(S.full.width,b[2]+p),Math.min(S.full.height,b[3]+p)],++epoch)},
  page(v){open(S.file,S.page+ +v)},tab(v){A.classList.toggle('ph',v==='1');for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.v===v)},
  dim(v){S.open=S.open===+v?-1:+v;paint()},dimok:dimSave,dimdel(){S.read.dims.splice(S.open,1);S.open=S.read.dims.findIndex(z=>!z.sure||!z.mm);paint()},
  askdel(v){S.ask.splice(+v,1);paint()},
  con(v){S.conI=+v;S.contract=S.con.list[v].n;paint()},
- put(){const t=$('note').value.trim();if(!t){$('puth').textContent='Сначала напишите подпись.';return}S.put=t;$('sheet').classList.add('put');A.classList.remove('ph');$('puth').textContent='Теперь нажмите на листе место для подписи.';$('sheet').scrollIntoView({block:'center'})},
+ put(){const t=$('note').value.trim();if(!t){$('puth').textContent='Сначала напишите подпись.';return}S.put=t;Z.sheet=z0();zapply('sheet');$('sheet').classList.add('put');A.classList.remove('ph');$('puth').textContent='Теперь нажмите на листе место для подписи.';$('sheet').scrollIntoView({block:'center'})},
  unput(){S.extra.pop();paint()},words,undo(){back(S.undo.pop());S.said='Вернула как было.';paint()},
  hatch(){S.undo.push(snap());S.hide.has('hatch')?S.hide.delete('hatch'):S.hide.add('hatch');paint()},big(){S.undo.push(snap());S.size=Math.min(1.4,S.size+.12);paint()},small(){S.undo.push(snap());S.size=Math.max(.8,S.size-.12);paint()},
+ zin(v){zstep(v,1.6)},zout(v){zstep(v,1/1.6)},zall(v){Z[v]=z0();zapply(v)},
  pdf(){out('pdf')},png(){out('png')}};
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)return act[b.dataset.a](b.dataset.v);
- const s=e.target.closest('#sheet svg');if(s&&S.put){const r=s.getBoundingClientRect();S.extra.push({x:(e.clientX-r.left)/r.width*420,y:(e.clientY-r.top)/r.height*297,t:S.put});S.put='';paint()}});
+ const s=e.target.closest('#sheet svg');if(s&&S.put&&!zmoved){const r=s.getBoundingClientRect();S.extra.push({x:(e.clientX-r.left)/r.width*420,y:(e.clientY-r.top)/r.height*297,t:S.put});S.put='';paint()}});
 A.addEventListener('input',e=>{const i=e.target;if(i.dataset.f){S[i.dataset.f]=i.value;S.edit[i.dataset.f]=1;const n=i.parentNode.querySelector('.src');if(n)n.textContent=''}else if(i.dataset.l)S.read.labels[i.dataset.l].text=i.value;else if(i.id==='words'){S.words=i.value;return}else return;clearTimeout(S.dt);S.dt=setTimeout(draw,150)});
 A.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dimv'){e.preventDefault();dimSave()}});
 $('file').onchange=e=>open(e.target.files[0]);
