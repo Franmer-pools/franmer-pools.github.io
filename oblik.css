@@ -466,8 +466,7 @@ main>.ptext{padding-bottom:84px}
 .of .wh input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;padding:0;border-radius:50%;background:#e3edfb;box-shadow:inset 0 0 0 1px #a9c9f2;cursor:pointer}
 .of .wh input:checked{background:#2f9e4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/28px no-repeat;box-shadow:none}
 .of .wh input:focus-visible{outline:2px solid #1852aa;outline-offset:2px}
-.of .way>.wb{display:none}
-.of .way.on>.wb{display:grid;gap:10px;margin:0;padding:2px 14px 16px}
+.of .way>.wb{display:grid;gap:10px;margin:0;padding:2px 14px 16px}
 .wp .pk{padding-left:42px;font-style:normal;font-size:15px;font-weight:500;line-height:1.35;color:var(--ink)}
 .wp .pk:first-child{font-size:16px}
 .wp .pk:nth-child(2){font-size:12.75px}
@@ -531,7 +530,7 @@ main>.ptext{padding-bottom:84px}
 #cdlg .of .wh em{font-size:13px}
 #cdlg .of .wh em small,#cdlg .of .osum b small,#cdlg .shc em small{font-size:11.5px}
 #cdlg .of .wh input{width:22px;height:22px;background-size:22px}
-#cdlg .of .way.on>.wb{gap:8px;padding:0 11px 12px}
+#cdlg .of .way>.wb{gap:8px;padding:0 11px 12px}
 #cdlg .wp .pk{padding-left:33px;font-size:12.5px}
 #cdlg .wp .pk:first-child{font-size:13px}
 #cdlg .wp .pk:nth-child(2){font-size:12px}
@@ -578,3 +577,5 @@ main>.ptext{padding-bottom:84px}
 #cdlg .of ::placeholder{font-size:14px}
 #cdlg #ohow,#cdlg #ohowp{font-size:12.5px}
 #cdlg .cl .cn{margin-bottom:3px}
+.of .way:not(.on)>.yd{opacity:.5}
+#cdlg .of .fw.need:not(.ok) input,#cdlg .of .fw.need:not(.ok) textarea{box-shadow:inset 0 0 0 1.5px #2f78dd,0 0 0 4px rgba(47,120,221,.2)}
