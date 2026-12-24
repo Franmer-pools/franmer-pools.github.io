@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24T10:30+03:00">
+<yml_catalog date="2026-12-24T10:48+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -268,6 +268,96 @@
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/0dab6e92712bd1.jpg</picture>
 <description>Оборудование для обеззараживания воды бассейна. Артикул WDR10002F0000BR5A000. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="afe4e5f687ca11" available="true">
+<name>Автоматический выключатель SH201L, 10 А, 1 полюс, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-10-a-1-polyus-avv-afe4e5.html</url>
+<price>352</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/afe4e5f687ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="afe4e60087ca11" available="true">
+<name>Автоматический выключатель SH201L, 25 А, 1 полюс, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-25-a-1-polyus-avv-afe4e6.html</url>
+<price>352</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/afe4e60087ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="1745b4d0d99c11" available="true">
+<name>Автоматический выключатель SH201L, 32А, 1 полюс, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-32a-1-polyus-avv-1745b4.html</url>
+<price>364</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/1745b4d0d99c11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="280f2147a96711" available="true">
+<name>Автоматический выключатель SH201L, 40А, 1 полюс, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-40a-1-polyus-avv-280f21.html</url>
+<price>269</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/280f2147a96711.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="a0ee40e2567d11" available="true">
+<name>Автоматический выключатель SH201L, 6А, 1 полюс, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-6a-1-polyus-avv-a0ee40.html</url>
+<price>401</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/a0ee40e2567d11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="fd9fe5b2d5ff11" available="true">
+<name>Автоматический выключатель SH202L, 6А, 2 полюс, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh202l-6a-2-polyus-avv-fd9fe5.html</url>
+<price>1003</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/fd9fe5b2d5ff11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="afe4e5f887ca11" available="true">
+<name>Автоматический выключатель SH203L, 10А, 3 полюса, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-10a-3-polyusa-avv-afe4e5.html</url>
+<price>1239</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/afe4e5f887ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="afe4e60287ca11" available="true">
+<name>Автоматический выключатель SH203L, 20А, 3 полюса, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-20a-3-polyusa-avv-afe4e6.html</url>
+<price>1455</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/afe4e60287ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="de186b424f1611" available="true">
+<name>Автоматический выключатель SH203L, 25А, 3 полюса, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-25a-3-polyusa-avv-de186b.html</url>
+<price>1538</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/de186b424f1611.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="afe4e60887ca11" available="true">
+<name>Автоматический выключатель SH203L, 40А, 3 полюса, АВВ</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-40a-3-polyusa-avv-afe4e6.html</url>
+<price>928</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/afe4e60887ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="3d38055a195538" available="true">
 <name>Адаптер крышки скиммеров ЕВРО, (пластик)</name>
