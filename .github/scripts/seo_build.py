@@ -3,7 +3,7 @@
 - список товаров со ссылками прямо в коде главной и разделов (робот видит его без скриптов);
 - sitemap.xml со всеми страницами и llms.txt для нейросетей.
 Цена — та же формула, что price() в app.js: розница из реестра, не ниже закупки. Запуск: python3 .github/scripts/seo_build.py"""
-import json, re, os, html, datetime, glob, math
+import json, re, os, html, datetime, glob, math, hashlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
@@ -18,6 +18,12 @@ SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html"
       "plumbing": "armatura-dlya-basseyna.html", "spare": "zapchasti-dlya-basseyna.html"}
 FPAGE = {"u": "bu-oborudovanie-dlya-basseyna.html", "s": "rasprodazha-oborudovaniya-dlya-basseyna.html", "p": "zapchasti-dlya-basseyna.html"}
 TR = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя', ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'h', 'c', 'ch', 'sh', 'sch', '', 'y', '', 'e', 'yu', 'ya']))
+def golos():   # кнопка «Поговорить» (golos.js, 24.12): без этой строки ночная пересборка сняла бы её со страниц товаров
+    p = os.path.join(ROOT, 'golos.js')
+    return '<script src="../golos.js?v=%s" defer></script>' % hashlib.sha256(open(p, 'rb').read()).hexdigest()[:7] if os.path.exists(p) else ''
+
+
+GOLOS = golos()
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 
 
@@ -81,7 +87,7 @@ def load():
         r = rt.get(x['id'])
         if not r or r.get('off') or not r.get('r'):
             return None
-        v = r.get('rs') or r['r']   # rs — розница по Своду правил +10% (nacenka.py)
+        v = r.get('rs') or r['r']   # rs — цена сайта по Своду правил (nacenka.py)
         if (r.get('pr') or 0) > 1 and v < r['pr']:
             v = r['pr']
         if x.get('pr') is not None and v < x['pr']:
@@ -255,10 +261,11 @@ def about_text(x, gname, cond, sp, *, show_warehouse=True):
 
 USED_NOTE_JS = r""" var note=document.getElementById('used-base');
  if(note){
-   var base=r&&r.rs_old;
-   if(r&&r.u&&p!=null&&(!('u' in s)||s.u)&&!(s.sa&&s.rp!=null)&&Number.isSafeInteger(base)&&base>=2&&
-      r.rs===Math.floor(base/2)&&Math.round(p)===r.rs)note.querySelector('s').textContent=rub(base);
-   else note.remove();
+   var base=r&&r.rs_old,ok=r&&p!=null&&Number.isSafeInteger(base)&&base>=2&&Math.round(p)===r.rs&&r.rs<base,
+       u=r&&r.u&&(!('u' in s)||s.u)&&!(s.sa&&s.rp!=null);
+   if(ok&&(u?r.rs===Math.floor(base/2):!r.u&&r.sd>0&&note.dataset.st===r.st)){
+     note.querySelector('s').textContent=rub(base);note.querySelector('.sdt').textContent='−'+(u?50:r.sd)+'%';
+   }else note.remove();
  }
 """
 
@@ -295,13 +302,20 @@ PAGE_CSS = """<style>
 
 
 def used_comparison(x):
+    """Зачёркнутая цена и процент: новый товар — средняя цена магазинов или розница 1С, б/у — расчётная цена (nacenka.py)."""
     r = x['_r']
     base = r.get('rs_old')
-    if not (used(x) and r.get('u') and type(base) is int and 2 <= base <= 2**53 - 1
-            and x['price'] == r.get('rs') == base // 2):
+    if type(base) is not int or not 2 <= base <= 2**53 - 1 or x['price'] != r.get('rs') or x['price'] >= base:
         return ''
-    return (f'<span id="used-base" style="display:block;white-space:normal;font-size:13px;font-weight:500;line-height:1.45;color:#46586c;margin:4px 0">Расчётная цена без скидки '
-            f'<s class="used-reference">{rub(base)}</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span></span>')
+    if used(x) or r.get('u'):
+        if not (used(x) and r.get('u') and x['price'] == base // 2):
+            return ''
+        st, sd, t = 'u', 50, 'Расчётная цена без скидки'
+    elif r.get('sd') and r.get('st') in ('m', 'r'):
+        st, sd, t = r['st'], r['sd'], 'Средняя цена в магазинах' if r['st'] == 'm' else 'Розничная цена'
+    else:
+        return ''
+    return '<span id="used-base" class="sdl" data-st="%s">%s <s class="used-reference">%s</s> <span class="sdt">−%d%%</span></span>' % (st, t, rub(base), sd)
 
 
 def page(x, G):
@@ -372,7 +386,7 @@ def page(x, G):
     return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=98"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=99"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
             '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=chasy1">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
@@ -382,7 +396,7 @@ def page(x, G):
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку. Есть вопрос по товару? Позвоните, проконсультируем: <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section></main>\n'
-            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n</body></html>\n') % (
+            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + GOLOS + '</body></html>\n') % (
         E(title), E(desc), url, E(title), E(desc), url, img,
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,

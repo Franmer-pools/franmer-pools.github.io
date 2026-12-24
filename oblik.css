@@ -420,9 +420,8 @@ main>.ptext{padding-bottom:84px}
 .of .ship.po>.yd,.of .ship.po>.shn,.of .ship.po .shc input,.of .ship.po .shc em,.of .ship.po .sn>b{display:none}
 .of .ship.po .shc{grid-template-columns:1fr;cursor:default;background:#fff}
 .of .ship.po~.paygo{margin-top:14px}
-/* «Поделиться» в шапке корзины */
-.ib.shr{display:grid;place-items:center;color:#1852aa}
-.ib.shr[hidden]{display:none}
+/* корзина и карточка открываются с курсором на заголовке, а не на кнопке: иначе айфон обводит кнопку жирным голубым кругом (Артём 24.12, 11:55Z) */
+#ch:focus,#ldlg .dtop:focus{outline:0}
 /* пока цены машин примерные */
 .of .osum b small,.shc em small{display:block;font-size:13px;font-weight:600;line-height:1.1;text-align:right;color:var(--muted)}
 /* подпись службы подсказок под списком адресов (23.12) */

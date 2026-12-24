@@ -1,21 +1,29 @@
 """Цена сайта franmer-shop.ru — одно место на весь сайт.
 
-Правило Артёма (16.12.2026): «Средняя цена по рынку минус 15% на все» — «Да, заменяет всё».
-Цена сайта = среднее арифметическое цен магазинов из поля shops реестра минус 15%, для всех позиций.
-Заменяет прежние «+10% к рознице» (11.12) и розницу 1С для цены сайта. Ниже закупки (pr) не опускается.
-Позиция без цен магазинов — «Тогда смотришь нашу розницу, да, и минус тоже 15%» (16.12): розница r минус 15%.
-Для б/у (u=1) отдельное правило: скидка 50% от расчётной обычной цены сайта.
-rs_old сохраняет цену до скидки, rs — окончательная цена; округление вниз до рубля.
-На б/у скидка имеет приоритет над ограничением закупки.
-Итог — поле rs: его показывают витрина, страницы товаров и файл для Яндекс Товаров.
-Минимальная цена компании и закупка не меняются.
+Правило Артёма (24.12.2026): «Мы будем рисовать среднюю розничную цену из 3 сайтов выдачи… давай сделаем минус 20%
+от розницы. Сплошняком на все оборудование будем ставить в каталогах, в корзинах, везде». Заменяет «минус 15%» (16.12).
+
+Новый товар: зачёркнутая цена rs_old = средняя цен магазинов из поля shops, цена сайта rs = на 20% ниже.
+  st = 'm' — средняя цена в магазинах; st = 'r' — магазинов нет, зачёркнута розничная цена из 1С (r при plan «1С»).
+  sd — процент, который видит покупатель. Он всегда считается от настоящей цены rs, рисовать больше нельзя.
+  sk — свой процент товара, если на 20% вышло бы ниже закупки (сама закупка здесь не хранится).
+  Ниже pr цена не опускается. Если pr не ниже средней, скидки нет: rs_old, sd и st не пишутся.
+Нет ни магазинов, ни розницы 1С: цена прежняя (r минус 15%), без скидки.
+Б/у (u=1): скидка 50% от расчётной обычной цены (средняя минус 15%), как раньше; ограничение pr на неё не действует.
+Итог — поле rs: его показывают витрина, страницы товаров, корзина, чат, оплата и файл для Яндекс Товаров.
 
 Запускается при каждой ночной проверке и при каждом изменении реестра цен (workflow night-prices.yml).
 """
 import json
 
-SKIDKA = 15           # процентов от средней цены по рынку
+SKIDKA = 20           # процентов от средней цены магазинов, новый товар
+BASE15 = 15           # расчётная обычная цена: основа для б/у и для товара, которому не с чем сравнить
+MIN_SHOW = 3          # скидку меньше 3% не рисуем
 RETAIL = 'montazh/retail.json'
+
+
+def rnd(v):
+    return int(v + 0.5)
 
 
 def market_mean(e):
@@ -24,39 +32,67 @@ def market_mean(e):
     return sum(ps) / len(ps) if ps else None
 
 
+def floor(e, v):
+    return rnd(e['pr']) if (e.get('pr') or 0) > 1 and v < e['pr'] else v
+
+
+def compare_base(e):
+    """С чем сравниваем: (цена, 'm') — средняя магазинов, (цена, 'r') — розница 1С, None — сравнить не с чем."""
+    m = market_mean(e)
+    if m is not None:
+        return rnd(m), 'm'
+    r, net = e.get('r'), e.get('net')
+    # net — цена, раньше найденная в интернете: если наша розница сильно выше неё, «скидка» от розницы была бы дутой
+    if e.get('plan') == '1С' and r and not (net and net * 1.2 < r):
+        return rnd(r), 'r'
+    return None
+
+
 def regular_site_price(e):
-    """Цена сайта: средняя по рынку (нет рынка — наша розница r) минус 15%, не ниже закупки. None — снять цену."""
+    """Расчётная обычная цена: средняя магазинов (нет — r) минус 15%, не ниже pr. None — снять цену."""
     if not e or e.get('off') or not e.get('r'):
         return None
     m = market_mean(e)
-    if m is None:
-        m = e['r']
-    v = round(m * (100 - SKIDKA) / 100)
-    if (e.get('pr') or 0) > 1 and v < e['pr']:
-        v = round(e['pr'])
-    return v
+    return floor(e, round((e['r'] if m is None else m) * (100 - BASE15) / 100))
+
+
+def quote(e):
+    """{'rs': цена, 'rs_old': зачёркнутая, 'sd': процент, 'st': 'm'|'r'} — без скидки только rs. None — снять цену."""
+    reg = regular_site_price(e)
+    if reg is None:
+        return None
+    if e.get('u'):
+        return {'rs': max(1, reg // 2), 'rs_old': reg}
+    b = compare_base(e)
+    if b is None:
+        return {'rs': reg}
+    old, st = b
+    pc = min(SKIDKA, e.get('sk', SKIDKA))
+    v = rnd(old * (100 - pc) / 100)
+    p = floor(e, v)
+    sd = pc if p == v else int((1 - p / old) * 100)
+    if p >= old or sd < MIN_SHOW:
+        return {'rs': p}
+    return {'rs': p, 'rs_old': old, 'sd': sd, 'st': st}
 
 
 def site_price(e):
-    base = regular_site_price(e)
-    return max(1, base // 2) if base is not None and e.get('u') else base
+    q = quote(e)
+    return q and q['rs']
 
 
 def apply(rt):
     n = 0
     for e in rt.values():
-        before = (e.get('rs'), e.get('rs_old'))
-        base = regular_site_price(e)
-        if base is None:
-            e.pop('rs', None)
-            e.pop('rs_old', None)
-        elif e.get('u'):
-            e['rs_old'] = base
-            e['rs'] = max(1, base // 2)
-        else:
-            e.pop('rs_old', None)
-            e['rs'] = base
-        n += before != (e.get('rs'), e.get('rs_old'))
+        F = ('rs', 'rs_old', 'sd', 'st')
+        before = [e.get(k) for k in F]
+        q = quote(e) or {}
+        for k in F:
+            if k in q:
+                e[k] = q[k]
+            else:
+                e.pop(k, None)
+        n += before != [e.get(k) for k in F]
     return n
 
 
@@ -65,4 +101,5 @@ if __name__ == '__main__':
     n = apply(rt)
     if n:
         json.dump(rt, open(RETAIL, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print('средняя по рынку минус %d%%, б/у −50%% от обычной цены сайта: обновлено цен сайта %d из %d' % (SKIDKA, n, len(rt)))
+    print('средняя магазинов минус %d%%, б/у −50%%: обновлено цен сайта %d из %d, со скидкой %d' % (
+        SKIDKA, n, len(rt), sum(1 for e in rt.values() if e.get('sd'))))
