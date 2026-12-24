@@ -374,11 +374,6 @@ main>.ptext{padding-bottom:84px}
 .of .yd{display:grid;gap:10px;margin-top:8px}
 .of .yd>label{margin-bottom:-6px}
 .yd .vq{margin:6px 0 0;font-size:15px;font-weight:650;line-height:1.3}
-.vt{display:flex;gap:10px;overflow-x:auto;padding:2px}
-.vt span{flex:none;width:92px;display:grid;gap:4px;justify-items:center;font-size:13px}
-.vt img,.vt i{width:92px;height:76px;border-radius:14px;background:#fff;object-fit:contain;box-shadow:0 0 8px rgba(17,41,146,.06)}
-.vt i{display:grid;place-items:center;padding:6px;overflow:hidden;font-style:normal;font-size:12px;line-height:1.2;text-align:center}
-.vt b{font-weight:650}
 .of .shc input[type=radio]{border-radius:50%}
 .of .shc.v{row-gap:8px;padding:14px 16px}
 .shc.v .sn b,.shc .sn b{font-size:17px;font-weight:750}
@@ -539,10 +534,6 @@ main>.ptext{padding-bottom:84px}
 #cdlg .yd label:has(#ocom){margin-top:6px}
 #cdlg .yd .vq{margin-top:4px;font-size:13px}
 #cdlg .shs{gap:7px}
-#cdlg .vt{gap:8px}
-#cdlg .vt span{width:74px;gap:3px;font-size:12px}
-#cdlg .vt img,#cdlg .vt i{width:74px;height:61px;border-radius:11px}
-#cdlg .vt i{padding:4px;font-size:11px}
 #cdlg .of .shc{grid-template-columns:22px 1fr auto;gap:9px;min-height:48px;padding:8px 12px;border-radius:14px}
 #cdlg .of .shc.v{row-gap:6px;padding:10px 12px}
 #cdlg .of .shc input{width:22px;height:22px;background-size:22px}
