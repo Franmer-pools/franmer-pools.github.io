@@ -586,8 +586,8 @@ main>.ptext{padding-bottom:84px}
 #ldlg{overscroll-behavior:contain;height:calc(94dvh - 14px)}
 @media(min-width:760px){#ldlg{height:auto;min-height:60dvh}}
 #ldlg::backdrop{background:rgba(12,33,57,.35)}
-#ldlg[open]{animation:lay-in .26s cubic-bezier(.2,.8,.25,1)}
-@keyframes lay-in{from{transform:translateY(60px);opacity:0}}
+#ldlg[open]{animation:lay-in .38s cubic-bezier(.2,.8,.25,1)}
+@keyframes lay-in{from{transform:translateY(-100dvh)}} /* сверху вниз (Артём 24.12, 11:15Z) */
 @media(prefers-reduced-motion:reduce){#ldlg[open]{animation:none}}
 #ldlg .dtop{justify-content:space-between;padding:7px 10px;border:0;box-shadow:0 1px 8px rgba(17,41,146,.07)}
 #ldlg .lb{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#eef4ff;color:#143f86;font:inherit;font-size:15px;font-weight:650;cursor:pointer}
