@@ -180,9 +180,9 @@ document.addEventListener('pointerdown',()=>{if(S&&S.ctx&&S.ctx.state!=='running
 addEventListener('pagehide',()=>hang());
 
 /* ---------- место кнопки */
-function place(){if(document.querySelector('.gsb'))return;const c=document.querySelector('.hero .cta'),t=document.querySelector('.pcard .btn.call');if(!c&&!t)return;document.head.append(Object.assign(el('style'),{textContent:CSS}));
+function place(){if(document.querySelector('.gsb'))return;const c=document.querySelector('.hero .cta'),t=document.querySelector('.pcard .btn.call');if(!c&&!t)return;
  const b=btn('gsb','',hello);b.innerHTML='<i>'+MIC+'</i><div><b>Поговорить с помощницей</b><span>'+(t?'Спросите об этом товаре голосом. Звонить не нужно':'Подберёт товар и назовёт цену. Звонить не нужно')+'</span></div>';(c||t).after(b)}
-let tries=0;function look(){get('/stock?golos=ready'+(X?'&x='+encodeURIComponent(X):'')).then(j=>{if(j&&j.on===true){R=j;place();let o='';try{o=sessionStorage.getItem('gs-open');sessionStorage.removeItem('gs-open')}catch(e){}if((o||/[?&]golos=/.test(location.search))&&document.querySelector('.gsb'))hello()}else if(j&&j.on===false&&++tries<2)setTimeout(look,9000)}).catch(()=>{})}
+let tries=0;function look(){get('/stock?golos=ready'+(X?'&x='+encodeURIComponent(X):'')).then(j=>{if(j&&j.on===true){R=j;if(!window.__gsTalk){document.head.append(Object.assign(el('style'),{textContent:CSS}));window.__gsTalk=hello;/* этой дверью пользуется блок «Есть вопросы?» в корзине */try{dispatchEvent(new Event('gs-ready'))}catch(e){}}place();let o='';try{o=sessionStorage.getItem('gs-open');sessionStorage.removeItem('gs-open')}catch(e){}if((o||/[?&]golos=/.test(location.search)))hello()}else if(j&&j.on===false&&++tries<2)setTimeout(look,9000)}).catch(()=>{})}
 try{if(sessionStorage.getItem('gs-cart')){sessionStorage.removeItem('gs-cart');let n=0;const t=setInterval(()=>{const b=document.getElementById('cartb'),m=document.getElementById('cartn');if(b&&m&&(!m.hidden||++n>40)){clearInterval(t);b.click()}},150)}}catch(e){}
 look();
 })();
