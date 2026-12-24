@@ -57,7 +57,7 @@
 - [Автоматический выключатель NB1-63 1P 20A 6кА](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-nb1-63-1p-20a-6ka-9d52ae.html): 634 ₽
 - [Автоматический выключатель NB1-63 1P 25A 6кА](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-nb1-63-1p-25a-6ka-186df8.html): 634 ₽
 - [Автоматический выключатель SE Acti 9 iC60N 1P 16А С](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ic60n-1p-16a-s-4cc31b.html): 1 029 ₽
-- [Автоматический выключатель SE Acti 9 iK60 3P 20А С](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ik60-3p-20a-s-4cc31b.html): 1 731 ₽
+- [Автоматический выключатель SE Acti 9 iK60 3P 20А С](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ik60-3p-20a-s-4cc31b.html): 1 800 ₽
 - [Автоматический выключатель SE EASY 9 3П 25А С 4,5кА 400В](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-easy-9-3p-25a-s-4-5ka-400v-ed118b.html): 1 457 ₽
 - [Автоматический выключатель SH201L, 10 А, 1 полюс, АВВ](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-10-a-1-polyus-avv-afe4e5.html): 331 ₽
 - [Автоматический выключатель SH201L, 25 А, 1 полюс, АВВ](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-25-a-1-polyus-avv-afe4e6.html): 332 ₽
@@ -323,7 +323,7 @@
 - [Фланец в комплекте с 6 саморезами и уплотнением для дюз серии Novum и фонаряей SPL](https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-samorezami-i-uplotneniem-dlya-dyuz-serii-novum-9836fa.html): 1 249 ₽, Германия
 - [Фланец для всасывающего элемента С 9161020](https://franmer-shop.ru/tovar/flanec-dlya-vsasyvayuschego-elementa-s-9161020-5789ba.html): 5 014 ₽, Германия
 - [Фланец для заборного элемента из бронзы](https://franmer-shop.ru/tovar/flanec-dlya-zabornogo-elementa-iz-bronzy-9a6752.html): 4 496 ₽, Германия
-- [Фланец для закл. корпуса фонаря 300 Вт из бронзы (в комплекте с крепежем)](https://franmer-shop.ru/tovar/flanec-dlya-zakl-korpusa-fonarya-300-vt-iz-bronzy-v-komplekte-s-krepez-062e85.html): 8 497 ₽, Германия
+- [Фланец для закл. корпуса фонаря 300 Вт из бронзы (в комплекте с крепежем)](https://franmer-shop.ru/tovar/flanec-dlya-zakl-korpusa-fonarya-300-vt-iz-bronzy-v-komplekte-s-krepez-062e85.html): 8 500 ₽, Германия
 - [Фланец с уплотнениями и крепежом для фонаря SSL](https://franmer-shop.ru/tovar/flanec-s-uplotneniyami-i-krepezhom-dlya-fonarya-ssl-6aa28e.html): 5 414 ₽, Германия
 - [Фонарь MIDI-LED Vitalight галогеновый](https://franmer-shop.ru/tovar/fonar-midi-led-vitalight-galogenovyy-555efb.html): 40 718 ₽, Германия
 - [Фонарь SPL III LU 5 Вт х 12 B LED, рамка из нерж. стали V4A](https://franmer-shop.ru/tovar/fonar-spl-iii-lu-5-vt-h-12-b-led-ramka-iz-nerzh-stali-v4a-f86aee.html): 23 480 ₽, Германия
@@ -348,6 +348,6 @@
 - [Щит распределительный навесной ЩРн-П-36в IP41 пластиковый прозрачный дверь с клеммым блоком](https://franmer-shop.ru/tovar/schit-raspredelitelnyy-navesnoy-schrn-p-36v-ip41-plastikovyy-prozrachn-925e05.html): 7 710 ₽
 - [Щит распределительный навесной ЩРн-П-8 IP66 пластиковый прозрачная дверь](https://franmer-shop.ru/tovar/schit-raspredelitelnyy-navesnoy-schrn-p-8-ip66-plastikovyy-prozrachnay-5365dc.html): 2 662 ₽
 - [Эл. водонагреватель Behncke 3,0 кВт, 220/380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с (б/у)](https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-3-0-kvt-220-380-v-stal-v4a-teny-iz-incoloy-8-5eb772.html): 19 403 ₽
-- [Эл. водонагреватель Behncke 6,0 кВт, 380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками, термостатом и датчиком давления](https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-6-0-kvt-380-v-stal-v4a-teny-iz-incoloy-825-p-952038.html): 55 966 ₽
+- [Эл. водонагреватель Behncke 6,0 кВт, 380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками, термостатом и датчиком давления](https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-6-0-kvt-380-v-stal-v4a-teny-iz-incoloy-825-p-952038.html): 56 000 ₽
 - [Эл. водонагреватель Elecro Flow Line Incoloy 6,0 кВт, 230 В](https://franmer-shop.ru/tovar/el-vodonagrevatel-elecro-flow-line-incoloy-6-0-kvt-230-v-e686fb.html): 14 408 ₽, Великобритания
 - [Электронный регулятор уровня воды](https://franmer-shop.ru/tovar/elektronnyy-regulyator-urovnya-vody-4376b5.html): 58 960 ₽, Германия

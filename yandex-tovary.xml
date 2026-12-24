@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24T14:41+03:00">
+<yml_catalog date="2026-12-24T14:57+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -333,7 +333,7 @@
 <name>Автоматический выключатель SE Acti 9 iK60 3P 20А С</name>
 <vendorCode>A9K24320</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ik60-3p-20a-s-4cc31b.html</url>
-<price>1731</price>
+<price>1800</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/4cc31b0e697a11.jpg</picture>
@@ -2970,7 +2970,7 @@
 <vendor>Behncke</vendor>
 <vendorCode>3045060700</vendorCode>
 <url>https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-6-0-kvt-380-v-stal-v4a-teny-iz-incoloy-825-p-952038.html</url>
-<price>55966</price>
+<price>56000</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/95203834bf193d.jpg</picture>
