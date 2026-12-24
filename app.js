@@ -234,7 +234,7 @@ function drawCart(){
   $('of').hidden=!L.length;$('cshare').hidden=!canShare||!L.length;
   payDraw(t);
   const V=lines(1);if(!V.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
-  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
 }
 /* «Поделиться» вместо «Скопировать заказ» (Артём 23.12, 19:20Z): системное окно телефона, в тексте только товары, количество и сумма */
@@ -274,7 +274,59 @@ $('of').addEventListener('submit',e=>{e.preventDefault();if($('oobtn').hidden||s
 });
 $('cshare').onclick=()=>{if(!lines().length)return;try{const r=navigator.share({title:'Заказ FRANMER',text:shareText()});if(r&&r.catch)r.catch(()=>{})}catch(e){}}; /* закрыл окно «Поделиться» — ничего не делаем */
 $('cbody').onclick=e=>{cartClick(e)};
-const openCart=()=>{drawCart();$('odone').hidden=true;$('odone').className='done';$('oerr').hidden=true;$('cdlg').showModal()};
+const cartShow=()=>{drawCart();$('odone').hidden=true;$('odone').className='done';$('oerr').hidden=true;if(!$('cdlg').open)$('cdlg').showModal()};
+/* слои поверх корзины: карточка товара, каталог, другой товар (Артём 24.12, 10:39Z, образец Яндекс Еда). Каждый слой — шаг в истории браузера:
+   «Назад» на экране, жест айфона и смахивание вниз возвращают ровно на один шаг. Корзина под слоем открыта, поэтому имя, адрес и машина на месте.
+   history.state.lay: нет — корзина закрыта, [] — корзина, [{p:товар} или {g:раздел,q:поиск,n:сколько показать}, …] — слои */
+const lay=()=>{const L=history.state&&history.state.lay;return Array.isArray(L)?L:null},layPut=(L,push)=>history[push?'pushState':'replaceState']({...history.state,lay:L},'');
+const openCart=()=>{if(!D)return;cartShow();if(!lay())layPut([],1)};
+{document.body.insertAdjacentHTML('beforeend','<dialog id="ldlg" aria-label="Товары"><div class="dtop"><button type="button" class="lb" id="lback"><i aria-hidden="true">‹</i>Назад</button><button type="button" class="lb lc" id="lcart">Корзина<b id="lcn"></b></button></div><div class="lbody" id="lbody"></div></dialog>');
+ const W=$('ldlg'),B=$('lbody'),PER=24,POS=[];let going=0,INF=null,infQ=null;
+ const top_=()=>{const L=lay();return L&&L.length?L[L.length-1]:null},
+  /* назад на n шагов; пока браузер не ответил, второе нажатие не считаем, иначе перескочим */
+  back=n=>{if(Date.now()<going)return;going=Date.now()+700;history.go(-n)},
+  toCart=()=>{const L=lay();if(L&&L.length)back(L.length)},
+  go=s=>{const L=lay();if(!L)layPut([],1);const M=lay();POS[M.length]=M.length?W.scrollTop:0;layPut([...M,s],1);draw(0)},
+  sec=()=>D.groups.filter(g=>D.items.some(x=>x.g===g.id)),
+  tile=x=>'<div class="lt"><button type="button" data-lp="'+esc(x.id)+'"><span class="li">'+pic(x)+'</span><span class="ln">'+esc(x.n)+(x.u?' <b class="lu">б/у</b>':'')+'</span><b class="lpr">'+rub(price(x))+'</b></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>',
+  same=x=>D.items.filter(y=>y.g===x.g&&y.id!==x.id&&!!y.p===!!x.p&&hasPh(y)).slice(0,8);
+ /* описание с размерами — из базы знаний чата, там, где оно есть; веса у товаров в 1С нет */
+ const info=x=>{const e=$('linf');if(!e)return;const t=INF&&INF[x.id]&&INF[x.id].t;e.hidden=!t;if(t)e.lastChild.textContent=t;
+  if(!INF&&!infQ)infQ=fetch('agent/franmer-shop/tovary.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{INF=j||{};infQ=null;const s=top_();if(s&&s.p&&byId[s.p])info(byId[s.p])})};
+ function prod(x){let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';const a=RT[x.id]&&RT[x.id].art,S=same(x),r=[['Артикул',a&&a.length?a.join(', '):''],['Страна',x.c||''],['Состояние',x.u?'Б/у':'Новый']].filter(v=>v[1]);
+  B.innerHTML='<div class="lph">'+pic(x,1)+'</div>'+(cap&&hasPh(x)?'<p class="lcap">'+esc(cap)+'</p>':'')+'<h2>'+esc(x.n)+'</h2><div class="lpay"><div>'+prHtml(x,'lpr')+stk(x,'stk')+'</div><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div><div class="linf" id="linf" hidden><h3>О товаре</h3><p></p></div><dl class="lch">'+r.map(v=>'<div><dt>'+v[0]+'</dt><dd>'+esc(v[1])+'</dd></div>').join('')+'</dl>'
+   +(S.length?'<h3>Ещё в разделе «'+esc(G[x.g])+'»</h3><div class="lrow">'+S.map(tile).join('')+'</div>':'')+'<div class="lgo"><button type="button" data-lg="'+esc(x.g)+'">Весь раздел</button><button type="button" data-lg="all">Весь каталог</button></div>';info(x);ecm('detail',[{x,n:1}])}
+ const found=s=>{const w=nrm(s.q||'').split(/\s+/).filter(Boolean);return D.items.filter(x=>(s.g==='all'||x.g===s.g)&&(!w.length||(h=>w.every(t=>hit(h,t)))(nrm(x.n+' '+(x.c||'')+' '+(x.u?'б/у бу':'')+' '+G[x.g])))).sort((a,b)=>hasPh(b)-hasPh(a)||(!!a.p)-(!!b.p)||a.n.localeCompare(b.n,'ru'))};
+ function goods(s){const F=found(s),n=s.n||PER;$('lgr').innerHTML=F.length?F.slice(0,n).map(tile).join(''):'<p class="lno">Ничего не нашлось. Попробуйте другое слово.</p>';$('lmore').hidden=F.length<=n}
+ function cat(s){B.innerHTML='<div class="lsec">'+[{id:'all',name:'Весь каталог'},...sec()].map(g=>'<button type="button" data-lg="'+esc(g.id)+'" aria-pressed="'+(g.id===s.g)+'">'+esc(g.name)+'</button>').join('')+'</div><input type="search" id="lq" placeholder="Найти товар" aria-label="Найти товар" autocomplete="off" enterkeyhint="search"><div class="lgr" id="lgr"></div><button type="button" class="lmore" id="lmore">Показать ещё</button>';
+  $('lq').value=s.q||'';goods(s);const o=B.querySelector('.lsec [aria-pressed=true]');if(o)o.parentNode.scrollLeft=o.offsetLeft-14;
+  let t;$('lq').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{const L=lay(),c=top_();if(!c||!c.g||!$('lq'))return;const v={g:c.g,q:$('lq').value.trim()};layPut([...L.slice(0,-1),v]);goods(v)},150)};
+  $('lq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+  $('lmore').onclick=()=>{const L=lay(),c=top_(),v={...c,n:(c.n||PER)+PER};layPut([...L.slice(0,-1),v]);goods(v)}}
+ function draw(y){const s=top_();W.style.transform='';if(!s||s.p&&!byId[s.p]){if(W.open)W.close();return}
+  if(!W.open){const a=document.activeElement;if(a&&a.blur)a.blur()/* иначе при возврате откроется клавиатура */}
+  s.p?prod(byId[s.p]):cat(s);cnt();if(!W.open)W.showModal();W.scrollTop=y||0}
+ const cnt=()=>{const q=totals().q;$('lcn').textContent=q||'';$('lcn').hidden=!q};window.layCnt=cnt;
+ addEventListener('popstate',()=>{going=0;const L=lay();if(!D)return;
+  if(!L){if(W.open)W.close();if($('cdlg').open)$('cdlg').close();return}
+  if(!$('cdlg').open)cartShow();draw(POS[L.length])});
+ /* закрыли крестиком, клавишей или касанием мимо: убираем и свои шаги из истории */
+ $('cdlg').addEventListener('close',()=>{const L=lay();if(L)history.go(-1-L.length)});
+ W.addEventListener('cancel',e=>{e.preventDefault();back(1)});
+ W.addEventListener('close',()=>{const L=lay();if(L&&L.length)history.go(-L.length)});
+ $('lback').onclick=()=>back(1);$('lcart').onclick=toCart;
+ W.addEventListener('click',e=>{if(e.target===W)return toCart();if(cartClick(e)){cnt();return}const p=e.target.closest('[data-lp]'),g=e.target.closest('[data-lg]');
+  if(p){if(byId[p.dataset.lp])go({p:p.dataset.lp})}else if(g){const c=top_();if(!(c&&c.g===g.dataset.lg))go({g:g.dataset.lg})}});
+ /* в корзине нажимаются фото и название, у выбора машины — фото */
+ const tap=e=>{const p=e.target.closest('[data-lp]');if(p&&byId[p.dataset.lp]){e.preventDefault();go({p:p.dataset.lp})}};
+ for(const k of['cbody','ovt']){$(k).addEventListener('click',tap);$(k).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-lp]'))tap(e)})}
+ /* смахнуть вниз с самого верха: на шаг назад */
+ {let y0=null,x0=0,d=0;const end=()=>{if(y0===null)return;y0=null;W.style.transition='transform .2s';if(d>110)back(1);W.style.transform='';setTimeout(()=>W.style.transition='',220)};
+  W.addEventListener('touchstart',e=>{d=0;y0=e.touches.length===1&&W.scrollTop<=0&&!e.target.closest('input')?e.touches[0].clientY:null;x0=e.touches[0].clientX},{passive:true});
+  W.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0],dy=t.clientY-y0;if(!d&&(dy<8||Math.abs(t.clientX-x0)>dy)){if(dy<-4||Math.abs(t.clientX-x0)>8)y0=null;return}d=Math.max(0,dy);if(e.cancelable)e.preventDefault();W.style.transform='translateY('+d+'px)'},{passive:false});
+  W.addEventListener('touchend',end);W.addEventListener('touchcancel',()=>{d=0;end()})}
+ /* страницу обновили или вернулись на неё: открываем то же место */
+ addEventListener('franmer:ready',()=>{if(lay()&&!/[?&]pay=/.test(location.search)){cartShow();draw(0)}},{once:true})}
 $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 $('cclose').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
@@ -309,7 +361,7 @@ function shipStop(){if(!SHIP.on||!SHIP.y||!SHIP.a||!SHIP.q)return '';const r=shi
 function shipDraw(){wayDraw();
   for(const k in SV){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k&&!no;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
     b.querySelector('em').innerHTML=r?(r.ok?(est()?'<small>примерно</small>':'')+rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':est()?'':'<small>цена по адресу</small>')}
-  $('ovt').innerHTML=lines().map(({x,n})=>'<span>'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.n)+'">':'<i>'+esc(x.n)+'</i>')+'<b>'+n+' шт</b></span>').join('');
+  $('ovt').innerHTML=lines().map(({x,n})=>'<span data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.n)+'">':'<i>'+esc(x.n)+'</i>')+'<b>'+n+' шт</b></span>').join('');
   const both=SHIP.q&&!shipQ('car').ok&&!shipQ('truck').ok;
   const far=both&&shipQ('car').no&&shipQ('truck').no;$('oshno').hidden=!far;$('oaddr').classList.toggle('far',!!far);
   $('oshn').textContent=(both&&!far?(shipQ('car').addr?'':'Цена доставки не посчитана: Яндекс сейчас не ответил. Можно забрать самому или позвонить: +7 (495) 565-32-70.'):SHIP.q&&!far&&!est()?'Стоимость доставки посчитана по вашему адресу. До отправки она может измениться.':'')+(COPY?' Копия для проверки: цены доставки учебные.':'');
