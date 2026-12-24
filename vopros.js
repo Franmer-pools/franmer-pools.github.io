@@ -37,7 +37,7 @@ const css=document.createElement('style');css.textContent=`
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let list,hints,more,ta,go,mx,fail=null,all=false;
 function build(){document.head.append(css);const r=el('section','vo');r.setAttribute('aria-labelledby','voh');
- r.innerHTML='<div><h4 id="voh">Есть вопросы?</h4><p class="vs">Напишите здесь, ИИ-помощник ответит сразу</p></div><form novalidate><textarea class="ym-disable-keys" rows="1" maxlength="500" aria-label="Ваш вопрос" placeholder="Напишите свой вопрос" enterkeyhint="send"></textarea><div class="vb"><button class="go">Задать вопрос</button></div></form><div class="vh"><span>Например, можно спросить:</span></div><div class="vl ym-hide-content" role="log" aria-live="polite" hidden></div><button class="vw" type="button" hidden></button><p class="vn">Отвечает искусственный интеллект, он может ошибиться. Телефон и данные карты сюда не пишите. <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a></p>';
+ r.innerHTML='<div><h4 id="voh">Есть вопросы?</h4><p class="vs">Напишите здесь, ИИ-помощник ответит сразу</p></div><form novalidate><textarea class="ym-disable-keys" rows="1" maxlength="500" aria-label="Ваш вопрос" placeholder="Напишите свой вопрос" enterkeyhint="send"></textarea><div class="vb"><button class="go">Задать вопрос</button></div></form><p class="vn vk" hidden>Разговор сохраним на 7 дней, <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">чтобы помощник отвечал лучше</a>.</p><div class="vh"><span>Например, можно спросить:</span></div><div class="vl ym-hide-content" role="log" aria-live="polite" hidden></div><button class="vw" type="button" hidden></button><p class="vn">Отвечает искусственный интеллект, он может ошибиться. Телефон и данные карты сюда не пишите. <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a></p>';
  list=r.querySelector('.vl');hints=r.querySelector('.vh');more=r.querySelector('.vw');ta=r.querySelector('textarea');go=r.querySelector('.go');const vb=r.querySelector('.vb');
  mx=el('a','','Написать в Max');mx.target='_blank';mx.rel='noopener';mx.addEventListener('click',()=>{mx.href=ST.max+'?start='+(S.s||'korzina')});
  const tl=el('a','','Позвонить');tl.href='tel:+74955653270';vb.append(mx,tl);
@@ -65,9 +65,10 @@ function ask(t){t=t.trim().slice(0,500);if(!t||busy)return;busy=true;ta.value=''
   keep();size()})}
 function draw(){const on=dlg.open&&!of.hidden&&ST&&(ST.on||ST.max);if(!on){box.hidden=true;return}
  if(!box.firstChild)build();box.hidden=false;mx.hidden=!ST.max;mx.style.display=ST.max?'':'none';if(ST.max)mx.href=ST.max+'?start='+(S.s||'korzina');
- for(const e of [list,ta,go,box.querySelector('.vs')])e.style.display=ST.on?'':'none';if(ST.on)fold();else hints.style.display=more.style.display='none'}
+ for(const e of [list,ta,go,box.querySelector('.vs')])e.style.display=ST.on?'':'none';if(ST.on)fold();else hints.style.display=more.style.display='none';
+ box.querySelector('.vk').hidden=!(ST.on&&ST.keep)}
 function look(){draw();if(!dlg.open||Date.now()-asked<60000)return;asked=Date.now();
- net('/stock?chat=ready'+(X?'&x='+encodeURIComponent(X):''),null,8000).then(j=>{ST=j&&typeof j.on==='boolean'?{on:j.on,max:/^https:\/\/max\.ru\/[A-Za-z0-9_]{3,64}$/.test(j.max||'')?j.max:''}:null;draw()}).catch(()=>{asked=0})}
+ net('/stock?chat=ready'+(X?'&x='+encodeURIComponent(X):''),null,8000).then(j=>{ST=j&&typeof j.on==='boolean'?{on:j.on,keep:j.keep===true,max:/^https:\/\/max\.ru\/[A-Za-z0-9_]{3,64}$/.test(j.max||'')?j.max:''}:null;draw()}).catch(()=>{asked=0})}
 new MutationObserver(look).observe(dlg,{attributes:true,attributeFilter:['open']});
 new MutationObserver(draw).observe(of,{attributes:true,attributeFilter:['hidden']});
 look();
