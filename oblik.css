@@ -433,5 +433,5 @@ main>.ptext{padding-bottom:84px}
 /* подпись службы подсказок под списком адресов (23.12) */
 .adl .ddn{padding:6px 12px 4px;font-size:12px}
 /* «Посчитать ещё раз» под ценами Яндекса (24.12) */
-.shn .shr{display:block;margin:8px 0 0;min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#eaf1fd;color:#1852aa;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.shn .shre{display:block;margin:8px 0 0;min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#eaf1fd;color:#1852aa;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .of .ship .shn{font-size:14px}

@@ -312,7 +312,7 @@ function shipDraw(){$('os0').checked=!SHIP.s;
   const both=SHIP.q&&!shipQ('car').ok&&!shipQ('truck').ok;
   const far=both&&shipQ('car').no&&shipQ('truck').no;$('oshno').hidden=!far;$('oaddr').classList.toggle('far',!!far);
   $('oshn').textContent=(both&&!far?(shipQ('car').addr?'':'Цена доставки не посчитана: Яндекс сейчас не ответил. Можно забрать самому или позвонить: +7 (495) 565-32-70.'):SHIP.q&&!far&&!est()?'Цену посчитал Яндекс по вашему адресу. До отправки она может измениться.':'')+(COPY?' Копия для проверки: цены доставки учебные.':'');
-  if(both&&!far&&!shipQ('car').addr){const r=document.createElement('button');r.type='button';r.className='shr';r.textContent='Посчитать ещё раз';r.onclick=()=>{SHIP.key='';SHIP.q=null;$('oerr').hidden=true;payDraw(totals())};$('oshn').append(r)}
+  if(both&&!far&&!shipQ('car').addr){const r=document.createElement('button');r.type='button';r.className='shre';r.textContent='Посчитать ещё раз';r.onclick=()=>{SHIP.key='';SHIP.q=null;$('oerr').hidden=true;payDraw(totals())};$('oshn').append(r)}
 }
 function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,sum:EST.truck}};return}
   if(!SHIP.a){SHIP.q=null;SHIP.key='';return}
