@@ -57,7 +57,7 @@ function shut(){hang();if(D&&D.open)D.close()}
 const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b},call=(t)=>{const a=el('a','g2',t||'Позвонить '+TEL);a.href=TL;return a};
 const show=(m,f)=>{F.m.replaceChildren(...m.filter(Boolean));F.f.replaceChildren(...f.filter(Boolean));F.m.scrollTop=0;if(!D.open)D.showModal()};
 const steps=L=>{const o=el('ol');L.forEach(h=>{const l=el('li'),s=el('span');s.innerHTML=h;l.append(s);o.append(l)});return o};
-function hello(){hang();dlg();const n=el('p','sm');n.innerHTML='Вам ответит программа, искусственный интеллект. Она может ошибиться.'+(R.keep?' Разговор сохраним на 7 дней, чтобы она отвечала лучше.':'')+' <a href="'+ROOT+'politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a>';
+function hello(){hang();dlg();scout();const n=el('p','sm');n.innerHTML='Вам ответит программа, искусственный интеллект. Она может ошибиться.'+(R.keep?' Разговор сохраним на 7 дней, чтобы она отвечала лучше.':'')+' <a href="'+ROOT+'politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a>';
  let v=null;if(R.v){VV=VV||R.now;v=el('div','vv');v.append(el('p','sm','Проба, покупатели этого не видят. Каким голосом говорить:'));R.v.forEach(([k,t])=>{const b=btn(k===VV?'on':'',t,()=>{VV=k;v.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});v.append(b)})}
  show([el('h3','','Поговорите с помощницей'),el('p','','Подберёт товар, назовёт цену, посчитает доставку. Звонить никуда не нужно.'),
   steps(['Нажмите синюю кнопку <b>«Начать разговор»</b>','Появится вопрос про микрофон. Нажмите <b>«Разрешить»</b>','Говорите обычным голосом, как по телефону']),v,n],[btn('go','Начать разговор',start)])}
@@ -101,6 +101,26 @@ function heard(s,b){if(S!==s||!s.go||s.ws.readyState!==1)return;let q=0,m=0;for(
 function play(s,ab){const d=new Int16Array(ab),n=d.length;if(!n)return;const b=s.ctx.createBuffer(1,n,s.out),f=b.getChannelData(0);for(let i=0;i<n;i++)f[i]=d[i]/32768;const q=s.ctx.createBufferSource();q.buffer=b;q.connect(s.ctx.destination);const t=Math.max(s.ctx.currentTime+.05,s.next);q.start(t);s.next=t+b.duration;s.q.add(q);q.onended=()=>s.q.delete(q);st('say')}
 function hushNow(s){s.q.forEach(q=>{try{q.onended=null;q.stop()}catch(e){}});s.q.clear();s.next=0}
 
+/* ---------- дорога до сервера. Прямая (WebSocket) быстрее, но открыта не во всех сетях; запасная идёт обычными запросами через обычный порт 443 */
+const sock=(u,ms)=>new Promise(r=>{let w;try{w=new WebSocket(u)}catch(e){return r(null)}w.binaryType='arraybuffer';const t=setTimeout(()=>{w.onopen=w.onerror=null;w.close();r(null)},ms);w.onopen=()=>{clearTimeout(t);r(w)};w.onerror=()=>{clearTimeout(t);r(null)}});
+let way=null;   // пока человек читает подсказку, проверяем прямую дорогу, чтобы потом он не ждал
+function scout(){if(!R.http||R.p443)return way;return way=way||sock('wss://'+H+':8443/stock?golos=probe',3500).then(w=>w&&new Promise(r=>{const t=setTimeout(()=>{w.close();r(false)},2500);w.onmessage=()=>{clearTimeout(t);w.close();r(true)};w.onclose=()=>{clearTimeout(t);r(false)};w.send(new Uint8Array([1,2,3]))})).then(y=>{if(!y)setTimeout(()=>way=null,6e4);return!!y})}
+const nap=ms=>new Promise(r=>setTimeout(r,ms)),TXT={'Content-Type':'text/plain'};
+/* ведёт себя как WebSocket: send, close, onmessage, onclose. Ответ сервера не кончается, голос уходит короткими посылками по порядку */
+function tube(base,hi){return new Promise(done=>{const c=new AbortController(),Q=[],E=new TextEncoder(),t={tube:1,readyState:0,onmessage:null,onclose:null};let sid='',seq=0,busy=0,last=0;
+ const kill=()=>{if(t.readyState===3)return;t.readyState=3;clearInterval(tm);clearTimeout(dl);c.abort();done(null);if(t.onclose)t.onclose()},dl=setTimeout(kill,9000);
+ const pack=L=>{let n=36;L.forEach(x=>n+=5+x.length);const b=new Uint8Array(n),v=new DataView(b.buffer);b.set(E.encode(sid));v.setUint32(32,++seq);let a=36;L.forEach(x=>{b[a]=x.op;v.setUint32(a+1,x.length);b.set(x,a+5);a+=5+x.length});return b};
+ const up=async()=>{busy=1;last=Date.now();const b=pack(Q.splice(0));for(let i=0;t.readyState===1;i++){try{const r=await fetch(base+'/stock?golos=up',{method:'POST',headers:TXT,body:b,cache:'no-store',signal:c.signal});if(r.ok)break;if(r.status===410||i>2)return kill()}catch(e){if(i>2)return kill()}await nap(300)}busy=0};
+ const tm=setInterval(()=>{if(t.readyState===1&&!busy&&(Q.length?Date.now()-last>=110:Date.now()-last>4000))up()},30);
+ t.send=x=>{if(t.readyState!==1)return;const s=typeof x==='string',b=s?E.encode(x):new Uint8Array(x);b.op=s?1:2;Q.push(b);if(Q.length>250)Q.shift()};
+ t.close=()=>{if(t.readyState===1&&!busy&&Q.length)fetch(base+'/stock?golos=up',{method:'POST',headers:TXT,body:pack(Q.splice(0).slice(-20)),keepalive:true}).catch(()=>{});kill()};
+ fetch(base+'/stock?golos=open',{method:'POST',headers:TXT,body:hi,cache:'no-store',signal:c.signal}).then(async r=>{if(!r.ok||!r.body)throw 0;const rd=r.body.getReader(),D=new TextDecoder();let b=new Uint8Array(0);
+  for(;;){const{done:z,value:v}=await rd.read();if(z)break;const m=new Uint8Array(b.length+v.length);m.set(b);m.set(v,b.length);b=m;
+   while(b.length>=5){const n=new DataView(b.buffer,b.byteOffset).getUint32(1);if(b.length<5+n)break;const op=b[0],x=b.slice(5,5+n);b=b.slice(5+n);
+    if(!sid){sid=JSON.parse(D.decode(x)).sid;t.readyState=1;last=Date.now();clearTimeout(dl);done(t);while(!t.onmessage&&t.readyState===1)await nap(10);continue}
+    if(t.onmessage&&op<3)t.onmessage({data:op===1?D.decode(x):x.buffer})}}
+  kill()}).catch(kill)})}
+
 /* ---------- разговор */
 async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),next:0,open:0,loud:0,pre:[],lv:0,lastSnd:Date.now(),text:'',max:600,put:0};
  live();st('mic');
@@ -113,14 +133,17 @@ async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),n
  s.mic.getAudioTracks()[0].onended=()=>{if(S===s)fail('Микрофон отключился',[el('p','','Так бывает, если пришёл звонок. Нажмите кнопку, и продолжим.')],[again(),call()])};
  st('net');if(s.ctx.state!=='running')s.ctx.resume().catch(()=>{});
  wake(s);s.tick=setInterval(()=>tick(s),500);s.t0=Date.now();
- const U=(R.p443&&!old8()?['wss://'+H]:[]).concat('wss://'+H+':8443');
- for(const u of U){if(S!==s)return;const w=await new Promise(r=>{let w;try{w=new WebSocket(u+'/stock?golos=ws')}catch(e){return r(null)}w.binaryType='arraybuffer';const t=setTimeout(()=>{w.onopen=w.onerror=null;w.close();r(null)},9000);w.onopen=()=>{clearTimeout(t);r(w)};w.onerror=()=>{clearTimeout(t);r(null)}});
-  if(w){if(S!==s)return w.close();s.ws=w;break}}
- if(S!==s)return;if(!s.ws)return lost();
- const w=s.ws,h={t:'hi',c:cart()},pg=document.getElementById('live');if(pg&&pg.dataset.id)h.p=pg.dataset.id;if(X){h.x=X;if(VV)h.v=VV}
+ const h={t:'hi',c:cart()},pg=document.getElementById('live');if(pg&&pg.dataset.id)h.p=pg.dataset.id;if(X){h.x=X;if(VV)h.v=VV}
+ const J=JSON.stringify(h),W=(R.p443&&!old8()?['wss://'+H]:[]).concat('wss://'+H+':8443').map(u=>()=>sock(u+'/stock?golos=ws',R.http?5000:9000)),T=R.http?[()=>tube('https://'+H,J)]:[];
+ const direct=!T.length||R.p443||await scout();
+ for(const go of direct?W.concat(T):T.concat(W)){if(S!==s)return;const w=await go();if(w){if(S!==s)return w.close();s.ws=w;break}}
+ if(S!==s)return;if(!s.ws)return noway();
+ const w=s.ws;
  w.onclose=()=>{if(S===s&&!s.over)lost()};w.onerror=null;
  w.onmessage=e=>{if(S!==s)return;if(typeof e.data!=='string')return play(s,e.data);let j;try{j=JSON.parse(e.data)}catch(x){return}on(s,j)};
- w.send(JSON.stringify(h))}
+ if(!w.tube)w.send(J)}
+function noway(){if(navigator.onLine===false)return fail('Нет интернета',[el('p','','Телефон или компьютер сейчас не в сети. Включите интернет и попробуйте ещё раз.')],[again(),call()]);
+ way=null;fail('Не получилось соединиться',[el('p','','Похоже, ваша сеть не пропускает разговор. Попробуйте так:'),steps([...(IOS||AND?['Выключите <b>Wi‑Fi</b>, пусть работает мобильный интернет']:['Откройте этот сайт <b>на телефоне</b> с мобильным интернетом']),'Включён <b>VPN</b>? Выключите его','Нажмите <b>«Попробовать ещё раз»</b>'])],[again(),call('Или позвоните: '+TEL)])}
 const lost=()=>fail('Нет связи',[el('p','','Проверьте интернет и попробуйте ещё раз. Или позвоните нам, '+R.open+'.')],[again(),call()]);
 function on(s,j){switch(j.t){
  case'go':s.go=1;s.out=j.out;s.max=j.max||600;s.lastSnd=Date.now();ear(s,j.in).catch(()=>{if(S===s)noMic({name:'NotReadableError'})});break;
@@ -137,9 +160,9 @@ function on(s,j){switch(j.t){
  case'no':s.over=1;fail('Не получилось соединить',[el('p','',j.a)],[j.why==='net'||j.why==='full'?again():null,call()]);break;
  case'bye':s.over=1;s.last=j;const wait=Math.max(0,s.next-s.ctx.currentTime)*1000;setTimeout(()=>{if(S===s)bye(j.why)},Math.min(wait+300,20000))}}
 function tick(s){if(S!==s)return;const now=Date.now();if(s.ctx.state!=='running'&&!document.hidden)s.ctx.resume().catch(()=>{});
- if(!s.go){if(now-s.t0>40000)lost();return}
+ if(!s.go){if(now-s.t0>40000)return lost();if(s.k==='net'&&now-s.t0>2500)F.ss.textContent=s.ws?'Помощница сейчас ответит':'Ищу, как соединиться в вашей сети. Подождите ещё несколько секунд';return}
  if(s.k==='say'&&s.ctx.currentTime>=s.next)st('hear');
- if(s.k==='net'&&now-s.t0>2500)F.ss.textContent='Помощница сейчас ответит';
+ 
  if(s.left)return;
  if(now-s.lastSnd>5000)note('Не слышу звука с микрофона. Проверьте, не закрыт ли он пальцем или чехлом и не идёт ли звонок.');
  else if(s.ctx.state!=='running')note('Телефон остановил звук. Коснитесь экрана.');
