@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24T10:41+03:00">
+<yml_catalog date="2026-12-24T11:11+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -248,6 +248,36 @@
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Страна производства Германия, артикул 1030060150. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
+<offer id="45c997023c8f11" available="true">
+<name>WAGO Клемма 3x2.5 мм 1 шт.</name>
+<vendorCode>222-413</vendorCode>
+<url>https://franmer-shop.ru/tovar/wago-klemma-3x2-5-mm-1-sht-45c997.html</url>
+<price>51</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/45c997023c8f11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 222-413. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="59e9ed163c8f11" available="true">
+<name>WAGO Клемма 5х4 мм 1 шт.</name>
+<vendorCode>221-415</vendorCode>
+<url>https://franmer-shop.ru/tovar/wago-klemma-5h4-mm-1-sht-59e9ed.html</url>
+<price>87</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/59e9ed163c8f11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 221-415. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="69606f31192911" available="true">
+<name>WAGO Соединительная клемма 5-ти проводная с пастой, 1 шт.</name>
+<vendorCode>2273-245</vendorCode>
+<url>https://franmer-shop.ru/tovar/wago-soedinitelnaya-klemma-5-ti-provodnaya-s-pastoy-1-sht-69606f.html</url>
+<price>53</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/69606f31192911.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2273-245. Новый товар со склада в Москве.</description>
+</offer>
 <offer id="6bc92d4ef89161" available="true">
 <name>Авт. установка дезинфекции воды Basic для гипохлорита натрия (redox) и рН</name>
 <vendorCode>4162101000</vendorCode>
@@ -268,6 +298,55 @@
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/0dab6e92712bd1.jpg</picture>
 <description>Оборудование для обеззараживания воды бассейна. Артикул WDR10002F0000BR5A000. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="9d52aeda76cf11" available="true">
+<name>Автоматический выключатель NB1-63 1P 20A 6кА</name>
+<vendorCode>179618</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-nb1-63-1p-20a-6ka-9d52ae.html</url>
+<price>674</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/9d52aeda76cf11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 179618. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="186df8b0532411" available="true">
+<name>Автоматический выключатель NB1-63 1P 25A 6кА</name>
+<vendorCode>179619</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-nb1-63-1p-25a-6ka-186df8.html</url>
+<price>674</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/186df8b0532411.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 179619. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="4cc31b10697a11" available="true">
+<name>Автоматический выключатель SE Acti 9 iC60N 1P 16А С</name>
+<vendorCode>A9F79116</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ic60n-1p-16a-s-4cc31b.html</url>
+<price>1093</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/4cc31b10697a11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул A9F79116. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="4cc31b0e697a11" available="true">
+<name>Автоматический выключатель SE Acti 9 iK60 3P 20А С</name>
+<vendorCode>A9K24320</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ik60-3p-20a-s-4cc31b.html</url>
+<price>1839</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/4cc31b0e697a11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул A9K24320. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="ed118b9be0e111" available="true">
+<name>Автоматический выключатель SE EASY 9 3П 25А С 4,5кА 400В</name>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-easy-9-3p-25a-s-4-5ka-400v-ed118b.html</url>
+<price>1548</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/ed118b9be0e111.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Характеристики: напряжение — 400 В. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="afe4e5f687ca11" available="true">
 <name>Автоматический выключатель SH201L, 10 А, 1 полюс, АВВ</name>
@@ -299,7 +378,7 @@
 <offer id="280f2147a96711" available="true">
 <name>Автоматический выключатель SH201L, 40А, 1 полюс, АВВ</name>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-40a-1-polyus-avv-280f21.html</url>
-<price>269</price>
+<price>332</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/280f2147a96711.jpg</picture>
@@ -353,7 +432,7 @@
 <offer id="afe4e60887ca11" available="true">
 <name>Автоматический выключатель SH203L, 40А, 3 полюса, АВВ</name>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-40a-3-polyusa-avv-afe4e6.html</url>
-<price>928</price>
+<price>1742</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/afe4e60887ca11.jpg</picture>
@@ -788,6 +867,16 @@
 <description>Подводное освещение бассейна. Это запасная часть. Страна производства Германия, артикул E803001200. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
+<offer id="76fdf92e8ec011" available="true">
+<name>Коммутирующий элемент Control RFSA-61M</name>
+<url>https://franmer-shop.ru/tovar/kommutiruyuschiy-element-control-rfsa-61m-76fdf9.html</url>
+<price>7885</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/76fdf92e8ec011.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Чехия. Новый товар со склада в Москве.</description>
+<country_of_origin>Чехия</country_of_origin>
+</offer>
 <offer id="9ce4f214ef5610" available="true">
 <name>Комплект дюзы, ответного фланца для пленочных бассейнов, 1 1/2" (нерж. сталь)</name>
 <vendorCode>1632700000</vendorCode>
@@ -1101,6 +1190,34 @@
 <description>Автоматика и электрика для оборудования бассейна. Это запасная часть. Производитель Fairland, страна производства Китай, артикул 20682. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
 </offer>
+<offer id="e1b63d19e11711" available="true">
+<name>Модульный контактор ESB 25-40, 230 В, АВВ</name>
+<url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-esb-25-40-230-v-avv-e1b63d.html</url>
+<price>2792</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/e1b63d19e11711.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Характеристики: напряжение — 230 В. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="94a4ade0251e11" available="true">
+<name>Модульный контактор ST-25-11 с индикатором включения, F&amp;F</name>
+<url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-25-11-s-indikatorom-vklyucheniya-f-f-94a4ad.html</url>
+<price>1491</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/94a4ade0251e11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="80b538847c7211" available="true">
+<name>Модульный контактор ST-40-40 с индикатором включения, F&amp;F</name>
+<vendorCode>ЕА13.001.004</vendorCode>
+<url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-40-40-s-indikatorom-vklyucheniya-f-f-80b538.html</url>
+<price>3672</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/80b538847c7211.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул ЕА13.001.004. Новый товар со склада в Москве.</description>
+</offer>
 <offer id="8b1d1f7508bd7b" available="true">
 <name>Накладка водозабора 5031-2</name>
 <vendorCode>P-W-5031-2</vendorCode>
@@ -1305,6 +1422,16 @@
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/34f24438dcd3e5.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Артикул 3020900000. Характеристики: мощность — 3,0 кВт; напряжение — 220 В. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="9428caad87ca11" available="true">
+<name>Пневмовыключатель PN-400/230-N с таймером 2-15 мин., для потребителей до 5,5 кВт, 380 В</name>
+<vendorCode>3020100200</vendorCode>
+<url>https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-400-230-n-s-taymerom-2-15-min-dlya-potrebiteley-9428ca.html</url>
+<price>59241</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/9428caad87ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 3020100200. Характеристики: мощность — 5,5 кВт; напряжение — 380 В. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="421c5b9f9ce242" available="true">
 <name>Пневмовыключатель для потребителей до 1,1 кВт, 220 В</name>
@@ -1690,6 +1817,27 @@
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул Р-5013. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
+<offer id="42e7a5e297b911" available="true">
+<name>Реле контроля тока PRI-52 со встроенным трансформатором</name>
+<vendorCode>PRI-52</vendorCode>
+<url>https://franmer-shop.ru/tovar/rele-kontrolya-toka-pri-52-so-vstroennym-transformatorom-42e7a5.html</url>
+<price>6161</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/42e7a5e297b911.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Чехия, артикул PRI-52. Новый товар со склада в Москве.</description>
+<country_of_origin>Чехия</country_of_origin>
+</offer>
+<offer id="3a38b2963dda11" available="true">
+<name>Реле промежуточное PK-1P/Un12V, F&amp;F</name>
+<vendorCode>EA06.001.001</vendorCode>
+<url>https://franmer-shop.ru/tovar/rele-promezhutochnoe-pk-1p-un12v-f-f-3a38b2.html</url>
+<price>913</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/3a38b2963dda11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул EA06.001.001. Новый товар со склада в Москве.</description>
+</offer>
 <offer id="a755e732734166" available="true">
 <name>Решетка заборная из н/ж стали 200 mm</name>
 <vendorCode>8671520000</vendorCode>
@@ -1894,6 +2042,26 @@
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/37236fd1797fb3.jpg</picture>
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул 3612500000. Новый товар со склада в Москве. Полное наименование: Стеновой проход 15 см, подкл. 50/63 мм, для дюз 2, для пленочных бассейнов (с резьбовыми буксами М5 из латуни).</description>
+</offer>
+<offer id="1f23e61283fd11" available="true">
+<name>Таймер электронный NKG3 AC 220В 16А</name>
+<vendorCode>310004</vendorCode>
+<url>https://franmer-shop.ru/tovar/taymer-elektronnyy-nkg3-ac-220v-16a-1f23e6.html</url>
+<price>3063</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/1f23e61283fd11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 310004. Характеристики: напряжение — 220 В. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="34f24ccc81c811" available="true">
+<name>Таймер электронный ТЭ-15 на din рейку EKF</name>
+<vendorCode>mdt-15</vendorCode>
+<url>https://franmer-shop.ru/tovar/taymer-elektronnyy-te-15-na-din-reyku-ekf-34f24c.html</url>
+<price>1767</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/34f24ccc81c811.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул mdt-15. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="3161a84bb91eb4" available="true">
 <name>Теплоизол. покрытие IZOSOLAR Geo Bubble Energy Guard с воздушными пузырьками на чашу "Драммен", разм</name>
@@ -2222,6 +2390,56 @@
 <picture>https://franmer-shop.ru/img/64cadf9e7bdb7c.jpg</picture>
 <description>Подводное освещение бассейна. Это запасная часть. Страна производства Германия, артикул E438060200. Характеристики: мощность — 300 Вт. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="d38df16f87ca11" available="true">
+<name>Устр-во защ. отключения FH202, 25А/30mA, 2 полюса, АВВ</name>
+<url>https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-fh202-25a-30ma-2-polyusa-avv-d38df1.html</url>
+<price>2372</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/d38df16f87ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Италия. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="6491846a1acd11" available="true">
+<name>Устр-во защ. отключения FH202, 40А/30mA, 2 полюса, АВВ</name>
+<url>https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-fh202-40a-30ma-2-polyusa-avv-649184.html</url>
+<price>2451</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/6491846a1acd11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Италия. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="d027ae08a6ca11" available="true">
+<name>Устр-во защ. отключения NL 1-63 6кА 2Р 25A 30mA</name>
+<vendorCode>200212</vendorCode>
+<url>https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-nl-1-63-6ka-2r-25a-30ma-d027ae.html</url>
+<price>1720</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/d027ae08a6ca11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 200212. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="650b926d7b7f11" available="true">
+<name>Устр-во защ. отключения NL 1-63 6кА 4Р 25A 30mA</name>
+<vendorCode>200223</vendorCode>
+<url>https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-nl-1-63-6ka-4r-25a-30ma-650b92.html</url>
+<price>3740</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/650b926d7b7f11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 200223. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="fd3ff4c2bf1111" available="true">
+<name>Устр-во защ. отключения NL1-63 6kA 4P 40A 30mA тип АС</name>
+<vendorCode>200224</vendorCode>
+<url>https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-nl1-63-6ka-4p-40a-30ma-tip-as-fd3ff4.html</url>
+<price>3166</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/fd3ff4c2bf1111.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 200224. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="cf99d763d15dec" available="true">
 <name>Устройство КаМар</name>
@@ -2654,6 +2872,66 @@
 <picture>https://franmer-shop.ru/img/5665becfa0c2eb.jpg</picture>
 <description>Лестница, поручень или аксессуар для бассейна. Страна производства Германия, артикул 10033, 6966400000. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="1cebc348e4a911" available="true">
+<name>Щит пластиковый навесной ЩРН-П-12 IP41 черная прозрачная дверь</name>
+<vendorCode>TF5-KP12-N-12-41-K01-K03 IEK</vendorCode>
+<url>https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-12-ip41-chernaya-prozrachnaya-dver-1cebc3.html</url>
+<price>2006</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/1cebc348e4a911.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул TF5-KP12-N-12-41-K01-K03 IEK. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="5fa5035fe4a911" available="true">
+<name>Щит пластиковый навесной ЩРН-П-24 IP41 черная прозрачная дверь</name>
+<vendorCode>TF5-KP12-N-24-41-K01-K03 IEK</vendorCode>
+<url>https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-24-ip41-chernaya-prozrachnaya-dver-5fa503.html</url>
+<price>3062</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/5fa5035fe4a911.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул TF5-KP12-N-24-41-K01-K03 IEK. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="a32308d6e4a911" available="true">
+<name>Щит пластиковый навесной ЩРН-П-36 IP41 черная прозрачная дверь</name>
+<vendorCode>TF5-KP12-N-36-41-K01-K03 IEK</vendorCode>
+<url>https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-36-ip41-chernaya-prozrachnaya-dver-a32308.html</url>
+<price>4642</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/a32308d6e4a911.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул TF5-KP12-N-36-41-K01-K03 IEK. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="c30b2368e4a811" available="true">
+<name>Щит пластиковый навесной ЩРН-П-8 IP41 черная прозрачная дверь</name>
+<vendorCode>TF5-KP12-N-08-41-K01-K03 IEK</vendorCode>
+<url>https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-8-ip41-chernaya-prozrachnaya-dver-c30b23.html</url>
+<price>1672</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/c30b2368e4a811.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул TF5-KP12-N-08-41-K01-K03 IEK. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="925e05fd7abf11" available="true">
+<name>Щит распределительный навесной ЩРн-П-36в IP41 пластиковый прозрачный дверь с клеммым блоком</name>
+<vendorCode>84936</vendorCode>
+<url>https://franmer-shop.ru/tovar/schit-raspredelitelnyy-navesnoy-schrn-p-36v-ip41-plastikovyy-prozrachn-925e05.html</url>
+<price>7710</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/925e05fd7abf11.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 84936. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="5365dc1aaec611" available="true">
+<name>Щит распределительный навесной ЩРн-П-8 IP66 пластиковый прозрачная дверь</name>
+<vendorCode>MKP73-N-08-66</vendorCode>
+<url>https://franmer-shop.ru/tovar/schit-raspredelitelnyy-navesnoy-schrn-p-8-ip66-plastikovyy-prozrachnay-5365dc.html</url>
+<price>2828</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/5365dc1aaec611.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул MKP73-N-08-66. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="5eb772994f2580" available="true">
 <name>Эл. водонагреватель Behncke 3,0 кВт, 220/380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с (б/у)</name>
