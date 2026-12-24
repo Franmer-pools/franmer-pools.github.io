@@ -75,6 +75,7 @@ select{border:0;border-radius:100px;box-shadow:var(--sh);padding:6px 14px}
 .card:hover{border:0;box-shadow:var(--shh)}
 /* подложка за фото белая везде, без подкраски (правило Артёма 24.12: фон «обязательно белый»); от карточки отделяет только слабая тень */
 .ph{border:0;border-radius:22px;background:#fff;box-shadow:0 0 8px rgba(17,41,146,.05)}
+.ph{grid-template:100%/100%} /* фото целиком в окне, низ не обрезается */
 .ph img{padding:0}
 .body{padding:14px 8px 10px}
 .meta{color:var(--mut)}
