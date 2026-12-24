@@ -643,3 +643,24 @@ main>.ptext{padding-bottom:84px}
  .mast .smenu[open]>nav{display:grid;position:absolute;top:calc(100% + 8px);right:0;width:min(280px,calc(100vw - 32px));gap:2px;margin:0;padding:6px;border-radius:16px;background:#fff;box-shadow:0 8px 30px rgba(20,45,85,.16)}
  .mast .smenu>nav a{display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;color:#15243c;font-size:15px;font-weight:600;white-space:normal}
 }
+
+/* остатки в корзине и перед оплатой (Артём 24.12, 15:30Z) */
+#cdlg .cl .so{color:#c8161f;font-weight:700}
+#cdlg .cl .so2{line-height:1.1}
+#cdlg .cl .so2 small{display:block;color:#c8161f;font-size:11.5px;font-weight:650}
+.of .ostk{margin:4px 0 0;padding:12px 14px;border-radius:16px;background:#eaf1fd;font-size:13.5px;line-height:1.35}
+.of .ostk[hidden]{display:none}
+.of .ostk .sh{display:block;font-size:15px;font-weight:750;color:var(--ink)}
+.of .ostk p{margin:3px 0 0}
+.of .ostk .spin{border-color:rgba(24,82,170,.25);border-top-color:#1852aa}
+.of .ostk.ok,.of .ostk.fix{background:#e9f7ed}
+.of .ostk.ok .sh,.of .ostk.fix .sh{color:#1f7a30}
+.of .ostk.short,.of .ostk.fail,.of .ostk.unk{background:#fdecec}
+.of .ostk.short .sh,.of .ostk.fail .sh,.of .ostk.unk .sh{color:#c8161f}
+.of .ostk ul{list-style:none;margin:6px 0 0;padding:0}
+.of .ostk li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0}
+.of .ostk li span{min-width:0;overflow-wrap:anywhere}
+.of .ostk li b{flex:none;font-weight:750;color:#c8161f}
+.of .ostk .sfix{display:block;width:100%;min-height:44px;margin:8px 0 0;border:0;border-radius:22px;background:#1852aa;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.pcard.pgone{display:block;margin-bottom:28px;padding:20px 18px 24px}.pcard.pgone .btn{display:inline-flex;align-items:center;margin-top:14px}
+@media(max-width:380px){#cdlg .cl .cr{gap:6px}#cdlg .cl .so{font-size:12.5px}#cdlg .cl .so2 small{font-size:10.5px;letter-spacing:-.2px}}

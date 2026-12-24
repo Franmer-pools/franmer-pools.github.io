@@ -271,14 +271,20 @@ PAGE_JS = r"""<script>
 (function(){var el=document.getElementById('live');if(!el)return;var id=el.dataset.id;
 function rub(n){return Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽'}
 function j(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
-function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').catch(function(){return j(H+':8443/q.json')}).then(function(d){return d&&d.q||{}}).catch(function(){return {}})}
+function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').catch(function(){return j(H+':8443/q.json')}).then(function(d){T=d&&d.t||'';return d&&d.q||{}}).catch(function(){return {}})}
+/* нет ни одной штуки — товара на сайте нет (Артём 24.12). Страница из поиска ещё могла остаться до утренней сборки */
+function gone(){var h=el.querySelector('h1').textContent,b=document.getElementById('pbuy'),u=b?b.getAttribute('href').split('#')[0]:'../',m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);
+ var t=document.querySelector('.ptext');if(t)t.remove();el.className='pcard pgone';el.innerHTML='<div><h1></h1><p class="pstk no">Этот товар закончился</p><a class="btn main">Посмотреть похожие</a></div>';el.querySelector('h1').textContent=h;el.querySelector('a').href=u+'#catalog'}
+function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!se)return;if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else gone()}
+/* сервер отдаёт прежний список и только потом берёт новый из 1С: спрашиваем ещё раз */
+var T='';function again(){var t=T;setTimeout(function(){live().then(function(q){if(T!==t)left(q[id])})},4000)}
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
  var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:s.q,p=null;
  if(r&&!r.off&&r.r)p=r.rs||r.r;
- var pe=document.getElementById('ppr'),se=document.getElementById('pst'),bb=document.getElementById('pbuy');
+ var pe=document.getElementById('ppr');
 __USED_NOTE__ if(p!=null&&pe)pe.textContent=rub(p);
- if(typeof q==='number'&&se){if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else{se.textContent='Нет в наличии';se.className='pstk no';if(bb)bb.hidden=true}}
  if(p==null&&pe){pe.textContent='Цена по запросу';pe.className='ppr none'}
+ left(q);if(!(q<=0))again()
 });})();
 </script>"""
 
@@ -383,7 +389,7 @@ def page(x, G):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=99"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad29">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad30">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
             '<article class="pcard" id="live" data-id="%s"><div class="pimg">%s</div><div>\n<h1>%s</h1>'

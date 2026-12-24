@@ -19,7 +19,7 @@ return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(func
     var s = typeof u === 'string' ? u : '';
     if (/(^|\/)patch\.json$/.test(s)) return Promise.all([of(u, o).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
       api('/q.json', 6000).then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (a) {
-      var d = a[0], q = a[1] && a[1].q;   /* цены и товары с сайта, количество живьём из 1С */
+      var d = a[0], q = a[1] && a[1].q; window.__frT = a[1] && a[1].t || '';   /* цены и товары с сайта, количество живьём из 1С */
       if (q) { d.set = d.set || {}; Object.keys(q).forEach(function (id) { if (typeof q[id] === 'number') (d.set[id] = d.set[id] || {}).q = q[id]; });
         (d.add || []).forEach(function (x) { if (x && typeof q[x.id] === 'number') x.q = q[x.id]; }); }
       return new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } });
@@ -214,13 +214,13 @@ const byId={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(Object.entries(C).filter(e=>e[1]>0))))}catch(e){}}
 const stk=(x,cls)=>{
   if(!Number.isFinite(x.q))return '<p class="'+cls+'" style="color:var(--muted)">Наличие уточняется</p>';
-  if(x.q<=0)return '<p class="'+cls+'" style="color:var(--red)">Нет в наличии</p>';
+  if(x.q<=0)return '<p class="'+cls+'" style="color:var(--red)">Закончился</p>';
   return '<p class="'+cls+'">В наличии: '+x.q+' шт</p>';
 };
-function buyHtml(x){const n=C[x.id]||0;return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В корзине: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В корзину</button>'}
+function buyHtml(x){const n=C[x.id]||0;if(!n&&x.q<=0)return '';return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В корзине: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В корзину</button>'}
 /* 21.12 отметки для Метрики (электронная торговля): смотрел товар, положил в корзину, заказал — для вечерней сводки Артёму; имени и телефона здесь нет */
 function ecm(k,L,f){try{window.dataLayer=window.dataLayer||[];const o={products:L.map(({x,n})=>{const p=price(x),r={id:x.id,name:x.n,category:G[x.g]||'',quantity:n||1};if(p!=null)r.price=p;return r})};if(f)o.actionField=f;window.dataLayer.push({ecommerce:{currencyCode:'RUB',[k]:o}})}catch(e){}}
-function setQ(id,n){if(!byId[id])return;const was=C[id]||0;if(n>0)C[id]=Math.min(n,byId[id].q||99);else delete C[id];const d=(C[id]||0)-was;if(d>0)ecm('add',[{x:byId[id],n:d}]);save();syncCart()}
+function setQ(id,n){if(!byId[id])return;const was=C[id]||0;if(n>0)C[id]=Math.min(n,Number.isFinite(byId[id].q)?byId[id].q:99);else delete C[id];if(!C[id])delete C[id];const d=(C[id]||0)-was;if(d>0)ecm('add',[{x:byId[id],n:d}]);save();syncCart()}
 /* минус на одной штуке в корзине: товар стоит с нулём ZERO мс и сам пропадает, плюс возвращает его (Артём 23.12). Ноль не считается ни в сумме, ни в заказе, ни в оплате */
 const ZERO=4000,ZT={};
 function zeroQ(id){C[id]=0;save();syncCart();clearTimeout(ZT[id]);ZT[id]=setTimeout(()=>{if(C[id]!==0)return;delete C[id];if(!$('cbody').querySelector('.rbox'))syncCart()},ZERO)}
@@ -246,9 +246,34 @@ function drawCart(){
   $('of').hidden=!L.length;$('cshare').hidden=!canShare||!L.length;
   payDraw(t);
   const V=lines(1);if(!V.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
-  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div><span class="sum">'+(p==null?'Цена по запросу':rub(p*n))+'</span><button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>'+stkSum(x,n,p==null?'Цена по запросу':rub(p*n))+'<button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
 }
+/* ОСТАТКИ (Артём 24.12, 15:30 и 15:32Z). Главное: не продать того, чего нет. При входе остатки загружаются со списком товаров; в корзине проверяются незаметно, она никого не ждёт;
+   на «Оплатить» проверка обязательна: /stock?ids=… спрашивает 1С в этот момент (свободный остаток Основного склада, юрлица сложены), одним запросом на всю корзину.
+   STK.q — ответы 1С по товарам корзины; msg — что показано над кнопкой: go проверяем, short не хватает, ok всё есть, fix корзину исправили, fail 1С не ответила, unk товар проверить не удалось */
+const STK={q:{},msg:null,sig:'',seq:0},stkSig=()=>JSON.stringify(lines().map(l=>[l.x.id,l.n]));
+const stkAsk=(ids,ms)=>{const P=[];for(let i=0;i<ids.length;i+=40)P.push(ids.slice(i,i+40));const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);
+  return Promise.all(P.map(p=>window.__FRF('/stock?ids='+p.join(','),{cache:'no-store',signal:c.signal}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}))).finally(()=>clearTimeout(tm)).then(A=>{const q={};A.forEach(j=>{if(!j||typeof j.q!=='object'||!j.q)throw Error('q');Object.assign(q,j.q)});return q})};
+/* товара нет ни одной штуки — его нет и на сайте; в корзине строка остаётся с пометкой, пока покупатель сам не решит */
+function stkTake(q,cart){let gone=0;Object.entries(q).forEach(([id,v])=>{if(typeof v!=='number')return;const x=byId[id];if(!x)return;x.q=v;if(cart)STK.q[id]=v});
+  if(D){const n=D.items.length;D.items=D.items.filter(x=>!(typeof x.q==='number'&&x.q<=0));gone=n-D.items.length;if(gone){render();liveNums()}}}
+const stkLeft=q=>(q%10===1&&q%100!==11?'осталась ':q%10>=2&&q%10<=4&&(q%100<12||q%100>14)?'остались ':'осталось ')+q,
+  stkShort=()=>lines().filter(l=>typeof STK.q[l.x.id]==='number'&&STK.q[l.x.id]<l.n).map(l=>({x:l.x,n:l.n,q:Math.max(0,STK.q[l.x.id])}));
+function stkSum(x,n,t){const q=STK.q[x.id];return typeof q!=='number'||q>=n||!n?'<span class="sum">'+t+'</span>':q<=0?'<span class="sum so">Закончился</span>':'<span class="sum so2">'+t+'<small>'+stkLeft(q)+' из '+n+'</small></span>'}
+function stkQuiet(){const ids=lines().map(l=>l.x.id);if(!ids.length||PAY.busy)return;const my=++STK.seq;
+  stkAsk(ids,12000).then(q=>{if(my!==STK.seq||PAY.busy)return;const was=JSON.stringify(stkShort().map(s=>[s.x.id,s.q]));stkTake(q,1);if($('cdlg').open&&!$('of').hidden&&!$('cbody').querySelector('.rbox')&&was!==JSON.stringify(stkShort().map(s=>[s.x.id,s.q])))drawCart()}).catch(()=>{})}
+function stkBox(){let e=$('ostk');if(!e){e=document.createElement('div');e.id='ostk';e.className='ostk';$('opay').before(e)}return e}
+function stkDraw(){const e=stkBox(),S=stkShort();let m=STK.msg;if(m==='short'&&!S.length||m&&m!=='short'&&m!=='go'&&m!=='fail'&&STK.sig!==stkSig())m=STK.msg=null;
+  e.hidden=!m;e.className='ostk '+(m||'');if(!m)return false;e.setAttribute('role',m==='short'||m==='fail'||m==='unk'?'alert':'status');
+  const T={go:['Проверяем остатки на складе','Это займёт пару секунд.'],ok:['Всё есть на складе','Проверили только что.'],fix:['Корзину исправили','Проверьте сумму и нажмите «Оплатить» ещё раз.'],
+   fail:['Не получилось проверить остатки','Склад сейчас не ответил, поэтому оплату не открываем. Нажмите «Оплатить» ещё раз или позвоните +7 (495) 565-32-70.'],
+   unk:['Наличие нужно уточнить','Позвоните +7 (495) 565-32-70, проверим: '+(STK.unk||'')+'.'],
+   short:[S.every(s=>!s.q)?(S.length>1?'Эти товары закончились':'Этот товар закончился'):'На складе столько нет','']}[m];
+  e.innerHTML='<b class="sh">'+(m==='go'?'<span class="spin"></span>':'')+T[0]+'</b>'+(T[1]?'<p>'+esc(T[1])+'</p>':'')+(m==='short'?'<ul>'+S.map(s=>'<li><span>'+esc(s.x.n)+(s.x.u?' (б/у)':'')+'</span><b>'+(s.q?stkLeft(s.q)+' из '+s.n:'закончился')+'</b></li>').join('')+'</ul><button type="button" class="sfix">'+(S.length===lines().length&&S.every(s=>!s.q)?'Убрать из корзины':'Исправить корзину')+'</button>':'');
+  const b=e.querySelector('.sfix');if(b)b.onclick=()=>{S.forEach(s=>setQ(s.x.id,s.q));STK.msg='fix';STK.sig=stkSig();drawCart()};
+  return m==='short'}
+const stkSay=m=>{STK.msg=m;STK.sig=stkSig();payDraw(totals());if(m!=='go')try{$('ostk').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}};
 function check(){const err=!$('oname').value.trim()?'Укажите имя.':((v=>v.replace(/\D/g,'').length<(v.startsWith('+7')?11:10))($('ophone').value.trim())?'Укажите телефон, чтобы мы могли перезвонить.':'');$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
 /* 22.12 заказ принимает сервер FRANMER в России (имя, телефон, почта и комментарий остаются на нём). Не ответил за 18 секунд — заказ уходит как раньше, через Google, с пометкой srv: по ней Артёму приходит письмо о сбое. Вернуть прежнюю отправку: OWN=false */
 const OWN=true,ajax=(f,ms,ctl)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms),ab=()=>c.abort();ctl.signal.addEventListener('abort',ab);return f(c.signal).then(r=>r.json().catch(()=>({}))).finally(()=>{clearTimeout(tm);ctl.signal.removeEventListener('abort',ab)})},
@@ -279,8 +304,8 @@ $('of').addEventListener('submit',e=>{e.preventDefault();if($('oobtn').hidden||s
     else fail(j&&j.message?'Сервис отправки ответил: '+j.message:'Сервис отправки ответил ошибкой.');
   }).catch(e=>fail(e&&e.name==='AbortError'?'Сервис отправки не ответил.':'Нет связи с сервисом отправки.')).finally(()=>{clearTimeout(tm);sending=false;go.disabled=false;go.textContent='Отправить заказ'});
 });
-$('cbody').onclick=e=>{cartClick(e)};
-const cartShow=()=>{drawCart();$('odone').hidden=true;$('odone').className='done';$('oerr').hidden=true;if(!$('cdlg').open)$('cdlg').showModal()};
+$('cbody').onclick=e=>{if(!PAY.busy)cartClick(e)};
+const cartShow=()=>{drawCart();$('odone').hidden=true;$('odone').className='done';$('oerr').hidden=true;if(!$('cdlg').open)$('cdlg').showModal();stkQuiet()};
 /* слои поверх корзины: карточка товара, каталог, другой товар (Артём 24.12, 10:39Z, образец Яндекс Еда). Каждый слой — шаг в истории браузера:
    «Назад» на экране, жест айфона и смахивание вниз возвращают ровно на один шаг. Корзина под слоем открыта, поэтому имя, адрес и машина на месте.
    history.state.lay: нет — корзина закрыта, [] — корзина, [{p:товар} или {g:раздел,q:поиск,n:сколько показать}, …] — слои */
@@ -584,7 +609,7 @@ function payDraw(t){fieldsDraw();const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,
     let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
     g.hidden=!d;const na=!!d&&!$('oagc').checked;e.classList.toggle('soft',na||!!ask);e.classList.toggle('calm',!!ask&&PAY.said!==ask);
     e.hidden=!st&&!na&&!ask;e.textContent=st?'Оплатить пока нельзя. '+st:ask?ask:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st||ask){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
-    $('opay').disabled=on&&(!!lack()||!!st||SHIP.busy&&!!ask||na);PAY.need=!ask||SHIP.busy?'':SHIP.a?'owcars':'oaddr'}
+    $('opay').disabled=on&&(stkDraw()||!!lack()||!!st||SHIP.busy&&!!ask||na);PAY.need=!ask||SHIP.busy?'':SHIP.a?'owcars':'oaddr'}
   if(sh)grow()}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
@@ -607,14 +632,23 @@ function payDemo(t){const P=twoParts();if(P)return bankTwo(P,0);
   const i=shipInfo(),z=t.s+(i?i.sum:0);payBox('wait','Здесь откроется страница банка',['К оплате '+rub(z)+(i?', из них доставка '+rub(i.sum):'')+'. Покупатель выберет карту или СБП.','Это копия для проверки, деньги не списываются.'],[
   ['Оплата прошла',()=>{nextTurn();payShow({st:'paid',no:'ТЕСТ',sum:z,ship:i&&{s:i.s,v:i.addr.v}})}],['Не прошла',()=>payShow({st:'fail'})]])}
 /* не хватает адреса или машины: кнопка ведёт туда */
-$('opay').onclick=()=>{if(PAY.need){const e=$(PAY.need);PAY.said=$('ostop').textContent;$('ostop').classList.remove('calm');e.scrollIntoView({block:'center',behavior:'smooth'});if(PAY.need==='oaddr')need('oaddr');return}if(!PAY.on)return;if(PAY.busy||sending||!check())return;const t=totals(),se=shipErr();if(se)return payErr(se);
-  if(COPY)return payDemo(t);
-  const b=$('opay').querySelector('b');PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
-  const done=()=>{PAY.busy=false;$('opay').disabled=false;payDraw(totals())};
+$('opay').onclick=()=>{if(PAY.need){const e=$(PAY.need);PAY.said=$('ostop').textContent;$('ostop').classList.remove('calm');e.scrollIntoView({block:'center',behavior:'smooth'});if(PAY.need==='oaddr')need('oaddr');return}if(PAY.busy||sending||!check())return;const se=shipErr();if(se)return payErr(se);
+  const b=$('opay').querySelector('b'),done=()=>{PAY.busy=false;$('opay').disabled=false;payDraw(totals())};
+  PAY.busy=true;STK.seq++;$('opay').disabled=true;b.textContent='Проверяем остатки…';STK.msg='go';STK.sig=stkSig();stkDraw();
+  /* надпись держим не меньше 0,9 с: 1С обычно отвечает быстрее, чем её успевают прочитать */
+  Promise.all([stkAsk(lines().map(l=>l.x.id),15000),new Promise(r=>setTimeout(r,900))]).then(([q])=>{stkTake(q,1);
+    const U=lines().filter(l=>typeof q[l.x.id]!=='number');PAY.busy=false;
+    if(stkShort().length){drawCart();return stkSay('short')}
+    if(U.length){STK.unk=U.map(l=>l.x.n).join('; ');done();return stkSay('unk')}
+    if(COPY){STK.msg=null;stkDraw();return payDemo(totals())}
+    if(!PAY.on){done();return stkSay('ok')} /* банк ещё не подключён: проверка настоящая, дальше страницы оплаты пока нет */
+    STK.msg=null;stkDraw();payGo(b,done)}).catch(()=>{done();stkSay('fail')})};
+function payGo(b,done){const t=totals();PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
   payApi('/stock?pay=new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
     if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}(window.top||window).location.href=j.url/* при свёрнутом разговоре сайт открыт в рамке, а страница банка в рамке может не показаться */;return}
     done();
-    if(j&&j.why==='stock'){Object.entries(j.q||{}).forEach(([id,q])=>{if(byId[id]){byId[id].q=q;setQ(id,Math.min(C[id]||0,q))}});drawCart();return payErr('Пока вы оформляли заказ, остаток изменился. Корзину поправили, проверьте её и нажмите «Оплатить» ещё раз.')}
+    if(j&&j.why==='stock'){stkTake(j.q||{},1);drawCart();return stkSay('short')}
+    if(j&&j.why==='nostock')return stkSay('fail');
     if(j&&j.why==='ship'){SHIP.key='';payDraw(totals());return payErr('Цена доставки изменилась. Мы её пересчитали, проверьте сумму и нажмите «Оплатить» ещё раз.')}
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
     payErr('Не получилось открыть оплату. Попробуйте ещё раз или позвоните +7 (495) 565-32-70.');
@@ -734,9 +768,12 @@ Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
   /* 12.12: 1С режет «Наименование» на 100 знаках («…6,12м на»); полное — из «Полного наименования» (retail.json), без страны в конце */
   d.items.forEach(x=>{const r=RT[x.id];if(!r||!r.name||!x.n||x.n.length<94)return;let f=r.name.replace(/^б\/у\s+/i,'').trim();if(!f.startsWith(x.n.trim()))return;f=f.replace(/,?\s*\([А-ЯЁ][а-яёА-ЯЁ -]*\)\s*$/,'').replace(/[,\s]+$/,'');if(f.length>x.n.trim().length)x.n=f});
-  d.items=d.items.filter(x=>price(x)!=null&&!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
+  d.items=d.items.filter(x=>price(x)!=null);d.items.forEach(x=>{if(x.q===0&&C[x.id]>0){byId[x.id]=x;STK.q[x.id]=0}}); // закончилось, пока лежало в корзине: строка остаётся с пометкой
+  d.items=d.items.filter(x=>!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
   tiles();render();syncCart();goHash();liveNums();window.dispatchEvent(new Event('franmer:ready'));
+  /* сервер отдаёт список остатков сразу, но прежний, и только тогда берёт из 1С новый. Поэтому при входе спрашиваем ещё раз: проданное исчезает. Дальше, пока человек ходит по странице, остатки не трогаем */
+  const again=k=>setTimeout(()=>window.__FRF('/q.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.q)return;if(j.t!==window.__frT){window.__frT=j.t;Object.keys(STK.q).forEach(id=>delete j.q[id]);stkTake(j.q);return}if(k<2&&Date.now()-Date.parse(j.t+'+03:00')>15e4)again(k+1)}).catch(()=>{}),k?8000:4000);again(0);
 }).catch(()=>{window.dispatchEvent(new Event('franmer:failed'));$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
 /* новую версию сайта раз в минуту проверяет shapka.js; здесь — когда нельзя перезагружать и что вернуть потом: сколько товаров было показано, порядок и отметки */
 window.__frBusy=()=>PAY.busy||sending||!!SHIP.s||!SHIP.y;
