@@ -340,10 +340,16 @@ function shipErr(){if(!SHIP.on||!SHIP.s)return '';
   if($('oagc')&&!$('oagc').checked)return 'Поставьте галочку «Согласен с условиями доставки».';
   return ''}
 const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum()}:null;
+/* поля корзины (Артём 24.12, 08:27Z): пустое с тонкой голубой обводкой, заполнено верно — зелёная с сиянием и галочкой. Красного нет, ошибки говорит кнопка */
+let addrOk=()=>false;const FOK={oname:v=>(v.match(/\p{L}/gu)||[]).length>1,ophone:v=>{const d=v.replace(/\D/g,'').length;return v.startsWith('+7')?d===11:v.startsWith('+')?d>9&&d<16:d>9&&d<12},omail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),oaddr:()=>addrOk(),ocom:v=>v.length>0};
+for(const k in FOK){const e=$(k),w=document.createElement('span');w.className='fw';e.replaceWith(w);w.append(e)}
+function fieldsDraw(){for(const k in FOK){const e=$(k);e.parentNode.classList.toggle('ok',FOK[k](e.value.trim()))}}
+for(const t of['input','change','focusout'])$('of').addEventListener(t,()=>setTimeout(fieldsDraw));addEventListener('pageshow',()=>setTimeout(()=>{fieldsDraw();grow()},100));
 {const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0,seen=0,gen=0,again='',got='',base='';
  /* сбой подсказки не выключает: следующая буква спрашивает снова (запись Артёма с айфона 24.12) */
  const off=!SUG,ask=q=>shipApi('/stock?ship=suggest',{q},1500,9000).then(j=>{if(!j||!j.ok||!Array.isArray(j.list))throw 0;return j.list.filter(x=>x&&typeof x.v==='string').slice(0,6)}),away=()=>{const a=document.activeElement;return a!==inp&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(radio|checkbox)$/.test(a.type)};
  let wt;const wait=my=>{clearTimeout(wt);wt=setTimeout(()=>{if(my!==n||away()||L.length&&!box.hidden)return;if(held)return;L=[];box.replaceChildren(note('Ищу адрес…'));box.hidden=false},900)};
+ addrOk=()=>{const a=SHIP.a,r=shipQ('car');return !!(a&&base&&(a.q===base||a.v===base)&&!(r&&r.addr))};
  const flat=q=>base&&q.startsWith(base)&&/^([\s,]|$)/.test(q.slice(base.length))&&!/^[\s,]+(к|корп|корпус|стр|строение|лит|литера?|вл|соор)\.?\s*[\dа-я]*\d/i.test(q.slice(base.length))?{v:q,q:base}:null;
  const hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
  const note=t=>Object.assign(document.createElement('p'),{textContent:t});
@@ -413,7 +419,7 @@ function bankTwo(P,paid){payBox('wait','Здесь откроется стран
 function twoDraw(on){let e=$('opart');if(!e){e=document.createElement('div');e.id='opart';e.className='p2w';$('opay').before(e)}
   const P=on?twoParts():null,no=on?lack():'';e.hidden=!P&&!no;e.classList.toggle('no',!!no);if(no)e.textContent=no;if(!P)return null;e.innerHTML='<h4>'+FR2+'</h4>'+partsHtml(P);return P}
 const HOW=$('ohow').textContent;
-function payDraw(t){const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,snd=SEND&&!(PAY.on&&can);$('opay').hidden=!on;const real=PAY.on&&can;$('ohowp').hidden=!real;$('ohow').hidden=real;$('ohow').textContent=snd?HOW:'Вопросы и заказ по телефону: +7 (495) 565-32-70.';
+function payDraw(t){fieldsDraw();const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,snd=SEND&&!(PAY.on&&can);$('opay').hidden=!on;const real=PAY.on&&can;$('ohowp').hidden=!real;$('ohow').hidden=real;$('ohow').textContent=snd?HOW:'Вопросы и заказ по телефону: +7 (495) 565-32-70.';
   const sh=on&&SHIP.on;if(sh)shipAsk();const d=sh?shipSum():0;const po=PICK&&!sh&&can;$('oship').hidden=!sh&&!po;$('oship').classList.toggle('po',po);$('oship').querySelector('h4').textContent=po?'Можно забрать самому':'Как получить заказ';if(po)$('os0').checked=true;$('osum').hidden=!sh;$('oobtn').hidden=!snd;$('ocoml').textContent=sh?'Комментарий к адресу':'Адрес доставки или комментарий';$('ocom').placeholder=sh?'Подъезд, этаж или как проехать к дому':'';comPlace(sh);grow();$('cdlg').classList.toggle('sh',sh);
   if(sh){shipDraw();const D=d,w=shipStop()?'Способ получения':SHIP.s?(D?'+ ':'')+'Доставка, '+SV[SHIP.s].toLowerCase():'Самовывоз со склада',r=shipStop()?'не выбран':SHIP.s?(D?rub(D):SHIP.busy?'считаю…':SHIP.q?'нет цены':'укажите адрес'):'0 ₽';
     $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+(D&&est()?'<small>примерно</small>':'')+r+'</b></p><p class="all"><span>Итого</span><b>'+(D&&est()?'<small>примерно</small>':'')+rub(t.s+D)+'</b></p>'}
