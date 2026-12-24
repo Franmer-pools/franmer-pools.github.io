@@ -390,13 +390,10 @@ for(const t of['input','change','focusout'])$('of').addEventListener(t,()=>setTi
   box.addEventListener('touchmove',e=>{const t=e.touches[0];if(held&&held.b&&Math.hypot(t.clientX-held.x,t.clientY-held.y)>10)held={}},{passive:true});
   box.addEventListener('touchcancel',free);
   box.addEventListener('touchend',e=>{const b=held&&held.b;if(b&&b._x&&e.cancelable){e.preventDefault();held=null;pick(b._x);if(b._x.h!==false)inp.blur()}else free()})}
-<<<<<<< HEAD
  for(const k of['car','truck'])$(SI[k]).onchange=()=>{$('oerr').hidden=true;SHIP.s=k;payDraw(totals());if(!SHIP.a)inp.focus()};
  /* второй блок сворачивается, поэтому держим нажатую строку на том же месте экрана */
  const way=y=>{const e=$(y?'owy':'owp'),D=$('cdlg').querySelector('.dbody'),at=e.getBoundingClientRect().top;$('oerr').hidden=true;hide();SHIP.y=y;payDraw(totals());D.scrollTop+=e.getBoundingClientRect().top-Math.max(at,D.getBoundingClientRect().top+12)};
  $('osy').onchange=()=>way(true);$('os0').onchange=()=>way(false);$('oself').onclick=()=>{way(false);$('os0').focus({preventScroll:true});$('owp').scrollIntoView({block:'center'})}}
-=======
- for(const k of['','car','truck'])$(SI[k]||'os0').onchange=()=>{$('oerr').hidden=true;SHIP.s=k;payDraw(totals());if(k&&!SHIP.a)inp.focus()}}
 /* NAM — подсказки имени из того же реестра (Артём 24.12, 08:29Z «Да, сделай»). Только помощь: своё имя остаётся как написано, сбой молчит.
    ВЫКЛАДЫВАТЬ ПОСЛЕ сервера с /stock?ship=fio. Касание как у адреса: выбор, когда палец поднят на той же строке и не сдвинулся; пока палец на списке, список не меняется */
 const NAM=true;
@@ -417,7 +414,6 @@ if(NAM&&!COPY){const inp=$('oname'),box=Object.assign(document.createElement('di
  box.addEventListener('touchmove',e=>{const t=e.touches[0];if(held&&held.b&&Math.hypot(t.clientX-held.x,t.clientY-held.y)>10)held={}},{passive:true});
  box.addEventListener('touchcancel',free);
  box.addEventListener('touchend',e=>{const b=held&&held.b;if(b&&e.cancelable){e.preventDefault();held=null;pick(b._x);inp.blur()}else free()})}
->>>>>>> claude/podskazki-imya
 /* подсказки и цена: сначала обычный адрес сервера; молчит или сбой — сразу второй путь, берём первый ответ. Запомненный запасной порт (см. начало файла) тут не ловушка: основной путь пробуем всегда */
 const shipApi=(path,body,next,ms)=>new Promise((res,rej)=>{const H='https:/'+'/vm2612045462.vds.ru',K='fr-b8',cs=[];let sp=0;try{sp=Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){}
   const P=sp?[':8443','']:['',':8443'];let k=0,bad=0,t2;const tm=setTimeout(()=>end(rej),ms);let fin=false;
