@@ -4,11 +4,14 @@
 - Вернули галку: пометка снимается, товар возвращается, если есть остаток и цена.
 - Новый товар с галкой, свободным остатком Основного склада и розницей 1С: сам попадает на сайт.
 Данные — с сервера: /q.json?gal=1 (рабочая 1С, только чтение). Цену считает nacenka.py: магазинов для сравнения у нового
-товара ещё нет, поэтому розница 1С минус 15% (закупку сервер проверяет для 15%; обычные 20% — после сверки цены) (Артём 16.12: «Тогда смотришь нашу розницу, да, и минус тоже 15%»).
+товара ещё нет, поэтому розница 1С минус 15%, но не ниже закупки (Артём 16.12: «Тогда смотришь нашу розницу, да, и минус тоже 15%»).
+
+Закупку знает только сервер. Он сверяет с ней цену по правилу (rc) и отвечает готовой ценой: пишем её в mn, ниже mn сайт не опускается.
+Накладная пришла дороже цены сайта: цена поднимется сама следующим утром. Больше чем вдвое сами не поднимаем, пишем в отчёт (up2).
 
 Сбой — это не «галку сняли»: нет ответа, старые или неполные данные, слишком много изменений за раз — ничего не меняем.
-Не ставим сами и пишем в отчёт montazh/galka-night.json: товар без розницы в 1С; товар, у которого цена сайта вышла бы ниже
-себестоимости остатка; пачку больше MAX_NEW (первую пачку разрешает Артём, её товары вписываются в ALLOW).
+Не ставим сами и пишем в отчёт montazh/galka-night.json: товар без розницы в 1С; товар, у которого сама розница 1С ниже
+закупки; пачку больше MAX_NEW (первую пачку разрешает Артём, её товары вписываются в ALLOW).
 """
 import datetime, json, os, re, sys, time, urllib.request
 
@@ -86,7 +89,7 @@ def apply(catalog, patch, retail, d):
     auto = {x['id']: x for x in patch.get('add') or [] if x and x.get('k1')}
     site = {x['id']: x for x in catalog['items']}
     site.update({x['id']: x for x in patch.get('add') or [] if x and x.get('id') and x['id'] not in auto})
-    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': [], 'keep': [], 'todo': []}
+    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': [], 'keep': [], 'todo': [], 'up': [], 'up2': [], 'bad': []}
     nm = lambda i: (retail.get(i) or {}).get('name') or site.get(i, {}).get('n') or i
 
     # 1. галку сняли / вернули
@@ -107,7 +110,7 @@ def apply(catalog, patch, retail, d):
     # 2. новые товары
     have = {k for i in site for k in (retail.get(i) or {}).get('ref') or []}   # уже стоит на сайте под своим кодом
     new = {x['id']: x for x in d['new'] if x.get('id') and x['id'] not in site and x.get('k') not in have}
-    priced = lambda i: bool((retail.get(i) or {}).get('pr') and (retail.get(i) or {}).get('shops'))   # цена магазинов найдена и не ниже закупки (pr)
+    priced = lambda i: bool((retail.get(i) or {}).get('mn') and (retail.get(i) or {}).get('shops'))   # цена магазинов найдена и сверена с закупкой
     fresh = []
     for i, x in new.items():
         row = [i, x.get('n') or '', x.get('q'), x.get('r')]
@@ -142,11 +145,27 @@ def apply(catalog, patch, retail, d):
             if not keep['shops']:   # новый товар без цен магазинов: розница 1С минус 15%, пока цена не проверена
                 keep.setdefault('sk', 15)
                 keep['plan'] = '1С'
+                if x.get('pol'):
+                    keep['mn'] = x['pol']
             retail[i] = keep
             a['q'] = x['q']
         elif e and not e.get('off'):
             e.update(off=1, why=WHY_AUTO)
             rep['off'].append([i, a['n']])
+    # 2а. цена не ниже закупки: [цена по правилу, которую видел сервер; цена, ниже которой нельзя]
+    for i, v in (d.get('pol') or {}).items():
+        e = retail.get(i)
+        if not e or e.get('u') or not (isinstance(v, list) and len(v) == 2 and all(isinstance(z, (int, float)) and z > 0 for z in v) and v[1] >= v[0]):
+            continue
+        if 'pr' in e and v[1] < (e.get('mn') or 0):   # пока в файле лежит старая закупка, оплата и чат берут не ниже неё: не опускаем
+            continue
+        if e.get('rs') and v[1] > 2 * e['rs']:
+            rep['up2'].append([i, nm(i), e['rs']])
+            continue
+        if e.get('rs') and v[1] > e['rs']:
+            rep['up'].append([i, nm(i), e['rs'], v[1]])
+        e['mn'] = v[1]
+    rep['bad'] = [[i, nm(i)] for i in d.get('bad') or []]
     # 3. что доделать руками у добавленных товаров: найти цены магазинов и фото точной модели (правило Артёма 24.12.2026)
     for a in patch.get('add') or []:
         e = retail.get((a or {}).get('id')) or {}
@@ -173,8 +192,8 @@ def main(source=None):
         for n, v in ((PATCH, patch), (RETAIL, retail)):
             json.dump(v, open(p(n), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(rep, open(p(REPORT), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('галки 1С на %s: убрано %d, вернулось %d, новых %d, ждут цену %d, ниже себестоимости %d, ждут разрешения %d, подозрительно много снято %d, доделать фото или цену %d'
-          % tuple([d.get('t')] + [len(rep[k]) for k in ('off', 'back', 'new', 'noprice', 'low', 'wait', 'hold_off', 'todo')]))
+    print('галки 1С на %s: убрано %d, вернулось %d, новых %d, ждут цену %d, ниже себестоимости %d, ждут разрешения %d, подозрительно много снято %d, доделать фото или цену %d, поднято до закупки %d, больше чем вдвое (не подняты) %d, закупка испорчена %d'
+          % tuple([d.get('t')] + [len(rep[k]) for k in ('off', 'back', 'new', 'noprice', 'low', 'wait', 'hold_off', 'todo', 'up', 'up2', 'bad')]))
     return 0
 
 

@@ -88,10 +88,6 @@ def load():
         if not r or r.get('off') or not r.get('r'):
             return None
         v = r.get('rs') or r['r']   # rs — цена сайта по Своду правил (nacenka.py)
-        if (r.get('pr') or 0) > 1 and v < r['pr']:
-            v = r['pr']
-        if x.get('pr') is not None and v < x['pr']:
-            v = x['pr']
         return round(v)
     items = []
     for x in d['items']:
@@ -277,8 +273,7 @@ function j(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw
 function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').catch(function(){return j(H+':8443/q.json')}).then(function(d){return d&&d.q||{}}).catch(function(){return {}})}
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
  var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:s.q,p=null;
- var mn=s.pr!=null?s.pr:(el.dataset.min?+el.dataset.min:null);
- if(r&&!r.off&&r.r){p=r.rs||r.r;if(r.pr>1&&p<r.pr)p=r.pr;if(mn!=null&&p<mn)p=mn}
+ if(r&&!r.off&&r.r)p=r.rs||r.r;
  var pe=document.getElementById('ppr'),se=document.getElementById('pst'),bb=document.getElementById('pbuy');
 __USED_NOTE__ if(p!=null&&pe)pe.textContent=rub(p);
  if(typeof q==='number'&&se){if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else{se.textContent='Нет в наличии';se.className='pstk no';if(bb)bb.hidden=true}}
@@ -390,7 +385,7 @@ def page(x, G):
             '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=chasy1">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
-            '<article class="pcard" id="live" data-id="%s"%s><div class="pimg">%s</div><div>\n<h1>%s</h1>'
+            '<article class="pcard" id="live" data-id="%s"><div class="pimg">%s</div><div>\n<h1>%s</h1>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
             '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
@@ -401,7 +396,7 @@ def page(x, G):
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
-        E(x['id']), (' data-min="%d"' % x['pr']) if x.get('pr') is not None else '', pic, E(n), used_comparison(x), rub(x['price']), stock, buy, TEL, TELH, rows,
+        E(x['id']), pic, E(n), used_comparison(x), rub(x['price']), stock, buy, TEL, TELH, rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 

@@ -95,10 +95,10 @@ const FL=[['u','Б/у','sale'],['p','Запчасти','']];
 const spec=x=>!!x.sa&&x.rp!=null;
 const hasPh=x=>!!x.img;
 const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
-const old=x=>!spec(x)&&x.pr==null&&x.np!=null?x.np:null;
+const old=x=>!spec(x)&&x.np!=null?x.np:null;
 let RT={};
 // цена сайта: на 20% ниже средней цены магазинов, б/у −50%
-const price=x=>{if(PRIMER&&x.id==='146b5d5a841186')return 10000;const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py */let v=r.rs||r.r;if(r.pr>1&&v<r.pr)v=r.pr;/* ниже закупки никогда (Артём 04.12) */if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
+const price=x=>{if(PRIMER&&x.id==='146b5d5a841186')return 10000;const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py *//* не ниже закупки: проверяет сервер, сюда приходит готовая rs */return Math.round(r.rs||r.r)};
 function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
   return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
@@ -148,7 +148,7 @@ function ctrls(){
   $('flags').innerHTML=(st.g!=='all'?'<button class="pill grp" data-g="all">'+esc(G[st.g])+'<b aria-label="Снять раздел">×</b></button>':'')+FL.filter(([k])=>k!=='s'||D.items.some(spec)).map(([k,t,c])=>'<button class="pill '+c+'" data-f="'+k+'" aria-pressed="'+st.flags.has(k)+'">'+t+'<span class="cnt">('+D.items.filter(x=>(st.g==='all'||x.g===st.g)&&FT[k](x)).length+')</span></button>').join('');
 }
 function tiles(){
-  const rep={};D.items.forEach(x=>{if(x.img&&(!rep[x.g]||(x.pr!=null&&rep[x.g].pr==null)))rep[x.g]=x});Object.entries({"pump":"2244ff4c63a1b2","filter":"146b5d5a841186","treat":"0dab6e92712bd1","chem":"29641a57604c09","water":"2dfdf8f6f89485","light":"40c142fe34f46f","electrical":"ca79fdadf9c0ba","heat":"a1027399e87862","jets":"c36e90ab0bb912","cover":"ae759468d50b1f","access":"67ea0369024c27","plumbing":"0aa3484898b065","spare":"1ae3bc67dff89d"}).forEach(([g,i])=>{const y=D.items.find(z=>z.id===i&&z.img);if(y)rep[g]=y});
+  const rep={};D.items.forEach(x=>{if(x.img&&(!rep[x.g]||(x.pz&&!rep[x.g].pz)))rep[x.g]=x});Object.entries({"pump":"2244ff4c63a1b2","filter":"146b5d5a841186","treat":"0dab6e92712bd1","chem":"29641a57604c09","water":"2dfdf8f6f89485","light":"40c142fe34f46f","electrical":"ca79fdadf9c0ba","heat":"a1027399e87862","jets":"c36e90ab0bb912","cover":"ae759468d50b1f","access":"67ea0369024c27","plumbing":"0aa3484898b065","spare":"1ae3bc67dff89d"}).forEach(([g,i])=>{const y=D.items.find(z=>z.id===i&&z.img);if(y)rep[g]=y});
   const has={};D.items.forEach(x=>has[x.g]=(has[x.g]||0)+1);const cn=n=>'<span class="cnt">('+n+')</span>',here=location.pathname.split('/').pop()||'./',cur=h=>h===here||(h==='./'&&here==='index.html')?' aria-current="page"':'';
   $('tiles').innerHTML='<a class="tile all" href="./"'+cur('./')+'><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></span>Весь каталог'+cn(D.items.length)+'</a>'
    +D.groups.filter(g=>has[g.id]).map(g=>'<a class="tile" href="'+(SL[g.id]||'./')+'"'+cur(SL[g.id])+'><span class="ti">'+(rep[g.id]?'<img loading="lazy" src="'+esc(rep[g.id].img)+'" alt="">':'')+'</span>'+(g.id==='spare'?'Запчасти'+cn(D.items.filter(FT.p).length):esc(g.name)+cn(has[g.id]))+'</a>').join('')
