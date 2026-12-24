@@ -319,7 +319,7 @@ function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,su
   /* цена зависит только от адреса; старше десяти минут считаем заново. Сбой сами не повторяем, только по кнопке */
   const key=SHIP.a.q||SHIP.a.v;if(key===SHIP.key&&(SHIP.busy||SHIP.q&&Date.now()-SHIP.at<6e5))return;
   const my=++SHIP.seq;SHIP.key=key;SHIP.at=Date.now();SHIP.q=null;SHIP.busy=true;
-  (COPY?new Promise(r=>setTimeout(()=>r(demoQuote(SHIP.a.v)),500)):payApi('/stock?ship=quote',{a:key},22000)).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
+  (COPY?new Promise(r=>setTimeout(()=>r(demoQuote(SHIP.a.v)),500)):shipApi('/stock?ship=quote',{a:key},9000,24000)).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
     const g=r=>r&&r.ok===true&&r.sum>0?{ok:true,sum:Math.round(r.sum)}:{ok:false,no:!!(r&&r.no===true),addr:!!(j&&j.why==='addr')};SHIP.busy=false;SHIP.q={car:g(j&&j.car),truck:g(j&&j.truck)};payDraw(totals())})}
 /* комментарий к адресу стоит сразу под адресом (Артём 24.12); без доставки поле на прежнем месте внизу */
 const comPlace=sh=>{const l=$('ocom').closest('label'),t=sh?$('oshno'):$('oerr');if(l.nextElementSibling!==t)t.before(l)};
@@ -340,33 +340,54 @@ function shipErr(){if(!SHIP.on||!SHIP.s)return '';
   if($('oagc')&&!$('oagc').checked)return 'Поставьте галочку «Согласен с условиями доставки».';
   return ''}
 const shipInfo=()=>SHIP.on&&SHIP.s&&shipSum()?{s:SHIP.s,addr:SHIP.a,sum:shipSum()}:null;
-{const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0,off=!SUG,miss=0,got='',base='';
+{const inp=$('oaddr'),box=$('oadl');let tm,L=[],n=0,seen=0,gen=0,again='',got='',base='';
+ /* сбой подсказки не выключает: следующая буква спрашивает снова (запись Артёма с айфона 24.12) */
+ const off=!SUG,ask=q=>shipApi('/stock?ship=suggest',{q},1500,9000).then(j=>{if(!j||!j.ok||!Array.isArray(j.list))throw 0;return j.list.filter(x=>x&&typeof x.v==='string').slice(0,6)}),away=()=>{const a=document.activeElement;return a!==inp&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(radio|checkbox)$/.test(a.type)};
+ let wt;const wait=my=>{clearTimeout(wt);wt=setTimeout(()=>{if(my!==n||away()||L.length&&!box.hidden)return;if(held)return;L=[];box.replaceChildren(note('Ищу адрес…'));box.hidden=false},900)};
  const flat=q=>base&&q.startsWith(base)&&/^([\s,]|$)/.test(q.slice(base.length))&&!/^[\s,]+(к|корп|корпус|стр|строение|лит|литера?|вл|соор)\.?\s*[\dа-я]*\d/i.test(q.slice(base.length))?{v:q,q:base}:null;
  const hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
  const note=t=>Object.assign(document.createElement('p'),{textContent:t});
- const show=v=>{L=v;if(!v.length&&est())return hide();
-  box.replaceChildren(...(v.length?v.map((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.textContent=x.v;b.onclick=()=>pick(i);return b}):[note(COPY?'На копии работают только учебные адреса: Тверская, Химки, Верхоянск (туда не возят).':'Адрес не нашёлся. Добавьте город и номер дома.')]));
+ let held=null,late=null;const show=v=>{if(held){late=v;return}L=v;if(!v.length&&est())return hide();
+  box.replaceChildren(...(v.length?v.map(x=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('role','option');b.textContent=x.v;b._x=x;b.onclick=()=>pick(x);return b}):[note(COPY?'На копии работают только учебные адреса: Тверская, Химки, Верхоянск (туда не возят).':'Адрес не нашёлся. Добавьте город и номер дома.')]));
   if(v.length&&DDN){const p=note(DDN);p.className='ddn';box.append(p)}box.hidden=false;inp.setAttribute('aria-expanded','true')};
  /* выбрали улицу без дома: курсор остаётся в поле, сразу показываем её дома. «, д» в запросе значит «дальше дом» (проверено на живой DaData 24.12); в поле эту букву не пишем.
     Домов нет: просим дописать номер, чужих улиц не показываем */
- const kids=v=>{const my=++n;hide();if(COPY)return find(v);if(off)return;const place=/^(г|гор|с|д|п|пгт|рп|обл|р-н|тер|снт|мкр) |(обл|край|р-н|респ)$/i.test(v.split(', ').pop());
-   payApi('/stock?ship=suggest',{q:place?v+' ':v+', д'},6000).then(j=>{if(j&&j.off)off=true;return j&&j.ok&&Array.isArray(j.list)?j.list.filter(x=>x&&typeof x.v==='string'&&x.v.startsWith(v+', ')).slice(0,6):[]}).catch(()=>[]).then(l=>{if(my!==n)return;if(l.length)return show(l);L=[];
+ const kids=v=>{const my=++n;gen++;hide();if(COPY)return find(v);if(off)return;wait(my);const place=/^(г|гор|с|д|п|пгт|рп|обл|р-н|тер|снт|мкр) |(обл|край|р-н|респ)$/i.test(v.split(', ').pop());
+   ask(place?v+' ':v+', д').then(l=>l.filter(x=>x.v.startsWith(v+', '))).catch(()=>[]).then(l=>{if(my!==n)return;clearTimeout(wt);if(away())return;if(l.length)return show(l);L=[];
     box.replaceChildren(note(place?'Теперь допишите улицу и номер дома.':'Теперь допишите номер дома.'));box.hidden=false;inp.setAttribute('aria-expanded','true')})};
- const pick=i=>{n++;clearTimeout(tm);const x=L[i];if(x.h===false){inp.value=got=x.v+', ';SHIP.a=est()?{v:x.v}:null;inp.focus();kids(x.v);return payDraw(totals())}
+ const pick=x=>{n++;gen++;clearTimeout(tm);clearTimeout(wt);late=null;if(x.h===false){inp.value=got=x.v+', ';SHIP.a=est()?{v:x.v}:null;inp.focus();kids(x.v);return payDraw(totals())}
   got=base=inp.value=x.v;SHIP.a={v:x.v};hide();payDraw(totals())};
  /* подсказок нет: адрес принимаем таким, как набрали */
  const plain=q=>{hide();L=[];if(!est()&&!SHIP.a&&q&&inp.value.trim()===q){SHIP.a={v:q};payDraw(totals())}};
  const find=q=>{const my=++n;if(q.length<3&&!COPY)return hide();
    if(COPY){const w=q.toLowerCase().split(/[\s,.]+/).filter(Boolean);return show(DA.map(x=>({v:x[0]})).filter(x=>w.every(t=>x.v.toLowerCase().includes(t))))}
    if(off)return plain(q);
-   payApi('/stock?ship=suggest',{q},6000).then(j=>{if(j&&j.off)off=true;if(my!==n)return;if(j&&j.ok&&Array.isArray(j.list)){miss=0;show(j.list.filter(x=>x&&typeof x.v==='string').slice(0,6))}else plain(q)}).catch(()=>{if(++miss>2)off=true;if(my===n)plain(q)})};
- inp.oninput=()=>{if(/\n/.test(inp.value))inp.value=inp.value.replace(/\s*\n\s*/g,' ');grow();$('oerr').hidden=true;n++;got='';clearTimeout(tm);const q=inp.value.trim(),f=est()?(q?{v:q}:null):flat(q);if(est()||!f){SHIP.seq++;SHIP.busy=false}SHIP.a=f;if(!q)hide();else tm=setTimeout(()=>find(q),300);payDraw(totals())};
- inp.onfocus=()=>{const q=inp.value.trim();if(COPY?!SHIP.a:q&&inp.value!==got&&!off)find(q)};
- inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(est()){clearTimeout(tm);n++;hide()}else if(!box.hidden&&L.length)pick(0)}else if(e.key==='Escape'&&!box.hidden){e.preventDefault();hide()}};
+   wait(my);const g=gen;
+   /* связь медленная: ответ на прежние буквы тоже показываем, если адрес просто дописывают */
+   ask(q).then(l=>{const now=inp.value.trim().toLowerCase();if(g!==gen||my<seen||my!==n&&!(l.length&&now.startsWith(q.toLowerCase())))return;seen=my;again='';clearTimeout(wt);if(!away())show(l)})
+    .catch(()=>{if(my!==n)return;clearTimeout(wt);plain(q);if(again!==q){again=q;setTimeout(()=>{if(my===n&&inp.value.trim()===q&&!away())find(q)},2500)}})};
+ inp.oninput=()=>{if(/\n/.test(inp.value))inp.value=inp.value.replace(/\s*\n\s*/g,' ');grow();$('oerr').hidden=true;n++;got='';clearTimeout(tm);clearTimeout(wt);const q=inp.value.trim(),f=est()?(q?{v:q}:null):flat(q);if(est()||!f){SHIP.seq++;SHIP.busy=false}SHIP.a=f;if(!q)hide();else tm=setTimeout(()=>find(q),300);payDraw(totals())};
+ inp.onfocus=()=>{const q=inp.value.trim();if(COPY?!SHIP.a:q&&inp.value!==got)find(q)};
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(est()){clearTimeout(tm);n++;hide()}else if(!box.hidden&&L.length)pick(L[0])}else if(e.key==='Escape'&&!box.hidden){gen++;e.preventDefault();hide()}};
  document.addEventListener('click',e=>{if(!e.target.closest('#oship'))hide()});
  /* перешли в другое поле: список закрываем */
- document.addEventListener('focusin',e=>{if(e.target!==inp&&!box.contains(e.target))hide()});
+ /* айфон: кнопка в списке фокус не берёт, он уходит на окно корзины. Закрываем список только при переходе в другое поле, иначе нажатие по адресу пропадает (Артём 24.12, 07:40Z) */
+ document.addEventListener('focusin',()=>{if(away())hide()});
+ box.addEventListener('mousedown',e=>e.preventDefault());
+ /* касание: выбираем, когда палец поднят на той же строке и не сдвинулся; провёл пальцем — это прокрутка. Пока палец на списке, список под ним не меняется */
+ {const free=()=>{held=null;if(late){const v=late;late=null;show(v)}};
+  box.addEventListener('touchstart',e=>{const t=e.touches[0],b=e.target.closest('button');held=e.touches.length===1&&b?{b,x:t.clientX,y:t.clientY}:{}},{passive:true});
+  box.addEventListener('touchmove',e=>{const t=e.touches[0];if(held&&held.b&&Math.hypot(t.clientX-held.x,t.clientY-held.y)>10)held={}},{passive:true});
+  box.addEventListener('touchcancel',free);
+  box.addEventListener('touchend',e=>{const b=held&&held.b;if(b&&b._x&&e.cancelable){e.preventDefault();held=null;pick(b._x);if(b._x.h!==false)inp.blur()}else free()})}
  for(const k of['','car','truck'])$(SI[k]||'os0').onchange=()=>{$('oerr').hidden=true;SHIP.s=k;payDraw(totals());if(k&&!SHIP.a)inp.focus()}}
+/* подсказки и цена: сначала обычный адрес сервера; молчит или сбой — сразу второй путь, берём первый ответ. Запомненный запасной порт (см. начало файла) тут не ловушка: основной путь пробуем всегда */
+const shipApi=(path,body,next,ms)=>new Promise((res,rej)=>{const H='https:/'+'/vm2612045462.vds.ru',K='fr-b8',cs=[];let sp=0;try{sp=Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){}
+  const P=sp?[':8443','']:['',':8443'];let k=0,bad=0,t2;const tm=setTimeout(()=>end(rej),ms);let fin=false;
+  const end=(f,v)=>{if(fin)return;fin=true;clearTimeout(tm);clearTimeout(t2);cs.forEach(c=>c.abort());f(v)};
+  const go=()=>{if(fin||k>1)return;const port=P[k++],c=new AbortController();cs.push(c);clearTimeout(t2);if(k<2)t2=setTimeout(go,next);
+    fetch(H+port+path,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!port)try{sessionStorage.removeItem(K)}catch(e){}end(res,j)}).catch(()=>{if(fin)return;if(++bad>1)end(rej);else go()})};
+  go()});
 const payApi=(path,body,ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||20000);
   return window.__FRF(path,body?{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};
 /* 23.12 МАКЕТ, только на копии: заказ с двух складов. Чей склад списываем, туда и платёж за товар вместе с доставкой. Название получателя на сайте не пишем: покупатель увидит его на странице банка (Артём 23.12, 18:33Z).
