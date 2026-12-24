@@ -32,11 +32,11 @@ const CSS=`
 .gs .go{background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff}.gs .gend{background:#c62834;color:#fff}.gs .g2{min-height:46px;background:#fff;color:#15243c;font-size:16px;font-weight:650;box-shadow:0 0 12px rgba(17,41,146,.05)}
 .gs .gf{flex:none;display:grid;gap:10px}
 .gs .wv{flex:none;display:block;width:100%;height:136px;margin:6px 0 0}.gs .st{margin-top:0}.gs .gm.has .wv{height:80px;margin:0}.gs .gl{display:grid;gap:6px;margin-bottom:8px}
-.gs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gs .wn{text-align:center;font-size:13px}.gs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .gs .it a{color:inherit;text-decoration:none;display:contents;cursor:pointer}
 .gs-lock,.gs-lock body{overflow:hidden!important}
 .gs-fr{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:2147483000;opacity:0;pointer-events:none}.gs-fr.on{opacity:1;pointer-events:auto}
-.gsm{position:fixed;z-index:2147483001;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(350px,calc(100vw - 40px));transform:translateX(-50%);font-family:inherit;color:#15243c;-webkit-tap-highlight-color:transparent}
+.gsm{position:fixed;z-index:2147483001;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(361px,calc(100vw - 32px));transform:translateX(-50%);font-family:inherit;color:#15243c;-webkit-tap-highlight-color:transparent}
 .gsm::before,.gsm::after{content:"";position:absolute;inset:-6px;border-radius:27px;filter:blur(9px);will-change:opacity;pointer-events:none}
 .gsm::before{background:linear-gradient(100deg,#2fbf78,#a5ecc4 45%,#35c98a 70%,#7fe3b0);animation:gsa 4.6s ease-in-out infinite}
 .gsm::after{background:linear-gradient(280deg,#22a866,#9df0c6 40%,#4fd79a 65%,#c9f7dd);animation:gsa 4.6s ease-in-out -2.3s infinite}
@@ -58,7 +58,7 @@ const CSS=`
 .gs .it span{font-size:15px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gs .it em{font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}.gs .it p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
 .gs .it button{border:0;border-radius:100px;background:#1852aa;color:#fff;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 15px;cursor:pointer}.gs .it button.in{background:#dff2e6;color:#1d6b40}
 .gs .vv{display:grid;gap:8px;background:#fff;border-radius:18px;padding:12px 14px}.gs .vv button{border:0;border-radius:14px;background:#eef3fa;color:#15243c;font:inherit;font-size:16px;font-weight:600;min-height:46px;padding:6px 12px;cursor:pointer}.gs .vv button.on{background:#1852aa;color:#fff}
-.gsb:focus-visible,.gs :is(button,a):focus-visible{outline:3px solid #2f78dd;outline-offset:3px}`;
+.gsb:focus-visible,.gs :is(button,a):focus-visible{outline:2px solid #2f78dd;outline-offset:2px}.gs:focus{outline:none}`;
 
 /* ---------- корзина сайта */
 const key='franmer-cart',read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){return{}}};
@@ -69,17 +69,19 @@ function openCart(){shut();const b=view().document.getElementById('cartb');if(b)
 
 /* ---------- окно */
 const F={};
-function dlg(){if(D)return;D=el('dialog','gs ym-hide-content');D.setAttribute('aria-label','Разговор с помощницей');D.innerHTML='<div class="gw"><div class="gh"><b>Помощница магазина</b><button class="gx" type="button">Закрыть</button></div><div class="gm"></div><div class="gf"></div></div>';
+function dlg(){if(D)return;D=el('dialog','gs ym-hide-content');D.setAttribute('aria-label','Разговор с помощницей');D.tabIndex=-1;/* фокус держим на окне, иначе айфон сам обводит «Закрыть» */D.innerHTML='<div class="gw"><div class="gh"><b>Помощница магазина</b><button class="gx" type="button">Закрыть</button></div><div class="gm"></div><div class="gf"></div></div>';
  document.body.append(D);F.m=D.querySelector('.gm');F.f=D.querySelector('.gf');F.x=D.querySelector('.gx');F.x.onclick=away;D.addEventListener('cancel',e=>{e.preventDefault();away()});D.addEventListener('click',e=>{if(e.target===D&&!S)shut()})}
 function shut(){hang();if(D&&D.open)D.close()}
 const away=()=>S&&S.go?mini():shut(),head=()=>{if(F.x){F.x.textContent=S&&S.go?'Свернуть':'Закрыть';F.x.disabled=false}};
 const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b},call=(t)=>{const a=el('a','g2',t||'Позвонить '+TEL);a.href=TL;return a};
-const show=(m,f)=>{F.m.replaceChildren(...m.filter(Boolean));F.f.replaceChildren(...f.filter(Boolean));F.m.classList.remove('has');F.m.scrollTop=0;head();if(!D.open)D.showModal()};
+const show=(m,f)=>{F.m.replaceChildren(...m.filter(Boolean));F.f.replaceChildren(...f.filter(Boolean));F.m.classList.remove('has');F.m.scrollTop=0;head();opn()},opn=()=>{if(D.open)return;D.showModal();D.focus({preventScroll:true})};
 const steps=L=>{const o=el('ol');L.forEach(h=>{const l=el('li'),s=el('span');s.innerHTML=h;l.append(s);o.append(l)});return o};
-function hello(){hang();dlg();scout();const n=el('p','sm');n.innerHTML='Вам ответит программа, искусственный интеллект. Она может ошибиться.'+(R.keep?' Разговор сохраним на 7 дней, чтобы она отвечала лучше.':'')+' <a href="'+ROOT+'politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a>';
- let v=null;if(R.v){VV=VV||R.now;v=el('div','vv');v.append(el('p','sm','Проба, покупатели этого не видят. Каким голосом говорить:'));R.v.forEach(([k,t])=>{const b=btn(k===VV?'on':'',t,()=>{VV=k;v.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});v.append(b)})}
- show([el('h3','','Поговорите с помощницей'),el('p','','Подберёт товар, назовёт цену, посчитает доставку. Звонить никуда не нужно.'),
-  steps(['Нажмите синюю кнопку <b>«Начать разговор»</b>','Появится вопрос про микрофон. Нажмите <b>«Разрешить»</b>','Говорите обычным голосом, как по телефону']),v,n],[btn('go','Начать разговор',start)])}
+const pol=()=>'<a href="'+ROOT+'politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a>',warn=()=>{const n=el('p','sm wn');n.innerHTML='Отвечает ИИ, может ошибиться.'+(R.keep?' Разговор храним 7\u00a0дней.':'')+' '+pol();return n};
+/* нажал «Поговорить» — сразу микрофон и разговор (Артём 24.12: «Нажал интуитивно, подключил микрофон и погнали»). Микрофон и звук включаются прямо в этом нажатии, иначе айфон не даст */
+function hello(){hang();dlg();if(R.v)return choose();start()}
+/* окно открылось само, без нажатия (вернулись после включения микрофона, проверочная ссылка): нужна одна кнопка */
+function choose(){let v=null;if(R.v){VV=VV||R.now;v=el('div','vv');v.append(el('p','sm','Проба, покупатели этого не видят. Каким голосом говорить:'));R.v.forEach(([k,t])=>{const b=btn(k===VV?'on':'',t,()=>{VV=k;v.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});v.append(b)})}
+ show([el('h3','','Поговорите с помощницей'),v],[btn('go','Начать разговор',start),warn()])}
 function fail(t,L,f){hang();show([el('h3','',t)].concat(L),f)}
 const again=(t)=>btn('go',t||'Попробовать ещё раз',start);
 function noMic(e){const n=e&&e.name;
@@ -89,11 +91,11 @@ function noMic(e){const n=e&&e.name;
  const L=IOS?['Нажмите ниже <b>«Попробовать ещё раз»</b>, страница обновится','На вопрос про микрофон ответьте <b>«Разрешить»</b>','Вопроса нет? Откройте <b>Настройки</b> телефона, найдите <b>Safari</b>, затем <b>Микрофон</b>, выберите <b>«Разрешить»</b>']
   :AND?['Нажмите на значок <b>слева от адреса сайта</b>, вверху экрана','Откройте <b>«Разрешения»</b> и включите <b>«Микрофон»</b>','Вернитесь сюда и нажмите <b>«Попробовать ещё раз»</b>']
   :['Нажмите на значок <b>слева от адреса сайта</b>, вверху окна','Включите <b>«Микрофон»</b>','Нажмите <b>«Попробовать ещё раз»</b>'];
- fail('Микрофон выключен',[el('p','','Без него помощница вас не услышит. Включить просто:'),steps(L)],[btn('go','Попробовать ещё раз',()=>{try{sessionStorage.setItem('gs-open','1')}catch(e){}location.reload()}),call('Или позвоните: '+TEL)])}
+ fail('Микрофон выключен',[el('p','','Включить просто:'),steps(L)],[btn('go','Попробовать ещё раз',()=>{try{sessionStorage.setItem('gs-open','1')}catch(e){}location.reload()}),cart().length?btn('g2','Написать вопрос',ask):null,call('Или позвоните: '+TEL)])}
 
 /* ---------- экран разговора */
 function live(){const w=el('canvas','wv'),l=el('div','gl');w.setAttribute('aria-hidden','true');F.wv=w;F.st=el('p','st');F.ss=el('p','ss');F.w=el('p','warn');F.w.hidden=true;F.you=el('p','sr');F.say=el('p','sr');F.g=el('div');F.g.style.cssText='display:grid;gap:10px';l.append(F.st,F.ss,F.w,F.say,F.you);
- F.st.setAttribute('role','status');show([w,l,F.g],[btn('gend','Закончить разговор',()=>bye('user'))]);wave()}
+ F.st.setAttribute('role','status');show([w,l,F.g],[btn('gend','Закончить разговор',()=>bye('user')),warn()]);wave()}
 /* волна вместо текста (Артём 24.12: «голос, которая громкость, вот это синусоида. Текст не нужен»). Громкость берём из самого звука, лишних узлов в звук не добавляем.
    Синяя — человек, зелёная — помощница, тихо — почти ровная линия. Слова остаются только для программ чтения с экрана */
 let wvOn=0;const WC=[[24,82,170],[70,140,235]],WG=[[29,130,78],[72,200,132]],WW=[[120,140,170],[170,186,210]];
@@ -154,7 +156,7 @@ function tube(base,hi){return new Promise(done=>{const c=new AbortController(),Q
 
 /* ---------- разговор */
 async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),next:0,open:0,loud:0,pre:[],env:[],lv:0,lastSnd:Date.now(),text:'',max:600,put:0};
- live();st('mic');
+ live();st('mic');const sc=scout();   // дорогу ищем, пока человек отвечает про микрофон
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw{name:'gsapp'};
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
   s.ctx=new AC();s.ctx.resume().catch(()=>{});
@@ -166,7 +168,7 @@ async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),n
  wake(s);s.tick=setInterval(()=>tick(s),500);s.t0=Date.now();
  const h={t:'hi',c:cart()},pg=document.getElementById('live');if(pg&&pg.dataset.id)h.p=pg.dataset.id;if(X){h.x=X;if(VV)h.v=VV}
  const J=JSON.stringify(h),W=(R.p443&&!old8()?['wss://'+H]:[]).concat('wss://'+H+':8443').map(u=>()=>sock(u+'/stock?golos=ws',R.http?5000:9000)),T=R.http?[()=>tube('https://'+H,J)]:[];
- const direct=!T.length||R.p443||await scout();
+ const direct=!T.length||R.p443||await Promise.race([sc,nap(1800)]);
  for(const go of direct?W.concat(T):T.concat(W)){if(S!==s)return;const w=await go();if(w){if(S!==s)return w.close();s.ws=w;break}}
  if(S!==s)return;if(!s.ws)return noway();
  const w=s.ws;
@@ -220,7 +222,10 @@ let fr=null,M=null,endT=0,armed=0;const UPI='<svg viewBox="0 0 24 24" fill="none
 const view=()=>fr&&fr.on?fr.contentWindow:window,tell=o=>{try{if(S&&S.ws&&S.ws.readyState===1)S.ws.send(JSON.stringify(o))}catch(e){}};
 /* сайт сам обновляется, когда на сервере новее; открытое окно его останавливает, во время разговора держим невидимое */
 function hold(y){let h=document.getElementById('gs-hold');if(y&&!h){h=el('dialog');h.id='gs-hold';h.setAttribute('open','');h.style.display='none';document.body.append(h)}else if(!y&&h)h.remove()}
-function pad(y){try{const d=fr.contentDocument;let c=d.getElementById('gs-pad');if(y&&!c){c=d.createElement('style');c.id='gs-pad';c.textContent='body::after,dialog .dbody::after,#lbody::after{content:"";display:block;height:92px;flex:none}';d.head.append(c)}else if(!y&&c)c.remove()}catch(e){}}
+/* всё, что прижато к низу сайта, на время разговора встаёт над плашкой (Артём 24.12: «корзина должна быть над звонком»). Высоту меряем у самой плашки */
+function pad(y){try{const w=fr.contentWindow,d=w.document;let c=d.getElementById('gs-pad');if(!c){if(!y)return;c=d.createElement('style');c.id='gs-pad';c.textContent='body::after,dialog .dbody::after,#lbody::after{content:"";display:block;height:var(--gsh,0px);flex:none}.cartbar{transform:translateY(calc(-1*var(--gsc,0px)));transition:transform .28s ease}@media(prefers-reduced-motion:reduce){.cartbar{transition:none}}';d.head.append(c)}
+ const b=M&&M.m.getBoundingClientRect(),h=y&&b?Math.max(0,Math.round(innerHeight-b.top)):y?86:0,k=d.querySelector('.cartbar'),q=k?parseFloat(w.getComputedStyle(k).paddingBottom)||0:0,R=d.documentElement.style;R.setProperty('--gsh',(h?h+14:0)+'px');R.setProperty('--gsc',(h?Math.max(0,h+12-q):0)+'px')}catch(e){}}
+addEventListener('resize',()=>{if(fr&&M)pad(1)});
 /* рамка открылась на новой странице */
 function inside(f){const w=f.contentWindow,d=w.document;if(!S)return;pad(1);const l=d.getElementById('live'),p=l&&l.dataset.id||'';if(S.pg!==p){S.pg=p;if(p)tell({t:'page',p})}
  /* ссылка на другой сайт — в новую вкладку, иначе она открылась бы под плашкой */
@@ -237,25 +242,25 @@ async function mini(url){const s=S;if(!s||!s.go||s.mv)return;s.nw=0;
    V=co?['oname','ophone','omail','ocom'].map(i=>[i,(document.getElementById(i)||{}).value]).filter(v=>v[1]):[],O=[...document.querySelectorAll('dialog[open]:not(.gs):not(#gs-hold)')];
   /* своё окно корзины или товара закрываем заранее: оно само отступает в истории на шаг и иначе закрыло бы такое же окно в рамке */
   if(O.length){O.forEach(e=>e.close());await nap(400)}
-  window.__gsHost={up};await frame(url||location.href.split('#')[0]+(sp?'#t='+sp:location.hash));const f=fr,w=f.contentWindow,d=w.document;s.mv=0;
+  window.__gsHost={up,keep:R.keep};await frame(url||location.href.split('#')[0]+(sp?'#t='+sp:location.hash));const f=fr,w=f.contentWindow,d=w.document;s.mv=0;
   if(!url){const to=()=>w.scrollTo({top:y,behavior:'instant'});to();[250,700,1500].forEach(m=>setTimeout(()=>{if(!f.mv&&w===f.contentWindow&&Math.abs(w.scrollY-y)>4)to()},m));w.addEventListener('wheel',()=>f.mv=1,{passive:true});w.addEventListener('touchstart',()=>f.mv=1,{passive:true})}
   if(co){for(let i=0;i<40;i++){const c=d.getElementById('cdlg'),b=d.getElementById('cartb');if(c&&c.open)break;if(b)b.click();if(c&&c.open)break;await nap(120)}V.forEach(([i,v])=>{const e=d.getElementById(i);if(e&&!e.value){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}})}
   f.on=1;f.classList.add('on');document.documentElement.classList.add('gs-lock');
   /* «Назад» ходит по страницам в рамке; дойдя до начала, разговор не теряем */
   setTimeout(()=>{armed=1;if(!(history.state&&history.state.gs))history.pushState({gs:1},'')},900)}
  else if(url)fr.contentWindow.location.href=url;
- if(S!==s){if(D.open&&!F.f.firstChild)D.close();return}s.min=1;if(D.open)D.close();pill()}
+ if(S!==s){if(D.open&&!F.f.firstChild)D.close();return}s.min=1;if(D.open)D.close();pill();pad(1)}
 addEventListener('popstate',()=>{if(armed&&S&&!(history.state&&history.state.gs))history.pushState({gs:1},'')});
-function up(){if(S&&S.go){S.min=0;S.nw=0;unpill();head();if(!D.open)D.showModal();return}if(S)return;unpill();hello()}
+function up(){if(S&&S.go){S.min=0;S.nw=0;unpill();head();opn();return}if(S)return;unpill();hello()}
 function pill(){const s=S;if(!s||!s.min)return;if(!M){clearTimeout(endT);const m=el('div','gsm'),b=el('div');m.setAttribute('role','region');m.setAttribute('aria-label','Разговор с помощницей идёт');const o=btn('mo','',up),e=btn('me','Завершить',()=>bye('user'));o.innerHTML='<canvas class="mw" aria-hidden="true"></canvas><div class="mt"><b></b><span></span></div>';b.append(o,e);m.append(b);document.body.append(m);M={m,w:o.querySelector('canvas'),t:o.querySelector('b'),s:o.querySelector('span')}}
  const T={hear:'Слушаю вас',say:'Отвечаю',think:'Думаю…'}[s.k]||'На связи',h=(s.lf?'Осталась минута':s.nw?'Есть товар':'Открыть')+UPI;if(M.t.textContent!==T)M.t.textContent=T;if(M.h!==h)M.s.innerHTML=M.h=h}
-function unpill(){clearTimeout(endT);if(!S&&fr)pad(0);if(M){M.m.remove();M=null}}
+function unpill(){clearTimeout(endT);if(!S&&fr)setTimeout(()=>{if(!M)pad(0)},0);if(M){M.m.remove();M=null}}
 function over(T,scr){unpill();const m=el('div','gsm off'),b=el('div'),o=btn('mo','',()=>{unpill();scr()}),x=btn('mx','×',unpill);o.innerHTML='<div class="mt"><b></b><span>Что обсудили'+UPI+'</span></div>';o.querySelector('b').textContent=T;x.setAttribute('aria-label','Убрать');b.append(o,btn('me b','Ещё раз',()=>{unpill();dlg();start()}),x);m.append(b);document.body.append(m);M={m};if(fr)pad(1);endT=setTimeout(unpill,14000)}
 
 /* ---------- место кнопки */
 function place(){if(document.querySelector('.gsb'))return;const c=document.querySelector('.hero .cta'),t=document.querySelector('.pcard .btn.call');if(!c&&!t)return;
- const b=btn('gsb','',HOST?HOST.up:hello);b.innerHTML='<i>'+MIC+'</i><div><b>Поговорить с помощницей</b><span>'+(t?'Спросите об этом товаре голосом. Звонить не нужно':'Подберёт товар и назовёт цену. Звонить не нужно')+'</span></div>';(c||t).after(b)}
-let tries=0;function look(){get('/stock?golos=ready'+(X?'&x='+encodeURIComponent(X):'')).then(j=>{if(j&&j.on===true){R=j;if(!window.__gsTalk){document.head.append(Object.assign(el('style'),{textContent:CSS}));window.__gsTalk=hello;/* этой дверью пользуется блок «Есть вопросы?» в корзине */try{dispatchEvent(new Event('gs-ready'))}catch(e){}}place();let o='';try{o=sessionStorage.getItem('gs-open');sessionStorage.removeItem('gs-open')}catch(e){}if((o||/[?&]golos=/.test(location.search)))hello()}else if(j&&j.on===false&&++tries<2)setTimeout(look,9000)}).catch(()=>{})}
+ const b=btn('gsb','',HOST?HOST.up:hello);b.innerHTML='<i>'+MIC+'</i><div><b>Поговорить с помощницей</b><span>'+(t?'ИИ расскажет об этом товаре голосом':'ИИ подберёт товар и назовёт цену')+((HOST||R).keep?'. Разговор храним 7\u00a0дней':'')+'</span></div>';(c||t).after(b)}
+let tries=0;function look(){get('/stock?golos=ready'+(X?'&x='+encodeURIComponent(X):'')).then(j=>{if(j&&j.on===true){R=j;if(!window.__gsTalk){document.head.append(Object.assign(el('style'),{textContent:CSS}));window.__gsTalk=hello;/* этой дверью пользуется блок «Есть вопросы?» в корзине */try{dispatchEvent(new Event('gs-ready'))}catch(e){}}place();let o='';try{o=sessionStorage.getItem('gs-open');sessionStorage.removeItem('gs-open')}catch(e){}if((o||/[?&]golos=/.test(location.search))){dlg();choose()}}else if(j&&j.on===false&&++tries<2)setTimeout(look,9000)}).catch(()=>{})}
 try{if(sessionStorage.getItem('gs-cart')){sessionStorage.removeItem('gs-cart');let n=0;const t=setInterval(()=>{const b=document.getElementById('cartb'),m=document.getElementById('cartn');if(b&&m&&(!m.hidden||++n>40)){clearInterval(t);b.click()}},150)}}catch(e){}
 if(HOST){document.head.append(Object.assign(el('style'),{textContent:CSS}));window.__gsTalk=HOST.up;try{dispatchEvent(new Event('gs-ready'))}catch(e){}place()}else look();
 })();
