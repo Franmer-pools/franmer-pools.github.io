@@ -609,7 +609,7 @@ $('opay').onclick=()=>{if(PAY.need){const e=$(PAY.need);PAY.said=$('ostop').text
   const b=$('opay').querySelector('b');PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
   const done=()=>{PAY.busy=false;$('opay').disabled=false;payDraw(totals())};
   payApi('/stock?pay=new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
-    if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}location.href=j.url;return}
+    if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}(window.top||window).location.href=j.url/* при свёрнутом разговоре сайт открыт в рамке, а страница банка в рамке может не показаться */;return}
     done();
     if(j&&j.why==='stock'){Object.entries(j.q||{}).forEach(([id,q])=>{if(byId[id]){byId[id].q=q;setQ(id,Math.min(C[id]||0,q))}});drawCart();return payErr('Пока вы оформляли заказ, остаток изменился. Корзину поправили, проверьте её и нажмите «Оплатить» ещё раз.')}
     if(j&&j.why==='ship'){SHIP.key='';payDraw(totals());return payErr('Цена доставки изменилась. Мы её пересчитали, проверьте сумму и нажмите «Оплатить» ещё раз.')}

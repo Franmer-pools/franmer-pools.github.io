@@ -2,7 +2,8 @@
    Звук идёт через наш сервер, ключа здесь нет. Сервер не ответил или голос выключен: кнопки нет. Свой файл, app.js и корзину не меняет. */
 (()=>{
 if(window.__gs)return;window.__gs=1;
-const TEL='+7 (495) 565-32-70',TL='tel:+74955653270',H='vm2612045462.vds.ru',ROOT=/^\/tovar\//.test(location.pathname)?'../':'';
+const TEL='+7 (495) 565-32-70',TL='tel:+74955653270',H='vm2612045462.vds.ru',ROOT=new URL(/^\/tovar\//.test(location.pathname)?'../':'./',location.href).href;
+let HOST=null;try{if(parent!==window&&parent.__gsHost)HOST=parent.__gsHost}catch(e){}   // эта страница открыта под плашкой идущего разговора
 const AC=window.AudioContext||window.webkitAudioContext,UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA),APP=/FBAN|FBAV|Instagram|Telegram|VKAndroid|VKClient|OKApp|; wv\)/.test(UA);
 let X='',R=null,D=null,S=null,VV='';
 try{X=new URLSearchParams(location.search).get('golos')||sessionStorage.getItem('gs-x')||'';if(X)sessionStorage.setItem('gs-x',X)}catch(e){}
@@ -30,11 +31,28 @@ const CSS=`
 .gs .go,.gs .gend,.gs .g2{display:grid;place-items:center;width:100%;flex:none;min-height:64px;padding:8px 18px;border:0;border-radius:20px;font:inherit;font-size:21px;font-weight:750;text-align:center;text-decoration:none;cursor:pointer}
 .gs .go{background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff}.gs .gend{background:#c62834;color:#fff}.gs .g2{min-height:56px;background:#fff;color:#15243c;font-size:18px;font-weight:650;box-shadow:0 0 12px rgba(17,41,146,.05)}
 .gs .gf{flex:none;display:grid;gap:10px}
-.gs .orb{align-self:center;flex:none;position:relative;width:132px;height:132px;margin:14px 0 4px;display:grid;place-items:center;color:#fff}.gs .orb u{position:absolute;inset:0;border-radius:50%;background:#bcd5f7;opacity:.55;transition:transform .12s linear}.gs .orb i{position:relative;display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:linear-gradient(140deg,#2f78dd,#1852aa);transition:background .3s}.gs .orb svg{width:50px;height:50px}
-.gs .orb.say i{background:linear-gradient(140deg,#31a36a,#1d7a4a)}.gs .orb.say u{background:#bfe6d0;animation:gsp 1.1s ease-in-out infinite}.gs .orb.wait i{background:linear-gradient(140deg,#8ba0c0,#64789a)}.gs .orb.wait u{animation:gsp 1.6s ease-in-out infinite}
-@keyframes gsp{0%,100%{transform:scale(.88)}50%{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){.gs .orb u{animation:none!important}}
+.gs .wv{flex:none;display:block;width:100%;height:190px;margin:auto 0 0}.gs .st{margin-top:0}.gs .gm.has .wv{height:104px;margin:0}.gs .gl{margin:0 0 auto;display:grid;gap:10px}.gs .gm.has .gl{margin:0}
+.gs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gs .it a{color:inherit;text-decoration:none;display:contents;cursor:pointer}
+.gs-lock,.gs-lock body{overflow:hidden!important}
+.gs-fr{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:2147483000;opacity:0;pointer-events:none}.gs-fr.on{opacity:1;pointer-events:auto}
+.gsm{position:fixed;z-index:2147483001;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100vw - 28px));transform:translateX(-50%);font-family:inherit;color:#15243c;-webkit-tap-highlight-color:transparent}
+.gsm::before,.gsm::after{content:"";position:absolute;inset:-7px;border-radius:32px;filter:blur(10px);will-change:opacity;pointer-events:none}
+.gsm::before{background:linear-gradient(100deg,#2fbf78,#a5ecc4 45%,#35c98a 70%,#7fe3b0);animation:gsa 4.6s ease-in-out infinite}
+.gsm::after{background:linear-gradient(280deg,#22a866,#9df0c6 40%,#4fd79a 65%,#c9f7dd);animation:gsa 4.6s ease-in-out -2.3s infinite}
+@keyframes gsa{0%,100%{opacity:.12}50%{opacity:.92}}
+.gsm.off::before,.gsm.off::after{display:none}
+.gsm>div{position:relative;z-index:1;display:flex;align-items:center;gap:14px;padding:10px;border-radius:26px;background:#fff;box-shadow:0 0 16px rgba(17,41,146,.09)}
+.gsm button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.gsm .mo{flex:1;min-width:0;display:flex;align-items:center;gap:11px;text-align:left;min-height:50px}
+.gsm .mw{flex:none;display:block;width:64px;height:46px;margin-left:4px}
+.gsm b{display:block;font-size:17px;font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsm span{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:14px;font-weight:600;line-height:1.25;color:#1852aa}.gsm span svg{flex:none;width:14px;height:14px}
+.gsm .mt{min-width:0}.gsm .me{flex:none;min-height:50px;padding:0 17px;border-radius:18px;background:#c62834;color:#fff;font-size:16px;font-weight:700}
+.gsm .me.b{background:#1852aa}.gsm .mx{flex:none;width:44px;height:50px;font-size:26px;line-height:1;color:#4a5872}
+@media(max-width:350px){.gsm>div{gap:9px}.gsm .me{padding:0 12px;font-size:15px}.gsm .mo{gap:8px}}
+@media(prefers-reduced-motion:reduce){.gsm::before{animation:none;opacity:.5}.gsm::after{animation:none;opacity:.25}}
 .gs .st{text-align:center;font-size:26px;font-weight:800;line-height:1.2}.gs .ss{text-align:center;font-size:17px;color:#4a5872}
-.gs .txt{background:#fff;border-radius:20px;padding:15px 17px;font-size:20px;font-weight:500;line-height:1.42;box-shadow:0 0 12px rgba(17,41,146,.05);overflow-wrap:anywhere}.gs .you{font-size:16px;color:#4a5872;padding:0 6px;overflow-wrap:anywhere}
+
 .gs .warn{background:#fff3d6;border-radius:16px;padding:12px 15px;font-size:17px}
 .gs .it{display:flex;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:10px 12px;box-shadow:0 0 12px rgba(17,41,146,.05)}.gs .it img{flex:none;width:74px;height:74px;object-fit:contain;border-radius:12px;background:#fff}.gs .it div{flex:1;min-width:0;display:grid;gap:7px}
 .gs .it span{font-size:15px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gs .it em{font-style:normal;font-size:20px;font-weight:800;white-space:nowrap}.gs .it p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
@@ -45,17 +63,18 @@ const CSS=`
 /* ---------- корзина сайта */
 const key='franmer-cart',read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){return{}}};
 const cart=()=>Object.entries(read()).filter(e=>e[1]>0).slice(0,30);
-function put(id,n){if(typeof window.setQ==='function'){try{window.setQ(id,n)}catch(e){}}
+function put(id,n){const w=view();if(typeof w.setQ==='function'){try{w.setQ(id,n)}catch(e){}}
  const c=read();if((c[id]||0)!==n){if(n>0)c[id]=n;else delete c[id];try{localStorage.setItem(key,JSON.stringify(c))}catch(e){}}}
-function openCart(){shut();const b=document.getElementById('cartb');if(b)return b.click();try{sessionStorage.setItem('gs-cart','1')}catch(e){}location.href=ROOT||'./'}
+function openCart(){shut();const b=view().document.getElementById('cartb');if(b)return b.click();try{sessionStorage.setItem('gs-cart','1')}catch(e){}location.href=ROOT}
 
 /* ---------- окно */
 const F={};
 function dlg(){if(D)return;D=el('dialog','gs ym-hide-content');D.setAttribute('aria-label','Разговор с помощницей');D.innerHTML='<div class="gw"><div class="gh"><b>Помощница магазина</b><button class="gx" type="button">Закрыть</button></div><div class="gm"></div><div class="gf"></div></div>';
- document.body.append(D);F.m=D.querySelector('.gm');F.f=D.querySelector('.gf');D.querySelector('.gx').onclick=shut;D.addEventListener('cancel',e=>{e.preventDefault();shut()});D.addEventListener('click',e=>{if(e.target===D&&!S)shut()})}
+ document.body.append(D);F.m=D.querySelector('.gm');F.f=D.querySelector('.gf');F.x=D.querySelector('.gx');F.x.onclick=away;D.addEventListener('cancel',e=>{e.preventDefault();away()});D.addEventListener('click',e=>{if(e.target===D&&!S)shut()})}
 function shut(){hang();if(D&&D.open)D.close()}
+const away=()=>S&&S.go?mini():shut(),head=()=>{if(F.x){F.x.textContent=S&&S.go?'Свернуть':'Закрыть';F.x.disabled=false}};
 const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b},call=(t)=>{const a=el('a','g2',t||'Позвонить '+TEL);a.href=TL;return a};
-const show=(m,f)=>{F.m.replaceChildren(...m.filter(Boolean));F.f.replaceChildren(...f.filter(Boolean));F.m.scrollTop=0;if(!D.open)D.showModal()};
+const show=(m,f)=>{F.m.replaceChildren(...m.filter(Boolean));F.f.replaceChildren(...f.filter(Boolean));F.m.classList.remove('has');F.m.scrollTop=0;head();if(!D.open)D.showModal()};
 const steps=L=>{const o=el('ol');L.forEach(h=>{const l=el('li'),s=el('span');s.innerHTML=h;l.append(s);o.append(l)});return o};
 function hello(){hang();dlg();scout();const n=el('p','sm');n.innerHTML='Вам ответит программа, искусственный интеллект. Она может ошибиться.'+(R.keep?' Разговор сохраним на 7 дней, чтобы она отвечала лучше.':'')+' <a href="'+ROOT+'politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a>';
  let v=null;if(R.v){VV=VV||R.now;v=el('div','vv');v.append(el('p','sm','Проба, покупатели этого не видят. Каким голосом говорить:'));R.v.forEach(([k,t])=>{const b=btn(k===VV?'on':'',t,()=>{VV=k;v.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});v.append(b)})}
@@ -73,16 +92,28 @@ function noMic(e){const n=e&&e.name;
  fail('Микрофон выключен',[el('p','','Без него помощница вас не услышит. Включить просто:'),steps(L)],[btn('go','Попробовать ещё раз',()=>{try{sessionStorage.setItem('gs-open','1')}catch(e){}location.reload()}),call('Или позвоните: '+TEL)])}
 
 /* ---------- экран разговора */
-function live(){const o=el('div','orb wait');o.innerHTML='<u></u><i>'+MIC+'</i>';F.o=o;F.u=o.querySelector('u');F.st=el('p','st');F.ss=el('p','ss');F.w=el('p','warn');F.w.hidden=true;F.you=el('p','you');F.say=el('div','txt');F.say.hidden=true;F.g=el('div');F.g.style.cssText='display:grid;gap:10px';
- F.st.setAttribute('role','status');show([o,F.st,F.ss,F.w,F.say,F.you,F.g],[btn('gend','Закончить разговор',()=>bye('user'))])}
+function live(){const w=el('canvas','wv'),l=el('div','gl');w.setAttribute('aria-hidden','true');F.wv=w;F.st=el('p','st');F.ss=el('p','ss');F.w=el('p','warn');F.w.hidden=true;F.you=el('p','sr');F.say=el('p','sr');F.g=el('div');F.g.style.cssText='display:grid;gap:10px';l.append(F.st,F.ss,F.w,F.say,F.you);
+ F.st.setAttribute('role','status');show([w,l,F.g],[btn('gend','Закончить разговор',()=>bye('user'))]);wave()}
+/* волна вместо текста (Артём 24.12: «голос, которая громкость, вот это синусоида. Текст не нужен»). Громкость берём из самого звука, лишних узлов в звук не добавляем.
+   Синяя — человек, зелёная — помощница, тихо — почти ровная линия. Слова остаются только для программ чтения с экрана */
+let wvOn=0;const WC=[[24,82,170],[70,140,235]],WG=[[29,130,78],[72,200,132]],WW=[[120,140,170],[170,186,210]];
+function wave(){if(wvOn)return;wvOn=1;let v=0,g=0,q=1,ph=0,t0=0;const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const paint=(c,a)=>{if(!c||!c.isConnected)return;const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const k=Math.min(devicePixelRatio||1,2),X=c.getContext('2d');if(c.width!==Math.round(W*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}X.setTransform(k,0,0,k,0,0);X.clearRect(0,0,W,H);X.lineCap=X.lineJoin='round';
+  const big=W>120,mix=i=>[0,1,2].map(n=>{const x=WC[i][n]+(WG[i][n]-WC[i][n])*g;return Math.round(x+(WW[i][n]-x)*q)}).join(),A=mix(0),B=mix(1),n=big?2.6:1.7,L=[[.45,1.35,.28,1.9],[.7,-.9,.45,.8],[1,1,1,0]];
+  for(const[h,sp,al,of]of L){const G=X.createLinearGradient(0,0,W,0);G.addColorStop(0,'rgba('+B+',0)');G.addColorStop(.16,'rgba('+B+','+al+')');G.addColorStop(.5,'rgba('+A+','+al+')');G.addColorStop(.84,'rgba('+B+','+al+')');G.addColorStop(1,'rgba('+B+',0)');X.strokeStyle=G;X.lineWidth=(big?5:3)*(al===1?1:.75);X.beginPath();
+   for(let x=0;x<=W;x+=big?3:2){const u=x/W,e=Math.sin(Math.PI*u)**1.6,y=H/2+Math.sin(u*Math.PI*2*n+ph*sp+of)*e*h*(big?2.2+a*(H/2-8):1.2+a*(H/2-4));x?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}};
+ const go=t=>{const s=S;if(!s){wvOn=0;return}requestAnimationFrame(go);if(t-t0<30)return;const d=Math.min(t-t0,90)/16.7;t0=t;const say=s.k==='say',on=say||s.k==='hear';let x=0;
+  if(say&&s.ctx){const T=s.ctx.currentTime;while(s.env.length>1&&s.env[1][0]<=T)s.env.shift();const e=s.env[0];if(e&&e[0]<=T)x=e[1]}else if(on)x=s.lv*1.6;
+  x=Math.min(1,Math.pow(Math.max(0,x-.006)*5.5,.75));v+=(x-v)*Math.min(1,(x>v?.34:.13)*d);g+=((say?1:0)-g)*Math.min(1,.16*d);q+=((on?0:1)-q)*Math.min(1,.14*d);ph+=(slow?.02:.085)*d;s.amp=v;
+  if(s.min)paint(M&&M.w,v);else paint(F.wv,v)};requestAnimationFrame(go)}
 function st(k){if(!S||S.k===k)return;S.k=k;S.kt=Date.now();const T={mic:['Нажмите «Разрешить»','Телефон спрашивает про микрофон'],net:['Соединяю…','Это несколько секунд'],hear:['Слушаю вас','Говорите, как по телефону'],think:['Думаю…',''],say:['Отвечаю','Можно перебить: просто говорите']}[k];
- if(k==='mic'&&!IOS&&!AND)T[1]='Браузер спрашивает про микрофон';F.st.textContent=T[0];F.ss.textContent=T[1];F.o.className='orb '+({hear:'hear',say:'say'}[k]||'wait');if(k!=='hear')F.u.style.transform='';note('')}
+ if(k==='mic'&&!IOS&&!AND)T[1]='Браузер спрашивает про микрофон';F.st.textContent=T[0];F.ss.textContent=T[1];note('');pill()}
 function note(t){if(F.w.textContent===t)return;F.w.textContent=t;F.w.hidden=!t}
 function card(x){const d=el('div','it'),i=el('img'),b=el('div'),p=el('p');i.alt='';i.src=ROOT+'img-fit/'+x.id+'.jpg';i.onerror=()=>{if(i.dataset.t)i.remove();else{i.dataset.t=1;i.src=ROOT+'img/'+x.id+'.jpg'}};
  const u=btn('','',()=>{const n=read()[x.id]||0;if(n)return;put(x.id,1);dr()}),dr=()=>{const n=read()[x.id]||0;u.className=n?'in':'';u.textContent=n?(n>1?'В корзине: '+n:'В корзине'):'В корзину'};dr();d.dr=dr;
- p.append(el('em','',rub(x.p)),u);b.append(el('span','',(x.b?'Б/у: ':'')+x.n),p);d.append(i,b);return d}
-function goods(L){L.forEach(x=>{if(!/^[0-9a-z]{4,40}$/.test(x.id))return;S.goods.delete(x.id);S.goods.set(x.id,x)});draw()}
-function draw(){const L=[...S.goods.values()].reverse().slice(0,3);F.g.replaceChildren(...L.map(card))}
+ p.append(el('em','',rub(x.p)),u);const nm=el('span','',(x.b?'Б/у: ':'')+x.n);if(/^tovar\/[\w.-]+$/.test(x.u||'')){const ln=c=>{const a=el('a');a.href=ROOT+x.u;a.append(c);a.onclick=e=>{if(!S||!S.go)return;e.preventDefault();mini(a.href)};return a};b.append(ln(nm),p);d.append(ln(i),b)}else{b.append(nm,p);d.append(i,b)}return d}
+function goods(L){if(S.min){S.nw=1;pill()}L.forEach(x=>{if(!/^[0-9a-z]{4,40}$/.test(x.id))return;S.goods.delete(x.id);S.goods.set(x.id,x)});draw()}
+function draw(){const L=[...S.goods.values()].reverse().slice(0,3);F.g.replaceChildren(...L.map(card));F.m.classList.toggle('has',!!L.length)}
 
 /* ---------- звук */
 const WK='class P extends AudioWorkletProcessor{constructor(o){super();const r=o.processorOptions.r;this.k=sampleRate/r;this.t=this.a=this.n=this.v=this.j=0;this.b=new Int16Array(Math.round(r/25))}process(I){const x=I[0]&&I[0][0];if(x)for(let i=0;i<x.length;i++){this.a+=x[i];this.n++;this.t++;while(this.t>=this.k){this.t-=this.k;if(this.n){this.v=this.a/this.n;this.a=this.n=0}this.b[this.j++]=Math.max(-1,Math.min(1,this.v))*32767;if(this.j===this.b.length){this.port.postMessage(this.b.slice(0));this.j=0}}}return true}}registerProcessor("gsm",P)';
@@ -97,9 +128,9 @@ function heard(s,b){if(S!==s||!s.go||s.ws.readyState!==1)return;let q=0,m=0;for(
  if(!talk||now<s.open)s.ws.send(b.buffer);
  if(talk&&now>=s.open){s.pre.push(b);if(s.pre.length>5)s.pre.shift();s.loud=v>.05?s.loud+1:0;if(s.loud>=4){s.open=now+900;s.pre.forEach(x=>s.ws.send(x.buffer))}else s.ws.send(new Int16Array(b.length).buffer)}
  else{if(talk&&v>.03)s.open=now+900;s.pre=[];s.loud=0}
- if(s.k==='hear'){s.lv=Math.max(v,s.lv*.8);F.u.style.transform='scale('+(.86+Math.min(s.lv*4,.5)).toFixed(3)+')'}}
-function play(s,ab){const d=new Int16Array(ab),n=d.length;if(!n)return;const b=s.ctx.createBuffer(1,n,s.out),f=b.getChannelData(0);for(let i=0;i<n;i++)f[i]=d[i]/32768;const q=s.ctx.createBufferSource();q.buffer=b;q.connect(s.ctx.destination);const t=Math.max(s.ctx.currentTime+.05,s.next);q.start(t);s.next=t+b.duration;s.q.add(q);q.onended=()=>s.q.delete(q);st('say')}
-function hushNow(s){s.q.forEach(q=>{try{q.onended=null;q.stop()}catch(e){}});s.q.clear();s.next=0}
+ s.lv=talk?0:Math.max(v,s.lv*.72)}
+function play(s,ab){const d=new Int16Array(ab),n=d.length;if(!n)return;const b=s.ctx.createBuffer(1,n,s.out),f=b.getChannelData(0);for(let i=0;i<n;i++)f[i]=d[i]/32768;const q=s.ctx.createBufferSource();q.buffer=b;q.connect(s.ctx.destination);const t=Math.max(s.ctx.currentTime+.05,s.next),w=Math.round(s.out*.04);for(let i=0;i<n;i+=w){let e=0,m=Math.min(n,i+w);for(let k=i;k<m;k+=2)e+=f[k]*f[k];s.env.push([t+i/s.out,Math.sqrt(e*2/(m-i))])}q.start(t);s.next=t+b.duration;s.q.add(q);q.onended=()=>s.q.delete(q);st('say')}
+function hushNow(s){s.q.forEach(q=>{try{q.onended=null;q.stop()}catch(e){}});s.q.clear();s.next=0;s.env=[]}
 
 /* ---------- дорога до сервера. Прямая (WebSocket) быстрее, но открыта не во всех сетях; запасная идёт обычными запросами через обычный порт 443 */
 const sock=(u,ms)=>new Promise(r=>{let w;try{w=new WebSocket(u)}catch(e){return r(null)}w.binaryType='arraybuffer';const t=setTimeout(()=>{w.onopen=w.onerror=null;w.close();r(null)},ms);w.onopen=()=>{clearTimeout(t);r(w)};w.onerror=()=>{clearTimeout(t);r(null)}});
@@ -122,7 +153,7 @@ function tube(base,hi){return new Promise(done=>{const c=new AbortController(),Q
   kill()}).catch(kill)})}
 
 /* ---------- разговор */
-async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),next:0,open:0,loud:0,pre:[],lv:0,lastSnd:Date.now(),text:'',max:600,put:0};
+async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),next:0,open:0,loud:0,pre:[],env:[],lv:0,lastSnd:Date.now(),text:'',max:600,put:0};
  live();st('mic');
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw{name:'gsapp'};
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
@@ -144,22 +175,24 @@ async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),n
  if(!w.tube)w.send(J)}
 function noway(){if(navigator.onLine===false)return fail('Нет интернета',[el('p','','Телефон или компьютер сейчас не в сети. Включите интернет и попробуйте ещё раз.')],[again(),call()]);
  way=null;fail('Не получилось соединиться',[el('p','','Похоже, ваша сеть не пропускает разговор. Попробуйте так:'),steps([...(IOS||AND?['Выключите <b>Wi‑Fi</b>, пусть работает мобильный интернет']:['Откройте этот сайт <b>на телефоне</b> с мобильным интернетом']),'Включён <b>VPN</b>? Выключите его','Нажмите <b>«Попробовать ещё раз»</b>'])],[again(),call('Или позвоните: '+TEL)])}
-const lost=()=>fail('Нет связи',[el('p','','Проверьте интернет и попробуйте ещё раз. Или позвоните нам, '+R.open+'.')],[again(),call()]);
+/* письменный вопрос живёт в корзине, блок «Есть вопросы?» */
+function ask(){openCart();let n=0;const t=setInterval(()=>{const b=view().document.getElementById('cask');if(b||++n>20)clearInterval(t);if(b)b.scrollIntoView({block:'start'})},150)}
+const lost=()=>S&&S.hid?fail('Разговор прервался',[el('p','','Так бывает, если погас экран или открыта другая вкладка. Нажмите кнопку, и продолжим.')],[again('Продолжить разговор'),call()]):fail('Нет связи',[el('p','','Проверьте интернет и попробуйте ещё раз. Или позвоните нам, '+R.open+'.')],[again(),call()]);
 function on(s,j){switch(j.t){
- case'go':s.go=1;s.out=j.out;s.max=j.max||600;s.lastSnd=Date.now();ear(s,j.in).catch(()=>{if(S===s)noMic({name:'NotReadableError'})});break;
+ case'go':s.go=1;head();hold(1);s.out=j.out;s.max=j.max||600;s.lastSnd=Date.now();ear(s,j.in).catch(()=>{if(S===s)noMic({name:'NotReadableError'})});break;
  case'hear':hushNow(s);st('hear');F.ss.textContent='Слышу вас…';break;
  case'think':st('think');break;
  case'you':F.you.textContent='Вы сказали: '+j.s;break;
  case'work':st('think');F.ss.textContent=j.s;break;
  case'new':s.fresh=1;break;
- case'say':if(s.fresh){s.fresh=0;s.text=''}s.text+=j.s;F.say.hidden=false;F.say.textContent=s.text.replace(/[*_#`]/g,'');break;
+ case'say':if(s.fresh){s.fresh=0;s.text=''}s.text+=j.s;F.say.textContent=s.text.replace(/[*_#`]/g,'');break;
  case'goods':if(Array.isArray(j.L))goods(j.L);break;
  case'cart':(j.L||[]).forEach(([i,n])=>{if(/^[0-9a-z]{4,40}$/.test(i)){put(i,n);s.put+=n>0?1:0}});draw();break;
  case'sent':s.sent=j;break;
- case'left':note('Осталась одна минута. Потом можно начать новый разговор.');s.left=1;break;
- case'no':s.over=1;fail('Не получилось соединить',[el('p','',j.a)],[j.why==='net'||j.why==='full'?again():null,call()]);break;
+ case'left':s.lf=1;pill();note('Осталась одна минута. Потом можно начать новый разговор.');s.left=1;break;
+ case'no':s.over=1;fail(j.h||{many:'Нужен небольшой перерыв',full:'Помощница занята',off:'Помощница выключена'}[j.why]||'Не получилось соединить',[el('p','',j.a)],[j.why==='net'||j.why==='full'?again():null,j.why!=='net'&&cart().length?btn('g2','Написать вопрос',ask):null,call()]);break;
  case'bye':s.over=1;s.last=j;const wait=Math.max(0,s.next-s.ctx.currentTime)*1000;setTimeout(()=>{if(S===s)bye(j.why)},Math.min(wait+300,20000))}}
-function tick(s){if(S!==s)return;const now=Date.now();if(s.ctx.state!=='running'&&!document.hidden)s.ctx.resume().catch(()=>{});
+function tick(s){if(S!==s)return;const now=Date.now();if(s.go){const c=JSON.stringify(cart());if(s.ct!==undefined&&c!==s.ct)tell({t:'cart',c:cart()});s.ct=c}if(s.ctx.state!=='running'&&!document.hidden)s.ctx.resume().catch(()=>{});
  if(!s.go){if(now-s.t0>40000)return lost();if(s.k==='net'&&now-s.t0>2500)F.ss.textContent=s.ws?'Помощница сейчас ответит':'Ищу, как соединиться в вашей сети. Подождите ещё несколько секунд';return}
  if(s.k==='say'&&s.ctx.currentTime>=s.next)st('hear');
  
@@ -168,21 +201,61 @@ function tick(s){if(S!==s)return;const now=Date.now();if(s.ctx.state!=='running'
  else if(s.ctx.state!=='running')note('Телефон остановил звук. Коснитесь экрана.');
  else if(s.k==='hear'&&now-s.kt>14000)note('Спросите, например: «Какой насос нужен на бассейн тридцать кубов?» Плохо слышно? Прибавьте громкость кнопкой сбоку телефона.');
  else if(F.w.textContent)note('')}
-function bye(why){const s=S;if(!s)return;hang();const L=[...s.goods.values()].reverse().slice(0,6).map(card),n=cart().length;
+function bye(why){const s=S;if(!s)return;const small=s.min;hang();const L=[...s.goods.values()].reverse().slice(0,6).map(card),n=cart().length;
  const T=why==='end'||why==='user'?'Разговор закончен':why==='quiet'?'Стало тихо':why==='long'?'Время вышло':'Разговор закончен',a=s.last&&s.last.a;
- show([el('h3','',T),a?el('p','',a):null,s.sent?el('p','','Заявка передана'+(s.sent.n?', номер '+s.sent.n:'')+'. Сотрудник свяжется с вами, '+R.open+'.'):null,L.length?el('p','','О чём мы говорили:'):a||s.sent?null:el('p','','Спасибо, что заглянули. Можно спросить ещё в любой момент.'),...L],
-  [n?btn('go','Открыть корзину',openCart):null,btn(n?'g2':'go','Поговорить ещё раз',start),call()])}
-function hang(){const s=S;if(!s)return;S=null;clearInterval(s.tick);try{hushNow(s)}catch(e){}if(s.ws){s.ws.onclose=s.ws.onmessage=null;try{if(s.ws.readyState===1)s.ws.send('{"t":"end"}');s.ws.close()}catch(e){}}
+ const scr=()=>show([el('h3','',T),a?el('p','',a):null,s.sent?el('p','','Заявка передана'+(s.sent.n?', номер '+s.sent.n:'')+'. Сотрудник свяжется с вами, '+R.open+'.'):null,L.length?el('p','','О чём мы говорили:'):a||s.sent?null:el('p','','Спасибо, что заглянули. Можно спросить ещё в любой момент.'),...L],
+  [n?btn('go','Открыть корзину',openCart):null,btn(n?'g2':'go','Поговорить ещё раз',start),call()]);
+ if(small)over(T,scr);else scr()}
+function hang(){const s=S;if(!s)return;S=null;unpill();if(!fr)hold(0);head();clearInterval(s.tick);try{hushNow(s)}catch(e){}if(s.ws){s.ws.onclose=s.ws.onmessage=null;try{if(s.ws.readyState===1)s.ws.send('{"t":"end"}');s.ws.close()}catch(e){}}
  if(s.mic)s.mic.getTracks().forEach(t=>{t.onended=null;t.stop()});if(s.node)try{s.node.disconnect();s.src.disconnect()}catch(e){}if(s.ctx)s.ctx.close().catch(()=>{});if(s.lock)s.lock.release().catch(()=>{});clearTimeout(s.away);try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
 function wake(s){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(S===s)s.lock=l;else l.release()}).catch(()=>{})}
-document.addEventListener('visibilitychange',()=>{const s=S;if(!s)return;clearTimeout(s.away);if(document.hidden)s.away=setTimeout(()=>{if(S===s)bye('user')},40000);else if(s.go){wake(s);s.ctx.resume().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{const s=S;if(!s)return;clearTimeout(s.away);if(document.hidden){s.hid=1;s.away=setTimeout(()=>{if(S===s)bye('user')},180000)}else if(s.go){wake(s);s.ctx.resume().catch(()=>{})}});
 document.addEventListener('pointerdown',()=>{if(S&&S.ctx&&S.ctx.state!=='running')S.ctx.resume().catch(()=>{})},{passive:true});
 addEventListener('pagehide',()=>hang());
 
+/* ---------- свёрнутый разговор (Артём 24.12: «я как бы лазю, и она идет внизу, поверх всего сайта»).
+   Страницы сайта отдельные, обычный переход оборвал бы микрофон. Поэтому разговор остаётся в этом документе, а сайт открывается в рамке на весь экран, под плашкой.
+   Разговора нет: рамки нет, сайт работает как раньше */
+let fr=null,M=null,endT=0,armed=0;const UPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+const view=()=>fr&&fr.on?fr.contentWindow:window,tell=o=>{try{if(S&&S.ws&&S.ws.readyState===1)S.ws.send(JSON.stringify(o))}catch(e){}};
+/* сайт сам обновляется, когда на сервере новее; открытое окно его останавливает, во время разговора держим невидимое */
+function hold(y){let h=document.getElementById('gs-hold');if(y&&!h){h=el('dialog');h.id='gs-hold';h.setAttribute('open','');h.style.display='none';document.body.append(h)}else if(!y&&h)h.remove()}
+function pad(y){try{const d=fr.contentDocument;let c=d.getElementById('gs-pad');if(y&&!c){c=d.createElement('style');c.id='gs-pad';c.textContent='body::after,dialog .dbody::after,#lbody::after{content:"";display:block;height:108px;flex:none}';d.head.append(c)}else if(!y&&c)c.remove()}catch(e){}}
+/* рамка открылась на новой странице */
+function inside(f){const w=f.contentWindow,d=w.document;if(!S)return;pad(1);const l=d.getElementById('live'),p=l&&l.dataset.id||'';if(S.pg!==p){S.pg=p;if(p)tell({t:'page',p})}
+ /* ссылка на другой сайт — в новую вкладку, иначе она открылась бы под плашкой */
+ d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a&&!a.target&&/^https?:$/.test(a.protocol)&&a.origin!==location.origin){a.target='_blank';a.rel='noopener'}},true);
+ d.addEventListener('pointerdown',()=>{if(S&&S.ctx&&S.ctx.state!=='running')S.ctx.resume().catch(()=>{})},{passive:true})}
+/* разговор закончен: первый же переход открывает уже настоящую страницу, без рамки */
+function out(e){if(S)return;const a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||a.target||e.ctrlKey||e.metaKey)return;const u=new URL(a.href),n=fr.contentWindow.location;if(u.origin!==location.origin||(u.pathname===n.pathname&&u.hash))return;e.preventDefault();location.href=u.href}
+function frame(url){return new Promise(res=>{const f=el('iframe','gs-fr');f.title='Сайт магазина';f.allow='microphone; autoplay; clipboard-write; web-share';f.src=url;fr=f;let seen=null,t0=Date.now(),ok=0;
+ const t=setInterval(()=>{let d;try{d=f.contentDocument}catch(e){return}if(!d||d===seen||d.URL==='about:blank'||d.readyState==='loading'){if(!ok&&Date.now()-t0>9000){ok=1;res()}return}
+  seen=d;if(ok&&!S){clearInterval(t);location.replace(f.contentWindow.location.href);return}d.addEventListener('click',out);inside(f);if(!ok){ok=1;res()}},70);
+ document.body.append(f)})}
+async function mini(url){const s=S;if(!s||!s.go||s.mv)return;s.nw=0;
+ if(!fr){s.mv=1;F.x.textContent='Сейчас…';F.x.disabled=true;const C=document.getElementById('cdlg'),co=!url&&C&&C.open,sp=!url&&!co&&history.state&&history.state.shopProduct,y=scrollY,
+   V=co?['oname','ophone','omail','ocom'].map(i=>[i,(document.getElementById(i)||{}).value]).filter(v=>v[1]):[],O=[...document.querySelectorAll('dialog[open]:not(.gs):not(#gs-hold)')];
+  /* своё окно корзины или товара закрываем заранее: оно само отступает в истории на шаг и иначе закрыло бы такое же окно в рамке */
+  if(O.length){O.forEach(e=>e.close());await nap(400)}
+  window.__gsHost={up};await frame(url||location.href.split('#')[0]+(sp?'#t='+sp:location.hash));const f=fr,w=f.contentWindow,d=w.document;s.mv=0;
+  if(!url){const to=()=>w.scrollTo({top:y,behavior:'instant'});to();[250,700,1500].forEach(m=>setTimeout(()=>{if(!f.mv&&w===f.contentWindow&&Math.abs(w.scrollY-y)>4)to()},m));w.addEventListener('wheel',()=>f.mv=1,{passive:true});w.addEventListener('touchstart',()=>f.mv=1,{passive:true})}
+  if(co){for(let i=0;i<40;i++){const c=d.getElementById('cdlg'),b=d.getElementById('cartb');if(c&&c.open)break;if(b)b.click();if(c&&c.open)break;await nap(120)}V.forEach(([i,v])=>{const e=d.getElementById(i);if(e&&!e.value){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}})}
+  f.on=1;f.classList.add('on');document.documentElement.classList.add('gs-lock');
+  /* «Назад» ходит по страницам в рамке; дойдя до начала, разговор не теряем */
+  setTimeout(()=>{armed=1;if(!(history.state&&history.state.gs))history.pushState({gs:1},'')},900)}
+ else if(url)fr.contentWindow.location.href=url;
+ if(S!==s){if(D.open&&!F.f.firstChild)D.close();return}s.min=1;if(D.open)D.close();pill()}
+addEventListener('popstate',()=>{if(armed&&S&&!(history.state&&history.state.gs))history.pushState({gs:1},'')});
+function up(){if(S&&S.go){S.min=0;S.nw=0;unpill();head();if(!D.open)D.showModal();return}if(S)return;unpill();hello()}
+function pill(){const s=S;if(!s||!s.min)return;if(!M){clearTimeout(endT);const m=el('div','gsm'),b=el('div');m.setAttribute('role','region');m.setAttribute('aria-label','Разговор с помощницей идёт');const o=btn('mo','',up),e=btn('me','Завершить',()=>bye('user'));o.innerHTML='<canvas class="mw" aria-hidden="true"></canvas><div class="mt"><b></b><span></span></div>';b.append(o,e);m.append(b);document.body.append(m);M={m,w:o.querySelector('canvas'),t:o.querySelector('b'),s:o.querySelector('span')}}
+ const T={hear:'Слушаю вас',say:'Отвечаю',think:'Думаю…'}[s.k]||'На связи',h=(s.lf?'Осталась минута':s.nw?'Есть товар':'Открыть')+UPI;if(M.t.textContent!==T)M.t.textContent=T;if(M.h!==h)M.s.innerHTML=M.h=h}
+function unpill(){clearTimeout(endT);if(!S&&fr)pad(0);if(M){M.m.remove();M=null}}
+function over(T,scr){unpill();const m=el('div','gsm off'),b=el('div'),o=btn('mo','',()=>{unpill();scr()}),x=btn('mx','×',unpill);o.innerHTML='<div class="mt"><b></b><span>Что обсудили'+UPI+'</span></div>';o.querySelector('b').textContent=T;x.setAttribute('aria-label','Убрать');b.append(o,btn('me b','Ещё раз',()=>{unpill();dlg();start()}),x);m.append(b);document.body.append(m);M={m};if(fr)pad(1);endT=setTimeout(unpill,14000)}
+
 /* ---------- место кнопки */
 function place(){if(document.querySelector('.gsb'))return;const c=document.querySelector('.hero .cta'),t=document.querySelector('.pcard .btn.call');if(!c&&!t)return;
- const b=btn('gsb','',hello);b.innerHTML='<i>'+MIC+'</i><div><b>Поговорить с помощницей</b><span>'+(t?'Спросите об этом товаре голосом. Звонить не нужно':'Подберёт товар и назовёт цену. Звонить не нужно')+'</span></div>';(c||t).after(b)}
+ const b=btn('gsb','',HOST?HOST.up:hello);b.innerHTML='<i>'+MIC+'</i><div><b>Поговорить с помощницей</b><span>'+(t?'Спросите об этом товаре голосом. Звонить не нужно':'Подберёт товар и назовёт цену. Звонить не нужно')+'</span></div>';(c||t).after(b)}
 let tries=0;function look(){get('/stock?golos=ready'+(X?'&x='+encodeURIComponent(X):'')).then(j=>{if(j&&j.on===true){R=j;if(!window.__gsTalk){document.head.append(Object.assign(el('style'),{textContent:CSS}));window.__gsTalk=hello;/* этой дверью пользуется блок «Есть вопросы?» в корзине */try{dispatchEvent(new Event('gs-ready'))}catch(e){}}place();let o='';try{o=sessionStorage.getItem('gs-open');sessionStorage.removeItem('gs-open')}catch(e){}if((o||/[?&]golos=/.test(location.search)))hello()}else if(j&&j.on===false&&++tries<2)setTimeout(look,9000)}).catch(()=>{})}
 try{if(sessionStorage.getItem('gs-cart')){sessionStorage.removeItem('gs-cart');let n=0;const t=setInterval(()=>{const b=document.getElementById('cartb'),m=document.getElementById('cartn');if(b&&m&&(!m.hidden||++n>40)){clearInterval(t);b.click()}},150)}}catch(e){}
-look();
+if(HOST){document.head.append(Object.assign(el('style'),{textContent:CSS}));window.__gsTalk=HOST.up;try{dispatchEvent(new Event('gs-ready'))}catch(e){}place()}else look();
 })();
