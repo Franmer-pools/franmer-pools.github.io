@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24T22:22+03:00">
+<yml_catalog date="2026-12-24T23:46+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -491,6 +491,16 @@
 <description>Оборудование для обеззараживания воды бассейна. Страна производства Испания. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
+<offer id="62ee237b7924c3" available="true">
+<name>Вентиль для выпуска воздуха R 1/4 для фильтров Behncke (без манометра)</name>
+<vendorCode>2001000400</vendorCode>
+<url>https://franmer-shop.ru/tovar/ventil-dlya-vypuska-vozduha-r-1-4-dlya-filtrov-behncke-bez-manometra-62ee23.html</url>
+<price>822</price>
+<currencyId>RUR</currencyId>
+<categoryId>5</categoryId>
+<picture>https://franmer-shop.ru/img/62ee237b7924c3.jpg</picture>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Это запасная часть. Артикул 2001000400. Новый товар со склада в Москве.</description>
+</offer>
 <offer id="533c61425f3ef8" available="true">
 <name>Вентиль подачи хим. реагентов для станции Basic</name>
 <vendorCode>9900071016</vendorCode>
@@ -703,17 +713,6 @@
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Страна производства Германия, артикул 3125400000. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
-<offer id="6c8721c259b23e" available="true">
-<name>Задвижка 2 1/2"</name>
-<vendorCode>7184050000</vendorCode>
-<url>https://franmer-shop.ru/tovar/zadvizhka-2-1-2-6c8721.html</url>
-<price>15515</price>
-<currencyId>RUR</currencyId>
-<categoryId>9</categoryId>
-<picture>https://franmer-shop.ru/img/6c8721c259b23e.jpg</picture>
-<description>Арматура для трубной обвязки бассейна. Это запасная часть. Страна производства Германия, артикул 7184050000. Новый товар со склада в Москве.</description>
-<country_of_origin>Германия</country_of_origin>
-</offer>
 <offer id="03983eca5b56e6" available="true">
 <name>Закладная деталь фонаря Standart для пленочных бассейнов (пластик)</name>
 <vendorCode>2367100000</vendorCode>
@@ -777,6 +776,17 @@
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/cf6e19a4d406de.jpg</picture>
 <description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Голландия, артикул E800901000. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="17200c93d3fe64" available="true">
+<name>Запасная лампа для Терминатора Т 36 N (модель UV-C Tech 2009 г.)</name>
+<vendorCode>F980002000</vendorCode>
+<url>https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-terminatora-t-36-n-model-uv-c-tech-2009-g-17200c.html</url>
+<price>4698</price>
+<currencyId>RUR</currencyId>
+<categoryId>12</categoryId>
+<picture>https://franmer-shop.ru/img/17200c93d3fe64.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Голландия, артикул F980002000. Новый товар со склада в Москве.</description>
 <country_of_origin>Голландия</country_of_origin>
 </offer>
 <offer id="1b03e33bf4ada9" available="true">
@@ -1059,6 +1069,16 @@
 <picture>https://franmer-shop.ru/img/9909f51e3e2134.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул Р-W-0142-2/5. Новый товар со склада в Москве.</description>
 </offer>
+<offer id="45515dacc2e382" available="true">
+<name>Крышка водозабора</name>
+<vendorCode>P-W-5032</vendorCode>
+<url>https://franmer-shop.ru/tovar/kryshka-vodozabora-45515d.html</url>
+<price>579</price>
+<currencyId>RUR</currencyId>
+<categoryId>11</categoryId>
+<picture>https://franmer-shop.ru/img/45515dacc2e382.jpg</picture>
+<description>Запасная часть для оборудования бассейна. Артикул P-W-5032. Новый товар со склада в Москве.</description>
+</offer>
 <offer id="98c55e3013f227" available="true">
 <name>Крышка для механического регулятора уровня Е24 (нерж. сталь)</name>
 <vendorCode>1620100000</vendorCode>
@@ -1165,6 +1185,16 @@
 <picture>https://franmer-shop.ru/img/bcd59367935b46.jpg</picture>
 <description>Лестница, поручень или аксессуар для бассейна. Производитель Novum, страна производства Германия, артикул 5541110000. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="06ff070c5432cb" available="true">
+<name>Лестница РОЛЛИ 4 ступени, нижняя часть, ступени с противоскольз. накладками, верхная ступень двойная</name>
+<vendorCode>0809200000</vendorCode>
+<url>https://franmer-shop.ru/tovar/lestnica-rolli-4-stupeni-nizhnyaya-chast-stupeni-s-protivoskolz-naklad-06ff07.html</url>
+<price>47800</price>
+<currencyId>RUR</currencyId>
+<categoryId>1</categoryId>
+<picture>https://franmer-shop.ru/img/06ff070c5432cb.jpg</picture>
+<description>Лестница, поручень или аксессуар для бассейна. Артикул 0809200000. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="6e606e17e90dc0" available="true">
 <name>Магнитный клапан 1/2", 220В, с розеткой</name>
@@ -1475,17 +1505,6 @@
 <description>Автоматика и электрика для оборудования бассейна. Производитель Behncke, страна производства Германия, артикул 39019030. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
-<offer id="69f37a268497ed" available="true">
-<name>Переход 32х20</name>
-<vendorCode>Р-654310</vendorCode>
-<url>https://franmer-shop.ru/tovar/perehod-32h20-69f37a.html</url>
-<price>50</price>
-<currencyId>RUR</currencyId>
-<categoryId>9</categoryId>
-<picture>https://franmer-shop.ru/img/69f37a268497ed.jpg</picture>
-<description>Арматура для трубной обвязки бассейна. Это запасная часть. Страна производства Австрия, артикул Р-654310. Новый товар со склада в Москве.</description>
-<country_of_origin>Австрия</country_of_origin>
-</offer>
 <offer id="33625585ee7536" available="true">
 <name>Плоское уплотнение 5000-D</name>
 <vendorCode>Р-5000-D</vendorCode>
@@ -1548,6 +1567,17 @@
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/2f28df04113477.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Германия, артикул B701012000. Характеристики: материал — нержавеющая сталь V4A, бронза. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="df5e4fb664d164" available="true">
+<name>Пневмокнопка с шлангом 5 м, без закладного корпуса, для противотока Taifun, Taifun Duo</name>
+<vendorCode>B871202000</vendorCode>
+<url>https://franmer-shop.ru/tovar/pnevmoknopka-s-shlangom-5-m-bez-zakladnogo-korpusa-dlya-protivotoka-ta-df5e4f.html</url>
+<price>15292</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/df5e4fb664d164.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Германия, артикул B871202000. Новый товар со склада в Москве. Полное наименование: Пневмокнопка с шлангом 5 м, без закладного корпуса, для  противотока Taifun, Taifun Duo.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="41dc2ae88eb85a" available="true">
@@ -1868,6 +1898,17 @@
 <description>Подводное освещение бассейна. Это запасная часть. Страна производства Испания, артикул 4403010302. Характеристики: мощность — 300 Вт; материал — пластик. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
+<offer id="bf096f8db9042c" available="true">
+<name>Распаячная коробка квадратная 120 х 120 мм, (нерж.сталь AISI 304)</name>
+<vendorCode>АС/АТ 10.020</vendorCode>
+<url>https://franmer-shop.ru/tovar/raspayachnaya-korobka-kvadratnaya-120-h-120-mm-nerzh-stal-aisi-304-bf096f.html</url>
+<price>4224</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/bf096f8db9042c.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Это запасная часть. Страна производства Россия, артикул АС/АТ 10.020. Характеристики: материал — нержавеющая сталь AISI 304. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
 <offer id="e8cadde27555c3" available="true">
 <name>Распределительная коробка SM (пласт.)</name>
 <vendorCode>05040G-IST</vendorCode>
@@ -2096,6 +2137,16 @@
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Страна производства Германия, артикул 3851720000. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
+<offer id="874d041ba40e7c" available="true">
+<name>Сливной фиттинг (нерж. сталь), (диам. решётки 2", диам. резьбы 1 1/2")</name>
+<vendorCode>АТ 03 04</vendorCode>
+<url>https://franmer-shop.ru/tovar/slivnoy-fitting-nerzh-stal-diam-reshetki-2-diam-rezby-1-1-2-874d04.html</url>
+<price>3375</price>
+<currencyId>RUR</currencyId>
+<categoryId>13</categoryId>
+<picture>https://franmer-shop.ru/img/874d041ba40e7c.jpg</picture>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул АТ 03 04. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+</offer>
 <offer id="b0a8b296a3718a" available="true">
 <name>Сматывающее устройство передвижное (одна стойка с колесом), телескопическое, 2,6-4,3 м, комплект, (А</name>
 <vendorCode>74367</vendorCode>
@@ -2105,6 +2156,17 @@
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/b0a8b296a3718a.jpg</picture>
 <description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Артикул 74367. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="81286c4820309e" available="true">
+<name>Соединительная коробка для пола (бронза/нерж. сталь)</name>
+<vendorCode>4010020000</vendorCode>
+<url>https://franmer-shop.ru/tovar/soedinitelnaya-korobka-dlya-pola-bronza-nerzh-stal-81286c.html</url>
+<price>12010</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/81286c4820309e.jpg</picture>
+<description>Подводное освещение бассейна. Страна производства Германия, артикул 4010020000. Характеристики: материал — нержавеющая сталь, бронза. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="3357d523b5a136" available="true">
 <name>Соединительная коробка для пола MTS (серы пласт.)</name>
@@ -2378,17 +2440,6 @@
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/8a3668b72757ca.jpg</picture>
 <description>Нагрев воды бассейна. Страна производства Германия. Характеристики: мощность — 20 кВт. Новый товар со склада в Москве.</description>
-<country_of_origin>Германия</country_of_origin>
-</offer>
-<offer id="74af7bce52d4fd" available="true">
-<name>Трансформатор 1400 Вт (2 x 700 Вт)</name>
-<vendorCode>4350150</vendorCode>
-<url>https://franmer-shop.ru/tovar/transformator-1400-vt-2-x-700-vt-74af7b.html</url>
-<price>39715</price>
-<currencyId>RUR</currencyId>
-<categoryId>4</categoryId>
-<picture>https://franmer-shop.ru/img/74af7bce52d4fd.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Страна производства Германия, артикул 4350150. Характеристики: мощность — 1400 Вт. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="0a0f1c838f84a6" available="true">
@@ -2872,6 +2923,17 @@
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/9836fa298091f1.jpg</picture>
 <description>Подводное освещение бассейна. Это запасная часть. Страна производства Германия, артикул 3653000000. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="5789baa74b8ece" available="true">
+<name>Фланец для всасывающего элемента С 9161020</name>
+<vendorCode>C916150000</vendorCode>
+<url>https://franmer-shop.ru/tovar/flanec-dlya-vsasyvayuschego-elementa-s-9161020-5789ba.html</url>
+<price>5014</price>
+<currencyId>RUR</currencyId>
+<categoryId>13</categoryId>
+<picture>https://franmer-shop.ru/img/5789baa74b8ece.jpg</picture>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Страна производства Германия, артикул C916150000. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="9a6752b1492979" available="true">
