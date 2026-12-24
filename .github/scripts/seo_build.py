@@ -3,7 +3,7 @@
 - список товаров со ссылками прямо в коде главной и разделов (робот видит его без скриптов);
 - sitemap.xml со всеми страницами и llms.txt для нейросетей.
 Цена — та же формула, что price() в app.js: розница из реестра, не ниже закупки. Запуск: python3 .github/scripts/seo_build.py"""
-import json, re, os, html, datetime, glob, math
+import json, re, os, html, datetime, glob, math, hashlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
@@ -18,6 +18,12 @@ SL = {"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html"
       "plumbing": "armatura-dlya-basseyna.html", "spare": "zapchasti-dlya-basseyna.html"}
 FPAGE = {"u": "bu-oborudovanie-dlya-basseyna.html", "s": "rasprodazha-oborudovaniya-dlya-basseyna.html", "p": "zapchasti-dlya-basseyna.html"}
 TR = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя', ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'h', 'c', 'ch', 'sh', 'sch', '', 'y', '', 'e', 'yu', 'ya']))
+def golos():   # кнопка «Поговорить» (golos.js, 24.12): без этой строки ночная пересборка сняла бы её со страниц товаров
+    p = os.path.join(ROOT, 'golos.js')
+    return '<script src="../golos.js?v=%s" defer></script>' % hashlib.sha256(open(p, 'rb').read()).hexdigest()[:7] if os.path.exists(p) else ''
+
+
+GOLOS = golos()
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 
 
@@ -390,7 +396,7 @@ def page(x, G):
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку. Есть вопрос по товару? Позвоните, проконсультируем: <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section></main>\n'
-            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n</body></html>\n') % (
+            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + GOLOS + '</body></html>\n') % (
         E(title), E(desc), url, E(title), E(desc), url, img,
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
