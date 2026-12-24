@@ -478,3 +478,7 @@ main>.ptext{padding-bottom:84px}
 .of .ship.po .way{background:#fff;box-shadow:0 0 10px rgba(17,41,146,.07)}
 .of .ship.po .wb{padding:14px 16px}.ship.po .pk{padding-left:0}
 .of .ostop.calm{color:var(--ink);font-weight:600}
+
+/* место «Есть вопросы?» под списком товаров, до имени и доставки (Артём 24.12, 09:22Z). Наполняет отдельный файл чата; пустое не видно */
+#cask:empty{display:none}
+#cask{margin:14px 0}
