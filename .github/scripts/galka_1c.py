@@ -1,6 +1,6 @@
 """Состав сайта по галке 1С «Выводить на сайт приоритетной продажи» (правки Ксении к своду правил, 06.12.2026).
 
-- Сняли галку в 1С: товар убирается с сайта (в реестре цен off=1 с нашей пометкой). Кроме трёх товаров из KEEP.
+- Сняли галку в 1С: товар убирается с сайта (в реестре цен off=1 с нашей пометкой). Кроме товаров из KEEP.
 - Вернули галку: пометка снимается, товар возвращается, если есть остаток и цена.
 - Новый товар с галкой, свободным остатком Основного склада и розницей 1С: сам попадает на сайт.
 Данные — с сервера: /q.json?gal=1 (рабочая 1С, только чтение). Цену считает nacenka.py: магазинов для сравнения у нового
@@ -25,7 +25,8 @@ HOLD = set()        # не ставить сами: сюда код товара
 # Остаются на сайте и без галки: Артём 24.12.2026, «Оставь». Остаток и цена у них обновляются как у всех.
 KEEP = {'464d3c5d2b1f53',    # Дюза: вставка (пробка для закрытия), серая
         'e8cadde27555c3',    # Распределительная коробка SM
-        'eb7795e99f67ae'}    # Фланец Novum 36125, 36130, серый
+        'eb7795e99f67ae',    # Фланец Novum 36125, 36130, серый
+        'badutop14'}         # Насос BADU Top 14: не убирать без отдельного слова Артёма (сейчас нет остатка, его и так не видно)
 WHY = 'в 1С снята галка «Выводить на сайт приоритетной продажи»'
 WHY_AUTO = 'нет свободного остатка или снята галка в 1С'
 MSK = datetime.timezone(datetime.timedelta(hours=3))
@@ -85,7 +86,7 @@ def apply(catalog, patch, retail, d):
     auto = {x['id']: x for x in patch.get('add') or [] if x and x.get('k1')}
     site = {x['id']: x for x in catalog['items']}
     site.update({x['id']: x for x in patch.get('add') or [] if x and x.get('id') and x['id'] not in auto})
-    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': [], 'keep': []}
+    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': [], 'keep': [], 'todo': []}
     nm = lambda i: (retail.get(i) or {}).get('name') or site.get(i, {}).get('n') or i
 
     # 1. галку сняли / вернули
@@ -142,6 +143,13 @@ def apply(catalog, patch, retail, d):
         elif e and not e.get('off'):
             e.update(off=1, why=WHY_AUTO)
             rep['off'].append([i, a['n']])
+    # 3. что доделать руками у добавленных товаров: найти цены магазинов и фото точной модели (правило Артёма 24.12.2026)
+    for a in patch.get('add') or []:
+        e = retail.get((a or {}).get('id')) or {}
+        if e and not e.get('off') and (a.get('q') or 0) > 0:
+            need = ([] if e.get('shops') else ['цена']) + ([] if a.get('img') else ['фото'])
+            if need:
+                rep['todo'].append([a['id'], e.get('name') or a.get('n'), (e.get('art') or ''), need])
     return rep
 
 
@@ -161,8 +169,8 @@ def main(source=None):
         for n, v in ((PATCH, patch), (RETAIL, retail)):
             json.dump(v, open(p(n), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(rep, open(p(REPORT), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('галки 1С на %s: убрано %d, вернулось %d, новых %d, ждут цену %d, ниже себестоимости %d, ждут разрешения %d, подозрительно много снято %d'
-          % tuple([d.get('t')] + [len(rep[k]) for k in ('off', 'back', 'new', 'noprice', 'low', 'wait', 'hold_off')]))
+    print('галки 1С на %s: убрано %d, вернулось %d, новых %d, ждут цену %d, ниже себестоимости %d, ждут разрешения %d, подозрительно много снято %d, доделать фото или цену %d'
+          % tuple([d.get('t')] + [len(rep[k]) for k in ('off', 'back', 'new', 'noprice', 'low', 'wait', 'hold_off', 'todo')]))
     return 0
 
 
