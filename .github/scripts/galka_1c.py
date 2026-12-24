@@ -137,7 +137,7 @@ def apply(catalog, patch, retail, d):
         if i in good:
             t = x.get('t') or []
             keep = {k: v for k, v in e.items() if k not in ('off', 'why')}
-            keep.update(r=round(x['r']), n=keep.get('n', 0), shops=keep.get('shops', []), name=x['n'], ref=[x['k']], art=x.get('a') or '',
+            keep.update(r=round(x['r']), n=keep.get('n', 0), shops=keep.get('shops', []), name=x['n'], ref=[x['k']], art=[x['a']] if x.get('a') else [],
                         tier=3 if len(t) > 2 and t[1] and t[2] else 2 if len(t) > 1 and t[1] else 1, q=x['q'], qd=str(d.get('t'))[:10])
             retail[i] = keep
             a['q'] = x['q']
