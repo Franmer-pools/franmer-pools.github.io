@@ -21,6 +21,9 @@ html.wp15 body .frDesk #frManagerLaunch>button[data-tab=quote].zvNew::before{con
 html.wp15 body .frDesk #frManagerLaunch>button[data-tab=quote].zvOn::after{content:"";position:absolute;top:9px;right:12px;width:11px;height:11px;border-radius:50%;background:#22a861;box-shadow:0 0 0 4px #22a8612e;pointer-events:none}
 @keyframes zvGlow{0%,100%{opacity:.12}50%{opacity:.85}}@keyframes zvFlow{from{background-position:0 0}to{background-position:150% 0}}
 @media(prefers-reduced-motion:reduce){html.wp15 body .frDesk #frManagerLaunch>button[data-tab=quote].zvNew::before{animation:none;opacity:.6}}
+/* №114. Артём: «я обводки не люблю». Поле, в которое пишут, выделено заливкой, а не синей рамкой общего стиля. Кнопки с клавиатуры рамку сохраняют */
+.frDesk #frQuote :is(input,select,textarea):focus,.frDesk #frQuote :is(input,select,textarea):focus-visible{outline:none}
+.frDesk #frQuote .zv :is(input,select,textarea):focus{background:#dcebff;box-shadow:0 2px 12px #2f6fd62e}.frDesk #frQuote .zv .zFw.on .zF:focus{background:#cdebda;box-shadow:0 2px 12px #14603a26}
 #frQuote.zvIn>.wpComposer,#frQuote.zvIn>.wpAction,#frQuote.zvIn>.mkHelp,#frQuote.zvIn>.mk,#frQuote.zvIn>.fr80-label{display:none!important}
 .zv{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:2px 0 14px;font-size:15px;line-height:20px;color:#142c4d}.zv[hidden],.zv [hidden]{display:none!important}.zv *{box-sizing:border-box}
 .zv p{margin:0}.zv button{border:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.zv button:disabled{opacity:.55;cursor:default}
@@ -69,7 +72,8 @@ let calls=[],cur=null,own=false,busy=false,done=null,run=0;
 const tile=()=>document.querySelector('#frManagerLaunch>button[data-tab=quote]');
 async function api(q,body,ms){
  if(!anSession())return {ok:false,message:'Войдите заново.'};
- const r=await anFetch('/rectr?'+q,ms,new AbortController().signal,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),headers:{'X-Code':anActor.c,...(body?{'Content-Type':'application/json'}:{})}});
+ /* №120: /officeR и /officeSh показывают владельцу только звонки своего офиса */const of=/^zv=(?:list|one)$/.test(q)&&(window.frOffice===1||window.frOffice===2)?'&office='+window.frOffice:'';
+ const r=await anFetch('/rectr?'+q+of,ms,new AbortController().signal,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),headers:{'X-Code':anActor.c,...(body?{'Content-Type':'application/json'}:{})}});
  return r?.denied?{ok:false,denied:1,message:'Для этого входа создание КП закрыто.'}:r
 }
 const isOpen=()=>root.open&&!root.closest('[hidden]')&&root.offsetParent!==null;
@@ -90,11 +94,36 @@ function look(){ /* раздел открыт: звонки увидены, пл
  if(!own&&!done&&!cur&&calls.length)load(calls[0].id)
 }
 function mode(){const on=!own&&(!!done||!!calls.length);root.classList.toggle('zvIn',on);box.hidden=!on;wrap.hidden=back.hidden=!(own&&calls.length)}
+/* №114. Артём 23.12: «Да, добавь звук», когда плашка начинает пульсировать. Один удар колокольчика, один раз на новый звонок и один раз на все вкладки.
+   Браузер пускает звук после первого нажатия на странице; не пустил — молчим и потом не догоняем. Беззвучный режим телефона уважаем */
+const RK='fr-zv-rung';let known=null,au=null,hid=0;const born=Date.now(); /* первые 40 секунд сервер ещё сверяет старые звонки с 1С: они появляются не сразу, но это не новые */
+let bell=null;
+function chime(c,t){ /* Артём 23.12: «просто как звоночек. Пим, колокольчик», «Подходит». Один удар */
+ if(!bell||bell.sampleRate!==c.sampleRate){
+  const R=c.sampleRate,n=Math.round(R*2.7),x=new Float32Array(n);let pk=0;
+  for(const [m,g,d] of [[1,1,2.6],[1.003,.5,2.4],[2,.45,4],[2.76,.5,5.5],[5.4,.28,10],[8.93,.12,18]]){const w=2*Math.PI*1568*m/R;for(let i=0;i<n;i++)x[i]+=g*Math.exp(-d*i/R)*Math.sin(w*i)}
+  for(let i=0;i<n;i++){x[i]*=Math.min(1,i/R/.0015);pk=Math.max(pk,Math.abs(x[i]))}
+  for(let i=0;i<n;i++)x[i]=Math.tanh(1.5*x[i]/pk)/Math.tanh(1.5)*.93*Math.min(1,(n-i)/R/.05);
+  bell=c.createBuffer(1,n,R);bell.getChannelData(0).set(x)
+ }
+ const o=c.createBufferSource();o.buffer=bell;o.connect(c.destination);o.start(t)
+}
+function wake(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;au=au||new A();if(au.state!=='running')au.resume()?.catch?.(()=>{})}catch{}}
+for(const e of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(e,wake,{capture:true,passive:true});
+const rung=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch{return []}};
+async function ring(ids){
+ if(ids.every(i=>rung().includes(i)))return;
+ wake();if(!au)return;if(au.state!=='running')await new Promise(k=>setTimeout(k,600));
+ const r=rung();if(au.state!=='running'||ids.every(i=>r.includes(i)))return;
+ try{localStorage.setItem(RK,JSON.stringify([...r,...ids].slice(-200)))}catch{}
+ try{chime(au,au.currentTime+.03);api_.rang++}catch{}
+}
 async function poll(){
- if(document.hidden||busy)return;
+ if(busy||(document.hidden&&++hid%2))return; /* вкладка в фоне: спрашиваем вдвое реже, но спрашиваем, иначе звука там не будет */
  const r=await api('zv=list',null,15000);if(!r?.ok||!Array.isArray(r.calls))return;
  const old=calls.map(c=>c.id).join();calls=r.calls;srv={z2:r.z2||0,usual:r.usual||0};
  if(cur&&!calls.some(c=>c.id===cur.id)&&!cur.touched)cur=null;
+ const nw=known?calls.map(c=>c.id).filter(i=>!known.has(i)&&!seen.has(i)):[];known=new Set([...(known||[]),...calls.map(c=>c.id)]);if(nw.length&&Date.now()-born>4e4)ring(nw);
  paintTile();mode();if(old!==calls.map(c=>c.id).join()&&!done)draw();look()
 }
 const drafts=new Map();
@@ -135,7 +164,7 @@ async function load(id){
  cur={id,c,wait:1,t0:Date.now()};mode();draw();
  const r=await offer(id,my);if(my!==run)return;
  if(!r?.ok){cur={id,c,err:BAD[r?.bad]||[r?.message||'1С не ответила','Нажмите «Повторить».']};draw();return}
- cur={id,c,rid:uid(),offer:r.name||'',name:r.name||'',by1c:!!r.name&&r.name===r.c1,ck:'',clients:r.clients||[],asked:norm(r.name),other:r.other||0,away:r.away||0,test:r.test||0,fix:r.fix||null,note:r.note||'',zero:0,make:0,ld:r.ld||null,
+ cur={id,c,rid:uid(),offer:r.name||'',name:r.name||'',by1c:!!r.name&&r.name===r.c1,ck:'',clients:r.clients||[],asked:norm(r.name),other:r.other||0,away:r.away||0,test:r.test||0,fix:r.fix||null,note:r.note||'',phr:r.phr||null,lev:r.lev||null,bez:r.bez||null,zero:0,make:0,ld:r.ld||null,
   rows:(r.rows||[]).map(x=>({...x,i:0,own:0,open:0,ok:x.sure&&!x.noq?1:0}))};
  match();draw()
 }
@@ -174,7 +203,7 @@ function drawIn(){
  box.append(el('p','Предлагаю посчитать','zC'));
  if(!cur.rows.length)box.append(el('p','Товаров в разговоре не назвали. Добавьте их сами.','zM'));
  const sum=el('div',null,'zSum');cur.sumEl=sum;
- cur.rows.forEach(r=>box.append(drawRow(r)));
+ window.frNabor?.ensure(cur);cur.rows.forEach(r=>{if(!r.nb&&!r.cov)box.append(drawRow(r))});
  box.append(drawAdd(),sum);paintSum();
  box.append(el('p','Комментарий','zC'));
  const n=el('textarea');n.maxLength=900;n.value=cur.note;n.placeholder='Что важно в этом КП';n.setAttribute('aria-label','Комментарий');
@@ -261,6 +290,7 @@ function paintSum(){
  const n=L.filter(r=>!price(r)).length;if(n)s.firstChild.append(el('small',n+' '+plural(n,'позиция','позиции','позиций')+' без цены'))
 }
 function drawRow(r){
+ if(window.frNabor?.is(r))return window.frNabor.row(r,{el,api,rub,nf,num,price,plural,short,CH,draw,paintSum,touch,cur}); /* №115 */
  const w=el('div',null,'zR'),b=el('button'),p=el('p'),e=el('div',null,'zE');
  const paint=()=>{w.classList.toggle('q',!r.ok||(r.alt.length>0&&!price(r)));p.replaceChildren(document.createTextNode(r.ok&&r.alt.length?short(pos(r).n):r.what),el('small',sub(r)));b.setAttribute('aria-expanded',String(!!r.open));e.hidden=!r.open;paintSum()};
  b.append(p);b.insertAdjacentHTML('beforeend',CH);b.onclick=()=>{r.open=r.open?0:1;if(r.open&&!e.firstChild)edit();paint()};
@@ -306,7 +336,7 @@ function question(t,sm,btns){
 async function write(){
  const p=cur;if(!p||busy||p.wait||p.err)return;msg('');
  if(!p.name.trim()){msg('Впишите имя клиента.',1);box.querySelector('.zF')?.focus();return} /* стёртое крестиком само не возвращается */
- const L=p.rows.filter(r=>r.alt.length),lost=p.rows.filter(r=>!r.alt.length);
+ const L=p.rows.filter(r=>r.alt.length),lost=p.rows.filter(r=>!r.alt.length&&!r.set&&!r.cov);
  if(!L.length){msg('В КП нет ни одного товара. Добавьте хотя бы один.',1);return}
  if(L.some(r=>!(r.q>0))){msg('Проверьте количество.',1);return}
  if(!p.test&&!p.ck){
@@ -347,7 +377,9 @@ back.onclick=()=>{own=false;mode();if(!cur&&!done&&calls.length)load(calls[0].id
 root.addEventListener('toggle',()=>setTimeout(look,30));
 document.addEventListener('click',e=>{if(e.target.closest?.('#frManagerLaunch>button'))setTimeout(look,60)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-const start=()=>{if(!tile()){setTimeout(start,400);return}poll();setInterval(poll,15000)};
+const start=()=>{if(!tile()){setTimeout(start,400);return}poll();
+ /* обычный таймер в фоновой вкладке браузер растягивает до минуты, в отдельном потоке — нет */
+ const plain=()=>setInterval(poll,15000);try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),15000)'],{type:'text/javascript'})));w.onmessage=()=>poll();w.onerror=()=>{w.terminate();plain()}}catch{plain()}};
+const api_=window.frZv={poll,state:()=>({calls,cur,done}),chime,rang:0};
 start();
-window.frZv={poll,state:()=>({calls,cur,done})};
 })();
