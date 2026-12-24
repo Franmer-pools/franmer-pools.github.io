@@ -489,3 +489,91 @@ main>.ptext{padding-bottom:84px}
 .nmc[hidden]{display:none}
 .nmc button{height:36px;padding:0 11px;border:0;border-radius:18px;background:#dfeafb;color:#1852aa;font:inherit;font-size:15px;font-weight:650;white-space:nowrap;cursor:pointer}
 .nmc small{font-size:11px;color:var(--muted)}
+
+/* корзина на 20% мельче: шрифты, отступы, обводки (Артём 24.12, 10:02Z).
+   Текст внутри полей остаётся 16px: иначе айфон сам приближает страницу. Блок чата #cask не трогаем. */
+#cdlg .dtop{padding:5px 6px 5px 14px}
+#cdlg .dtop .ib{width:40px;height:40px}
+#cdlg .dbody{padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#cdlg .cl li{grid-template-columns:46px minmax(0,1fr);gap:2px 9px;padding:7px 0}
+#cdlg .cl .cim{width:46px;height:46px}
+#cdlg .cl .cn{font-size:12.5px;line-height:1.25}
+#cdlg .cl .cr{gap:8px}
+#cdlg .cl .qty{grid-template-columns:38px minmax(0,1fr) 38px;width:126px;min-height:38px;border-radius:19px}
+#cdlg .cl .qty button{width:38px;height:38px;font-size:18px}
+#cdlg .cl .qty span{font-size:13px}
+#cdlg .cl .sum{font-size:14px}
+#cdlg .cl .rm{font-size:12px;padding:9px 0}
+#cdlg .ctot{font-size:16px;padding:9px 0 3px}
+#cdlg .of{gap:8px;margin-top:8px}
+#cdlg .of label{font-size:12.5px;gap:3px}
+#cdlg .of .fw input,#cdlg .of .fw textarea{padding:9px 42px 9px 13px;border-radius:13px;min-height:42px}
+#cdlg .of .fw input:focus,#cdlg .of .fw textarea:focus{box-shadow:inset 0 0 0 1.5px #2f78dd}
+#cdlg .of .fw.ok input,#cdlg .of .fw.ok textarea{box-shadow:inset 0 0 0 1px #2f9e4f,0 0 0 2px rgba(47,158,79,.12),0 0 9px rgba(47,158,79,.28)}
+#cdlg .of .fw.ok input:focus,#cdlg .of .fw.ok textarea:focus{box-shadow:inset 0 0 0 1.5px #2f9e4f,0 0 0 2px rgba(47,158,79,.12),0 0 9px rgba(47,158,79,.28)}
+#cdlg .fw::after{right:12px;width:20px;height:20px;margin-top:-10px;background-size:20px}
+#cdlg .of #oaddr{line-height:1.35}
+#cdlg .nmw{margin-top:8px}
+#cdlg .nmc{bottom:calc(100% - 15px);gap:5px;height:30px}
+#cdlg .nmc button{height:30px;padding:0 11px;border-radius:16px;font-size:13px}
+#cdlg .adl{padding:4px;border-radius:13px}
+#cdlg .adl button{min-height:42px;padding:8px 10px;border-radius:10px;font-size:13.5px}
+#cdlg .adl p{padding:8px 10px;font-size:12px}
+#cdlg .adl .ddn{padding:4px 10px 3px;font-size:11px}
+#cdlg .of .ship{gap:8px}
+#cdlg .of .ship h4{font-size:14.5px}
+#cdlg .of .ship .shn,#cdlg .shn{font-size:12px}
+#cdlg .of .way{border-radius:17px}
+#cdlg .of .way.on{box-shadow:inset 0 0 0 1.5px #2f9e4f,0 0 0 2px rgba(47,158,79,.12),0 0 11px rgba(47,158,79,.28)}
+#cdlg .of .wh{grid-template-columns:22px 1fr auto;gap:9px;min-height:48px;padding:8px 13px}
+#cdlg .of .wh b{font-size:14.5px}
+#cdlg .of .wh em{font-size:13px}
+#cdlg .of .wh em small,#cdlg .of .osum b small,#cdlg .shc em small{font-size:11.5px}
+#cdlg .of .wh input{width:22px;height:22px;background-size:22px}
+#cdlg .of .way.on>.wb{gap:8px;padding:0 11px 12px}
+#cdlg .wp .pk{padding-left:33px;font-size:12.5px}
+#cdlg .wp .pk:first-child{font-size:13px}
+#cdlg .wp .pk:nth-child(2){font-size:12px}
+#cdlg .of .ship.po .wb{padding:11px 13px}
+#cdlg .ship.po .pk{padding-left:0}
+#cdlg .yd label:has(#ocom){margin-top:6px}
+#cdlg .yd .vq{margin-top:4px;font-size:13px}
+#cdlg .shs{gap:7px}
+#cdlg .vt{gap:8px}
+#cdlg .vt span{width:74px;gap:3px;font-size:12px}
+#cdlg .vt img,#cdlg .vt i{width:74px;height:61px;border-radius:11px}
+#cdlg .vt i{padding:4px;font-size:11px}
+#cdlg .of .shc{grid-template-columns:22px 1fr auto;gap:9px;min-height:48px;padding:8px 12px;border-radius:14px}
+#cdlg .of .shc.v{row-gap:6px;padding:10px 12px}
+#cdlg .of .shc input{width:22px;height:22px;background-size:22px}
+#cdlg .of .shc:has(input:checked),#cdlg .of .agr:has(input:checked){box-shadow:inset 0 0 0 1px #2f9e4f,0 0 0 2px rgba(47,158,79,.12),0 0 9px rgba(47,158,79,.28)}
+#cdlg .shc .sn b{font-size:13.5px}
+#cdlg .shc em,#cdlg .shc.v em{font-size:14.5px}
+#cdlg .of .shc.no em{font-size:12px}
+#cdlg .shc.v .vh{width:90px;height:48px}
+#cdlg .shc.v .vd{margin-left:101px;font-size:12px;line-height:1.3}
+#cdlg .yd .vw{padding:9px 12px;border-radius:13px;font-size:12px}
+#cdlg .of .shno{padding:11px 13px;border-radius:14px}
+#cdlg .shno b{font-size:17.5px}
+#cdlg .shno p{margin:5px 0 3px;font-size:13px}
+#cdlg .shno a{font-size:16px}
+#cdlg .shno #oself{min-height:42px;margin-bottom:8px;border-radius:12px;font-size:13.5px}
+#cdlg .shn .shre{min-height:42px;margin-top:6px;padding:0 14px;border-radius:12px;font-size:13px}
+#cdlg .osum{gap:4px;padding-top:2px}
+#cdlg .osum p{font-size:12.5px}
+#cdlg .osum .dl,#cdlg .osum .dl b{font-size:14.5px}
+#cdlg .osum .all{padding-top:4px;font-size:16px}
+#cdlg .of .agr{grid-template-columns:24px 1fr;gap:10px;padding:10px 12px;border-radius:14px;font-size:13.5px}
+#cdlg .of .agr input{width:24px;height:24px;border-radius:7px;background-size:24px}
+#cdlg .of .ostop{font-size:13.5px}
+#cdlg .of .ostop.soft,#cdlg .of .ostop.calm{font-size:13px}
+#cdlg .of .paygo{min-height:48px;padding:6px 16px}
+#cdlg .of .paygo b{font-size:15px}
+#cdlg .of .paygo span{font-size:12px}
+#cdlg .of .paygo .dp{padding:1px 8px;border-radius:8px;font-size:12.5px}
+#cdlg .of .err{font-size:12.5px}
+#cdlg .of p.call,#cdlg .of div.call{padding:9px 12px;border-radius:14px;font-size:12.5px}
+#cdlg .of .fw textarea{padding-top:10px;padding-bottom:10px}
+#cdlg .of ::placeholder{font-size:14px}
+#cdlg #ohow,#cdlg #ohowp{font-size:12.5px}
+#cdlg .cl .cn{margin-bottom:3px}
