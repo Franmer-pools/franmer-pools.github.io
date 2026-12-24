@@ -394,26 +394,36 @@ for(const t of['input','change','focusout'])$('of').addEventListener(t,()=>setTi
  /* второй блок сворачивается, поэтому держим нажатую строку на том же месте экрана */
  const way=y=>{const e=$(y?'owy':'owp'),D=$('cdlg').querySelector('.dbody'),at=e.getBoundingClientRect().top;$('oerr').hidden=true;hide();SHIP.y=y;payDraw(totals());D.scrollTop+=e.getBoundingClientRect().top-Math.max(at,D.getBoundingClientRect().top+12)};
  $('osy').onchange=()=>way(true);$('os0').onchange=()=>way(false);$('oself').onclick=()=>{way(false);$('os0').focus({preventScroll:true});$('owp').scrollIntoView({block:'center'})}}
-/* NAM — подсказки имени из того же реестра (Артём 24.12, 08:29Z «Да, сделай»). Только помощь: своё имя остаётся как написано, сбой молчит.
-   ВЫКЛАДЫВАТЬ ПОСЛЕ сервера с /stock?ship=fio. Касание как у адреса: выбор, когда палец поднят на той же строке и не сдвинулся; пока палец на списке, список не меняется */
-const NAM=true;
-if(NAM&&!COPY){const inp=$('oname'),box=Object.assign(document.createElement('div'),{id:'onadl',className:'adl',hidden:true});inp.closest('label').after(box);
+/* NAM — подсказки имени (Артём 24.12, 08:29Z «Да, сделай», 09:26Z «окошко перекрыто вариантами имен… надо это как-то убирать»).
+   До трёх кнопок в строке над полем: ничего не сдвигают и не закрывают. Имя — из списка частых имён ниже (порядок от частых к редким, на глаз), редких не предлагаем.
+   Фамилия после пробела — из реестра (DaData через наш сервер, /stock?ship=fio). Имя вписано целиком, е и ё одна буква — кнопки пропадают. Своё имя остаётся как написано, сбой молчит */
+const NAM=true,NMS='Александр Сергей Елена Татьяна Андрей Дмитрий Алексей Ольга Наталья Анна Екатерина Ирина Владимир Светлана Николай Михаил Иван Евгений Мария Анастасия Юлия Игорь Юрий Максим Виктор Галина Людмила Олег Валентина Надежда Марина Денис Роман Антон Виталий Павел Артём Илья Константин Вячеслав Владислав Виктория Ксения Кирилл Вадим Валерий Дарья Любовь Вера Лариса Алла Оксана Анатолий Василий Никита Станислав Руслан Тимур Георгий Григорий Пётр Борис Егор Даниил Степан Фёдор Лев Матвей Тимофей Евгения Александра Алина Полина Кристина Елизавета София Софья Диана Вероника Маргарита Алёна Валерия Яна Инна Нина Тамара Артур Марат Рустам Ренат Альберт Эдуард Леонид Геннадий Аркадий Семён Яков Глеб Марк Захар Богдан Арсений Ярослав Святослав Раиса Зинаида Жанна Карина Арина Регина Милана Алиса Варвара Ульяна Ева Василиса Лидия Антонина Эльвира Эльмира Гульнара Лилия Альбина Армен Арсен Давид Карен Тигран Ильдар Айдар Дамир Амир Магомед Ахмед Рашид Родион Всеволод Герман Макар Мирон Роберт Филипп Наталия Данила Ангелина Камила Снежана Роза Майя'.split(' ');
+if(NAM&&!COPY){const inp=$('oname'),lab=inp.closest('label'),wrap=document.createElement('div'),box=Object.assign(document.createElement('div'),{id:'onadl',className:'nmc',hidden:true});wrap.className='nmw';lab.before(wrap);wrap.append(lab,box);
  box.setAttribute('role','listbox');box.setAttribute('aria-label','Подсказки имени');for(const[k,v]of[['role','combobox'],['aria-expanded','false'],['aria-controls','onadl'],['aria-autocomplete','list']])inp.setAttribute(k,v);
- let tm,n=0,held=null,late=null;const here=()=>document.activeElement===inp,low=v=>v.replace(/\s+/g,' ').trim().toLowerCase(),hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
- const show=v=>{if(held){late=v;return}v=v.filter(x=>low(x)!==low(inp.value));if(!v.length||!here())return hide();
-  box.replaceChildren(...v.map(x=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('role','option');b.textContent=b._x=x;b.onclick=()=>pick(x);return b}),Object.assign(document.createElement('p'),{textContent:DDN,className:'ddn'}));box.hidden=false;inp.setAttribute('aria-expanded','true')};
- const pick=x=>{n++;clearTimeout(tm);late=null;inp.value=x;hide();fieldsDraw()};
- inp.addEventListener('input',()=>{const my=++n,q=inp.value.replace(/\s+/g,' ').trimStart();clearTimeout(tm);if(q.trim().length<2||!/^\p{L}+([ '’-]+\p{L}+)* ?$/u.test(q))return hide();
-  if(here())tm=setTimeout(()=>shipApi('/stock?ship=fio',{q},1500,6000).then(j=>{if(my!==n)return;show(j&&j.ok&&Array.isArray(j.list)?j.list.filter(x=>typeof x==='string'&&x).slice(0,5):[])}).catch(()=>{if(my===n)hide()}),250)});
- inp.addEventListener('keydown',e=>{if(e.key==='Enter'){n++;clearTimeout(tm);hide()}else if(e.key==='Escape'&&!box.hidden){n++;e.preventDefault();hide()}});
- document.addEventListener('click',e=>{if(e.target!==inp&&!box.contains(e.target))hide()});
- document.addEventListener('focusin',e=>{if(e.target!==inp&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))hide()});
+ let tm,n=0,held=null;const here=()=>document.activeElement===inp,low=v=>v.replace(/\s+/g,' ').trim().toLowerCase().replace(/ё/g,'е'),hide=()=>{held=null;box.hidden=true;inp.setAttribute('aria-expanded','false')},stop=()=>{n++;clearTimeout(tm);hide()};
+ /* v — [что вписать, что на кнопке] */
+ const show=(v,by)=>{if(!v.length||!here()||v.some(x=>low(x[0])===low(inp.value)))return hide();
+  box.replaceChildren(...v.map(([x,t])=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('role','option');b.textContent=t;b._x=x;b.onclick=()=>pick(x);return b}));if(by)box.append(Object.assign(document.createElement('small'),{textContent:by}));box.hidden=false;inp.setAttribute('aria-expanded','true');
+  /* не поместились в одну строку — лишние убираем */
+  for(const b of[...box.children])if(b.offsetTop>box.firstChild.offsetTop+20)b.remove()};
+ const pick=x=>{stop();inp.value=x;fieldsDraw()};
+ inp.addEventListener('input',()=>{const my=++n,q=inp.value.replace(/\s+/g,' ').trimStart(),w=low(q);clearTimeout(tm);if(w.length<2||!/^\p{L}+([ '’-]+\p{L}+)* ?$/u.test(q))return hide();
+  if(!q.includes(' '))return show(NMS.some(x=>low(x)===w)?[]:NMS.filter(x=>low(x).startsWith(w)).slice(0,3).map(x=>[x,x]));
+  hide();const p=q.split(' ');if(p.length!==2||p[1].length<2||!here())return;
+  tm=setTimeout(()=>shipApi('/stock?ship=fio',{q},1500,6000).then(j=>{if(my!==n||!j||!j.ok||!Array.isArray(j.list))return;const f=low(p[0])+' ',L=[];
+   for(const x of j.list){if(typeof x!=='string'||!low(x).startsWith(f))continue;const t=x.trim().split(/\s+/)[1];if(t&&!L.some(y=>y[1]===t))L.push([p[0]+' '+t,t])}show(L.slice(0,2),'DaData')}).catch(()=>{}),250)});
+ /* закрываем: другое поле, касание мимо, прокрутка, «Готово» на клавиатуре. Снова откроется, только когда имя правят */
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')stop();else if(e.key==='Escape'&&!box.hidden){e.preventDefault();stop()}});
+ inp.addEventListener('blur',()=>{clearTimeout(tm);n++;setTimeout(()=>{if(!held&&!here())hide()},200)});
+ document.addEventListener('focusin',e=>{if(e.target!==inp&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))stop()});
+ for(const t of['touchstart','mousedown'])document.addEventListener(t,e=>{if(!box.hidden&&e.target!==inp&&!box.contains(e.target))stop()},{passive:true});
+ $('cdlg').addEventListener('wheel',()=>{if(!box.hidden)stop()},{passive:true});
  box.addEventListener('mousedown',e=>e.preventDefault());
- const free=()=>{held=null;if(late){const v=late;late=null;show(v)}};
- box.addEventListener('touchstart',e=>{const t=e.touches[0],b=e.target.closest('button');held=e.touches.length===1&&b?{b,x:t.clientX,y:t.clientY}:{}},{passive:true});
- box.addEventListener('touchmove',e=>{const t=e.touches[0];if(held&&held.b&&Math.hypot(t.clientX-held.x,t.clientY-held.y)>10)held={}},{passive:true});
- box.addEventListener('touchcancel',free);
- box.addEventListener('touchend',e=>{const b=held&&held.b;if(b&&e.cancelable){e.preventDefault();held=null;pick(b._x);inp.blur()}else free()})}
+ /* касание: выбираем, когда палец поднят на той же кнопке и не сдвинулся */
+ let at=null;document.addEventListener('touchstart',e=>{const t=e.touches[0];at={x:t.clientX,y:t.clientY}},{passive:true});
+ document.addEventListener('touchmove',e=>{const t=e.touches[0];if(!box.hidden&&at&&Math.hypot(t.clientX-at.x,t.clientY-at.y)>10)stop()},{passive:true});
+ box.addEventListener('touchstart',e=>{held=e.touches.length===1?e.target.closest('button'):null},{passive:true});box.addEventListener('touchcancel',()=>{held=null});
+ box.addEventListener('touchend',e=>{const b=held;held=null;if(b&&e.cancelable){e.preventDefault();pick(b._x)}})}
 /* подсказки и цена: сначала обычный адрес сервера; молчит или сбой — сразу второй путь, берём первый ответ. Запомненный запасной порт (см. начало файла) тут не ловушка: основной путь пробуем всегда */
 const shipApi=(path,body,next,ms)=>new Promise((res,rej)=>{const H='https:/'+'/vm2612045462.vds.ru',K='fr-b8',cs=[];let sp=0;try{sp=Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){}
   const P=sp?[':8443','']:['',':8443'];let k=0,bad=0,t2;const tm=setTimeout(()=>end(rej),ms);let fin=false;

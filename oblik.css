@@ -482,3 +482,10 @@ main>.ptext{padding-bottom:84px}
 /* место «Есть вопросы?» под списком товаров, до имени и доставки (Артём 24.12, 09:22Z). Наполняет отдельный файл чата; пустое не видно */
 #cask:empty{display:none}
 #cask{margin:14px 0}
+
+/* подсказки имени: кнопки в строке «Имя» над полем, поля ниже не двигаются и не закрыты (Артём 24.12, 09:26Z) */
+.nmw{position:relative;margin-top:6px}
+.nmc{position:absolute;right:0;bottom:calc(100% - 22px);display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;height:36px;max-width:calc(100% - 40px);overflow:hidden}
+.nmc[hidden]{display:none}
+.nmc button{height:36px;padding:0 11px;border:0;border-radius:18px;background:#dfeafb;color:#1852aa;font:inherit;font-size:15px;font-weight:650;white-space:nowrap;cursor:pointer}
+.nmc small{font-size:11px;color:var(--muted)}
