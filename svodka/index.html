@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Сводка FRANMER</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <style>
@@ -27,7 +27,7 @@ h1{font-size:23px;font-weight:750;line-height:1.2;letter-spacing:-.01em}
 h2{font-size:18px;font-weight:750;line-height:1.25;margin:24px 2px 10px;scroll-margin-top:12px}
 h2 span{font-weight:400;font-size:14px;color:var(--mut);margin-left:6px}
 .when{color:var(--mut);font-size:14px;margin-top:3px}
-.c{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:13px 15px;margin-top:9px}
+.c{scroll-margin-top:calc(env(safe-area-inset-top) + 10px);background:#fff;border-radius:16px;box-shadow:var(--sh);padding:13px 15px;margin-top:9px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2670d6;outline-offset:2px}
 .play{display:flex;align-items:center;gap:11px;width:100%;margin-top:14px;padding:11px 14px;border-radius:14px;background:var(--blue);color:#fff;text-align:left}
@@ -44,6 +44,20 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2670
 .l{padding:9px 0}.l+.l{box-shadow:0 -1px 0 #edf1f8}.l:first-child{padding-top:2px}.l:last-child{padding-bottom:2px}
 .l .r b{font-size:15px}.l .r strong{font-size:15px;font-weight:650}
 .mut{color:var(--mut)}
+.kb{display:block;width:100%;text-align:left;padding:0;border-radius:8px}
+.mo{display:flex;align-items:center;gap:5px;margin-top:7px;color:var(--blue);font-weight:600;font-size:14px}
+.mo svg{transition:transform .18s}.kb[aria-expanded=true] .mo svg{transform:rotate(180deg)}
+.kd{margin-top:11px;padding-top:11px;box-shadow:0 -1px 0 #edf1f8}
+.kd h3{font-size:15px;font-weight:750;line-height:1.3;margin:17px 0 5px}
+.kd .lead{font-size:14px;color:var(--mut)}.kd .lead i,.it.on::before{font-style:normal}
+.kd .lead i{display:inline-block;width:11px;height:11px;border-radius:4px;background:#d3e4fb;margin-right:6px;vertical-align:-1px}
+.it{padding:7px 0}.it.on{background:#e6f0fd;border-radius:11px;padding:8px 11px;margin:5px -5px}
+.it b{display:block;font-weight:650;font-size:14px;line-height:1.35}.it b span{font-weight:400;color:var(--mut)}
+.it p{white-space:pre-line;overflow-wrap:anywhere;margin-top:1px}.it .f{margin-top:2px}
+/* свежий признак: зелёная карточка, пока владелец не посмотрел */
+.hot{background:#e2f6ea}.hot .nw{display:block;font-weight:650;color:#0b6b3a;font-size:14px;line-height:1.35;margin-bottom:5px}.hot .kd,.hot .l+.l{box-shadow:0 -1px 0 #c9e9d6}.hot .it.on{background:#c9ecd7}.hot .kd .lead i{background:#a9dcbf}.l.hot{margin:0 -10px;padding:9px 10px;border-radius:12px}
+.lk{display:inline-block;padding:7px 0;color:var(--blue);font-weight:600;font-size:14px}
+@media(prefers-reduced-motion:reduce){.mo svg{transition:none}}
 .bad{background:#fff6e6}.bad b{font-weight:650}
 .b2{display:block;width:100%;margin-top:10px;padding:12px;border-radius:13px;background:#e3edfb;color:var(--blue);font-weight:600;font-size:15px}
 .b2:disabled{opacity:.6}
@@ -85,6 +99,7 @@ const mln=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',').replace(',0','')+'\u00a0
 const pl=(n,a,b,c)=>{const x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c};
 const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const dm=s=>{const d=day(s);return d?d.getDate()+' '+MON[d.getMonth()]:''};
+const hm=a=>{const m=/T(\d\d:\d\d)/.exec(a||'');return m?m[1]:''};
 const usd=n=>(+n||0).toFixed(2).replace('.',',')+'\u00a0$';
 
 /* второй адрес сервера пробуем, только если первый не ответил вовсе: неверный код два раза не считаем */
@@ -105,7 +120,12 @@ async function load(){clearTimeout(TM);const r=await api('get');
   if(r.http===401||r.http===403||r.http===429){LS.s('franmer-svodka',null);CODE='';return login(r.message||'Код не подошёл.')}
   if(!r.ok){if(D){note(r.message);return}if(!$('in').hidden){$('inm').textContent=r.message||'Не получилось.';$('ingo').disabled=false;return}
     $('pg').hidden=false;$('pg').innerHTML='<h1>Вечерняя сводка</h1><div class="c bad"><b>Не открылась</b><p>'+esc(r.message||'Не получилось.')+'</p></div><button class="b2" id="again">Попробовать ещё раз</button>';$('again').onclick=load;return}
-  LS.s('franmer-svodka',CODE);D=r;draw();if(r.busy)TM=setTimeout(load,8000)}
+  LS.s('franmer-svodka',CODE);D=r;pass();draw();goto1();if(r.busy)TM=setTimeout(load,8000)}
+/* нажал на уведомление: открываем именно эту карточку. В адресе случайная метка, не имя */
+let WANT=(/^#k=([0-9a-f]{12}|new)$/.exec(location.hash)||[])[1]||'';if(WANT)try{history.replaceState(null,'',location.pathname)}catch(e){}
+function goto1(){if(!WANT)return;const c=WANT==='new'?((D.hot||[])[0]||{}).c:WANT;WANT='';const b=c&&kb(c);if(!b){if(c)note('Этой карточки в сводке уже нет.');return}
+  open1(c);const go=()=>b.closest('.c').scrollIntoView({block:'start'});go();setTimeout(go,400)}
+async function pass(){try{if(D.dev)await (await caches.open('franmer-svodka')).put('dev',new Response(JSON.stringify({d:D.dev,h:HOSTS})))}catch(e){}}
 const note=t=>{const m=$('gm');if(m)m.textContent=t||''};
 
 /* источник не ответил: так и пишем, старых цифр не показываем */
@@ -121,12 +141,18 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
     const K=D.kl||[],Z=D.zv||{},V=D.st||{},zl=Z.L||[];
     h.push('<nav class="nums"><a href="#kl"><b>'+(ok('kl')?K.length:'?')+'</b>'+(ok('kl')?pl(K.length,'клиент близко','клиента близко','клиентов близко'):'клиенты не собрались')+'</a><a href="#zv"><b>'+(ok('zv')?zl.length:'?')+'</b>'+(ok('zv')?pl(zl.length,'разговор','разговора','разговоров')+' с клиентами':'звонки не собрались')+'</a><a href="#st"><b>'+(ok('st')?+V.vis||0:'?')+'</b>'+(ok('st')?pl(+V.vis||0,'человек','человека','человек')+' на сайте':'сайт не собрался')+'</a></nav>');
 
+    const HT=new Map((D.hot||[]).map(x=>[x.c,x])),IN=new Set([...K,...(ok('kl')&&D.lt||[])].map(x=>x.c)),NW=(D.hot||[]).filter(x=>!ok('kl')||!IN.has(x.c));
+    const nw=x=>'<span class="nw">Новое '+(x.at.slice(0,10)===D.today?'сегодня':dm(x.at))+' в '+hm(x.at)+': '+esc(x.w.join(', '))+'</span>';
+    if(NW.length){h.push('<h2 id="nw">Только что приблизились к покупке</h2>');
+      NW.forEach(x=>h.push('<article class="c hot">'+fold(x,nw(x)+'<span class="r"><b>'+esc(x.n)+'</b>'+(x.s?'<strong>'+rub(x.s)+'</strong>':'<span class="no">суммы ещё нет</span>')+'</span><span class="f" style="display:block">'+esc([x.m,x.src.join(', ')].filter(Boolean).join(' · '))+'</span>')+'</article>'))}
+    const KS=K.filter(x=>HT.has(x.c)).concat(K.filter(x=>!HT.has(x.c)));
+
     const tot=K.reduce((a,x)=>a+(+x.s||0),0);
     h.push('<h2 id="kl">Ближе всего к покупке'+(ok('kl')&&tot?'<span>на '+mln(tot)+'</span>':'')+'</h2>');
     if(!ok('kl'))h.push(bad('Клиенты из 1С не собрались',S.kl));
     else if(!K.length)h.push('<div class="c">Новых признаков покупки в 1С сегодня нет.</div>');
-    else K.forEach(x=>h.push('<article class="c"><div class="r"><b>'+esc(x.n)+'</b>'+(x.s?'<strong>'+rub(x.s)+'</strong>':'<span class="no">суммы ещё нет</span>')+'</div><p class="w">'+esc(x.w)+'</p><p class="f">'+esc([x.m,x.f].filter(Boolean).join(' · '))+'</p></article>'));
-    const list=(id,t,A)=>{if(A&&A.length)h.push('<h2 id="'+id+'">'+t+'</h2><div class="c">'+A.map(x=>'<div class="l"><div class="r"><b>'+esc(x.n)+'</b><strong>'+(x.s?rub(x.s):'')+'</strong></div><p class="f">'+esc([x.m,x.w].filter(Boolean).join(' · '))+'</p></div>').join('')+'</div>')};
+    else KS.forEach(x=>h.push('<article class="c'+(HT.has(x.c)?' hot':'')+'">'+fold(x,(HT.has(x.c)?nw(HT.get(x.c)):'')+'<span class="r"><b>'+esc(x.n)+'</b>'+(x.s?'<strong>'+rub(x.s)+'</strong>':'<span class="no">суммы ещё нет</span>')+'</span><span class="w" style="display:block">'+esc(x.w)+'</span><span class="f" style="display:block">'+esc([x.m,x.f].filter(Boolean).join(' · '))+'</span>')+'</article>'));
+    const list=(id,t,A)=>{if(A&&A.length)h.push('<h2 id="'+id+'">'+t+'</h2><div class="c">'+A.map(x=>'<div class="l'+(HT.has(x.c)?' hot':'')+'">'+fold(x,(HT.has(x.c)?nw(HT.get(x.c)):'')+'<span class="r"><b>'+esc(x.n)+'</b><strong>'+(x.s?rub(x.s):'')+'</strong></span><span class="f" style="display:block">'+esc([x.m,x.w].filter(Boolean).join(' · '))+'</span>')+'</div>').join('')+'</div>')};
     if(ok('kl')){list('pd','Новые оплаты',D.pd);list('lt','Отложили',D.lt)}
 
     h.push('<h2 id="zv">Разговоры с клиентами</h2>');
@@ -144,9 +170,40 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
   }
   h.push('<div id="pu"></div><button class="b2" id="go" type="button"'+(D.busy?' disabled':'')+'>'+(d?'Собрать заново':'Собрать сейчас')+'</button><p class="msg" id="gm" role="status"></p>');
   p.innerHTML=h.join('');
-  if($('pl'))$('pl').onclick=play;paint();
+  if($('pl'))$('pl').onclick=play;paint();folds();
   $('go').onclick=async()=>{$('go').disabled=true;note('Прошу сервер собрать…');const r=await api('go',{body:{}});if(!r.ok){$('go').disabled=false;return note(r.message||'Не получилось.')}load()};
   bell()}
+
+/* карточка клиента раскрывается вниз: сервер в эту минуту читает 1С и звонки */
+const CARD={},OPEN=new Set();
+const fd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?m[3]+'.'+m[2]+'.'+m[1]:''};
+const CHEV='<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#1852aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function fold(x,inner){return x.c?'<button class="kb" type="button" data-c="'+esc(x.c)+'" aria-expanded="false">'+inner+'<span class="mo"><span>Подробнее</span>'+CHEV+'</span></button><div class="kd" id="k-'+esc(x.c)+'" hidden></div>':inner}
+function folds(){document.querySelectorAll('.kb').forEach(b=>{b.onclick=()=>OPEN.has(b.dataset.c)?shut(b.dataset.c):open1(b.dataset.c);if(OPEN.has(b.dataset.c))open1(b.dataset.c)})}
+const kb=c=>document.querySelector('.kb[data-c="'+c+'"]');
+function flip(c,on){const b=kb(c),d=$('k-'+c);if(!b||!d)return null;b.setAttribute('aria-expanded',on?'true':'false');b.querySelector('.mo span').textContent=on?'Свернуть':'Подробнее';d.hidden=!on;return d}
+function shut(c){OPEN.delete(c);flip(c,false)}
+async function open1(c){OPEN.add(c);const d=flip(c,true);if(!d)return;
+  const o=CARD[c];if(o&&Date.now()-o._t<120000)return fill(c,o);
+  if(o)fill(c,o);else d.innerHTML='<p class="lead" role="status">Читаю 1С и звонки…</p>';
+  const r=await api('card&c='+encodeURIComponent(c),{ms:45000}),e=$('k-'+c);
+  if(r.ok){r._t=Date.now();CARD[c]=r;if(e&&OPEN.has(c))fill(c,r);return}
+  if(!e||!OPEN.has(c)||o)return;
+  e.innerHTML='<p><b style="font-weight:650">Подробности не открылись</b></p><p class="lead">'+esc(r.message||'1С сейчас не ответила.')+'</p><button class="lk" type="button">Ещё раз</button>';e.querySelector('.lk').onclick=()=>open1(c)}
+const more=(A,n,f)=>{const v=A.map((x,i)=>i<n||x.k?'':i),h=v.filter(x=>x!=='').length;return A.map((x,i)=>v[i]===''?f(x):'<div hidden data-m>'+f(x)+'</div>').join('')+(h?'<button class="lk" type="button" data-more>Показать ещё '+h+'</button>':'')};
+const it=(on,head,txt,sub)=>'<div class="it'+(on?' on':'')+'"><b>'+head+'</b>'+(txt?'<p>'+esc(txt)+'</p>':'')+(sub?'<p class="f">'+esc(sub)+'</p>':'')+'</div>';
+function fill(c,o){const d=$('k-'+c);if(!d)return;const h=[],Z=o.z||[],T=o.t||[],O=o.o||[],V=o.zv||{},L=V.L||[],today=o.day,non=t=>'<p class="lead">'+t+'</p>';
+  h.push('<p class="lead">'+esc([o.m?'Ведёт '+o.m:'',o.sp?'спецификация № '+o.sp+' от '+fd(o.spd):''].filter(Boolean).join(' · '))+'</p>');
+  if(O.length||Z.some(x=>x.k)||T.some(x=>x.k)||L.some(x=>x.k))h.push('<p class="lead" style="margin-top:5px"><i></i>'+(d.closest('.hot')?'Зелёным':'Голубым')+' выделено то, на чём держится вывод</p>');
+  if(O.length)h.push('<h3>Заказы</h3>'+O.map(x=>it(1,fd(x[0])+', заказ на '+rub(x[1]),'',x[2]?'оплачено '+rub(x[2]):'оплаты в 1С пока нет')).join(''));
+  h.push('<h3>Напоминания</h3>'+(T.length?more(T,3,x=>it(x.k,(x.d?fd(x.d):'Без даты')+(x.v?' <span>выполнено'+(x.vd?' '+fd(x.vd):'')+'</span>':x.d&&x.d<today?' <span>срок прошёл, не отмечено</span>':''),x.n+(x.r?'\nРезультат: '+x.r:''),(x.m||[]).length===1&&x.m[0]===x.a?'поставил себе '+x.a:[(x.m||[]).length?'кому: '+x.m.join(', '):'',x.a?'от кого: '+x.a:''].filter(Boolean).join(' · '))):non('В 1С напоминаний нет.')));
+  h.push('<h3>Что записал менеджер</h3>'+(Z.length?more(Z,4,x=>it(x.k,x.d?(x.y?'≈ ':'')+fd(x.d):'Без даты',x.t,'')):non('В 1С комментарий пустой.')));
+  if(Z.length)h.push('<p class="lead">Кто сделал запись, 1С не хранит.'+(Z.some(x=>x.y)?' Знак ≈ значит, что год в записи не написан и посчитан примерно.':'')+'</p>');
+  h.push('<h3>Разговоры по телефону</h3>'+(V.er?non('Звонки сейчас не прочитались.'):L.length?more(L,3,x=>it(x.k,fd(x.d)+(x.t?', '+esc(x.t):'')+(x.min?' <span>'+x.min+' мин</span>':''),x.s||'Пересказа нет.',(x.in?'Клиент позвонил'+(x.m?', ответил '+x.m:''):'Клиенту звонил '+(x.m||'менеджер'))+(x.i?'. Итог: '+x.i:''))):non(V.tel?'В записи разговоров с этим клиентом нет.':'У клиента в 1С нет телефона, поэтому найти его звонки не получилось.')));
+  h.push('<button class="lk" type="button" data-shut style="margin-top:6px">Свернуть</button>');
+  d.innerHTML=h.join('');
+  d.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{let e=b.previousElementSibling;while(e&&e.tagName!=='H3'){if(e.hasAttribute('data-m'))e.hidden=false;e=e.previousElementSibling}b.remove()});
+  d.querySelector('[data-shut]').onclick=()=>{shut(c);const b=kb(c);if(b)b.scrollIntoView({block:'start',behavior:'smooth'})}}
 
 /* голос: готовая запись с сервера идёт через <audio> (слышно и в беззвучном режиме); нет записи — читает сам телефон */
 const PLAY='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#fff"/><path d="M8.6 6.7v8.6l7-4.3z" fill="#1852aa"/></svg>',PAUSE='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#fff"/><path d="M7.6 6.8h2.4v8.4H7.6zm4.4 0h2.4v8.4H12z" fill="#1852aa"/></svg>';
@@ -180,8 +237,8 @@ async function bell(){const b=$('pu');if(!b)return;
   if(IOS&&!APP){b.innerHTML='<h2>Значок и уведомление</h2><div class="c">Чтобы сводка сама приходила в 21:00, вынеси её на экран «Домой».<ol><li>Открой эту страницу в Safari.</li><li>Нажми «Поделиться», квадрат со стрелкой вверх.</li><li>Выбери «На экран „Домой“» и «Добавить».</li><li>Открой сводку новым значком.</li></ol></div>';return}
   if(!('serviceWorker'in navigator)||!window.PushManager||!window.Notification){b.innerHTML='';return}
   let s=null;try{s=await (await navigator.serviceWorker.ready).pushManager.getSubscription()}catch(e){}
-  if(s&&Notification.permission==='granted'&&LS.g('franmer-svodka-push')&&D.push!==0){b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомление около 21:00 на этом телефоне включено.</p>';return}
-  b.innerHTML='<h2>Уведомление</h2><div class="c">Телефон напишет около 21:00, что сводка готова. Имён и сумм в уведомлении нет.<button class="go" id="pon" type="button">Включить уведомление</button><p class="msg" id="pom" role="status"></p></div>';
+  if(s&&Notification.permission==='granted'&&LS.g('franmer-svodka-push')&&D.push!==0){b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомления на этом телефоне включены: около 21:00 и сразу, если клиент приблизился к покупке.</p>';return}
+  b.innerHTML='<h2>Уведомления</h2><div class="c">Телефон напишет около 21:00, что сводка готова, и сразу, если клиент приблизился к покупке. Имён и сумм в уведомлении нет.<button class="go" id="pon" type="button">Включить уведомления</button><p class="msg" id="pom" role="status"></p></div>';
   $('pon').onclick=async()=>{const m=t=>{$('pom').textContent=t};let p;try{p=await Notification.requestPermission()}catch(e){p='default'}
     if(p!=='granted')return m('Телефон запретил уведомления. Разреши их так: Настройки, Уведомления, Сводка.');
     $('pon').disabled=true;m('Включаю…');
@@ -192,7 +249,7 @@ async function bell(){const b=$('pu');if(!b)return;
       LS.s('franmer-svodka-push','1');D.push=1;m('Включено. Сейчас придёт проверочное уведомление.')}
     catch(e){$('pon').disabled=false;m('Не получилось включить. Попробуй ещё раз.')}}}
 
-if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='fresh'&&CODE)load()})}
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(!CODE)return;if(e.data==='fresh')load();else if(e.data&&/^([0-9a-f]{12}|new)$/.test(e.data.k||'')){WANT=e.data.k;load()}})}
 let HID=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)HID=Date.now();else if(CODE&&D&&ST==='off'&&Date.now()-HID>60000)load()});
 if(CODE){$('pg').hidden=false;$('pg').innerHTML='<h1>Вечерняя сводка</h1><p class="when">Открываю…</p>';load()}else login('');
 </script>
