@@ -1,6 +1,6 @@
 """Состав сайта по галке 1С «Выводить на сайт приоритетной продажи» (правки Ксении к своду правил, 06.12.2026).
 
-- Сняли галку в 1С: товар убирается с сайта (в реестре цен off=1 с нашей пометкой).
+- Сняли галку в 1С: товар убирается с сайта (в реестре цен off=1 с нашей пометкой). Кроме трёх товаров из KEEP.
 - Вернули галку: пометка снимается, товар возвращается, если есть остаток и цена.
 - Новый товар с галкой, свободным остатком Основного склада и розницей 1С: сам попадает на сайт.
 Данные — с сервера: /q.json?gal=1 (рабочая 1С, только чтение). Цену считает nacenka.py: магазинов для сравнения у нового
@@ -21,7 +21,11 @@ MIN_SHARE = 0.9     # сервер должен знать не меньше 90%
 MAX_OFF = 10        # снято галок за раз больше — похоже на сбой, не убираем, пишем в отчёт
 MAX_NEW = 10        # новых за раз больше — ждём разрешения
 ALLOW = set()       # коды новых товаров, разрешённых Артёмом сверх MAX_NEW
-HOLD = {'9428caad87ca11db9a2a001558177c42'}   # не ставить: PN-400/230-N, розницу 78 403 ₽ проверяет Ксения (23.12)
+HOLD = set()        # не ставить сами: сюда код товара, цену которого ещё проверяют
+# Остаются на сайте и без галки: Артём 24.12.2026, «Оставь». Остаток и цена у них обновляются как у всех.
+KEEP = {'464d3c5d2b1f53',    # Дюза: вставка (пробка для закрытия), серая
+        'e8cadde27555c3',    # Распределительная коробка SM
+        'eb7795e99f67ae'}    # Фланец Novum 36125, 36130, серый
 WHY = 'в 1С снята галка «Выводить на сайт приоритетной продажи»'
 WHY_AUTO = 'нет свободного остатка или снята галка в 1С'
 MSK = datetime.timezone(datetime.timedelta(hours=3))
@@ -81,11 +85,12 @@ def apply(catalog, patch, retail, d):
     auto = {x['id']: x for x in patch.get('add') or [] if x and x.get('k1')}
     site = {x['id']: x for x in catalog['items']}
     site.update({x['id']: x for x in patch.get('add') or [] if x and x.get('id') and x['id'] not in auto})
-    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': []}
+    rep = {'t': d.get('t'), 'off': [], 'back': [], 'new': [], 'noprice': [], 'low': [], 'wait': [], 'hold': [], 'hold_off': [], 'keep': []}
     nm = lambda i: (retail.get(i) or {}).get('name') or site.get(i, {}).get('n') or i
 
     # 1. галку сняли / вернули
-    drop = [i for i in site if on.get(i) == 0 and i in retail and not retail[i].get('off')]
+    drop = [i for i in site if on.get(i) == 0 and i in retail and not retail[i].get('off') and i not in KEEP]
+    rep['keep'] = [[i, nm(i)] for i in sorted(KEEP) if i in site and on.get(i) == 0]
     if len(drop) > MAX_OFF:
         rep['hold_off'] = [[i, nm(i)] for i in sorted(drop)]
     else:
@@ -99,7 +104,8 @@ def apply(catalog, patch, retail, d):
             rep['back'].append([i, nm(i)])
 
     # 2. новые товары
-    new = {x['id']: x for x in d['new'] if x.get('id') and x['id'] not in site}
+    have = {k for i in site for k in (retail.get(i) or {}).get('ref') or []}   # уже стоит на сайте под своим кодом
+    new = {x['id']: x for x in d['new'] if x.get('id') and x['id'] not in site and x.get('k') not in have}
     fresh = []
     for i, x in new.items():
         row = [i, x.get('n') or '', x.get('q'), x.get('r')]
