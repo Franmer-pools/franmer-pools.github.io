@@ -106,8 +106,8 @@ function pic(x,big){
 /* скидка всегда настоящая: у нового товара зачёркнута средняя цена магазинов (или розница 1С), у б/у — расчётная цена; считает nacenka.py (Артём 24.12) */
 function discount(x,p){
   const r=RT[x.id], base=r?.rs_old;
-  if(!r||spec(x)||!Number.isSafeInteger(base)||base<2||p!==r.rs||p>=base)return null;
-  if(x.u||r.u)return x.u&&r.u&&r.rs===Math.floor(base/2)?{base,sd:50,t:'Расчётная цена без скидки'}:null;
+  if(!r||!Number.isSafeInteger(base)||base<2||p!==r.rs||p>=base)return null;
+  if(x.u||r.u)return FT.u(x)&&r.u&&r.rs===Math.floor(base/2)?{base,sd:50,t:'Расчётная цена без скидки'}:null;
   return r.sd>0&&(r.st==='m'||r.st==='r')?{base,sd:r.sd,t:r.st==='m'?'Средняя цена в магазинах':'Розничная цена'}:null;
 }
 const sdTag=d=>'<span class="sdt">−'+d.sd+'%</span>';

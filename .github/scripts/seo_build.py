@@ -255,9 +255,9 @@ def about_text(x, gname, cond, sp, *, show_warehouse=True):
 
 USED_NOTE_JS = r""" var note=document.getElementById('used-base');
  if(note){
-   var base=r&&r.rs_old,ok=r&&p!=null&&!(s.sa&&s.rp!=null)&&Number.isSafeInteger(base)&&base>=2&&Math.round(p)===r.rs&&r.rs<base,
-       u=r&&r.u&&(!('u' in s)||s.u);
-   if(ok&&(u?r.rs===Math.floor(base/2):r.sd>0&&note.dataset.st===r.st)){
+   var base=r&&r.rs_old,ok=r&&p!=null&&Number.isSafeInteger(base)&&base>=2&&Math.round(p)===r.rs&&r.rs<base,
+       u=r&&r.u&&(!('u' in s)||s.u)&&!(s.sa&&s.rp!=null);
+   if(ok&&(u?r.rs===Math.floor(base/2):!r.u&&r.sd>0&&note.dataset.st===r.st)){
      note.querySelector('s').textContent=rub(base);note.querySelector('.sdt').textContent='−'+(u?50:r.sd)+'%';
    }else note.remove();
  }
