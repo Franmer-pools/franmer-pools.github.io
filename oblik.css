@@ -484,11 +484,14 @@ main>.ptext{padding-bottom:84px}
 #cask{margin:14px 0}
 
 /* подсказки имени: кнопки в строке «Имя» над полем, поля ниже не двигаются и не закрыты (Артём 24.12, 09:26Z) */
-.nmw{position:relative;margin-top:6px}
-.nmc{position:absolute;right:0;bottom:calc(100% - 22px);display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;height:36px;max-width:calc(100% - 40px);overflow:hidden}
+.nmw{margin-top:0}
+.nmc{display:grid;gap:4px;margin-top:5px}
 .nmc[hidden]{display:none}
-.nmc button{height:36px;padding:0 11px;border:0;border-radius:18px;background:#dfeafb;color:#1852aa;font:inherit;font-size:15px;font-weight:650;white-space:nowrap;cursor:pointer}
-.nmc small{font-size:11px;color:var(--muted)}
+.nmc button{min-height:38px;padding:8px 13px;border:0;border-radius:11px;background:#e6effd;color:#1852aa;font:inherit;font-size:14.5px;font-weight:650;text-align:left;cursor:pointer}
+.nmc button:hover,.nmc button:focus-visible{background:#d6e5fc;outline:0}
+.nmc button:active{background:#c8dcfa}
+.nmc small{padding-left:13px;font-size:11px;color:var(--muted)}
+#cdlg{overflow-anchor:none}
 
 /* корзина на 20% мельче: шрифты, отступы, обводки (Артём 24.12, 10:02Z).
    Текст внутри полей остаётся 16px: иначе айфон сам приближает страницу. Блок чата #cask не трогаем. */
@@ -513,9 +516,6 @@ main>.ptext{padding-bottom:84px}
 #cdlg .of .fw.ok input:focus,#cdlg .of .fw.ok textarea:focus{box-shadow:inset 0 0 0 1.5px #2f9e4f,0 0 0 2px rgba(47,158,79,.12),0 0 9px rgba(47,158,79,.28)}
 #cdlg .fw::after{right:12px;width:20px;height:20px;margin-top:-10px;background-size:20px}
 #cdlg .of #oaddr{line-height:1.35}
-#cdlg .nmw{margin-top:8px}
-#cdlg .nmc{bottom:calc(100% - 15px);gap:5px;height:30px}
-#cdlg .nmc button{height:30px;padding:0 11px;border-radius:16px;font-size:13px}
 #cdlg .adl{padding:4px;border-radius:13px}
 #cdlg .adl button{min-height:42px;padding:8px 10px;border-radius:10px;font-size:13.5px}
 #cdlg .adl p{padding:8px 10px;font-size:12px}
