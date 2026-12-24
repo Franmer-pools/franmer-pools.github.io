@@ -498,8 +498,8 @@ main>.ptext{padding-bottom:84px}
 #cdlg .dtop{padding:5px 6px 5px 14px}
 #cdlg .dtop .ib{width:40px;height:40px}
 #cdlg .dbody{padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px))}
-#cdlg .cl li{grid-template-columns:46px minmax(0,1fr);gap:2px 9px;padding:7px 0}
-#cdlg .cl .cim{width:46px;height:46px}
+#cdlg .cl li{grid-template-columns:60px minmax(0,1fr);gap:2px 9px;padding:7px 0}
+#cdlg .cl .cim{width:60px;height:60px} /* фото +30% (Артём 24.12, 11:26Z) */
 #cdlg .cl .cn{font-size:12.5px;line-height:1.25}
 #cdlg .cl .cr{gap:8px}
 #cdlg .cl .qty{grid-template-columns:38px minmax(0,1fr) 38px;width:126px;min-height:38px;border-radius:19px}
