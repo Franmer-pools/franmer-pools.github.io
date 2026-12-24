@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с ценой и наличием, почти у всех есть фото.
 
-- Сейчас в продаже: 283 позиции (обновлено 2026-12-23)
+- Сейчас в продаже: 307 позиций (обновлено 2026-12-24)
 - Телефон: +7 (495) 565-32-70, пн–пт 10:00–18:00, сб и вс выходные
 - Склад: Москва, БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А
 - Оплата картой VISA, MasterCard или МИР. Доставка по договору после 100% предоплаты.
@@ -16,7 +16,7 @@
 - [Химия и реагенты](https://franmer-shop.ru/himiya-dlya-basseyna.html): 9 позиций
 - [Скиммеры, форсунки и стоки](https://franmer-shop.ru/skimmery-forsunki-dlya-basseyna.html): 59 позиций
 - [Подводное освещение](https://franmer-shop.ru/prozhektory-dlya-basseyna.html): 45 позиций
-- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 13 позиций
+- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 37 позиций
 - [Нагрев и теплообмен](https://franmer-shop.ru/teploobmenniki-i-nagrevateli-dlya-basseyna.html): 7 позиций
 - [Противотоки и гидромассаж](https://franmer-shop.ru/protivotoki-i-gidromassazh-dlya-basseyna.html): 46 позиций
 - [Покрытия и барабаны](https://franmer-shop.ru/pokryvala-dlya-basseyna.html): 18 позиций
@@ -49,8 +49,18 @@
 - [V 20 Мех. регулятор уровня](https://franmer-shop.ru/tovar/v-20-meh-regulyator-urovnya-dafc78.html): 4 613 ₽, Германия
 - [V 20 Плавающая заслонка (пласт.) для скиммеров](https://franmer-shop.ru/tovar/v-20-plavayuschaya-zaslonka-plast-dlya-skimmerov-b96aba.html): 4 401 ₽, Германия
 - [V 20 Плавающая заслонка для скиммера, цвет серый](https://franmer-shop.ru/tovar/v-20-plavayuschaya-zaslonka-dlya-skimmera-cvet-seryy-876f11.html): 6 372 ₽, Германия
+- [WAGO Клемма 3x2.5 мм 1 шт.](https://franmer-shop.ru/tovar/wago-klemma-3x2-5-mm-1-sht-45c997.html): 54 ₽
+- [WAGO Клемма 5х4 мм 1 шт.](https://franmer-shop.ru/tovar/wago-klemma-5h4-mm-1-sht-59e9ed.html): 92 ₽
+- [WAGO Соединительная клемма 5-ти проводная с пастой, 1 шт.](https://franmer-shop.ru/tovar/wago-soedinitelnaya-klemma-5-ti-provodnaya-s-pastoy-1-sht-69606f.html): 56 ₽
 - [Авт. установка дезинфекции воды Basic для гипохлорита натрия (redox) и рН](https://franmer-shop.ru/tovar/avt-ustanovka-dezinfekcii-vody-basic-dlya-gipohlorita-natriya-redox-i-6bc92d.html): 65 544 ₽, Италия
 - [Авт. установка дезинфекции воды WDPHRH (СН) 00002 peristaltic 230VAC для redox и рН, в комплекте](https://franmer-shop.ru/tovar/avt-ustanovka-dezinfekcii-vody-wdphrh-sn-00002-peristaltic-230vac-dlya-0dab6e.html): 217 989 ₽
+- [Автоматический выключатель NB1-63 1P 20A 6кА](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-nb1-63-1p-20a-6ka-9d52ae.html): 496 ₽
+- [Автоматический выключатель NB1-63 1P 25A 6кА](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-nb1-63-1p-25a-6ka-186df8.html): 496 ₽
+- [Автоматический выключатель SE Acti 9 iC60N 1P 16А С](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ic60n-1p-16a-s-4cc31b.html): 721 ₽
+- [Автоматический выключатель SE Acti 9 iK60 3P 20А С](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-acti-9-ik60-3p-20a-s-4cc31b.html): 1 906 ₽
+- [Автоматический выключатель SE EASY 9 3П 25А С 4,5кА 400В](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-easy-9-3p-25a-s-4-5ka-400v-ed118b.html): 966 ₽
+- [Автоматический выключатель SH201L, 40А, 1 полюс, АВВ](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-40a-1-polyus-avv-280f21.html): 269 ₽
+- [Автоматический выключатель SH203L, 40А, 3 полюса, АВВ](https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-40a-3-polyusa-avv-afe4e6.html): 928 ₽
 - [Адаптер крышки скиммеров ЕВРО, (пластик)](https://franmer-shop.ru/tovar/adapter-kryshki-skimmerov-evro-plastik-3d3805.html): 2 442 ₽, Испания
 - [Антивихревая крышка/сетка 130 мм из нерж. стали V4A](https://franmer-shop.ru/tovar/antivihrevaya-kryshka-setka-130-mm-iz-nerzh-stali-v4a-7c3f37.html): 12 673 ₽, Германия
 - [Барабан телескопический NOVOLUX 3,7 - 4,6 м с 5 крепежными лентами (стойки в комплект не входят)](https://franmer-shop.ru/tovar/baraban-teleskopicheskiy-novolux-3-7-4-6-m-s-5-krepezhnymi-lentami-sto-07c3ac.html): 28 675 ₽
@@ -100,6 +110,7 @@
 - [Картридж для HAYWARD STAR-CLEAR 11 м3/ч (CX0500RE)](https://franmer-shop.ru/tovar/kartridzh-dlya-hayward-star-clear-11-m3-ch-cx0500re-934b47.html): 15 485 ₽, Франция
 - [Квадратная крышка с рамкой скиммера SM for Composite pools, цвет серый](https://franmer-shop.ru/tovar/kvadratnaya-kryshka-s-ramkoy-skimmera-sm-for-composite-pools-cvet-sery-e6052a.html): 4 114 ₽, Турция
 - [Клапан 6-ти позиционный 1 1/2 NOVUM, с фитингами подключения для Saphir (замена для 00599)](https://franmer-shop.ru/tovar/klapan-6-ti-pozicionnyy-1-1-2-novum-s-fitingami-podklyucheniya-dlya-sa-d9418d.html): 14 060 ₽
+- [Клемма соединительная 5-контактная ED 772-205-b6 (6шт) с контактной пастой Elеctrodeel. Диапазон сеч](https://franmer-shop.ru/tovar/klemma-soedinitelnaya-5-kontaktnaya-ed-772-205-b6-6sht-s-kontaktnoy-pa-faeb01.html): 22 ₽
 - [Коагулянт: Флокфикс жидкий, 1 л](https://franmer-shop.ru/tovar/koagulyant-flokfiks-zhidkiy-1-l-4cff91.html): 718 ₽, Германия
 - [Кольцо для лампы SSL, белый пластик (фонарь арт. 8053, 8553)](https://franmer-shop.ru/tovar/kolco-dlya-lampy-ssl-belyy-plastik-fonar-art-8053-8553-82ee6e.html): 2 569 ₽, Германия
 - [Кольцо для лампы SSL, прозрачный пластик (фонарь арт. 8033, 8533)](https://franmer-shop.ru/tovar/kolco-dlya-lampy-ssl-prozrachnyy-plastik-fonar-art-8033-8533-99267c.html): 2 732 ₽, Германия
@@ -140,6 +151,8 @@
 - [Механический регулятор уровня Euro](https://franmer-shop.ru/tovar/mehanicheskiy-regulyator-urovnya-euro-4451f7.html): 10 234 ₽, Испания
 - [Многофункциональный клапан с кронштейном MFKTS/VPVDF+FP4х6/4X8+ST](https://franmer-shop.ru/tovar/mnogofunkcionalnyy-klapan-s-kronshteynom-mfkts-vpvdf-fp4h6-4x8-st-68fca9.html): 7 532 ₽, Италия
 - [Модуль WiFi Fairland для насосов серии BPNR](https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html): 8 953 ₽, Китай
+- [Модульный контактор ST-25-11 с индикатором включения, F&F](https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-25-11-s-indikatorom-vklyucheniya-f-f-94a4ad.html): 1 363 ₽
+- [Модульный контактор ST-40-40 с индикатором включения, F&F](https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-40-40-s-indikatorom-vklyucheniya-f-f-80b538.html): 3 902 ₽
 - [Накладка водозабора 5031-2](https://franmer-shop.ru/tovar/nakladka-vodozabora-5031-2-8b1d1f.html): 303 ₽, Австрия
 - [Насос 1,5 кВт 400 Вт 42 м3/час](https://franmer-shop.ru/tovar/nasos-1-5-kvt-400-vt-42-m3-chas-098e77.html): 141 078 ₽, Германия
 - [Насос Espa SILENPLUS 2M, 30 куб./ч, 230 Вт](https://franmer-shop.ru/tovar/nasos-espa-silenplus-2m-30-kub-ch-230-vt-2244ff.html): 182 928 ₽, Испания
@@ -223,6 +236,8 @@
 - [Средство дезинфицирующее: Кемохлор Т - таблетки (200 г), 1 кг](https://franmer-shop.ru/tovar/sredstvo-dezinficiruyuschee-kemohlor-t-tabletki-200-g-1-kg-c315e9.html): 1 040 ₽, Германия
 - [Стеновой проход 15 см, подкл. 50/63 мм, для дюз 2, для пленочных бассейнов (с резьбовыми буксами М5 из латуни)](https://franmer-shop.ru/tovar/stenovoy-prohod-15-sm-podkl-50-63-mm-dlya-dyuz-2-dlya-plenochnyh-basse-37236f.html): 3 648 ₽
 - [Сток донный (нерж. сталь/бронза), с боковым патрубком](https://franmer-shop.ru/tovar/stok-donnyy-nerzh-stal-bronza-s-bokovym-patrubkom-22c320.html): 23 814 ₽, Германия
+- [Таймер электронный NKG3 AC 220В 16А](https://franmer-shop.ru/tovar/taymer-elektronnyy-nkg3-ac-220v-16a-1f23e6.html): 2 443 ₽
+- [Таймер электронный ТЭ-15 на din рейку EKF](https://franmer-shop.ru/tovar/taymer-elektronnyy-te-15-na-din-reyku-ekf-34f24c.html): 1 731 ₽
 - [Теплоизол. покрытие IZOSOLAR Geo Bubble Energy Guard с воздушными пузырьками на чашу "Драммен", размер: 7,5м на 3,5м](https://franmer-shop.ru/tovar/teploizol-pokrytie-izosolar-geo-bubble-energy-guard-s-vozdushnymi-puzy-3161a8.html): 41 381 ₽
 - [Теплоизол. покрытие с воздушными пузырьками на чашу "Барселона", размер: 4,3м на 2,7м](https://franmer-shop.ru/tovar/teploizol-pokrytie-s-vozdushnymi-puzyrkami-na-chashu-barselona-razmer-1893fa.html): 7 314 ₽, Франция
 - [Теплоизол. покрытие с воздушными пузырьками на чашу "Вестфолл", размер: 4,0м на 2,5м](https://franmer-shop.ru/tovar/teploizol-pokrytie-s-vozdushnymi-puzyrkami-na-chashu-vestfoll-razmer-4-2a3dd5.html): 16 289 ₽, Франция
@@ -259,6 +274,9 @@
 - [Уплотнение фланца](https://franmer-shop.ru/tovar/uplotnenie-flanca-ecbc5c.html): 2 046 ₽
 - [Уплотнения (2 шт.) фланца для фонаря Standard (2785600000/ 2785500000)](https://franmer-shop.ru/tovar/uplotneniya-2-sht-flanca-dlya-fonarya-standard-2785600000-2785500000-44a581.html): 5 077 ₽, Испания
 - [Уплотнительное кольцо 110 мм х 6 мм для патрона фонаря SSL 300 Вт](https://franmer-shop.ru/tovar/uplotnitelnoe-kolco-110-mm-h-6-mm-dlya-patrona-fonarya-ssl-300-vt-64cadf.html): 1 382 ₽, Германия
+- [Устр-во защ. отключения NL 1-63 6кА 2Р 25A 30mA](https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-nl-1-63-6ka-2r-25a-30ma-d027ae.html): 1 465 ₽
+- [Устр-во защ. отключения NL 1-63 6кА 4Р 25A 30mA](https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-nl-1-63-6ka-4r-25a-30ma-650b92.html): 3 974 ₽
+- [Устр-во защ. отключения NL1-63 6kA 4P 40A 30mA тип АС](https://franmer-shop.ru/tovar/ustr-vo-zasch-otklyucheniya-nl1-63-6ka-4p-40a-30ma-tip-as-fd3ff4.html): 2 589 ₽
 - [Устройство КаМар](https://franmer-shop.ru/tovar/ustroystvo-kamar-cf99d7.html): 10 200 ₽, Россия
 - [Фильтр Iris с прозрачным люком, диам 45 см, с клапаном и манометром](https://franmer-shop.ru/tovar/filtr-iris-s-prozrachnym-lyukom-diam-45-sm-s-klapanom-i-manometrom-3ae188.html): 167 209 ₽, Турция
 - [Фильтр Iris с прозрачным люком, диам 66 см, с клапаном и манометром](https://franmer-shop.ru/tovar/filtr-iris-s-prozrachnym-lyukom-diam-66-sm-s-klapanom-i-manometrom-1711fd.html): 180 024 ₽, Турция
@@ -306,6 +324,12 @@
 - [Шестипозиционный клапан LISBOA, 1 1/2"](https://franmer-shop.ru/tovar/shestipozicionnyy-klapan-lisboa-1-1-2-5751a9.html): 15 203 ₽, Испания
 - [Шланг для подмеса воздуха для противотока для арт. 7309150](https://franmer-shop.ru/tovar/shlang-dlya-podmesa-vozduha-dlya-protivotoka-dlya-art-7309150-c4cc7c.html): 680 ₽, Германия
 - [Щетка для дна "Люксус"](https://franmer-shop.ru/tovar/schetka-dlya-dna-lyuksus-5665be.html): 2 387 ₽, Германия
+- [Щит пластиковый навесной ЩРН-П-12 IP41 черная прозрачная дверь](https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-12-ip41-chernaya-prozrachnaya-dver-1cebc3.html): 1 950 ₽
+- [Щит пластиковый навесной ЩРН-П-24 IP41 черная прозрачная дверь](https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-24-ip41-chernaya-prozrachnaya-dver-5fa503.html): 3 110 ₽
+- [Щит пластиковый навесной ЩРН-П-36 IP41 черная прозрачная дверь](https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-36-ip41-chernaya-prozrachnaya-dver-a32308.html): 3 682 ₽
+- [Щит пластиковый навесной ЩРН-П-8 IP41 черная прозрачная дверь](https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-8-ip41-chernaya-prozrachnaya-dver-c30b23.html): 1 626 ₽
+- [Щит распределительный навесной ЩРн-П-36в IP41 пластиковый прозрачный дверь с клеммым блоком](https://franmer-shop.ru/tovar/schit-raspredelitelnyy-navesnoy-schrn-p-36v-ip41-plastikovyy-prozrachn-925e05.html): 8 191 ₽
+- [Щит распределительный навесной ЩРн-П-8 IP66 пластиковый прозрачная дверь](https://franmer-shop.ru/tovar/schit-raspredelitelnyy-navesnoy-schrn-p-8-ip66-plastikovyy-prozrachnay-5365dc.html): 2 609 ₽
 - [Эл. водонагреватель Behncke 3,0 кВт, 220/380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с (б/у)](https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-3-0-kvt-220-380-v-stal-v4a-teny-iz-incoloy-8-5eb772.html): 19 498 ₽
 - [Эл. водонагреватель Behncke 6,0 кВт, 380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками, термостатом и датчиком давления](https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-6-0-kvt-380-v-stal-v4a-teny-iz-incoloy-825-p-952038.html): 59 504 ₽
 - [Эл. водонагреватель Elecro Flow Line Incoloy 6,0 кВт, 230 В](https://franmer-shop.ru/tovar/el-vodonagrevatel-elecro-flow-line-incoloy-6-0-kvt-230-v-e686fb.html): 15 344 ₽, Великобритания
