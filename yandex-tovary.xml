@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24T11:28+03:00">
+<yml_catalog date="2026-12-24T11:29+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -1207,6 +1207,16 @@
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/94a4ade0251e11.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="02d09c0a428611ee854a4ea14262873a" available="true">
+<name>Модульный контактор ST-25-40 с индикатором включения, F&amp;F</name>
+<vendorCode>E, A, 1, 3, ., 0, 0, 1, ., 0, 0, 3</vendorCode>
+<url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-25-40-s-indikatorom-vklyucheniya-f-f-02d09c.html</url>
+<price>2792</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/02d09c0a428611ee854a4ea14262873a.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул E, A, 1, 3, ., 0, 0, 1, ., 0, 0, 3. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="80b538847c7211" available="true">
 <name>Модульный контактор ST-40-40 с индикатором включения, F&amp;F</name>
