@@ -40,7 +40,7 @@
 <script>/* фото товаров по одному правилу: img-fit (фон, размер, чёткость, тень); нет копии — исходное фото */(function(){function g(i){if(i.closest(".hgal"))return;var s=i.getAttribute("src");i.addEventListener("error",function(){if(i.getAttribute("src")!==s)i.setAttribute("src",s)},{once:true});i.setAttribute("src","img-fit/"+s.slice(4))}function f(r){(r.querySelectorAll?r.querySelectorAll('img[src^="img/"]'):[]).forEach(g)}new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(function(n){if(n.nodeType==1){if(n.matches&&n.matches('img[src^="img/"]'))g(n);f(n)}})})}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 
 <script src="app.js?v=154" defer></script>
+<script src="golos.js?v=609a02d" defer></script>
 <script src="vopros.js?v=c3cec69" defer></script>
-<script src="golos.js?v=002cc39" defer></script>
 <script src="shop-layout.js?v=4" defer></script>
 </body></html>
