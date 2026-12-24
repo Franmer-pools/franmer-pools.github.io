@@ -29,18 +29,24 @@ const css=document.createElement('style');css.textContent=`
 .vo textarea::placeholder{color:#4d5f7d;opacity:1}.vo textarea:focus{outline:0;box-shadow:inset 0 0 0 2px #2f78dd}
 .vo .vb{display:flex;flex-wrap:wrap;gap:8px}
 .vo .vb :is(a,button){flex:1 1 118px;box-sizing:border-box;display:grid;place-items:center;text-align:center;min-height:42px;padding:5px 12px;border:0;border-radius:100px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
-.vo .vb .go{flex-grow:1.6;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff}.vo .go:disabled{opacity:.5;cursor:default}
+.vo .vb .go{flex:1 0 100%;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff}.vo .go:disabled{opacity:.5;cursor:default}
+.vo .vb .two{flex:1 0 100%;grid-template-columns:30px 1fr;gap:1px 10px;justify-items:start;text-align:left;min-height:50px;padding:7px 15px 7px 11px;border-radius:16px}.vo .two svg{grid-row:1/3;width:30px;height:30px}.vo .two b{align-self:end;font-size:14px;font-weight:750;line-height:1.2}.vo .two small{align-self:start;font-size:12px;font-weight:500;line-height:1.3;color:#3f4f6b}
 .vo .vn{margin:0;font-size:11px;font-weight:500;line-height:1.4;color:#4a5872}.vo .vn a{color:inherit}
 .vo :is(button,a):focus-visible{outline:2px solid #1852aa;outline-offset:2px}
 .vo .dt i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:#7c9fd0;animation:vod 1.1s infinite}.vo .dt i:nth-child(2){animation-delay:.18s}.vo .dt i:nth-child(3){animation-delay:.36s}
 @keyframes vod{0%,60%,100%{opacity:.3}30%{opacity:1}}@media(prefers-reduced-motion:reduce){.vo .dt i{animation:none}}`;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let list,hints,more,ta,go,mx,fail=null,all=false;
+/* голос живёт в golos.js: есть его кнопка на странице, значит, голос работает */
+const talk=()=>typeof window.__gsTalk==='function'?window.__gsTalk:(b=>b?()=>b.click():null)(document.querySelector('.gsb'));
+let list,hints,more,ta,go,mx,vc,fail=null,all=false;
 function build(){document.head.append(css);const r=el('section','vo');r.setAttribute('aria-labelledby','voh');
  r.innerHTML='<div><h4 id="voh">Есть вопросы?</h4><p class="vs">Напишите здесь, ИИ-помощник ответит сразу</p></div><form novalidate><textarea class="ym-disable-keys" rows="1" maxlength="500" aria-label="Ваш вопрос" placeholder="Напишите свой вопрос" enterkeyhint="send"></textarea><div class="vb"><button class="go">Задать вопрос</button></div></form><p class="vn vk" hidden>Разговор сохраним на 7 дней, <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">чтобы помощник отвечал лучше</a>.</p><div class="vh"><span>Например, можно спросить:</span></div><div class="vl ym-hide-content" role="log" aria-live="polite" hidden></div><button class="vw" type="button" hidden></button><p class="vn">Отвечает искусственный интеллект, он может ошибиться. Телефон и данные карты сюда не пишите. <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a></p>';
  list=r.querySelector('.vl');hints=r.querySelector('.vh');more=r.querySelector('.vw');ta=r.querySelector('textarea');go=r.querySelector('.go');const vb=r.querySelector('.vb');
  mx=el('a','','Написать в Max');mx.target='_blank';mx.rel='noopener';mx.addEventListener('click',()=>{mx.href=ST.max+'?start='+(S.s||'korzina')});
- const tl=el('a','','Позвонить');tl.href='tel:+74955653270';vb.append(mx,tl);
+ /* Артём 24.12, 12:52Z: «Позвонить» принял за разговор с ИИ. Поэтому на каждой кнопке написано, кто ответит */
+ const two=(e,d,b,t)=>{e.className='two';e.innerHTML='<svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#dfeafb"/>'+d+'</svg>';e.append(el('b','',b),el('small','',t));return e};
+ vc=two(el('button'),'<rect x="12.2" y="6.8" width="5.6" height="9.6" rx="2.8" fill="#1852aa"/><path d="M9.6 14a5.4 5.4 0 0 0 10.8 0M15 19.4v3" stroke="#1852aa" stroke-width="1.7" stroke-linecap="round"/>','Поговорить голосом с ИИ','Прямо здесь, звонить никуда не нужно');vc.type='button';vc.hidden=true;vc.onclick=()=>{const f=talk();if(f)f()};
+ const tl=two(el('a'),'<path d="M11.3 8.2l1.9 3.4-1.4 1.6c.9 1.9 2.3 3.3 4.2 4.2l1.6-1.4 3.4 1.9c-.2 2-1.5 3.2-3.2 3-5-.7-8.9-4.6-9.6-9.6-.2-1.7 1.1-3 3.1-3.1z" fill="#1852aa"/>','Позвонить в магазин','Ответит живой сотрудник, будни с 10 до 18');tl.href='tel:+74955653270';vb.append(mx,vc,tl);
  HI.forEach(t=>{const b=el('button','',t);b.type='button';b.onclick=()=>ask(t);hints.append(b)});
  more.onclick=()=>{all=!all;fold()};
  ta.addEventListener('input',size);
@@ -50,25 +56,26 @@ function build(){document.head.append(css);const r=el('section','vo');r.setAttri
 function size(){ta.style.height='auto';ta.style.height=Math.max(46,Math.min(130,ta.scrollHeight))+'px';go.disabled=busy}
 function turn(){const t=el('div','vt');list.prepend(t);list.hidden=false;return t}
 function fold(){const n=list.children.length;[...list.children].forEach((t,i)=>{t.style.display=all||i<2?'':'none'});hints.style.display=n?'none':'';more.style.display='';more.hidden=n<3;more.textContent=all?'Свернуть прошлые вопросы':'Показать прошлые вопросы: '+(n-2)}
-function line(to,w,t){const e=el('div','vm '+w);if(w==='a')e.append(el('small','','ИИ-помощник'));
- t.replace(/\u00a0/g,' ').split(TEL).forEach((p,i)=>{if(i){const a=el('a','',TEL);a.href='tel:+74955653270';e.append(a)}e.append(w==='a'?p.replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/ ₽/g,'\u00a0₽'):p)});
- to.append(e);return e}
+function fill(e,w,t){t.replace(/\u00a0/g,' ').split(TEL).forEach((p,i)=>{if(i){const a=el('a','',TEL);a.href='tel:+74955653270';e.append(a)}e.append(w==='a'?p.replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/ ₽/g,'\u00a0₽'):p)})}
+function line(to,w,t){const e=el('div','vm '+w);if(w==='a')e.append(el('small','','ИИ-помощник'));fill(e,w,t);to.append(e);return e}
+/* ответ появляется по мере написания: сервер отдаёт только проверенные фразы, в конце придёт весь ответ */
+function live(w,r){const x=document.createElement('span'),dots=w.querySelector('.di');let was='';const go=()=>{if(!w.isConnected)return;net('/stock?chat=part&r='+r,null,6000).then(j=>{const a=j&&typeof j.a==='string'?j.a:'';if(!w.isConnected)return;if(a.length>was.length){was=a;x.textContent='';fill(x,'a',a+' ');dots.before(x)}setTimeout(go,600)}).catch(()=>setTimeout(go,2000))};setTimeout(go,1200)}
 /* поле и свежий ответ вместе в верхней части корзины; на телефоне клавиатура убирается, чтобы не закрывала ответ */
 function up(){if(matchMedia('(pointer:coarse)').matches)ta.blur();const d=box.closest('.dbody');if(d)d.scrollTop+=box.getBoundingClientRect().top-d.getBoundingClientRect().top-10}
 function ask(t){t=t.trim().slice(0,500);if(!t||busy)return;busy=true;ta.value='';if(fail){fail.remove();fail=null}
  const n=turn();line(n,'u',t);S.m.push(['u',t]);keep();
- const w=el('div','vm a dt');w.setAttribute('aria-label','ИИ-помощник печатает');w.innerHTML='<small>ИИ-помощник</small><i></i><i></i><i></i>';n.append(w);fold();size();up();
- const b={q:t,s:S.s,c:cart()};if(X)b.x=X;
+ const w=el('div','vm a dt');w.setAttribute('aria-label','ИИ-помощник печатает');w.innerHTML='<small>ИИ-помощник</small><span class="di"><i></i><i></i><i></i></span>';n.append(w);fold();size();up();
+ const b={q:t,s:S.s,c:cart()};if(X)b.x=X;if(ST&&ST.part&&window.crypto&&crypto.getRandomValues){b.r=[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,'0')).join('');live(w,b.r)}
  net('/stock?chat=say',b,60000).catch(()=>null).then(j=>{busy=false;w.remove();
   const a=j&&typeof j.a==='string'&&j.a?j.a:'Не получилось ответить: нет связи. Спросите ещё раз или позвоните: '+TEL+', будни с 10 до 18.';
   if(j&&j.s)S.s=String(j.s);line(n,'a',a);if(j&&j.ok)S.m.push(['a',a]);else{S.m.pop();fail=n;if(!j||j.why!=='long')ta.value=ta.value||t}
   keep();size()})}
 function draw(){const on=dlg.open&&!of.hidden&&ST&&(ST.on||ST.max);if(!on){box.hidden=true;return}
- if(!box.firstChild)build();box.hidden=false;mx.hidden=!ST.max;mx.style.display=ST.max?'':'none';if(ST.max)mx.href=ST.max+'?start='+(S.s||'korzina');
+ if(!box.firstChild)build();box.hidden=false;const tk=!!talk();vc.hidden=!tk;vc.style.display=tk?'':'none';mx.hidden=!ST.max;mx.style.display=ST.max?'':'none';if(ST.max)mx.href=ST.max+'?start='+(S.s||'korzina');
  for(const e of [list,ta,go,box.querySelector('.vs')])e.style.display=ST.on?'':'none';if(ST.on)fold();else hints.style.display=more.style.display='none';
  box.querySelector('.vk').hidden=!(ST.on&&ST.keep)}
-function look(){draw();if(!dlg.open||Date.now()-asked<60000)return;asked=Date.now();
- net('/stock?chat=ready'+(X?'&x='+encodeURIComponent(X):''),null,8000).then(j=>{ST=j&&typeof j.on==='boolean'?{on:j.on,keep:j.keep===true,max:/^https:\/\/max\.ru\/[A-Za-z0-9_]{3,64}$/.test(j.max||'')?j.max:''}:null;draw()}).catch(()=>{asked=0})}
+function look(){draw();if(!dlg.open)return;setTimeout(draw,3000);if(Date.now()-asked<60000)return;asked=Date.now();
+ net('/stock?chat=ready'+(X?'&x='+encodeURIComponent(X):''),null,8000).then(j=>{ST=j&&typeof j.on==='boolean'?{on:j.on,part:j.part===true,keep:j.keep===true,max:/^https:\/\/max\.ru\/[A-Za-z0-9_]{3,64}$/.test(j.max||'')?j.max:''}:null;draw()}).catch(()=>{asked=0})}
 new MutationObserver(look).observe(dlg,{attributes:true,attributeFilter:['open']});
 new MutationObserver(draw).observe(of,{attributes:true,attributeFilter:['hidden']});
 look();
