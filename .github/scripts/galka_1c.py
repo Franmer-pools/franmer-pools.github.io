@@ -107,6 +107,7 @@ def apply(catalog, patch, retail, d):
     # 2. новые товары
     have = {k for i in site for k in (retail.get(i) or {}).get('ref') or []}   # уже стоит на сайте под своим кодом
     new = {x['id']: x for x in d['new'] if x.get('id') and x['id'] not in site and x.get('k') not in have}
+    priced = lambda i: bool((retail.get(i) or {}).get('pr') and (retail.get(i) or {}).get('shops'))   # цена магазинов найдена и не ниже закупки (pr)
     fresh = []
     for i, x in new.items():
         row = [i, x.get('n') or '', x.get('q'), x.get('r')]
@@ -114,7 +115,7 @@ def apply(catalog, patch, retail, d):
             rep['hold'].append(row)
         elif not x.get('r'):
             rep['noprice'].append(row)
-        elif x.get('low'):
+        elif x.get('low') and not priced(i):
             rep['low'].append(row)
         elif i not in auto:
             fresh.append((i, x, row))
@@ -130,7 +131,7 @@ def apply(catalog, patch, retail, d):
         patch.setdefault('add', []).append(a)
         auto[i] = a
         rep['new'].append(row + [a['g']])
-    good = {i for i, x in new.items() if x.get('r') and not x.get('low') and i not in HOLD}
+    good = {i for i, x in new.items() if x.get('r') and (not x.get('low') or priced(i)) and i not in HOLD}
     for i, a in auto.items():   # цена и остаток поставленных раньше — из 1С каждую ночь
         x, e = new.get(i), retail.get(i) or {}
         if i in good:
