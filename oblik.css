@@ -485,6 +485,7 @@ main>.ptext{padding-bottom:84px}
 
 /* подсказки имени: кнопки в строке «Имя» над полем, поля ниже не двигаются и не закрыты (Артём 24.12, 09:26Z) */
 .nmw{margin-top:0}
+.nmw>.fw{margin-top:3px}
 .nmc{display:grid;gap:4px;margin-top:5px}
 .nmc[hidden]{display:none}
 .nmc button{min-height:38px;padding:8px 13px;border:0;border-radius:11px;background:#e6effd;color:#1852aa;font:inherit;font-size:14.5px;font-weight:650;text-align:left;cursor:pointer}
