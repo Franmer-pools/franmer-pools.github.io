@@ -12,7 +12,7 @@ const keep=()=>{try{sessionStorage.setItem(SK,JSON.stringify({s:S.s,m:S.m.slice(
 const cart=()=>{try{return Object.entries(JSON.parse(localStorage.getItem('franmer-cart')||'{}')).filter(e=>e[1]>0).slice(0,30)}catch(e){return[]}};
 const net=(p,b,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return window.__FRF(p,b?{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}:{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t))};
 const css=document.createElement('style');css.textContent=`
-.vo{background:#dfeafb;border-radius:18px;padding:14px 13px 12px;box-shadow:0 0 12px rgba(17,41,146,.07);display:grid;gap:10px}
+.vo{background:#dfeafb;border-radius:18px;padding:11px 12px 10px;box-shadow:0 0 12px rgba(17,41,146,.07);display:grid;gap:8px}
 .vo h4{margin:0;font-size:16px;font-weight:800;line-height:1.25;color:var(--ink)}
 .vo .vs{margin:1px 0 0;font-size:13px;font-weight:500;color:#3f4f6b;line-height:1.4}
 .vo .vl{display:grid;gap:14px}.vo .vt{display:grid;gap:8px}
@@ -21,20 +21,20 @@ const css=document.createElement('style');css.textContent=`
 .vo .vm.a{justify-self:start;background:#fff;color:var(--ink);border-bottom-left-radius:5px}
 .vo .vm small{display:block;font-size:11px;font-weight:700;color:#4a6796;margin-bottom:1px}
 .vo .vm a{color:#1252ad;font-weight:700;white-space:nowrap}
-.vo .vh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vo .vh span{flex:1 0 100%;font-size:12px;font-weight:500;color:#3f4f6b}
-.vo .vh button{border:0;border-radius:100px;background:#fff;color:#1852aa;font:inherit;font-size:13px;font-weight:650;min-height:36px;padding:6px 12px;cursor:pointer}
+.vo .vh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vo .vh span{flex:none;font-size:12px;font-weight:500;color:#3f4f6b}
+.vo .vh button{border:0;border-radius:100px;background:#fff;color:#1852aa;font:inherit;font-size:13px;font-weight:650;min-height:32px;padding:4px 11px;cursor:pointer;position:relative}.vo .vh button::after{content:'';position:absolute;inset:-6px -2px}
 .vo .vw{justify-self:start;border:0;background:none;color:#1852aa;font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:0 2px;cursor:pointer}
-.vo form{display:grid;gap:8px;margin:0}
-.vo textarea{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #7fb0ee,0 0 10px rgba(17,41,146,.07);padding:12px 14px;font:inherit;font-size:16px;font-weight:500;line-height:1.35;color:var(--ink);resize:none;min-height:46px;max-height:130px;transition:box-shadow .18s}
+.vo form{display:grid;gap:7px;margin:0}
+.vo textarea{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #7fb0ee,0 0 10px rgba(17,41,146,.07);padding:11px 14px;font:inherit;font-size:16px;font-weight:500;line-height:1.35;color:var(--ink);resize:none;min-height:44px;max-height:130px;transition:box-shadow .18s}
 .vo textarea::placeholder{color:#4d5f7d;opacity:1}.vo textarea:focus{outline:0;box-shadow:inset 0 0 0 2px #2f78dd}
-.vo .vb{display:flex;flex-wrap:wrap;gap:8px}
-.vo .vb :is(a,button){flex:1 1 118px;box-sizing:border-box;display:grid;place-items:center;text-align:center;min-height:42px;padding:5px 12px;border:0;border-radius:100px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.vo .vb{display:flex;flex-wrap:wrap;gap:7px}
+.vo .vb :is(a,button){flex:1 1 118px;box-sizing:border-box;display:grid;place-items:center;text-align:center;min-height:44px;padding:5px 12px;border:0;border-radius:100px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
 .vo .vb .go{flex:1 0 100%;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff}.vo .go:disabled{opacity:.5;cursor:default}
-.vo .vb .two{flex:1 0 100%;grid-template-columns:30px 1fr;gap:1px 10px;justify-items:start;text-align:left;min-height:50px;padding:7px 15px 7px 11px;border-radius:16px}.vo .two svg{grid-row:1/3;width:30px;height:30px}.vo .two b{align-self:end;font-size:14px;font-weight:750;line-height:1.2}.vo .two small{align-self:start;font-size:12px;font-weight:500;line-height:1.3;color:#3f4f6b}
-.vo .talk{display:grid;grid-template-columns:44px 1fr;gap:1px 13px;align-items:center;width:100%;box-sizing:border-box;min-height:70px;padding:12px 16px 12px 14px;border:0;border-radius:20px;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 14px rgba(24,82,170,.22);-webkit-tap-highlight-color:transparent}.vo .talk[hidden]{display:none}
-.vo .talk svg{grid-row:1/3;width:44px;height:44px}.vo .talk b{align-self:end;font-size:18px;font-weight:800;line-height:1.2}.vo .talk small{align-self:start;font-size:13px;font-weight:500;line-height:1.3;color:#e6effd}
-@media(max-width:374px){.vo .talk{grid-template-columns:36px 1fr;gap:1px 9px;padding:12px 9px}.vo .talk svg{width:36px;height:36px}.vo .talk b{font-size:16px;letter-spacing:-.025em;white-space:nowrap}.vo .talk small{font-size:12px}}
-.vo .vi{margin:0;font-size:13px;font-weight:600;color:#3f4f6b}.vo:not(.tk) .vi{display:none}.vo.tk .vb .go{background:#fff;color:#1852aa}
+.vo .vb .two{flex:1 0 100%;grid-template-columns:30px 1fr;gap:1px 10px;justify-items:start;text-align:left;min-height:46px;padding:5px 13px 5px 11px;border-radius:16px}.vo .two svg{grid-row:1/3;width:30px;height:30px}.vo .two b{align-self:end;font-size:14px;font-weight:750;line-height:1.2}.vo .two small{align-self:start;font-size:12px;font-weight:500;line-height:1.3;color:#3f4f6b}
+.vo .talk{display:grid;grid-template-columns:32px 1fr;gap:0 11px;align-items:center;width:100%;box-sizing:border-box;min-height:52px;padding:7px 13px 7px 11px;border:0;border-radius:16px;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 8px rgba(24,82,170,.12);-webkit-tap-highlight-color:transparent}.vo .talk[hidden]{display:none}
+.vo .talk svg{grid-row:1/3;width:32px;height:32px}.vo .talk b{align-self:end;font-size:15px;font-weight:750;line-height:1.2}.vo .talk small{align-self:start;font-size:13px;font-weight:500;line-height:1.3;color:#e6effd}
+@media(max-width:374px){.vo .talk{gap:0 9px;padding:7px 9px}.vo .talk small{font-size:12px}}
+.vo.tk .vb .go{background:#fff;color:#1852aa}
 .vo .vn{margin:0;font-size:11px;font-weight:500;line-height:1.4;color:#4a5872}.vo .vn a{color:inherit}
 .vo :is(button,a):focus-visible{outline:2px solid #1852aa;outline-offset:2px}
 .vo .dt i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:#7c9fd0;animation:vod 1.1s infinite}.vo .dt i:nth-child(2){animation-delay:.18s}.vo .dt i:nth-child(3){animation-delay:.36s}
@@ -44,7 +44,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const talk=()=>typeof window.__gsTalk==='function'?window.__gsTalk:(b=>b?()=>b.click():null)(document.querySelector('.gsb'));
 let list,hints,more,ta,go,mx,vc,fail=null,all=false;
 function build(){document.head.append(css);const r=el('section','vo');r.setAttribute('aria-labelledby','voh');
- r.innerHTML='<div><h4 id="voh">Есть вопросы?</h4><p class="vs">Напишите здесь, ИИ-помощник ответит сразу</p></div><form novalidate><p class="vi">Или напишите вопрос</p><textarea class="ym-disable-keys" rows="1" maxlength="500" aria-label="Ваш вопрос" placeholder="Напишите свой вопрос" enterkeyhint="send"></textarea><div class="vb"><button class="go">Задать вопрос</button></div></form><p class="vn vk" hidden>Разговор сохраним на 7 дней, <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">чтобы помощник отвечал лучше</a>.</p><div class="vh"><span>Например, можно спросить:</span></div><div class="vl ym-hide-content" role="log" aria-live="polite" hidden></div><button class="vw" type="button" hidden></button><p class="vn">Отвечает искусственный интеллект, он может ошибиться. Телефон и данные карты сюда не пишите. <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a></p>';
+ r.innerHTML='<div><h4 id="voh">Есть вопросы?</h4><p class="vs">Напишите здесь, ИИ-помощник ответит сразу</p></div><form novalidate><textarea class="ym-disable-keys" rows="1" maxlength="500" aria-label="Ваш вопрос" placeholder="Напишите свой вопрос" enterkeyhint="send"></textarea><div class="vb"><button class="go">Задать вопрос</button></div></form><p class="vn vk" hidden>Разговор сохраним на 7 дней, <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">чтобы помощник отвечал лучше</a>.</p><div class="vh"><span>Например:</span></div><div class="vl ym-hide-content" role="log" aria-live="polite" hidden></div><button class="vw" type="button" hidden></button><p class="vn">Отвечает искусственный интеллект, он может ошибиться. Телефон и данные карты сюда не пишите. <a href="politika-konfidencialnosti.html" target="_blank" rel="noopener">Политика</a></p>';
  list=r.querySelector('.vl');hints=r.querySelector('.vh');more=r.querySelector('.vw');ta=r.querySelector('textarea');go=r.querySelector('.go');const vb=r.querySelector('.vb');
  mx=el('a','','Написать в Max');mx.target='_blank';mx.rel='noopener';mx.addEventListener('click',()=>{mx.href=ST.max+'?start='+(S.s||'korzina')});
  /* Артём 24.12, 12:52Z: «Позвонить» принял за разговор с ИИ. Поэтому на каждой кнопке написано, кто ответит */
@@ -58,7 +58,7 @@ function build(){document.head.append(css);const r=el('section','vo');r.setAttri
  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(ta.value)}});
  r.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(ta.value.trim())ask(ta.value);else ta.focus()});
  let t=null;S.m.forEach(x=>{if(x[0]==='u'||!t)t=turn();line(t,x[0],x[1])});box.replaceChildren(r);fold();size()}
-function size(){ta.style.height='auto';ta.style.height=Math.max(46,Math.min(130,ta.scrollHeight))+'px';go.disabled=busy}
+function size(){ta.style.height='auto';ta.style.height=Math.max(44,Math.min(130,ta.scrollHeight))+'px';go.disabled=busy}
 function turn(){const t=el('div','vt');list.prepend(t);list.hidden=false;return t}
 function fold(){const n=list.children.length;[...list.children].forEach((t,i)=>{t.style.display=all||i<2?'':'none'});hints.style.display=n?'none':'';more.style.display='';more.hidden=n<3;more.textContent=all?'Свернуть прошлые вопросы':'Показать прошлые вопросы: '+(n-2)}
 function fill(e,w,t){t.replace(/\u00a0/g,' ').split(TEL).forEach((p,i)=>{if(i){const a=el('a','',TEL);a.href='tel:+74955653270';e.append(a)}e.append(w==='a'?p.replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/ ₽/g,'\u00a0₽'):p)})}
@@ -76,8 +76,8 @@ function ask(t){t=t.trim().slice(0,500);if(!t||busy)return;busy=true;ta.value=''
   if(j&&j.s)S.s=String(j.s);line(n,'a',a);if(j&&j.ok)S.m.push(['a',a]);else{S.m.pop();fail=n;if(!j||j.why!=='long')ta.value=ta.value||t}
   keep();size()})}
 function draw(){const on=dlg.open&&!of.hidden&&ST&&(ST.on||ST.max);if(!on){box.hidden=true;return}
- if(!box.firstChild)build();box.hidden=false;const tk=!!talk();vc.hidden=!tk;box.firstChild.classList.toggle('tk',tk);box.querySelector('.vs').textContent=tk?'Спросите голосом, ИИ-помощница ответит сразу':'Напишите здесь, ИИ-помощник ответит сразу';mx.hidden=!ST.max;mx.style.display=ST.max?'':'none';if(ST.max)mx.href=ST.max+'?start='+(S.s||'korzina');
- for(const e of [list,ta,go,box.querySelector('.vi')])e.style.display=ST.on?'':'none';box.querySelector('.vs').style.display=ST.on||tk?'':'none';if(ST.on)fold();else hints.style.display=more.style.display='none';
+ if(!box.firstChild)build();box.hidden=false;const tk=!!talk();vc.hidden=!tk;box.firstChild.classList.toggle('tk',tk);ta.placeholder=tk?'Или напишите свой вопрос':'Напишите свой вопрос';box.querySelector('.vs').textContent=tk?'Спросите голосом, ИИ-помощница ответит сразу':'Напишите здесь, ИИ-помощник ответит сразу';mx.hidden=!ST.max;mx.style.display=ST.max?'':'none';if(ST.max)mx.href=ST.max+'?start='+(S.s||'korzina');
+ for(const e of [list,ta,go,box.querySelector('.vb .go')])e.style.display=ST.on?'':'none';box.querySelector('.vs').style.display=ST.on||tk?'':'none';if(ST.on)fold();else hints.style.display=more.style.display='none';
  box.querySelector('.vk').hidden=!(ST.on&&ST.keep)}
 function look(){draw();if(!dlg.open)return;setTimeout(draw,3000);if(Date.now()-asked<60000)return;asked=Date.now();
  net('/stock?chat=ready'+(X?'&x='+encodeURIComponent(X):''),null,8000).then(j=>{ST=j&&typeof j.on==='boolean'?{on:j.on,part:j.part===true,keep:j.keep===true,max:/^https:\/\/max\.ru\/[A-Za-z0-9_]{3,64}$/.test(j.max||'')?j.max:''}:null;draw()}).catch(()=>{asked=0})}
