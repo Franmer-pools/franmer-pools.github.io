@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24T14:09+03:00">
+<yml_catalog date="2026-12-24T14:11+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -1198,6 +1198,16 @@
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/e1b63d19e11711.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Характеристики: напряжение — 230 В. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="9f060387386311efb2bc005056015ec6" available="true">
+<name>Модульный контактор NCH8-20/20 20A 2НО AC220/230В 50Гц (R)</name>
+<vendorCode>256054</vendorCode>
+<url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-nch8-20-20-20a-2no-ac220-230v-50gc-r-9f0603.html</url>
+<price>1909</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/9f060387386311efb2bc005056015ec6.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 256054. Характеристики: напряжение — 230 В. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="94a4ade0251e11" available="true">
 <name>Модульный контактор ST-25-11 с индикатором включения, F&amp;F</name>
