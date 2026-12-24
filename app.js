@@ -287,34 +287,40 @@ const SHOW=true,CARS=true,SEND=false,PICK=true,EST={car:1500,truck:3000};
 /* SUG — подсказки адреса из реестра (DaData через наш сервер). От банка и Яндекса не зависят: сервер ответил «ключа нет» или промолчал — поле остаётся обычным вводом.
    ВЫКЛАДЫВАТЬ ТОЛЬКО ПОСЛЕ сервера с /stock?ship=suggest. DDN — подпись под списком: на бесплатном тарифе DaData показывает в подсказках своё имя. */
 const SUG=true,DDN='Подсказки: DaData';
+/* REAL — настоящая цена Яндекса по адресу (сервер, /stock?ship=quote), от банка не зависит. Не ответили — так и пишем, выдуманную цену не показываем.
+   ВЫКЛАДЫВАТЬ ТОЛЬКО ПОСЛЕ сервера с пакетом ceny-yandeksa. false — вернуть примерные цены EST. */
+const REAL=true;
 const PAY={on:COPY,busy:false},PK='franmer-pay';
 // ---- доставка: самовывоз или Яндекс Доставка. Машину выбирает покупатель, сайт выбор не проверяет. Цену с наценкой считает сервер, здесь её только показываем.
-const est=()=>!PAY.on;
-const SHIP={on:CARS,a:null,q:null,key:'',s:'',seq:0,busy:false},SV={car:'Обычная машина',truck:'Грузовая машина'},SI={car:'oscar',truck:'ostruck'};
+const est=()=>!PAY.on&&!REAL;
+const SHIP={on:CARS,a:null,q:null,key:'',at:0,s:'',seq:0,busy:false},SV={car:'Обычная машина',truck:'Грузовая машина'},SI={car:'oscar',truck:'ostruck'};
 /* копия для проверки: адреса и цены учебные, это НЕ цены Яндекса. 0 — по адресу не возят, -1 — не ответили */
 const DA=[['Москва, ул. Тверская, д. 13',1364,2727],['Московская обл., г. Химки, ул. Московская, д. 15',2000,4000],['Республика Саха (Якутия), г. Верхоянск, ул. Ленина, д. 1',0,0],['Учебный адрес, где Яндекс не ответил',-1,-1]];
 const plus10=v=>Math.round(v*1.1);
 function demoQuote(v){const r=DA.find(x=>x[0]===v)||[v,-1,-1],f=n=>n>0?{ok:true,sum:plus10(n)}:{ok:false,no:n===0};return{car:f(r[1]),truck:f(r[2])}}
 const shipQ=k=>SHIP.q&&SHIP.q[k],shipSum=()=>SHIP.s&&shipQ(SHIP.s)&&shipQ(SHIP.s).ok?shipQ(SHIP.s).sum:0;
-const shipBad=r=>r.no?'не возит сюда':'не отвечает';
+const shipBad=r=>r.no?'не возит сюда':r.addr?'нужен дом':'не посчитана';
 /* машина выбрана, а отвезти нельзя: отметку снимаем и оплату не даём, пока не выбран самовывоз, другая машина или другой адрес */
 function shipStop(){const r=SHIP.on&&SHIP.s&&SHIP.a&&shipQ(SHIP.s);if(!r||r.ok)return '';
-  if(shipQ(SHIP.s==='car'?'truck':'car').ok)return 'Эта машина сюда не поедет. Выберите другую машину или отметьте «Заберу сам».';
-  return (r.no?'Яндекс сюда не возит':'Яндекс не ответил, цены доставки нет')+'. Отметьте «Заберу сам» или укажите другой адрес.'}
+  if(r.addr)return 'Выберите адрес с номером дома из подсказок.';
+  if(shipQ(SHIP.s==='car'?'truck':'car').ok)return (r.no?'Эта машина сюда не поедет.':'Цена этой машины не посчитана.')+' Выберите другую машину или отметьте «Заберу сам».';
+  return (r.no?'Яндекс сюда не возит':'Цена доставки не посчитана')+'. Отметьте «Заберу сам» или укажите другой адрес.'}
 function shipDraw(){$('os0').checked=!SHIP.s;
   for(const k in SV){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k&&!no;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
-    b.querySelector('em').innerHTML=r?(r.ok?(est()?'<small>примерно</small>':'')+rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':'')}
+    b.querySelector('em').innerHTML=r?(r.ok?(est()?'<small>примерно</small>':'')+rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':est()?'':'<small>цена по адресу</small>')}
   $('ovt').innerHTML=lines().map(({x,n})=>'<span>'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.n)+'">':'<i>'+esc(x.n)+'</i>')+'<b>'+n+' шт</b></span>').join('');
   const both=SHIP.q&&!shipQ('car').ok&&!shipQ('truck').ok;
   const far=both&&shipQ('car').no&&shipQ('truck').no;$('oshno').hidden=!far;$('oaddr').classList.toggle('far',!!far);
-  $('oshn').textContent=(both&&!far?'Яндекс сейчас не отвечает, цену не посчитать. Можно забрать самому или позвонить: +7 (495) 565-32-70.':'')+(COPY?' Копия для проверки: цены доставки учебные.':'');
+  $('oshn').textContent=(both&&!far?(shipQ('car').addr?'':'Цена доставки не посчитана: Яндекс сейчас не ответил. Можно забрать самому или позвонить: +7 (495) 565-32-70.'):SHIP.q&&!far&&!est()?'Цену посчитал Яндекс по вашему адресу. До отправки она может измениться.':'')+(COPY?' Копия для проверки: цены доставки учебные.':'');
+  if(both&&!far&&!shipQ('car').addr){const r=document.createElement('button');r.type='button';r.className='shr';r.textContent='Посчитать ещё раз';r.onclick=()=>{SHIP.key='';SHIP.q=null;$('oerr').hidden=true;payDraw(totals())};$('oshn').append(r)}
 }
 function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,sum:EST.truck}};return}
   if(!SHIP.a){SHIP.q=null;SHIP.key='';return}
-  const items=lines().map(({x,n})=>({id:x.id,q:n})),key=JSON.stringify([SHIP.a.v,items]);if(key===SHIP.key)return;
-  const my=++SHIP.seq;SHIP.key=key;SHIP.q=null;SHIP.busy=true;
-  (COPY?new Promise(r=>setTimeout(()=>r(demoQuote(SHIP.a.v)),500)):payApi('/ship/quote',{addr:SHIP.a,items},15000)).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
-    const bad={ok:false};SHIP.busy=false;SHIP.q={car:j&&j.car||bad,truck:j&&j.truck||bad};if(!j)SHIP.key='';payDraw(totals())})}
+  /* цена зависит только от адреса; старше десяти минут считаем заново. Сбой сами не повторяем, только по кнопке */
+  const key=SHIP.a.v;if(key===SHIP.key&&(SHIP.busy||Date.now()-SHIP.at<6e5))return;
+  const my=++SHIP.seq;SHIP.key=key;SHIP.at=Date.now();SHIP.q=null;SHIP.busy=true;
+  (COPY?new Promise(r=>setTimeout(()=>r(demoQuote(SHIP.a.v)),500)):payApi('/stock?ship=quote',{a:SHIP.a.v},22000)).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
+    const g=r=>r&&r.ok===true&&r.sum>0?{ok:true,sum:Math.round(r.sum)}:{ok:false,no:!!(r&&r.no===true),addr:!!(j&&j.why==='addr')};SHIP.busy=false;SHIP.q={car:g(j&&j.car),truck:g(j&&j.truck)};payDraw(totals())})}
 function shipErr(){if(!SHIP.on||!SHIP.s)return '';
   if(!SHIP.a)return $('oaddr').value.trim()?'Выберите адрес с номером дома из подсказок.':'Укажите адрес доставки или отметьте «Заберу сам».';
   if(SHIP.busy)return 'Считаем доставку, подождите пару секунд.';
@@ -373,12 +379,12 @@ function payDraw(t){const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,snd=SEND&&!(P
     $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+(D&&est()?'<small>примерно</small>':'')+r+'</b></p><p class="all"><span>Итого</span><b>'+(D&&est()?'<small>примерно</small>':'')+rub(t.s+D)+'</b></p>'}
   if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').innerHTML=(d?'<b class="dp">+ доставка</b>':'')+'картой или по СБП';
     const P=twoDraw(on);if(P)$('opay').querySelector('b').textContent='Оплатить часть 1: '+rub(P[0].s);
-    const st=sh?shipStop():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
+    const st=sh?shipStop():'',ask=sh&&SHIP.s&&!d&&!st?shipErr():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
     /* согласие с условиями доставки: только при доставке Яндексом, по умолчанию не стоит (Артём 23.12, 19:09Z) */
     let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
-    g.hidden=!d;const na=!!d&&!$('oagc').checked;e.classList.toggle('soft',na);
-    e.hidden=!st&&!na;e.textContent=st?'Оплатить пока нельзя. '+st:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
-    $('opay').disabled=on&&(!!lack()||!!st||na)}}
+    g.hidden=!d;const na=!!d&&!$('oagc').checked;e.classList.toggle('soft',na||!!ask);
+    e.hidden=!st&&!na&&!ask;e.textContent=st?'Оплатить пока нельзя. '+st:ask?ask:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st||ask){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
+    $('opay').disabled=on&&(!!lack()||!!st||!!ask||na)}}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
 function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rbox '+(k==='ok'?'ok':'pay');d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true">'+PIC[k]+'</svg><h3></h3>';d.querySelector('h3').textContent=h;
