@@ -97,19 +97,25 @@ const hasPh=x=>!!x.img;
 const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
 const old=x=>!spec(x)&&x.pr==null&&x.np!=null?x.np:null;
 let RT={};
-// везде розница, без скидок; не ниже закупки (цена сайта pr)
+// цена сайта: на 20% ниже средней цены магазинов, б/у −50%
 const price=x=>{if(PRIMER&&x.id==='146b5d5a841186')return 10000;const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py */let v=r.rs||r.r;if(r.pr>1&&v<r.pr)v=r.pr;/* ниже закупки никогда (Артём 04.12) */if(x.pr!=null&&v<x.pr)v=x.pr;return Math.round(v)};
 function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
   return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
 }
-function usedComparison(x,p,unit=false){
+/* скидка всегда настоящая: у нового товара зачёркнута средняя цена магазинов (или розница 1С), у б/у — расчётная цена; считает nacenka.py (Артём 24.12) */
+function discount(x,p){
   const r=RT[x.id], base=r?.rs_old;
-  if(!FT.u(x)||!r?.u||!Number.isSafeInteger(base)||base<2||
-     r.rs!==Math.floor(base/2)||p!==r.rs)return '';
-  return '<span style="display:block;white-space:normal;font-size:13px;font-weight:500;line-height:1.45;color:#46586c;margin:4px 0">Расчётная цена без скидки'+(unit?' за шт.':'')+
-    ' <s class="used-reference">'+rub(base)+'</s> <span style="display:inline-block;font-weight:700;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap">−50%</span>'+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
+  if(!r||spec(x)||!Number.isSafeInteger(base)||base<2||p!==r.rs||p>=base)return null;
+  if(x.u||r.u)return x.u&&r.u&&r.rs===Math.floor(base/2)?{base,sd:50,t:'Расчётная цена без скидки'}:null;
+  return r.sd>0&&(r.st==='m'||r.st==='r')?{base,sd:r.sd,t:r.st==='m'?'Средняя цена в магазинах':'Розничная цена'}:null;
 }
+const sdTag=d=>'<span class="sdt">−'+d.sd+'%</span>';
+function usedComparison(x,p,unit=false){
+  const d=discount(x,p);if(!d)return '';
+  return '<span class="sdl">'+d.t+(unit?' за шт.':'')+' <s class="used-reference">'+rub(d.base)+'</s> '+sdTag(d)+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
+}
+function sdMini(x,p){const d=discount(x,p);return d?'<span class="sdm"><s>'+rub(d.base)+'</s> '+sdTag(d)+'</span>':''}
 function prHtml(x,cls,big){
   const p=price(x);
   if(p!=null)return '<p class="'+cls+'">'+usedComparison(x,p)+rub(p)+'</p>';
@@ -184,7 +190,7 @@ $('sort').onchange=e=>{st.sort=e.target.value;shown=PAGE;render()};
  function hide(){box.hidden=true;on=false}
  window.sugDraw=function(){const q=qi.value.trim();if(document.activeElement!==qi||q.replace(/\s/g,'').length<3){hide();return}
    const v=list.slice(0,SN);
-   box.innerHTML=v.length?v.map((x,i)=>{const p=price(x);return '<button type="button" role="option" data-si="'+i+'"><span class="si">'+pic(x)+'</span><span class="st"><span class="sn">'+esc(x.n)+'</span><span class="sp'+(p==null?' none':'')+'">'+(p==null?'Цена по запросу':rub(p))+'</span></span></button>'}).join('')+(list.length>SN?'<button type="button" class="sall" data-sall>Показать все '+list.length+' →</button>':''):'<div class="s0">Ничего не нашлось. Попробуйте другое слово.</div>';
+   box.innerHTML=v.length?v.map((x,i)=>{const p=price(x);return '<button type="button" role="option" data-si="'+i+'"><span class="si">'+pic(x)+'</span><span class="st"><span class="sn">'+esc(x.n)+'</span><span class="sp'+(p==null?' none':'')+'">'+(p==null?'Цена по запросу':rub(p)+sdMini(x,p))+'</span></span></button>'}).join('')+(list.length>SN?'<button type="button" class="sall" data-sall>Показать все '+list.length+' →</button>':''):'<div class="s0">Ничего не нашлось. Попробуйте другое слово.</div>';
    box.hidden=false;on=true;place()};
  let down=false;box.addEventListener('pointerdown',()=>{down=true;setTimeout(()=>down=false,1500)});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b){const i=+b.dataset.si;hide();down=false;history.pushState({shopProduct:list[i].id},'');open(i);return}
@@ -288,7 +294,7 @@ const openCart=()=>{if(!D)return;cartShow();if(!lay())layPut([],1)};
   toCart=()=>{const L=lay();if(L&&L.length)back(L.length)},
   go=s=>{const L=lay();if(!L)layPut([],1);const M=lay();POS[M.length]=M.length?W.scrollTop:0;layPut([...M,s],1);draw(0)},
   sec=()=>D.groups.filter(g=>D.items.some(x=>x.g===g.id)),
-  tile=x=>'<div class="lt"><button type="button" data-lp="'+esc(x.id)+'"><span class="li">'+pic(x)+'</span><span class="ln">'+esc(x.n)+(x.u?' <b class="lu">б/у</b>':'')+'</span><b class="lpr">'+rub(price(x))+'</b></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>',
+  tile=x=>'<div class="lt"><button type="button" data-lp="'+esc(x.id)+'"><span class="li">'+pic(x)+'</span><span class="ln">'+esc(x.n)+(x.u?' <b class="lu">б/у</b>':'')+'</span><b class="lpr">'+sdMini(x,price(x))+rub(price(x))+'</b></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>',
   same=x=>D.items.filter(y=>y.g===x.g&&y.id!==x.id&&!!y.p===!!x.p&&hasPh(y)).slice(0,8);
  /* описание с размерами — из базы знаний чата, там, где оно есть; веса у товаров в 1С нет */
  const info=x=>{const e=$('linf');if(!e)return;const t=INF&&INF[x.id]&&INF[x.id].t;e.hidden=!t;if(t)e.lastChild.textContent=t;

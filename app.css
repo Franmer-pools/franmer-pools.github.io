@@ -253,7 +253,12 @@ body:not(.storefront-home) #dlg[open]:has(.detail-value){display:flex;flex-direc
  body:is([data-g],[data-f]) .mast :is(.lkb,#cartb){width:34px;margin-left:0}
 }
 
-/* FRANMER · исходная цена Б/У в каталоге, карточке и корзине */
+/* FRANMER · зачёркнутая цена и скидка: каталог, карточка, корзина, поиск */
+.sdl{display:block;white-space:normal;font-size:13px;font-weight:500;line-height:1.45;color:#46586c;margin:4px 0}
+.sdt{display:inline-block;font-weight:700;font-size:13px;line-height:1.45;color:#92243c;background:#ffe7ec;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.sdm{display:inline-block;font-size:13px;font-weight:500;color:#46586c;white-space:nowrap;margin:0 6px}
+.sdm s{text-decoration:line-through solid #d13b49 1px}
+.lt .sdm{display:block;margin:0 0 2px}
 s.used-reference {
   font-size: 16px;
   font-weight: 650;

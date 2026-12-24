@@ -5,7 +5,7 @@ import json, os, time, urllib.request, urllib.parse, datetime, sys
 GAS = 'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'
 RETAIL = 'montazh/retail.json'
 # Постоянные данные позиции в реестре: ночная проверка их не трогает, меняет только цену.
-KEEP = ('name', 'art', 'ref', 'pr', 'q', 'qd', 'u', 'off', 'why')
+KEEP = ('name', 'art', 'ref', 'pr', 'q', 'qd', 'u', 'off', 'why', 'sk', 'md')   # sk — свой процент скидки, md — день, когда смотрели цены магазинов
 REPORT = 'montazh/price-night.json'
 PATCH = 'patch.json'
 # Данные рабочей 1С (сервер, обновление №44): пока Артём не сказал «ставь», только сравниваем и пишем в отчёт.
@@ -78,6 +78,8 @@ def run(start):
             if v.get('e'):
                 keep = {f: retail[k][f] for f in KEEP if f in retail.get(k, {})}
                 new[k] = dict(keep, **v['e'])
+                if v['e'].get('shops'):
+                    new[k]['md'] = start[:10]
         frm = d['next']
         print('кусок готов, дальше', frm, flush=True)
     if total is None or len(rows) < total:
@@ -117,7 +119,7 @@ def run(start):
             if k in new and not new[k].get('off'):
                 new[k] = dict(new[k], off=1, why='в 1С «Недействителен»')
         rep['c1']['off_set'] = [k for k in rep['c1'].get('off') or [] if k in new]
-    import nacenka   # цена сайта rs = розница по Своду +10%, сразу при записи
+    import nacenka   # цена сайта rs по Своду правил, сразу при записи
     nacenka.apply(new)
     json.dump(new, open(RETAIL, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(rep, open(REPORT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
