@@ -455,7 +455,7 @@ for(const t of['input','change','focusin','focusout'])$('of').addEventListener(t
  const way=y=>{const e=$(y?'owy':'owp'),at=e.getBoundingClientRect().top;$('oerr').hidden=true;hide();SHIP.y=y;payDraw(totals());const D=$('cdlg'),P=$('of').style,miss=()=>Math.round(e.getBoundingClientRect().top-at);P.paddingBottom='';D.scrollTop+=miss();/* окно докручено до конца, а форма стала короче: добираем пустым местом внизу */const m=miss();if(m>0){P.paddingBottom=m+parseFloat(getComputedStyle($('of')).paddingBottom)+'px';D.scrollTop+=m}};
  $('osy').onchange=()=>way(true);$('os0').onchange=()=>way(false);$('oself').onclick=()=>{way(false);$('os0').focus({preventScroll:true});$('owp').scrollIntoView({block:'center'})}}
 /* NAM — поле «Имя» (Артём 24.12: 08:29Z «Да, сделай», 10:24Z «чтобы они выдвигались вниз… написал Артем, пробел, и сразу список пропал», 10:25Z про отчество и большую букву, 10:30Z про галочку).
-   До трёх строк списком ПОД полем: раздвигают форму и ничего не закрывают. Имя — из списка частых имён (порядок от частых к редким, на глаз), отчество собирается из мужских имён, в том числе редких,
+   До четырёх строк списком ПОД полем: раздвигают форму и ничего не закрывают. Имя — из списка частых имён (порядок от частых к редким, на глаз), отчество собирается из мужских имён, в том числе редких,
    фамилия — из реестра (DaData через наш сервер, /stock?ship=fio). Слово вписано целиком (е и ё одна буква) или поставлен пробел — список пропадает. Своё остаётся как написано, сбой молчит */
 const NAM=true,NMS='Александр Сергей Елена Татьяна Андрей Дмитрий Алексей Ольга Наталья Анна Екатерина Ирина Владимир Светлана Николай Михаил Иван Евгений Мария Анастасия Юлия Игорь Юрий Максим Виктор Галина Людмила Олег Валентина Надежда Марина Денис Роман Антон Виталий Павел Артём Илья Константин Вячеслав Владислав Виктория Ксения Кирилл Вадим Валерий Дарья Любовь Вера Лариса Алла Оксана Анатолий Василий Никита Станислав Руслан Тимур Георгий Григорий Пётр Борис Егор Даниил Степан Фёдор Лев Матвей Тимофей Евгения Александра Алина Полина Кристина Елизавета София Софья Диана Вероника Маргарита Алёна Валерия Яна Инна Нина Тамара Артур Марат Рустам Ренат Альберт Эдуард Леонид Геннадий Аркадий Семён Яков Глеб Марк Захар Богдан Арсений Ярослав Святослав Раиса Зинаида Жанна Карина Арина Регина Милана Алиса Варвара Ульяна Ева Василиса Лидия Антонина Эльвира Эльмира Гульнара Лилия Альбина Армен Арсен Давид Карен Тигран Ильдар Айдар Дамир Амир Магомед Ахмед Рашид Родион Всеволод Герман Макар Мирон Роберт Филипп Наталия Данила Ангелина Камила Снежана Роза Майя'.split(' ');
 /* мужские имена, которых нет выше: редких в подсказку имени не даём, а отчество от них нужно */
@@ -479,7 +479,7 @@ if(NAM&&!COPY){const inp=$('oname'),lab=inp.closest('label'),wrap=document.creat
   if(p.length===1)return KN.has(l)||done&&!NMS.some(x=>low(x).startsWith(l));
   return done||(k?isO(l)||isF(l)||l.length>2&&box.hidden&&!wait:KN.has(l)||isO(l))};
  /* v — [что вписать, что на строке] */
- let late=null;const show=(v,by)=>{if(held){late=[v,by];return}if(!v.length||away()||v.some(x=>low(x[0])===low(inp.value)))return hide();
+ let late=null;const show=(v,by)=>{if(held){late=[v,by];return}if(!v.length||away())return hide();
   box.replaceChildren(...v.map(([x,t])=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('role','option');b.textContent=t;b._x=x;b.onclick=()=>pick(x);return b}));if(by)box.append(Object.assign(document.createElement('small'),{textContent:by}));clearTimeout(ct);box.hidden=false;inp.setAttribute('aria-expanded','true');fieldsDraw();
   /* список ушёл под клавиатуру — подвинуть, чтобы он был виден вместе с полем */
   const vv=window.visualViewport,d=box.getBoundingClientRect().bottom+8-(vv?vv.offsetTop+vv.height:innerHeight),m=inp.getBoundingClientRect().top-D.getBoundingClientRect().top-80;if(d>0&&m>0)D.scrollTop+=Math.min(d,m)};
@@ -488,20 +488,35 @@ if(NAM&&!COPY){const inp=$('oname'),lab=inp.closest('label'),wrap=document.creat
  const big=v=>v.replace(/(^|[\s-])(\p{Ll})/gu,(m,a,b)=>{const c=b.toUpperCase();return a+(c.length===b.length?c:b)}),fix=()=>{const c=big(inp.value);if(c===inp.value)return;const a=inp.selectionStart,b=inp.selectionEnd,f=here();inp.value=c;if(f)inp.setSelectionRange(a,b)};
  for(const t of['compositionend','change'])inp.addEventListener(t,fix);
  const uniq=L=>L.filter((x,i)=>L.findIndex(y=>low(y[1])===low(x[1]))===i);
+ /* каждое слово ищем сразу по именам, фамилиям и отчествам, в любом порядке и с каждой буквой заново (Артём 24.12, 11:09–11:11Z: «любых совпадений с любыми фамилиями, именами или отчествами», «Артем» — имя, «Артемо» — Артемов, Артемович).
+    Чего в списке ещё нет, то и предлагаем: имя уже вписано — ищем фамилию и отчество, и так далее. Строк до четырёх */
+ const ALLN=[...new Set([...NMS,...NMR,...NMK])],SEEN=new Map();
+ /* реестр: чтобы он искал фамилии, а не только имена, перед словом ставим имя: уже вписанное или любое подходящее по роду. Ответ короче пяти строк — это всё, что есть: дальше отбираем сами и сервер не дёргаем */
+ const reg=(nm,w)=>{for(let k=w.length;k>1;k--){const v=SEEN.get(nm+' '+w.slice(0,k));if(v&&(k===w.length||v.all))return Promise.resolve(v.l.filter(x=>low(x).startsWith(w)))}
+   return shipApi('/stock?ship=fio',{q:nm?nm+' '+w:w},1500,6000).then(j=>{if(!j||!j.ok||!Array.isArray(j.list))throw 0;const l=[];
+    for(const x of j.list)if(typeof x==='string')for(const t of x.trim().split(/\s+/))if(low(t)!==low(nm)&&low(t).startsWith(w)&&!l.some(y=>low(y)===low(t)))l.push(big(t));
+    if(SEEN.size>300)SEEN.clear();SEEN.set(nm+' '+w,{l,all:j.list.length<5});return l})};
  inp.addEventListener('input',e=>{if(late_(inp))return;if(!e.isComposing)fix();const my=++n,q=inp.value.replace(/\s+/g,' ').trimStart();clearTimeout(tm);wait=false;late=null;if(low(q).length<2||!/^\p{L}+([ '’-]+\p{L}+)* ?$/u.test(q))return hide();
-  const p=q.split(' '),w=low(p[p.length-1]),pre=p.slice(0,-1),lp=pre.map(low),names=()=>NMS.filter(x=>low(x).startsWith(w)&&low(x)!==w);
-  if(!pre.length)return show(NMS.some(x=>low(x)===w)?[]:names().slice(0,3).map(x=>[x,x]));
-  if(p.length>3||w.length<2)return hide();
-  const put=x=>[pre.join(' ')+' '+x,x],nm=lp.find(x=>KN.has(x)),L=[];
-  if(!nm&&!lp.some(isO)){if(KN.has(w))return hide();L.push(...names().slice(0,2).map(put))}
-  if(!lp.some(isO)&&!isO(w)){const s=nm||lp[0],f=nm?fem([...NMS,...NMR,...NMK].find(x=>low(x)===nm)):/[ая]$/.test(s);
-   L.push(...men.map(x=>otch(x,f)).filter(x=>x&&low(x).startsWith(w)).slice(0,2).map(put));
+  const p=q.split(' '),last=p[p.length-1],w=low(last),pre=p.slice(0,-1),lp=pre.map(low);if(p.length>3||w.length<2)return hide();
+  const put=x=>[[...pre,x].join(' '),x],nm=lp.find(x=>KN.has(x)),hasO=lp.some(isO),sur=lp.find(x=>x!==nm&&!isO(x)),
+   /* род: по имени, отчеству или фамилии; у одного слова не знаем */
+   nmx=nm&&ALLN.find(x=>low(x)===nm),g=nmx?(fem(nmx)?'f':'m'):hasO?(lp.some(x=>/на$/.test(x)&&isO(x))?'f':'m'):sur?(/(?:[оеи]в|ин|ын)а$|ая$/.test(sur)?'f':/(?:[оеи]в|ин|ын|ий|ой)$/.test(sur)?'m':''):'',
+   ex=!nm&&(NMS.find(x=>low(x)===w)||!NMS.some(x=>low(x).startsWith(w))&&ALLN.find(x=>low(x)===w)),L=[];
+  if(!nm){const ok=x=>low(x).startsWith(w)&&low(x)!==w&&(!g||(g==='f')===fem(x)),a=NMS.filter(ok),b=!ex&&!a.length&&w.length>3?[...NMR,...NMK].filter(ok):[];if(ex)L.push(ex);L.push(...[...a,...b].slice(0,ex?1:w.length<4&&!pre.length?3:2))}
+  const N=L.length;
+  if(!hasO&&!isO(w)&&(w.length>3||nm||ex||sur||!N)){const O=[];for(const f of g?[g==='f']:[false,true])for(const x of men){const v=otch(x,f);if(v&&low(v).startsWith(w)&&!O.some(y=>low(y)===low(v)))O.push(last+v.slice(last.length))}
+   if(!g)O.sort((a,b)=>/на$/.test(a)-/на$/.test(b));
    /* редкое отчество, которого нет в списке: «…ов» и «…ев» дописываем сами */
-   const m=!L.length&&w.length>5&&w.match(/^(.+[ое]в)(?:и|н)?$/);if(m)L.push(put(big(m[1])+(f?'на':'ич')))}
-  show(uniq(L).slice(0,3));if(isO(w)||away())return;wait=true;
-  tm=setTimeout(()=>shipApi('/stock?ship=fio',{q},1500,6000).then(j=>{if(my!==n)return;wait=false;if(!j||!j.ok||!Array.isArray(j.list))return fieldsDraw();const G=[];
-   for(const x of j.list){if(typeof x!=='string')continue;const t=x.trim().split(/\s+/);if(t.length>lp.length&&lp.every((y,i)=>low(t[i])===y)&&low(t[lp.length]).startsWith(w))G.push(put(t[lp.length]))}
-   const A=uniq([...L.slice(0,2),...G]).slice(0,3);if(G.length)show(A,A.length>Math.min(2,L.length)?'DaData':'');fieldsDraw()}).catch(()=>{if(my===n){wait=false;fieldsDraw()}}),250)});
+   const m=!O.length&&w.length>5&&pre.length&&w.match(/^(.+[ое]в)(?:и|н)?$/);if(m)O.push(big(m[1])+(g==='f'?'на':'ич'));
+   if(!g&&O.length>1){const y=O.find(x=>/на$/.test(x));L.push(O[0],...(y&&!N&&low(y).slice(0,-2)===low(O[0]).slice(0,-2)?[y]:O.slice(1,N?1:2)))}else L.push(...O.slice(0,N?1:2))}
+  const out=(A,by)=>{A=uniq(A.map(put)).slice(0,4);const same=A.some(x=>low(x[1])===w);
+    /* слово дописано. Первое: пока есть, чем продолжить, список остаётся до пробела. Дальше — пропадает сразу */
+    if(same&&(pre.length||A.length<2))return hide();show(A.filter(x=>low(x[1])!==w||x[1]===ex),by)};
+  out(L);if(sur&&(nm||N)||isO(w)||w.length<3||away())return;wait=true;
+  const fin=G=>{if(my!==n)return;wait=false;if(G.length)out([...L.slice(0,3),...G],'DaData');fieldsDraw()},none=()=>[];
+  tm=setTimeout(()=>{(sur?Promise.resolve([]):reg(nmx||(g==='f'||!g&&/(?:[оеи]в|ин|ын)а$/.test(w)?'Анна':'Иван'),w)).catch(none)
+    /* ни имени, ни фамилии: спрашиваем ещё раз одним словом, вдруг это редкое имя */
+    .then(G=>G.length||N||nm||my!==n?G:reg('',w).catch(none)).then(fin)},250)});
  /* закрываем: имя целиком, пробел, выбор, другое поле, касание мимо. Снова откроется, только когда имя правят */
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')stop();else if(e.key==='Escape'&&!box.hidden){e.preventDefault();stop()}});
  /* клавиатуру убрали — список остаётся, по нему можно нажать; ушли в другое поле — закрываем */
