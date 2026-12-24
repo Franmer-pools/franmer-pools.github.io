@@ -435,3 +435,7 @@ main>.ptext{padding-bottom:84px}
 /* «Посчитать ещё раз» под ценами Яндекса (24.12) */
 .shn .shre{display:block;margin:8px 0 0;min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#eaf1fd;color:#1852aa;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .of .ship .shn{font-size:14px}
+/* комментарий под адресом; оба поля растут вниз, чтобы текст был виден целиком */
+.yd label:has(#ocom){margin-top:12px}
+.of #oaddr{font:inherit;font-size:16px;line-height:1.4;min-height:52px}
+.of #oaddr,.of #ocom{font-weight:500;resize:none;overflow:hidden;box-sizing:border-box}
