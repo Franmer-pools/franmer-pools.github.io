@@ -387,6 +387,26 @@ for(const t of['input','change','focusout'])$('of').addEventListener(t,()=>setTi
   box.addEventListener('touchcancel',free);
   box.addEventListener('touchend',e=>{const b=held&&held.b;if(b&&b._x&&e.cancelable){e.preventDefault();held=null;pick(b._x);if(b._x.h!==false)inp.blur()}else free()})}
  for(const k of['','car','truck'])$(SI[k]||'os0').onchange=()=>{$('oerr').hidden=true;SHIP.s=k;payDraw(totals());if(k&&!SHIP.a)inp.focus()}}
+/* NAM — подсказки имени из того же реестра (Артём 24.12, 08:29Z «Да, сделай»). Только помощь: своё имя остаётся как написано, сбой молчит.
+   ВЫКЛАДЫВАТЬ ПОСЛЕ сервера с /stock?ship=fio. Касание как у адреса: выбор, когда палец поднят на той же строке и не сдвинулся; пока палец на списке, список не меняется */
+const NAM=true;
+if(NAM&&!COPY){const inp=$('oname'),box=Object.assign(document.createElement('div'),{id:'onadl',className:'adl',hidden:true});inp.closest('label').after(box);
+ box.setAttribute('role','listbox');box.setAttribute('aria-label','Подсказки имени');for(const[k,v]of[['role','combobox'],['aria-expanded','false'],['aria-controls','onadl'],['aria-autocomplete','list']])inp.setAttribute(k,v);
+ let tm,n=0,held=null,late=null;const here=()=>document.activeElement===inp,low=v=>v.replace(/\s+/g,' ').trim().toLowerCase(),hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
+ const show=v=>{if(held){late=v;return}v=v.filter(x=>low(x)!==low(inp.value));if(!v.length||!here())return hide();
+  box.replaceChildren(...v.map(x=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('role','option');b.textContent=b._x=x;b.onclick=()=>pick(x);return b}),Object.assign(document.createElement('p'),{textContent:DDN,className:'ddn'}));box.hidden=false;inp.setAttribute('aria-expanded','true')};
+ const pick=x=>{n++;clearTimeout(tm);late=null;inp.value=x;hide();fieldsDraw()};
+ inp.addEventListener('input',()=>{const my=++n,q=inp.value.replace(/\s+/g,' ').trimStart();clearTimeout(tm);if(q.trim().length<2||!/^\p{L}+([ '’-]+\p{L}+)* ?$/u.test(q))return hide();
+  if(here())tm=setTimeout(()=>shipApi('/stock?ship=fio',{q},1500,6000).then(j=>{if(my!==n)return;show(j&&j.ok&&Array.isArray(j.list)?j.list.filter(x=>typeof x==='string'&&x).slice(0,5):[])}).catch(()=>{if(my===n)hide()}),250)});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){n++;clearTimeout(tm);hide()}else if(e.key==='Escape'&&!box.hidden){n++;e.preventDefault();hide()}});
+ document.addEventListener('click',e=>{if(e.target!==inp&&!box.contains(e.target))hide()});
+ document.addEventListener('focusin',e=>{if(e.target!==inp&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))hide()});
+ box.addEventListener('mousedown',e=>e.preventDefault());
+ const free=()=>{held=null;if(late){const v=late;late=null;show(v)}};
+ box.addEventListener('touchstart',e=>{const t=e.touches[0],b=e.target.closest('button');held=e.touches.length===1&&b?{b,x:t.clientX,y:t.clientY}:{}},{passive:true});
+ box.addEventListener('touchmove',e=>{const t=e.touches[0];if(held&&held.b&&Math.hypot(t.clientX-held.x,t.clientY-held.y)>10)held={}},{passive:true});
+ box.addEventListener('touchcancel',free);
+ box.addEventListener('touchend',e=>{const b=held&&held.b;if(b&&e.cancelable){e.preventDefault();held=null;pick(b._x);inp.blur()}else free()})}
 /* подсказки и цена: сначала обычный адрес сервера; молчит или сбой — сразу второй путь, берём первый ответ. Запомненный запасной порт (см. начало файла) тут не ловушка: основной путь пробуем всегда */
 const shipApi=(path,body,next,ms)=>new Promise((res,rej)=>{const H='https:/'+'/vm2612045462.vds.ru',K='fr-b8',cs=[];let sp=0;try{sp=Date.now()-(+sessionStorage.getItem(K)||0)<6e5}catch(e){}
   const P=sp?[':8443','']:['',':8443'];let k=0,bad=0,t2;const tm=setTimeout(()=>end(rej),ms);let fin=false;
