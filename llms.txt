@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с ценой и наличием, почти у всех есть фото.
 
-- Сейчас в продаже: 324 позиции (обновлено 2026-12-24)
+- Сейчас в продаже: 325 позиций (обновлено 2026-12-24)
 - Телефон: +7 (495) 565-32-70, пн–пт 10:00–18:00, сб и вс выходные
 - Склад: Москва, БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А
 - Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.
@@ -16,7 +16,7 @@
 - [Химия и реагенты](https://franmer-shop.ru/himiya-dlya-basseyna.html): 9 позиций
 - [Скиммеры, форсунки и стоки](https://franmer-shop.ru/skimmery-forsunki-dlya-basseyna.html): 59 позиций
 - [Подводное освещение](https://franmer-shop.ru/prozhektory-dlya-basseyna.html): 45 позиций
-- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 54 позиции
+- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 55 позиций
 - [Нагрев и теплообмен](https://franmer-shop.ru/teploobmenniki-i-nagrevateli-dlya-basseyna.html): 7 позиций
 - [Противотоки и гидромассаж](https://franmer-shop.ru/protivotoki-i-gidromassazh-dlya-basseyna.html): 46 позиций
 - [Покрытия и барабаны](https://franmer-shop.ru/pokryvala-dlya-basseyna.html): 18 позиций
@@ -51,6 +51,7 @@
 - [V 20 Плавающая заслонка для скиммера, цвет серый](https://franmer-shop.ru/tovar/v-20-plavayuschaya-zaslonka-dlya-skimmera-cvet-seryy-876f11.html): 5 997 ₽, Германия
 - [WAGO Клемма 3x2.5 мм 1 шт.](https://franmer-shop.ru/tovar/wago-klemma-3x2-5-mm-1-sht-45c997.html): 51 ₽
 - [WAGO Клемма 5х4 мм 1 шт.](https://franmer-shop.ru/tovar/wago-klemma-5h4-mm-1-sht-59e9ed.html): 88 ₽
+- [WAGO Соединительная клемма 5-ти проводная с пастой 2273-245 6 шт. в блистере 2588](https://franmer-shop.ru/tovar/wago-soedinitelnaya-klemma-5-ti-provodnaya-s-pastoy-2273-245-6-sht-v-b-c5ea6a.html): 46 ₽
 - [WAGO Соединительная клемма 5-ти проводная с пастой, 1 шт.](https://franmer-shop.ru/tovar/wago-soedinitelnaya-klemma-5-ti-provodnaya-s-pastoy-1-sht-69606f.html): 53 ₽
 - [Авт. установка дезинфекции воды Basic для гипохлорита натрия (redox) и рН](https://franmer-shop.ru/tovar/avt-ustanovka-dezinfekcii-vody-basic-dlya-gipohlorita-natriya-redox-i-6bc92d.html): 65 544 ₽, Италия
 - [Авт. установка дезинфекции воды WDPHRH (СН) 00002 peristaltic 230VAC для redox и рН, в комплекте](https://franmer-shop.ru/tovar/avt-ustanovka-dezinfekcii-vody-wdphrh-sn-00002-peristaltic-230vac-dlya-0dab6e.html): 205 166 ₽
