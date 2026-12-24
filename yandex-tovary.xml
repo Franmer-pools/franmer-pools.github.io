@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-24T15:51+03:00">
+<yml_catalog date="2026-12-24T16:17+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -2547,6 +2547,18 @@
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/6ba02068bf598a.jpg</picture>
 <description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Производитель Solmar, страна производства Китай, артикул 9015701. Характеристики: диаметр — 60 см. Новый товар со склада в Москве.</description>
+<country_of_origin>Китай</country_of_origin>
+</offer>
+<offer id="9f8ff7f9fe027f" available="true">
+<name>Фильтр Solmar SP, диам 45 см, с клапаном и манометром</name>
+<vendor>Solmar</vendor>
+<vendorCode>88011703</vendorCode>
+<url>https://franmer-shop.ru/tovar/filtr-solmar-sp-diam-45-sm-s-klapanom-i-manometrom-9f8ff7.html</url>
+<price>16425</price>
+<currencyId>RUR</currencyId>
+<categoryId>5</categoryId>
+<picture>https://franmer-shop.ru/img/9f8ff7f9fe027f.jpg</picture>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Производитель Solmar, страна производства Китай, артикул 88011703. Характеристики: диаметр — 45 см. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
 </offer>
 <offer id="3b302b1bf9c351" available="true">
