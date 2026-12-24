@@ -455,3 +455,26 @@ main>.ptext{padding-bottom:84px}
 .of .shc.no{box-shadow:none}
 .of .ship.po .shc{background:#fff;box-shadow:0 0 10px rgba(17,41,146,.07)}
 @media (prefers-reduced-motion:reduce){.fw::after,.of .fw input,.of .fw textarea{transition:none}}
+
+/* способ получения: два больших блока, раскрыт и зелёный всегда один (Артём 24.12, 08:53Z) */
+.of .way{border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px #a9c9f2,0 0 10px rgba(17,41,146,.05);transition:box-shadow .18s}
+.of .way.on{background:#fafdfb;box-shadow:inset 0 0 0 2px #2f9e4f,0 0 0 3px rgba(47,158,79,.12),0 0 14px rgba(47,158,79,.3)}
+.of .wh{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:12px;min-height:64px;margin:0;padding:12px 16px;color:var(--ink);cursor:pointer}
+.of .wh b{font-size:18px;font-weight:800;line-height:1.25}
+.of .wh em{font-style:normal;font-size:16px;font-weight:750;white-space:nowrap}
+.of .wh em small{font-size:13px;font-weight:600;color:var(--muted)}
+.of .wh input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;padding:0;border-radius:50%;background:#e3edfb;box-shadow:inset 0 0 0 1px #a9c9f2;cursor:pointer}
+.of .wh input:checked{background:#2f9e4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/28px no-repeat;box-shadow:none}
+.of .wh input:focus-visible{outline:2px solid #1852aa;outline-offset:2px}
+.of .way>.wb{display:none}
+.of .way.on>.wb{display:grid;gap:10px;margin:0;padding:2px 14px 16px}
+.wp .pk{padding-left:42px;font-style:normal;font-size:15px;font-weight:500;line-height:1.35;color:var(--ink)}
+.wp .pk:first-child{font-size:16px}
+.wp .pk:nth-child(2){font-size:12.75px}
+.of .wp{gap:4px!important}
+.wp .pk a{color:#1852aa;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.shno #oself{display:block;width:100%;min-height:48px;margin:0 0 10px;border:0;border-radius:14px;background:#fff;color:#1852aa;font:inherit;font-size:16px;font-weight:750;box-shadow:0 0 10px rgba(17,41,146,.1);cursor:pointer}
+.of .ship.po #owy,.of .ship.po .wh{display:none}
+.of .ship.po .way{background:#fff;box-shadow:0 0 10px rgba(17,41,146,.07)}
+.of .ship.po .wb{padding:14px 16px}.ship.po .pk{padding-left:0}
+.of .ostop.calm{color:var(--ink);font-weight:600}
