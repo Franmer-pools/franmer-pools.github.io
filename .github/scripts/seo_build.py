@@ -4,6 +4,7 @@
 - sitemap.xml со всеми страницами и llms.txt для нейросетей.
 Цена — та же формула, что price() в app.js: розница из реестра, не ниже закупки. Запуск: python3 .github/scripts/seo_build.py"""
 import json, re, os, html, datetime, glob, math, hashlib
+import podbor
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
@@ -569,6 +570,7 @@ def main():
         a = fill_grid(f, L)
         if (f != 'index.html' and item_list(f, L)) or a:
             changed.add('' if f == 'index.html' else f)
+    changed |= podbor.build(ROOT, items, used, rub)   # «Как выбрать» и таблицы подбора в четырёх разделах
     # карта сайта
     day = lambda u: today if u in changed else was.get(SITE + u, today)
     pages = ['', *dict.fromkeys(list(SL.values()) + list(FPAGE.values())), *DOCS]
