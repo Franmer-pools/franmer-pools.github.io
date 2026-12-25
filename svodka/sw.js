@@ -14,7 +14,7 @@ self.addEventListener('push',e=>{e.waitUntil((async()=>{
   let t='Вечерняя сводка готова',b='Нажми, чтобы открыть.',g='svodka',c='';
   let on=false;try{const m=await (await box()).match('note');if(m){await (await box()).delete('note');on=true}}catch(x){}
   if(on){t='Уведомления включены';b='Сводка будет приходить каждый вечер около 21:00.'}
-  else{const j=await kind();if(j.k==='s'){t='Клиент близко к покупке';b='Нажми, чтобы посмотреть.';g='klient';c=/^[0-9a-f]{12}$/.test(j.c||'')?j.c:'new'}}
+  else{const j=await kind();if(j.k==='s'){t='Клиент близко к покупке';b='Нажми, чтобы посмотреть.';g='klient';c=/^[0-9a-f]{12}$/.test(j.c||'')?j.c:'new'}else if(j.k==='p'){t='Пришла оплата';b='Нажми, чтобы посмотреть.';g='oplata';c='pay'}else if(j.k==='i'){t='Выставлен счёт';b='Нажми, чтобы посмотреть.';g='schet';c='inv'}else if(j.k==='b'){t='Пришла оплата и выставлен счёт';b='Нажми, чтобы посмотреть.';g='oplata';c='pay'}else if(j.k==='v'){t='Новый посетитель из поиска';b=String(j.t||'').slice(0,150)||'Нажми, чтобы посмотреть.';g='sayt';c='vis'}}
   await self.registration.showNotification(t,{body:b,icon:'icon-192.png?v=2',badge:'icon-192.png?v=2',tag:g,renotify:true,data:{c}})})())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=self.registration.scope,k=(e.notification.data||{}).c||'';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{for(const c of L){if(c.url.startsWith(u)){c.postMessage(k?{k}:'fresh');return c.focus()}}return self.clients.openWindow(u+(k?'#k='+k:''))}))});
