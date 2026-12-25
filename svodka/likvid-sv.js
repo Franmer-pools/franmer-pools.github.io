@@ -58,7 +58,7 @@ function grp(g,k){var on=sec===k&&open===g.g,I=g.items,n=on&&!more&&I.length>10?
 function disc(g){var c=cur(g),p=pick!=null?pick:c,w=who===sec+g.g,h='<div class="sr"><span>Скидка на группу</span><b>'+c+'%</b>'+(D.ro||busy?'':'<button class="tx" type="button" data-ed="1" aria-expanded="'+ed+'">'+(ed?'Закрыть':'Изменить')+'</button>')+'</div>';
   if(ed&&!D.ro){h+='<div class="pp" role="group" aria-label="Скидка на группу">'+[5,10,15,20].map(function(x){return'<button class="pb" type="button" data-p="'+x+'" aria-pressed="'+(x===p)+'"'+(busy?' disabled':'')+'>'+x+'%</button>'}).join('')+'</div>';
     if(busy)h+='<p class="cf" role="status">Записываю скидку '+p+'%…</p>';
-    else if(p!==c)h+='<div class="cf">Поставить '+p+'% на «'+esc(g.n)+'»'+(sec==='nl'?' в неликвиде':'')+'? Цены на сайте поменяются.<div><button class="go" type="button" data-go="1">Поставить '+p+'%</button><button class="nogo" type="button" data-un="1">Не менять</button></div></div>'}
+    else if(p!==c)h+='<div class="cf">Поставить '+p+'% на «'+esc(g.n)+'»'+(sec==='nl'?' в неликвиде':'')+'? Цены на сайте поменяются.<div><button class="go" type="button" data-go="1">Выполнить</button><button class="nogo" type="button" data-un="1">Не менять</button></div></div>'}
   return h+(w&&bad?'<p class="no" role="alert">'+bad+'</p>':w&&note?'<p class="ok" role="status">'+note+'</p>':g.wait&&!busy?'<p class="cf mut">Скидка записана, цены на сайте ещё меняются.</p>':'')}
 
 function put(){var g=open,p=pick;if(busy||!g||p==null)return;var n=G(g),was=cur(n),nm='«'+esc(n.n)+'»';busy=true;who=sec+g;note=bad='';seq++;draw();
@@ -66,8 +66,8 @@ function put(){var g=open,p=pick;if(busy||!g||p==null)return;var n=G(g),was=cur(
     if(r&&r.net)return ask().then(function(z){return{z:z,net:1}});   /* ответа нет: узнаём, что записано на самом деле */
     return{z:r}}).then(function(o){busy=false;var ok=take(o.z),c=ok?cur(G(g)):null;
     if(ok&&c===p){pick=null;ed=false;note='<b>Готово: скидка '+p+'% на группу '+nm+'.</b> '+(G(g)&&G(g).wait?'Цены на сайте поменяются в течение часа.':'')}
-    else if(ok)bad='<b>Не записалось, скидка прежняя: '+c+'%.</b> Нажми «Поставить» ещё раз.';
-    else if(o.net){bad='<b>Связь пропала, не знаю, записалась ли скидка.</b> Проверь интернет и нажми «Поставить» ещё раз: дважды она не сложится.'}
+    else if(ok)bad='<b>Не записалось, скидка прежняя: '+c+'%.</b> Нажми «Выполнить» ещё раз.';
+    else if(o.net){bad='<b>Связь пропала, не знаю, записалась ли скидка.</b> Проверь интернет и нажми «Выполнить» ещё раз: дважды она не сложится.'}
     else bad='<b>Не записалось, скидка прежняя: '+was+'%.</b> '+esc(String(o.z&&o.z.message||'Сервер не принял').replace(/[.\s]+$/,''))+'. Можно попробовать ещё раз.';
     draw()})}
 function foc(s){var b=box(sec),e=b&&b.querySelector(s);if(e)e.focus({preventScroll:true})}
