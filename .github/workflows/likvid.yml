@@ -1,0 +1,39 @@
+name: Скидки ликвида
+# Артём или Ксения назначили скидку группе в папке «Ликвид» кабинета: переносим на сайт. Без Claude, лимиты не тратит.
+# Каждые 10 минут спрашиваем сервер; менять нечего — на этом всё.
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: likvid
+  cancel-in-progress: false
+jobs:
+  likvid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Есть ли что менять
+        id: q
+        run: |
+          r=$(curl -s --max-time 40 'https://vm2612045462.vds.ru/q.json?lk=1' || true)
+          echo "$r" | grep -q '"lk"' || r=$(curl -s --max-time 40 'https://vm2612045462.vds.ru:8443/q.json?lk=1' || true)
+          if echo "$r" | grep -Eq '"todo": ?1'; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "менять нечего"; fi
+      - uses: actions/checkout@v4
+        if: steps.q.outputs.go == '1'
+        with:
+          ref: main
+      - name: Поставить скидки, пересчитать цены, страницы и файл Яндекса
+        if: steps.q.outputs.go == '1'
+        run: |
+          START=$(git rev-parse HEAD)
+          python3 .github/scripts/likvid.py
+          python3 .github/scripts/nacenka.py
+          python3 .github/scripts/seo_build.py
+          python3 .github/scripts/yml_feed.py
+          git config user.name "franmer-night"
+          git config user.email "franmer-night@users.noreply.github.com"
+          python3 .github/scripts/save_site.py "$START" "Скидки ликвида из кабинета"
+          python3 .github/scripts/indexnow.py "$START" || true

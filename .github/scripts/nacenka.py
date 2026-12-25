@@ -7,6 +7,8 @@
   st = 'm' — средняя цена в магазинах; st = 'r' — магазинов нет, зачёркнута розничная цена из 1С (r при plan «1С»).
   sd — процент, который видит покупатель. Он всегда считается от настоящей цены rs, рисовать больше нельзя.
   sk — свой процент товара, если на 20% вышло бы ниже закупки (сама закупка здесь не хранится).
+  lk — скидка, которую Артём или Ксения назначили группе ходовых товаров в папке «Ликвид» кабинета: 5, 10 или 15 (Артём 25.12.2026);
+       ставит likvid.py, она главнее 20% и sk.
   Ниже закупки цена не опускается: Артём 24.12.2026 «Подними до закупки», «ниже закупки не будем пока».
   Закупки здесь нет и быть не должно: репозиторий открытый. rc — цена по правилу; сервер FRANMER ночью сверяет её с закупкой
   и отвечает mn — ниже этой цены не ставить (galka_1c.py). Подешевел рынок: цена опустится после ответа сервера, на день позже.
@@ -23,6 +25,15 @@ SKIDKA = 20           # процентов от средней цены мага
 BASE15 = 15           # расчётная обычная цена: основа для б/у и для товара, которому не с чем сравнить
 MIN_SHOW = 3          # скидку меньше 3% не рисуем
 RETAIL = 'montazh/retail.json'
+
+
+def lik(e):
+    v = e.get('lk')
+    return v if v in (5, 10, 15) and not e.get('u') else None
+
+
+def pct(e):
+    return lik(e) or min(SKIDKA, e.get('sk', SKIDKA))
 
 
 def rnd(v):
@@ -56,7 +67,7 @@ def regular_site_price(e):
     if not e or e.get('off') or not e.get('r'):
         return None
     m = market_mean(e)
-    return floor(e, round((e['r'] if m is None else m) * (100 - BASE15) / 100))
+    return floor(e, round((e['r'] if m is None else m) * (100 - (lik(e) or BASE15)) / 100))
 
 
 def rule_price(e):
@@ -65,8 +76,8 @@ def rule_price(e):
         return None
     b = compare_base(e)
     if b:
-        return rnd(b[0] * (100 - min(SKIDKA, e.get('sk', SKIDKA))) / 100)
-    return round(e['r'] * (100 - BASE15) / 100)
+        return rnd(b[0] * (100 - pct(e)) / 100)
+    return round(e['r'] * (100 - (lik(e) or BASE15)) / 100)
 
 
 def quote(e):
@@ -80,7 +91,7 @@ def quote(e):
     if b is None:
         return {'rs': reg}
     old, st = b
-    pc = min(SKIDKA, e.get('sk', SKIDKA))
+    pc = pct(e)
     v = rnd(old * (100 - pc) / 100)
     p = floor(e, v)
     sd = pc if p == v else int((1 - p / old) * 100)
