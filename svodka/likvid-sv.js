@@ -1,5 +1,5 @@
 /* «Ликвид» и «Неликвид» в «Сводке» (25.12, Артём: «Можешь вообще сделать разделы ликвид и не ликвид. Я захожу в раздел, и там я уже назначаю скидку»).
-   Две папки на странице, их строки и раскрытие рисует она сама (index.html, papk), здесь сумма в строке и содержимое. Внутри группы, нажал: товары. Скидка — одна строка внутри группы («это не главное, что возглавляет»),
+   Две папки в ряду сверху, плитки рисует страница (index.html, dt), здесь сумма на плитке и содержимое. Внутри группы, нажал: товары. Скидка — одна строка внутри группы («это не главное, что возглавляет»),
    проценты видно только по «Изменить», записывает только «Поставить». Данные и скидки: /stock?lk=1, ликвид в groups, неликвид в rest. Нет rest — сервер его ещё не умеет, так и пишем.
    Убрать: стереть в index.html строку со script likvid-sv.js, обе папки пропадут, остальное работает. Связь пропала после нажатия: не гадаем, а спрашиваем сервер, что записано. */
 (function(){'use strict';
@@ -38,8 +38,8 @@ function take(r){                 /* ST: '' ещё не знаем, ok, off — 
 function load(){var n=++seq;if(!D){ST='';draw()}return ask().then(function(r){if(n!==seq||busy)return;take(r);draw()})}
 
 var err=function(){return ST==='off'?'ещё не подключён':ST==='err'?'не собралось':ST===''?'смотрю…':!D.ready?'считается':''};
-function row(k){var t=document.querySelector('#'+k+' .fh>b');if(!t)return;var e=err()||(LST(k)?'':'ещё не подключён'),A=e?[]:all(k);
-  t.className=e||!A.length?'o':'';t.innerHTML=e||(A.length?mln(sum(A))+'<i>'+pl(A.length,'товар','товара','товаров')+'</i>':'сейчас нет')}
+function row(k){var t=document.querySelector('#t-'+k+' b'),h=document.getElementById('h-'+k),e=err()||(LST(k)?'':'ещё не подключён'),A=e?[]:all(k);if(!t)return;
+  t.className=e||!A.length?'o':'';t.textContent=e?ST===''?'смотрю…':'нет данных':A.length?mln(sum(A)).replace(/(млн).*/,'$1'):'пусто';if(h)h.textContent=e||(A.length?rub(sum(A))+', '+pl(A.length,'товар','товара','товаров'):'сейчас нет')}
 function draw(){['lk','nl'].forEach(function(k){var b=box(k);if(b){row(k);b.innerHTML=body(k)}})}
 var say=function(b,t){return'<div class="c"><b style="font-weight:600">'+b+'</b><p class="f">'+t+'</p></div>'};
 function body(k){var L;

@@ -26,7 +26,14 @@ main{max-width:480px;margin:0 auto}
 h1{font-size:23px;font-weight:750;line-height:1.2;letter-spacing:-.01em}
 h2{font-size:16px;font-weight:750;line-height:1.3;margin:18px 2px 9px;scroll-margin-top:12px}
 /* папки: строка с названием и главным числом, раскрывается вниз, открыта одна */
-.cap{margin:15px 2px 7px}.fs{margin-top:10px}.cap+.fs{margin-top:0}.fd{scroll-margin-top:8px}
+.dirs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:9px -16px 0;padding:4px 16px 12px}.dirs::-webkit-scrollbar{display:none}
+.dt{position:relative;flex:none;display:flex;flex-direction:column;align-items:flex-start;width:81px;min-height:98px;padding:9px 4px 9px 9px;border-radius:15px;background:#fff;box-shadow:var(--sh);text-align:left;transition:background .15s}.dt:last-child{width:98px}
+.dt svg{display:block;margin-bottom:6px}.dt svg .a{fill:#8fb8f0}.dt svg .b{fill:#c3dafa}
+.dt span{font-weight:600;font-size:14px;line-height:1.15;letter-spacing:-.01em}.dt b{margin-top:auto;padding-top:4px;font-weight:750;font-size:14px;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}.dt b.o{font-weight:400;font-size:13px;color:var(--mut)}
+.dt.on{background:var(--blue);color:#fff}.dt.on b.o{color:#d5e3f8}.dt.on svg .a{fill:#7fa9e6}.dt.on svg .b{fill:#fff}
+.dt i{position:absolute;top:8px;right:8px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#0f8a4b;color:#fff;font:650 12px/19px Onest,Arial,sans-serif;text-align:center}
+.dr{margin-bottom:16px}.dr>h2:first-child{margin:2px 2px 8px}.dr .fs{margin-top:0}
+.fs{margin-top:10px}.fd{scroll-margin-top:8px}
 .fh{display:flex;align-items:center;gap:9px;width:100%;min-height:43px;padding:7px 14px;background:#fff;text-align:left;box-shadow:var(--sh)}
 .fd+.fd .fh{box-shadow:0 -1px 0 #edf1f8,var(--sh)}.fd:first-child .fh,.fd.on+.fd .fh{border-top-left-radius:15px;border-top-right-radius:15px}.fd:last-child .fh,.fd.on .fh{border-bottom-left-radius:15px;border-bottom-right-radius:15px}
 .fh>span{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.25}.fh em{display:block;font-style:normal;font-size:13px;color:#0b6b3a}
@@ -103,7 +110,7 @@ ol{padding-left:20px;margin-top:6px}ol li{margin-top:3px}
 </main>
 <audio id="au" preload="none"></audio>
 <script src="sprosit.js?v=1"></script>
-<script src="likvid-sv.js?v=2"></script>
+<script src="likvid-sv.js?v=3"></script>
 <script>
 'use strict';
 const HOSTS=['https://vm2612045462.vds.ru','https://vm2612045462.vds.ru:8443'];
@@ -153,17 +160,13 @@ const note=t=>{const m=$('gm');if(m)m.textContent=t||''};
 /* источник не ответил: так и пишем, старых цифр не показываем */
 const bad=(t,s)=>'<div class="c bad"><b>'+esc(t)+'</b><p>'+esc((s&&s.msg)||'Источник не ответил.')+(s&&s.t?' Последняя попытка в '+esc(s.t)+'.':'')+'</p></div>';
 function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k].ok;p.hidden=false;
-  const d=day(D.day),h=[];
+  const d=day(D.day),h=[],go='<button class="b2" id="go" type="button"'+(D.busy?' disabled':'')+'>'+(d?'Собрать заново':'Собрать сейчас')+'</button>';
   const fr=D.fr,NT=d&&fr&&D.today&&D.day!==D.today,d1=NT?day(D.today):d;   /* обновил днём: страница за сегодня, а список клиентов вчерашнего вечера сверен с 1С */
   h.push('<h1>'+(d?'Сводка за '+dm(NT?D.today:D.day):'Вечерняя сводка')+'</h1>');
-  if(fr)h.push('<p class="when">'+WD[d1.getDay()]+', обновлена в '+esc(fr.at)+' по Москве<span id="wr">'+(fr.r?', дочитываю клиентов и сайт…':'')+'</span></p>'+(NT?'<p class="when">Вечерняя соберётся около 21:00.</p>':''));
+  if(fr)h.push('<p class="when">'+WD[d1.getDay()]+', обновлена в '+esc(fr.at)+' по Москве<span id="wr">'+(fr.r?', дочитываю клиентов и сайт…':'')+'</span></p>');
   else h.push('<p class="when">'+(d?WD[d.getDay()]+(D.at?', собрана в '+esc(D.at)+(D.day!==(D.atd||D.day)?' '+dm(D.atd):'')+' по Москве':''):'Ещё ни разу не собиралась')+'</p>');
-  if(D.busy)h.push('<div class="c"><b style="font-weight:650">Собираю сводку, это 1–3 минуты</b><p class="mut">Страница обновится сама.</p></div>');
-  else if(d&&D.today&&D.day!==D.today&&!fr)h.push('<p class="when late">Это не сегодняшняя сводка, новая соберётся около 21:00.</p>');
   if(d){
-    if(D.say)h.push('<button class="play" id="pl" type="button">'+PLAY+'<b>Прочитать вслух</b><span>'+left()+'</span></button><p class="msg" id="plm" role="status"></p>');
     const K=D.kl||[],Z=D.zv||{},V=D.st||{},zl=Z.L||[],TK=D.tk&&D.tk.L?D.tk:null,ZT=TK?TK.L.filter(x=>x.d===D.today):zl,zok=TK?!TK.er:ok('zv');
-    h.push('<div id="sp1c"></div>');
     const HT=new Map((D.hot||[]).map(x=>[x.c,x])),IN=new Set([...K,...(ok('kl')&&D.lt||[])].map(x=>x.c)),NW=(D.hot||[]).filter(x=>!ok('kl')||!IN.has(x.c));
     const nw=x=>'<span class="nw">Новое '+(x.at.slice(0,10)===D.today?'сегодня':dm(x.at))+' в '+hm(x.at)+': '+esc(x.w.join(', '))+'</span>';
     const KS=K.filter(x=>HT.has(x.c)).concat(K.filter(x=>!HT.has(x.c))),tot=K.reduce((a,x)=>a+(+x.s||0),0),cut=f=>{const a=[];f(a);return a.join('')},old=D.day!==D.today;
@@ -192,27 +195,37 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
     const W=ok('st')&&V.m&&!V.m.er&&V.m.wm||{},st=cut(h=>{
       if(!ok('st'))h.push(bad('Подробности по сайту не собрались',S.st));
       else if(V.m&&!V.m.er){SITE=V;h.push('<div class="c">'+(W.s!=null?'В поиске Яндекса сайт показали <b style="font-weight:650">'+W.s+' '+pl(W.s,'раз','раза','раз')+'</b>, перешли <b style="font-weight:650">'+W.c+' '+pl(W.c,'раз','раза','раз')+'</b>.<span class="f" style="display:block;margin-top:1px">'+per(W)+'</span>':'Показы в поиске Яндекс не отдал.')+'<div class="kd" id="k-site"></div></div>')}
-      else h.push('<div class="c">'+(V.f?'<p class="f">'+esc(V.f)+'</p>':'')+'<p class="f">Подробности по сайту не собрались. Нажми внизу «Собрать заново».</p></div>')});
+      else h.push('<div class="c">'+(V.f?'<p class="f">'+esc(V.f)+'</p>':'')+'<p class="f">Подробности по сайту не собрались. Потяни страницу вниз, чтобы собрать заново.</p></div>')});
 
     const KN=K.length+NW.length,O=D.op,I=D.iv,U=D.vs,VP=D.vp,PM=D.pm,G=D.gg,none=t=>bad(t,{msg:'Сервер их пока не отдаёт.'}),nn=X=>X?(X.L||[]).filter(x=>x.new).length:0;
     const am=X=>!X||X.er&&!X.at||!X.T?[null]:X.T.n?[rub(X.T.t),X.T.n+' шт.']:['пока не было',0],qn=X=>{if(!X||X.er)return[null];const n=(X.L||[]).filter(isT).length;return n?[n,'']:['пока не было',0]};
     const vt=U&&!(U.er&&!U.at)&&U.T||null,F=(id,t,v,n,b)=>papk(id,t,v[0],v[1],n,b);
-    if(window.LKSV)h.push('<div class="fs">'+F('lk','Ликвид',['смотрю…',0],0,'<div class="lkb" data-k="lk"></div>')+F('nl','Неликвид',['смотрю…',0],0,'<div class="lkb" data-k="nl"></div>')+'</div>');
-    h.push('<h2 class="cap">Бассейны<span>сегодня</span></h2><div class="fs">'+
+    const LB=window.LKSV,nw3=(...X)=>X.reduce((a,b)=>a+b,0),hn=(D.hot||[]).length,oT=O&&!(O.er&&!O.at)&&O.T,qv=qn(VP);
+    h.push('<div class="dirs" id="dirs" role="group" aria-label="Папки">'+(LB?dt('lk','Ликвид',['смотрю…',0],0)+dt('nl','Неликвид',['смотрю…',0],0):'')+
+      dt('bas','Бассейны',!oT?[null]:oT.n?[kor(oT.t)]:['нет оплат',0],nw3(nn(O),nn(I),hn))+dt('shop','Franmer Shop',!vt?[null]:vt.t?[vt.t+' чел.']:['никого',0],nw3(nn(U),nn(PM)))+
+      dt('more','Ещё',qv[0]==null?[null]:qv[1]===0?['0 вопросов',0]:[qv[0]+' '+pl(qv[0],'вопрос','вопроса','вопросов')],nn(VP))+'</div>');
+    if(LB)h.push(dr('lk','<h2>Ликвид<span id="h-lk"></span></h2><div class="lkb" data-k="lk"></div>')+dr('nl','<h2>Неликвид<span id="h-nl"></span></h2><div class="lkb" data-k="nl"></div>'));
+    h.push(dr('bas','<h2>Бассейны<span>сегодня</span></h2><div class="fs">'+
       F('op','Оплаты',am(O),nn(O),O?cut(pays):none('Оплаты не собрались'))+
       F('iv','Выставленные счета',am(I),nn(I),I?cut(invs):none('Счета не собрались'))+
       F('zv','Разговоры с клиентами',!zok?[null]:ZT.length?[ZT.length,'']:['пока не было',0],0,zv)+
-      F('kl','Ближе всего к покупке',!ok('kl')?[null]:KN?[KN,old?'на '+dm(D.day).replace(/( ...).*/,'$1'):pl(KN,'клиент','клиента','клиентов')]:['новых нет',0],(D.hot||[]).length,kl)+'</div>');
-    h.push('<h2 class="cap">Franmer Shop<span>сегодня</span></h2><div class="fs">'+
+      F('kl','Ближе всего к покупке',!ok('kl')?[null]:KN?[KN,old?'на '+dm(D.day).replace(/( ...).*/,'$1'):pl(KN,'клиент','клиента','клиентов')]:['новых нет',0],hn,kl)+'</div>'));
+    h.push(dr('shop','<h2>Franmer Shop<span>сегодня</span></h2><div class="fs">'+
       F('vs','Посетители',!vt?[null]:vt.t?[vt.t,'вчера '+vt.y]:['пока никого',vt.y?'вчера '+vt.y:0],nn(U),U?cut(vis):none('Посетители не собрались'))+
       F('pm','Разговоры с помощницей',qn(PM),nn(PM),PM?helps():none('Разговоры помощниц не собрались'))+
-      F('st','Что смотрели и искали',W.s!=null?[W.s,pl(W.s,'показ','показа','показов')+' за неделю']:[null],0,st)+'</div>');
-    h.push('<div class="fs">'+F('vp','Вопросы сотрудников',qn(VP),nn(VP),VP?asks():none('Вопросы не собрались'))+
-      (G?F('gg','Расход на Google',[usd(G.d),'сегодня'],0,'<div class="c"><div class="r"><b>За сегодня</b><strong>'+usd(G.d)+'</strong></div><p class="f">'+(G.m==null?'Всего ':'За месяц '+usd(G.m)+', всего ')+usd(G.a)+'. Это расшифровка звонков, пересказ и голос, по подсчёту сервера. Точный остаток видно в Google.'+(G.stop?' <b style="color:#a3480a;font-weight:650">'+esc(G.stop)+'</b>':'')+'</p></div>'):'')+'</div>');
+      F('st','Что смотрели и искали',W.s!=null?[W.s,pl(W.s,'показ','показа','показов')+' за неделю']:[null],0,st)+'</div>'));
+    h.push(dr('more','<h2>Ещё</h2><div class="fs">'+F('vp','Вопросы сотрудников',qv,nn(VP),VP?asks():none('Вопросы не собрались'))+
+      (G?F('gg','Расход на Google',[usd(G.d),'сегодня'],0,'<div class="c"><div class="r"><b>За сегодня</b><strong>'+usd(G.d)+'</strong></div><p class="f">'+(G.m==null?'Всего ':'За месяц '+usd(G.m)+', всего ')+usd(G.a)+'. Это расшифровка звонков, пересказ и голос, по подсчёту сервера. Точный остаток видно в Google.'+(G.stop?' <b style="color:#a3480a;font-weight:650">'+esc(G.stop)+'</b>':'')+'</p></div>'):'')+'</div>'+go+'<div id="pu"></div>'));
+    if(NT)h.push('<p class="when">Вечерняя соберётся около 21:00.</p>');
+    if(D.busy)h.push('<div class="c"><b style="font-weight:650">Собираю сводку, это 1–3 минуты</b><p class="mut">Страница обновится сама.</p></div>');
+    else if(d&&D.today&&D.day!==D.today&&!fr)h.push('<p class="when late">Это не сегодняшняя сводка, новая соберётся около 21:00.</p>');
+    if(D.say)h.push('<button class="play" id="pl" type="button">'+PLAY+'<b>Прочитать вслух</b><span>'+left()+'</span></button><p class="msg" id="plm" role="status"></p>');
+    h.push('<div id="sp1c"></div>');
   }
   if(!d)h.push('<div id="sp1c"></div>');
-  h.push('<div id="pu"></div><button class="b2" id="go" type="button"'+(D.busy?' disabled':'')+'>'+(d?'Собрать заново':'Собрать сейчас')+'</button><p class="msg" id="gm" role="status"></p>');
-  p.innerHTML=h.join('');
+  if(!d){if(D.busy)h.push('<div class="c"><b style="font-weight:650">Собираю сводку, это 1–3 минуты</b><p class="mut">Страница обновится сама.</p></div>');h.push(go+'<div id="pu"></div>')}
+  h.push('<p class="msg" id="gm" role="status"></p>');
+  const x0=$('dirs')?$('dirs').scrollLeft:0;p.innerHTML=h.join('');if($('dirs'))$('dirs').scrollLeft=x0;
   if(window.SP1C)SP1C.mount($('sp1c'),{code:()=>CODE,pause:()=>{if(ST==='play'){if(UT)speechSynthesis.pause();else AU.pause();ST='pause';paint()}}});
   if(window.LKSV)LKSV.mount({code:()=>CODE,hosts:HOSTS});
   if($('pl'))$('pl').onclick=play;paint();folds();look();papki();
@@ -230,12 +243,18 @@ function pays(h){const O=D.op,L=O.L||[],T=O.T||{};
   h.push('<div class="c" id="opc">'+(A.length?A.slice(0,A.length<7?6:5).map(f).join('')+(A.length>6?'<div id="opm" hidden>'+A.slice(5).map(f).join('')+'</div><button class="lk" type="button" id="opb">Показать ещё '+(A.length-5)+'</button>':''):'<b style="font-weight:600">Сегодня оплат пока нет</b>')+'<p class="f" style="margin-top:9px">'+m.join('<br>')+(O.er?'<br>1С сейчас не отвечает, это данные на '+esc(hm(O.at))+'.':'')+'</p></div>')}
 /* папки: одни и те же каждый день на одних местах. Пусто: словами. Источник не ответил: «не собралось», а не ноль.
    Открыта одна; после обновления страницы остаётся открытой, при запуске закрыты все */
-let OPF='';
+let OPF='',OPD='';   /* OPD: какая папка сверху выбрана, OPF: какая строка в ней раскрыта */
+const DIR={op:'bas',iv:'bas',zv:'bas',kl:'bas',vs:'shop',pm:'shop',st:'shop',vp:'more',gg:'more'};
+const dt=(id,t,v,n)=>'<button class="dt'+(OPD===id?' on':'')+'" type="button" id="t-'+id+'" aria-pressed="'+(OPD===id)+'"><svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path class="a" fill="#8fb8f0" d="M2 5.5A3.5 3.5 0 0 1 5.500 2h6.300c1 0 1.900.4 2.500 1.100L16 5h10.500A3.500 3.500 0 0 1 30 8.500V20H2z"/><path class="b" fill="#c3dafa" d="M2 11.500A2.500 2.500 0 0 1 4.500 9h23a2.500 2.500 0 0 1 2.500 2.500v9a3.500 3.500 0 0 1-3.500 3.500h-21A3.500 3.500 0 0 1 2 20.500z"/></svg><span>'+t+'</span><b'+(v[0]==null||v[1]===0?' class="o"':'')+'>'+(v[0]==null?'нет данных':v[0])+'</b>'+(n?'<i aria-label="новое: '+n+'">'+n+'</i>':'')+'</button>';
+const kor=n=>n>=1e6?mln(n).replace(/\s*₽/,''):n>=1e5?Math.round(n/1e3)+'\u00a0тыс.':rub(n);   /* на плитке места мало; полная сумма внутри папки */
+const dr=(id,b)=>'<div class="dr" id="d-'+id+'"'+(OPD===id?'':' hidden')+'>'+b+'</div>';
+function dir(id){OPD=id;document.querySelectorAll('.dt').forEach(b=>{const on=b.id==='t-'+id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on){const R=b.parentNode,l=b.offsetLeft-R.offsetLeft;if(l<R.scrollLeft+16)R.scrollLeft=l-16;else if(l+b.offsetWidth>R.scrollLeft+R.clientWidth-16)R.scrollLeft=l+b.offsetWidth-R.clientWidth+16}});
+  document.querySelectorAll('.dr').forEach(e=>e.hidden=e.id!=='d-'+id)}
 const papk=(id,t,v,i,n,b)=>{const on=OPF===id;return'<section class="fd'+(on?' on':'')+'" id="'+id+'"><button class="fh'+(n?' hot':'')+'" type="button" aria-expanded="'+on+'"><span>'+t+(n?'<em>новое: '+n+'</em>':'')+'</span>'+(v==null?'<b class="o">не собралось</b>':'<b'+(i===0||/^пока/.test(v)?' class="o"':'')+'>'+v+(i?'<i>'+i+'</i>':'')+'</b>')+CHEV+'</button><div class="fb"'+(on?'':' hidden')+'>'+b+'</div></section>'};
 const inside=()=>{if(OPF==='vp')fillvp();else if(OPF==='pm')fillpm();else if(OPF==='st')fills()};
-function papka(id){OPF=id;document.querySelectorAll('.fd').forEach(s=>{const on=s.id===id;s.classList.toggle('on',on);s.firstElementChild.setAttribute('aria-expanded',on);s.lastElementChild.hidden=!on});inside()}
+function papka(id){OPF=id;if(id&&OPD!==DIR[id])dir(DIR[id]);document.querySelectorAll('.fd').forEach(s=>{const on=s.id===id;s.classList.toggle('on',on);s.firstElementChild.setAttribute('aria-expanded',on);s.lastElementChild.hidden=!on});inside()}
 /* нажатая строка остаётся под пальцем; если раскрытое не влезло на экран, подтягиваем строку вверх, чтобы не листать */
-function papki(){document.querySelectorAll('.fh').forEach(b=>b.onclick=()=>{const id=b.parentNode.id,y=b.getBoundingClientRect().top;papka(OPF===id?'':id);window.scrollBy(0,b.getBoundingClientRect().top-y);
+function papki(){document.querySelectorAll('.dt').forEach(b=>b.onclick=()=>{const id=b.id.slice(2);papka('');dir(OPD===id?'':id)});document.querySelectorAll('.fh').forEach(b=>b.onclick=()=>{const id=b.parentNode.id,y=b.getBoundingClientRect().top;papka(OPF===id?'':id);window.scrollBy(0,b.getBoundingClientRect().top-y);
     if(OPF){const e=b.nextElementSibling.getBoundingClientRect().bottom+8-window.innerHeight;if(e>0&&y>8)window.scrollBy({top:Math.min(e,y-8),behavior:'smooth'})}});inside()}
 const P=(t,v,i)=>'<div class="p"><span>'+t+'</span>'+(v==null?'<b class="o">не собралось</b>':'<b'+(i===0?' class="o"':'')+'>'+v+(i?'<i>'+i+'</i>':'')+'</b>')+'</div>';
 function invs(h){const O=D.iv,L=O.L||[],T=O.T||{};
@@ -368,9 +387,10 @@ const PT=$('ptr'),TH=60,nap=n=>new Promise(r=>setTimeout(r,n));let PS=null,RUN=0
 function pt(y,c,t,mv){const g=$('pg');g.classList.toggle('mv',!!mv);g.style.transform=y?'translateY('+Math.round(y)+'px)':'';PT.className=c||'';PT.style.visibility=y?'visible':'hidden';PT.style.opacity=Math.min(1,y/40);if(t!=null&&$('ptt').textContent!==t)$('ptt').textContent=t}
 function hand(a){const m=PT.querySelector('.mh'),h=PT.querySelector('.hh');m.style.transform=a==null?'':'rotate('+a+'deg)';h.style.transform=a==null?'':'rotate('+a/12+'deg)'}
 const can=()=>!RUN&&CODE&&D&&!$('pg').hidden&&window.scrollY<=0&&document.body.style.overflow!=='hidden'&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
-document.addEventListener('touchstart',e=>{const t=e.touches[0];PS=e.touches.length===1&&can()?{x:t.clientX,y:t.clientY,on:0,p:0}:null},{passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches[0];PS=e.touches.length===1&&can()?{x:t.clientX,y:t.clientY,on:0,p:0,r:!!(e.target.closest&&e.target.closest('.dirs'))}:null},{passive:true});
 document.addEventListener('touchmove',e=>{if(!PS)return;const t=e.touches[0],y=t.clientY-PS.y,x=Math.abs(t.clientX-PS.x);
   if(e.touches.length>1||!PS.on&&(y<0||x>10&&x>y||window.scrollY>0)){if(PS.on)pt(0,'','',1);PS=null;return}
+  if(!PS.on&&PS.r){if(x>5&&y<x*2.5){PS=null;return}if(y<20)return}
   if(!PS.on&&y<8)return;PS.on=1;if(e.cancelable)e.preventDefault();clearTimeout(LT);PS.p=Math.max(0,Math.min(96,(y-8)*.5));hand(PS.p*6);pt(PS.p,'',PS.p>=TH?'Отпусти, и обновлю':'Потяни ещё')},{passive:false});
 const drop=c=>{const p=PS;PS=null;if(!p||!p.on)return;hand(null);if(!c&&p.p>=TH)fresh();else pt(0,'','',1)};
 document.addEventListener('touchend',()=>drop(0));document.addEventListener('touchcancel',()=>drop(1));
@@ -388,7 +408,7 @@ async function fresh(){if(RUN||!CODE||!D)return;RUN=1;clearTimeout(LT);const t0=
   while(s.ok&&s.q&&!s.busy&&Date.now()-t0<60000&&er<4){await nap(1000);const z=await api('fst',{ms:9000});if(z.ok){s=z;er=0}else er++}
   for(const c in CARD)if(!isZ(c))CARD[c]._t=0;
   const g=await load(1);if(!g.ok){if(!CODE){clearInterval(tk);RUN=0;return pt(0)}return end('Связь пропала. '+old,1)}
-  if(await Promise.race([nt,nap(3000)])&&TAG&&(await nt)!==TAG&&!document.querySelector('.lkb [data-go]')&&ss('sv-new')!==await nt){ss('sv-new',await nt);ss('sv-nt','1');ss('sv-of',OPF);clearInterval(tk);return location.reload()}
+  if(await Promise.race([nt,nap(3000)])&&TAG&&(await nt)!==TAG&&!document.querySelector('.lkb [data-go]')&&ss('sv-new')!==await nt){ss('sv-new',await nt);ss('sv-nt','1');ss('sv-of',OPD+' '+OPF);clearInterval(tk);return location.reload()}
   if(s.busy)return end('Сводка как раз собирается, обновится сама');
   if(s.http===404)return end('Показано последнее, что собрал сервер');
   if(er||s.q)return end('1С ещё не ответила. Показываю, что успело обновиться',1);
@@ -401,7 +421,7 @@ async function rest(){if(WAIT)return;WAIT=1;const t0=Date.now(),pic=x=>JSON.stri
   if(pic(g)!==pic(D)){const go=()=>{if(RUN||PS)return;if(window.scrollY<200){window.removeEventListener('scroll',go);D=g;draw()}};window.addEventListener('scroll',go,{passive:true});go()}
   if($('wr'))$('wr').textContent=L?'. '+L:''}
 setTimeout(()=>tags().then(t=>{TAG=t}),1500);
-if(ss('sv-nt')){ss('sv-nt',null);OPF=ss('sv-of')||'';LT=setTimeout(()=>{if(!RUN&&D)fin('Обновлено, и страница новая')},1200)}
+if(ss('sv-nt')){ss('sv-nt',null);[OPD,OPF]=((ss('sv-of')||'')+' ').split(' ');LT=setTimeout(()=>{if(!RUN&&D)fin('Обновлено, и страница новая')},1200)}
 
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(!CODE)return;if(e.data==='fresh')load();else if(e.data&&/^([0-9a-f]{12}|new|pay|inv|vis)$/.test(e.data.k||'')){WANT=e.data.k;load()}})}
 let HID=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)HID=Date.now();else if(CODE&&D&&ST==='off'&&Date.now()-HID>60000)load()});
