@@ -91,6 +91,7 @@ ol{padding-left:20px;margin-top:6px}ol li{margin-top:3px}
 </main>
 <audio id="au" preload="none"></audio>
 <script src="sprosit.js?v=1"></script>
+<script src="likvid-sv.js?v=1"></script>
 <script>
 'use strict';
 const HOSTS=['https://vm2612045462.vds.ru','https://vm2612045462.vds.ru:8443'];
@@ -187,6 +188,7 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
       if(M){SITE=V;h.push('<div class="c">'+fold({c:'site'},'<span style="display:block">'+(W.s!=null?'В поиске Яндекса сайт показали <b style="font-weight:650">'+W.s+' '+pl(W.s,'раз','раза','раз')+'</b>, перешли <b style="font-weight:650">'+W.c+' '+pl(W.c,'раз','раза','раз')+'</b>.<span class="f" style="display:block;margin-top:1px">'+per(W)+'</span>':'Показы в поиске Яндекс не отдал.')+'</span>','Страницы, товары, запросы')+'</div>')}
       else h.push('<div class="c">'+(V.f?'<p class="f">'+esc(V.f)+'</p>':'')+'<p class="f">Подробности по сайту не собрались. Нажми внизу «Собрать заново».</p></div>')}
 
+    h.push('<div id="lksv"></div>');
     const G=D.gg;
     if(G)h.push('<h2 id="gg">Расход на Google</h2><div class="c"><div class="r"><b>За сегодня</b><strong>'+usd(G.d)+'</strong></div><p class="f">'+(G.m==null?'Всего ':'За месяц '+usd(G.m)+', всего ')+usd(G.a)+'. Это расшифровка звонков, пересказ и голос, по подсчёту сервера. Точный остаток видно в Google.'+(G.stop?' <b style="color:#a3480a;font-weight:650">'+esc(G.stop)+'</b>':'')+'</p></div>');
   }
@@ -194,6 +196,7 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
   h.push('<div id="pu"></div><button class="b2" id="go" type="button"'+(D.busy?' disabled':'')+'>'+(d?'Собрать заново':'Собрать сейчас')+'</button><p class="msg" id="gm" role="status"></p>');
   p.innerHTML=h.join('');
   if(window.SP1C)SP1C.mount($('sp1c'),{code:()=>CODE,pause:()=>{if(ST==='play'){if(UT)speechSynthesis.pause();else AU.pause();ST='pause';paint()}}});
+  if(window.LKSV)LKSV.mount($('lksv'),{code:()=>CODE,hosts:HOSTS});
   if($('pl'))$('pl').onclick=play;paint();folds();look();
   $('go').onclick=async()=>{$('go').disabled=true;note('Прошу сервер собрать…');const r=await api('go',{body:{}});if(!r.ok){$('go').disabled=false;return note(r.message||'Не получилось.')}load()};
   bell()}
