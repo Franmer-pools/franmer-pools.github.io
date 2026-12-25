@@ -201,9 +201,9 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
     const am=X=>!X||X.er&&!X.at||!X.T?[null]:X.T.n?[rub(X.T.t),X.T.n+' шт.']:['пока не было',0],qn=X=>{if(!X||X.er)return[null];const n=(X.L||[]).filter(isT).length;return n?[n,'']:['пока не было',0]};
     const vt=U&&!(U.er&&!U.at)&&U.T||null,F=(id,t,v,n,b)=>papk(id,t,v[0],v[1],n,b);
     const LB=window.LKSV,nw3=(...X)=>X.reduce((a,b)=>a+b,0),hn=(D.hot||[]).length,oT=O&&!(O.er&&!O.at)&&O.T,qv=qn(VP);
-    h.push('<div class="dirs" id="dirs" role="group" aria-label="Папки">'+(LB?dt('lk','Ликвид',['смотрю…',0],0)+dt('nl','Неликвид',['смотрю…',0],0):'')+
+    h.push('<div class="dirs" id="dirs" role="group" aria-label="Папки">'+
       dt('bas','Бассейны',!oT?[null]:oT.n?[kor(oT.t)]:['нет оплат',0],nw3(nn(O),nn(I),hn))+dt('shop','Franmer Shop',!vt?[null]:vt.t?[vt.t+' чел.']:['никого',0],nw3(nn(U),nn(PM)))+
-      dt('more','Ещё',qv[0]==null?[null]:qv[1]===0?['0 вопросов',0]:[qv[0]+' '+pl(qv[0],'вопрос','вопроса','вопросов')],nn(VP))+'</div>');
+      dt('more','Ещё',qv[0]==null?[null]:qv[1]===0?['0 вопросов',0]:[qv[0]+' '+pl(qv[0],'вопрос','вопроса','вопросов')],nn(VP))+(LB?dt('lk','Ликвид',['смотрю…',0],0)+dt('nl','Неликвид',['смотрю…',0],0):'')+'</div>');
     if(LB)h.push(dr('lk','<h2>Ликвид<span id="h-lk"></span></h2><div class="lkb" data-k="lk"></div>')+dr('nl','<h2>Неликвид<span id="h-nl"></span></h2><div class="lkb" data-k="nl"></div>'));
     h.push(dr('bas','<h2>Бассейны<span>сегодня</span></h2><div class="fs">'+
       F('op','Оплаты',am(O),nn(O),O?cut(pays):none('Оплаты не собрались'))+
