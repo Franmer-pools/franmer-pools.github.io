@@ -398,7 +398,7 @@ def page(x, G):
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку. Есть вопрос по товару? Позвоните, проконсультируем: <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section></main>\n'
-            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + GOLOS + '</body></html>\n') % (
+            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p><a href="../politika-konfidencialnosti.html">Политика конфиденциальности</a> · <a href="../oferta.html">Публичная оферта</a> · <a href="../pravila-oplaty-i-vozvrata.html">Правила оплаты и возврата</a> · <a href="../rekvizity.html">Реквизиты</a></p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + GOLOS + '</body></html>\n') % (
         E(title), E(desc), url, E(title), E(desc), url, img,
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
@@ -450,7 +450,7 @@ def item_list(path, L):
 
 
 # Документы магазина: лежат готовыми страницами, сборщик их не переписывает, только ставит в карту сайта
-DOCS = ['politika-konfidencialnosti.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html']
+DOCS = ['politika-konfidencialnosti.html', 'oferta.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html']
 
 
 def main():

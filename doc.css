@@ -5,6 +5,7 @@
 .doc .sheet>:first-child{margin-top:0}.doc .sheet>:last-child{margin-bottom:0}
 .doc h2{font-size:clamp(20px,2.2vw,28px);font-weight:600;margin:30px 0 12px}
 .doc p{margin:0 0 14px}
+.doc .pn{font-weight:600}
 .doc a{color:#1252ad}
 .doc ul,.doc ol{margin:8px 0 14px;padding:0;list-style:none}
 .doc ul>li{position:relative;padding-left:20px;margin:6px 0}
