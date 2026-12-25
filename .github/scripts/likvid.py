@@ -1,5 +1,5 @@
 """Скидки папки «Ликвид» (кабинет Артёма и Ксении) на сайт. Артём 25.12.2026: «На каждую группу своя».
-Сервер /q.json?lk=1 отвечает, что поменять: {товар: [скидка 5/10/15 или 0 — как у всех, цена, ниже которой нельзя]}.
+Сервер /q.json?lk=1 отвечает, что поменять: {товар: [скидка 5/10/15/20/30/50 или 0 — как у всех, цена, ниже которой нельзя]}.
 Здесь ставим поля lk и mn в реестр цен, цену считает nacenka.py. Нет ответа или он странный: ничего не меняем."""
 import json, sys, urllib.request
 HOST = 'https://vm2612045462.vds.ru'
@@ -23,7 +23,7 @@ def apply(rt, d):
     if len(ch) > max(5, len(rt) // 2):
         raise SystemExit('слишком много товаров сразу: %d, не меняю' % len(ch))
     for i, v in ch.items():
-        if not (isinstance(v, list) and len(v) == 2 and v[0] in (0, 5, 10, 15) and isinstance(v[1], int) and v[1] > 0) or rt[i].get('u'):
+        if not (isinstance(v, list) and len(v) == 2 and v[0] in (0, 5, 10, 15, 20, 30, 50) and isinstance(v[1], int) and v[1] > 0) or rt[i].get('u'):
             raise SystemExit('странный ответ по товару %s: %s' % (i, v))
     for i, (pc, mn) in ch.items():
         if pc:
