@@ -54,6 +54,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2670
 .it{padding:7px 0}.it.on{background:#e6f0fd;border-radius:11px;padding:8px 11px;margin:5px -5px}
 .it b{display:block;font-weight:650;font-size:14px;line-height:1.35}.it b span{font-weight:400;color:var(--mut)}
 .it p{white-space:pre-line;overflow-wrap:anywhere;margin-top:1px}.it .f{margin-top:2px}
+/* реплики разговора */
+.rp{margin-top:9px}.rp b{display:block;font-weight:650;font-size:13px;line-height:1.35;color:var(--blue)}.rp b.kc{color:#0b6b3a}.rp p{margin-top:1px;overflow-wrap:anywhere}
+.kd h3:first-child{margin-top:2px}
+.ro{display:flex;justify-content:space-between;gap:14px;padding:4px 0;line-height:1.35}.ro span{min-width:0;overflow-wrap:anywhere}.ro b{font-weight:700;white-space:nowrap}
+.sub{font-size:15px;font-weight:650;color:var(--mut);margin:14px 2px 0}
 /* свежий признак: зелёная карточка, пока владелец не посмотрел */
 .hot{background:#e2f6ea}.hot .nw{display:block;font-weight:650;color:#0b6b3a;font-size:14px;line-height:1.35;margin-bottom:5px}.hot .kd,.hot .l+.l{box-shadow:0 -1px 0 #c9e9d6}.hot .it.on{background:#c9ecd7}.hot .kd .lead i{background:#a9dcbf}.l.hot{margin:0 -10px;padding:9px 10px;border-radius:12px}
 .lk{display:inline-block;padding:7px 0;color:var(--blue);font-weight:600;font-size:14px}
@@ -138,8 +143,8 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
   else if(d&&D.today&&D.day!==D.today)h.push('<div class="c bad"><b>Это не сегодняшняя сводка</b><p>Сегодняшняя соберётся около 21:00.</p></div>');
   if(d){
     if(D.say)h.push('<button class="play" id="pl" type="button">'+PLAY+'<b>Прочитать вслух</b><span>'+(D.secs?'≈ '+Math.max(1,Math.round(D.secs/60))+' мин':'')+'</span></button><p class="msg" id="plm" role="status"></p>');
-    const K=D.kl||[],Z=D.zv||{},V=D.st||{},zl=Z.L||[];
-    h.push('<nav class="nums"><a href="#kl"><b>'+(ok('kl')?K.length:'?')+'</b>'+(ok('kl')?pl(K.length,'клиент близко','клиента близко','клиентов близко'):'клиенты не собрались')+'</a><a href="#zv"><b>'+(ok('zv')?zl.length:'?')+'</b>'+(ok('zv')?pl(zl.length,'разговор','разговора','разговоров')+' с клиентами':'звонки не собрались')+'</a><a href="#st"><b>'+(ok('st')?+V.vis||0:'?')+'</b>'+(ok('st')?pl(+V.vis||0,'человек','человека','человек')+' на сайте':'сайт не собрался')+'</a></nav>');
+    const K=D.kl||[],Z=D.zv||{},V=D.st||{},zl=Z.L||[],TK=D.tk&&D.tk.L?D.tk:null,ZT=TK?TK.L.filter(x=>x.d===D.today):zl,zok=TK?!TK.er:ok('zv');
+    h.push('<nav class="nums"><a href="#kl"><b>'+(ok('kl')?K.length:'?')+'</b>'+(ok('kl')?pl(K.length,'клиент близко','клиента близко','клиентов близко'):'клиенты не собрались')+'</a><a href="#zv"><b>'+(zok?ZT.length:'?')+'</b>'+(zok?pl(ZT.length,'разговор','разговора','разговоров')+' с клиентами':'звонки не собрались')+'</a><a href="#st"><b>'+(ok('st')?+V.vis||0:'?')+'</b>'+(ok('st')?pl(+V.vis||0,'человек','человека','человек')+' на сайте':'сайт не собрался')+'</a></nav>');
 
     const HT=new Map((D.hot||[]).map(x=>[x.c,x])),IN=new Set([...K,...(ok('kl')&&D.lt||[])].map(x=>x.c)),NW=(D.hot||[]).filter(x=>!ok('kl')||!IN.has(x.c));
     const nw=x=>'<span class="nw">Новое '+(x.at.slice(0,10)===D.today?'сегодня':dm(x.at))+' в '+hm(x.at)+': '+esc(x.w.join(', '))+'</span>';
@@ -156,14 +161,21 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
     if(ok('kl')){list('pd','Новые оплаты',D.pd);list('lt','Отложили',D.lt)}
 
     h.push('<h2 id="zv">Разговоры с клиентами</h2>');
-    if(!ok('zv'))h.push(bad('Звонки не собрались',S.zv));
+    if(TK){const tel=x=>[(x.in?'Клиент позвонил, ответил ':'Клиенту звонил ')+x.m,x.len,x.tel,x.no?'в 1С не найден':''].filter(Boolean).join(' · '),Y=TK.L.filter(x=>x.d!==D.today);
+      const row=x=>h.push('<article class="c">'+fold({c:x.tx?'z'+x.id:''},'<span class="r"><b>'+esc(x.n)+'</b><span class="no">'+esc(x.t)+'</span></span><span class="w" style="display:block">'+esc(x.w||'Пересказа нет.')+'</span>'+(x.i?'<span class="w" style="display:block"><b style="font-weight:600">Итог:</b> '+esc(x.i)+'</span>':'')+'<span class="f" style="display:block">'+esc(tel(x))+'</span>','Прочитать разговор')+(x.tx?'':'<p class="f">Текста разговора нет.</p>')+'</article>');
+      if(TK.er)h.push(bad('Разговоры не показать',{msg:TK.er}));
+      else{h.push('<p class="sub">Сегодня'+(ZT.length?'':': пока ни одного')+'</p>');ZT.forEach(row);if(TK.wait)h.push('<p class="msg" style="margin-left:2px">Ещё расшифровывается: '+(+TK.wait)+'.</p>');
+        h.push('<p class="sub">Вчера'+(Y.length?'':': ни одного')+'</p>');Y.forEach(row)}}
+    else if(!ok('zv'))h.push(bad('Звонки не собрались',S.zv));
     else{if(!zl.length)h.push('<div class="c"><b style="font-weight:600">Сегодня в записи ни одного</b><p class="f">'+esc(Z.t||'')+'</p></div>');
       zl.forEach(x=>h.push('<article class="c"><div class="r"><b>'+esc(x.n)+'</b><span class="no">'+esc(x.t)+'</span></div><p class="w">'+esc(x.w)+'</p>'+(x.i?'<p class="w"><b style="font-weight:600">Итог:</b> '+esc(x.i)+'</p>':'')+'<p class="f">'+esc(x.m)+'</p></article>'));
       if(zl.length&&Z.t)h.push('<p class="msg" style="margin-left:2px">'+esc(Z.t)+'</p>')}
 
     h.push('<h2 id="st">Сайт franmer-shop.ru</h2>');
     if(!ok('st'))h.push(bad('Посетители не собрались',S.st));
-    else h.push('<div class="c"><div class="r"><b>'+(+V.vis||0)+' '+pl(+V.vis||0,'посетитель','посетителя','посетителей')+'</b><span class="no">'+(V.vis0==null?'':'вчера '+(+V.vis0))+'</span></div>'+(V.w?'<p class="w">'+esc(V.w)+'</p>':'')+(V.f?'<p class="f">'+esc(V.f)+'</p>':'')+'</div>');
+    else{const M=V.m&&!V.m.er?V.m:null,W=M&&M.wm||{},top='<span class="r"><b>'+(+V.vis||0)+' '+pl(+V.vis||0,'посетитель','посетителя','посетителей')+' за день</b><span class="no">'+(V.vis0==null?'':'вчера '+(+V.vis0))+'</span></span>'+(V.w?'<span class="w" style="display:block">'+esc(V.w)+'</span>':'');
+      if(M){SITE=V;h.push('<div class="c">'+fold({c:'site'},top+'<span class="w" style="display:block">'+(W.s!=null?'В поиске Яндекса сайт показали <b style="font-weight:650">'+W.s+' '+pl(W.s,'раз','раза','раз')+'</b>, перешли <b style="font-weight:650">'+W.c+' '+pl(W.c,'раз','раза','раз')+'</b>.<span class="f" style="display:block;margin-top:1px">'+per(W)+'</span>':'Показы в поиске Яндекс сегодня не отдал.')+'</span>','Откуда пришли и что смотрели')+'</div>')}
+      else h.push('<div class="c">'+top+(V.f?'<p class="f">'+esc(V.f)+'</p>':'')+(V.m?'<p class="f">Подробности по сайту сегодня не собрались. Нажми внизу «Собрать заново».</p>':'')+'</div>')}
 
     const G=D.gg;
     if(G)h.push('<h2 id="gg">Расход на Google</h2><div class="c"><div class="r"><b>За сегодня</b><strong>'+usd(G.d)+'</strong></div><p class="f">'+(G.m==null?'Всего ':'За месяц '+usd(G.m)+', всего ')+usd(G.a)+'. Это расшифровка звонков, пересказ и голос, по подсчёту сервера. Точный остаток видно в Google.'+(G.stop?' <b style="color:#a3480a;font-weight:650">'+esc(G.stop)+'</b>':'')+'</p></div>');
@@ -175,24 +187,49 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
   bell()}
 
 /* карточка клиента раскрывается вниз: сервер в эту минуту читает 1С и звонки */
-const CARD={},OPEN=new Set();
+const CARD={},OPEN=new Set();let SITE=null;
+const per=w=>{const a=day(w.f),b=day(w.t);return a&&b?'Неделя '+a.getDate()+(a.getMonth()===b.getMonth()?'':' '+MON[a.getMonth()])+'–'+b.getDate()+' '+MON[b.getMonth()]+', свежее Яндекс ещё не посчитал':'За последнюю посчитанную неделю'};
 const fd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?m[3]+'.'+m[2]+'.'+m[1]:''};
 const CHEV='<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#1852aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function fold(x,inner){return x.c?'<button class="kb" type="button" data-c="'+esc(x.c)+'" aria-expanded="false">'+inner+'<span class="mo"><span>Подробнее</span>'+CHEV+'</span></button><div class="kd" id="k-'+esc(x.c)+'" hidden></div>':inner}
+function fold(x,inner,l){l=l||'Подробнее';return x.c?'<button class="kb" type="button" data-c="'+esc(x.c)+'" data-l="'+l+'" aria-expanded="false">'+inner+'<span class="mo"><span>'+l+'</span>'+CHEV+'</span></button><div class="kd" id="k-'+esc(x.c)+'" hidden></div>':inner}
 function folds(){document.querySelectorAll('.kb').forEach(b=>{b.onclick=()=>OPEN.has(b.dataset.c)?shut(b.dataset.c):open1(b.dataset.c);if(OPEN.has(b.dataset.c))open1(b.dataset.c)})}
 const kb=c=>document.querySelector('.kb[data-c="'+c+'"]');
-function flip(c,on){const b=kb(c),d=$('k-'+c);if(!b||!d)return null;b.setAttribute('aria-expanded',on?'true':'false');b.querySelector('.mo span').textContent=on?'Свернуть':'Подробнее';d.hidden=!on;return d}
+function flip(c,on){const b=kb(c),d=$('k-'+c);if(!b||!d)return null;b.setAttribute('aria-expanded',on?'true':'false');b.querySelector('.mo span').textContent=on?'Свернуть':b.dataset.l;d.hidden=!on;return d}
 function shut(c){OPEN.delete(c);flip(c,false)}
-async function open1(c){OPEN.add(c);const d=flip(c,true);if(!d)return;
-  const o=CARD[c];if(o&&Date.now()-o._t<120000)return fill(c,o);
-  if(o)fill(c,o);else d.innerHTML='<p class="lead" role="status">Читаю 1С и звонки…</p>';
-  const r=await api('card&c='+encodeURIComponent(c),{ms:45000}),e=$('k-'+c);
+const isZ=c=>/^z[0-9a-f]{16}$/.test(c);
+async function open1(c){OPEN.add(c);const d=flip(c,true);if(!d)return;if(c==='site')return fills();
+  const o=CARD[c];if(o&&(isZ(c)||Date.now()-o._t<120000))return fill(c,o);
+  if(o)fill(c,o);else d.innerHTML='<p class="lead" role="status">'+(isZ(c)?'Открываю разговор…':'Читаю 1С и звонки…')+'</p>';
+  const r=await api(isZ(c)?'talk&id='+c.slice(1):'card&c='+encodeURIComponent(c),{ms:45000}),e=$('k-'+c);
   if(r.ok){r._t=Date.now();CARD[c]=r;if(e&&OPEN.has(c))fill(c,r);return}
   if(!e||!OPEN.has(c)||o)return;
-  e.innerHTML='<p><b style="font-weight:650">Подробности не открылись</b></p><p class="lead">'+esc(r.message||'1С сейчас не ответила.')+'</p><button class="lk" type="button">Ещё раз</button>';e.querySelector('.lk').onclick=()=>open1(c)}
+  e.innerHTML='<p><b style="font-weight:650">'+(isZ(c)?'Разговор не открылся':'Подробности не открылись')+'</b></p><p class="lead">'+esc(r.message||(isZ(c)?'Сервер сейчас не ответил.':'1С сейчас не ответила.'))+'</p><button class="lk" type="button">Ещё раз</button>';e.querySelector('.lk').onclick=()=>open1(c)}
 const more=(A,n,f)=>{const v=A.map((x,i)=>i<n||x.k?'':i),h=v.filter(x=>x!=='').length;return A.map((x,i)=>v[i]===''?f(x):'<div hidden data-m>'+f(x)+'</div>').join('')+(h?'<button class="lk" type="button" data-more>Показать ещё '+h+'</button>':'')};
 const it=(on,head,txt,sub)=>'<div class="it'+(on?' on':'')+'"><b>'+head+'</b>'+(txt?'<p>'+esc(txt)+'</p>':'')+(sub?'<p class="f">'+esc(sub)+'</p>':'')+'</div>';
-function fill(c,o){const d=$('k-'+c);if(!d)return;const h=[],Z=o.z||[],T=o.t||[],O=o.o||[],V=o.zv||{},L=V.L||[],today=o.day,non=t=>'<p class="lead">'+t+'</p>';
+function fillz(c,o){const d=$('k-'+c);if(!d)return;const L=o.L||[];let n=0,k=0;while(k<L.length&&(k<6||n<900))n+=L[k++][1].length;if(L.length-k<4)k=L.length;
+  const f=x=>'<div class="rp"><b'+(x[0]==='Клиент'?' class="kc"':'')+'>'+esc(x[0]||'Запись')+'</b><p>'+esc(x[1])+'</p></div>';
+  d.innerHTML=(L.length?(o.who?'':'<p class="lead">Кто из них клиент, по записи точно не видно, поэтому собеседники с номерами.</p>')+L.slice(0,k).map(f).join('')+(k<L.length?'<button class="lk" type="button" data-all>Показать весь разговор</button>':''):'<p class="lead">Текста разговора нет.</p>')+'<div><button class="lk" type="button" data-shut>Свернуть</button></div>';
+  const a=d.querySelector('[data-all]');if(a)a.onclick=()=>{a.insertAdjacentHTML('beforebegin',L.slice(k).map(f).join(''));a.remove()};
+  d.querySelector('[data-shut]').onclick=()=>{shut(c);const b=kb(c);if(b)b.scrollIntoView({block:'start',behavior:'smooth'})}}
+/* сайт: то же, что присылал бот. Чего Яндекс не отдал, про то так и написано, не ноль */
+const row=(a,n)=>'<div class="ro"><span>'+esc(a)+'</span><b>'+n+'</b></div>',mins=s=>s<60?s+' сек':Math.round(s/60)+' мин';
+function fills(){const d=$('k-site'),V=SITE,M=V&&V.m;if(!d||!M)return;const h=[],non=t=>'<p class="lead">'+t+'</p>',W=M.wm||{},v=M.v,q=x=>'«'+x+'»';
+  if(M.exp)h.push('<p class="lead"><b style="color:#a3480a">Ключ Яндекса действует до '+esc(M.exp)+'.</b> Обнови его в кабинете: «Спросить 1С», «Telegram».</p>');
+  h.push('<h3>Кто пришёл не по прямой ссылке</h3>');
+  if(!v)h.push(non('Яндекс сегодня не отдал эти заходы.'));else if(!v.length)h.push(non('Сегодня никого: все открыли сайт напрямую. Среди них бывают и свои.'));
+  else h.push(more(v,4,x=>it(0,esc(x.t)+' <span>'+esc([x.e?x.s+', '+x.e:x.s,x.c].filter(Boolean).join(' · '))+'</span>',[x.q?'Искал '+q(x.q):'',x.r?'Со страницы '+x.r:'',x.a?'Открыл: '+x.a:''].filter(Boolean).join('\n'),[x.p+' '+pl(x.p,'страница','страницы','страниц'),mins(x.d),x.z?'ушёл с: '+x.z:'',(x.g||[]).join(', ')].filter(Boolean).join(' · '))));
+  const pg=M.pg||[];h.push('<h3>Какие страницы открывали</h3>');
+  if(!M.pg)h.push(non('Яндекс сегодня не отдал страницы.'));else if(!pg.length)h.push(non('Эти посетители сегодня не заходили.'));else h.push(non('Те же посетители, число заходов')+pg.map(x=>row(x[0],x[1])).join(''));
+  const tv=M.tv||[];if(tv.length)h.push('<h3>Товары</h3>'+tv.map(x=>it(0,esc(x[0]),'',[x[1]?'смотрели '+x[1]:'',x[2]?'в корзину '+x[2]:'',x[3]?'заказали '+x[3]:''].filter(Boolean).join(' · '))).join(''));
+  if((V.g||[]).length)h.push('<h3>Что нажимали</h3>'+V.g.map(x=>row(x[0],x[1])).join(''));
+  const P=M.ph;h.push('<h3>По каким словам пришли за 7 дней</h3>');
+  if(!P)h.push(non('Яндекс сегодня не отдал запросы.'));else if(!P.all)h.push(non('Из поиска за 7 дней никто не пришёл.'));
+  else h.push(P.L.map(x=>row(q(x[0]),x[1])).join('')+(P.n<P.all?non(P.L.length?'Ещё у '+(P.all-P.n)+' '+pl(P.all-P.n,'захода','заходов','заходов')+' слова поисковик скрыл.':'Слова поисковик скрыл у всех '+P.all+'.'):''));
+  h.push('<h3>Что искали в Яндексе, когда видели сайт</h3>');
+  if(W.why)h.push(non(W.why==='host'?'Этого сайта нет в Вебмастере под твоим Яндексом.':W.why==='token'?'У ключа нет доступа к Вебмастеру.':W.why==='empty'?'Яндекс пока не прислал ни одной цифры.':'Вебмастер сегодня не ответил.'));
+  else{const L=W.L||[];if(L.length)h.push(non((W.s==null?per(W)+'. ':'')+'Увидели / нажали и перешли')+L.map(x=>row(q(x[0]),x[1]+' / '+x[2])).join(''));else h.push(non(W.s?'Запросы редкие, Яндекс их списком не отдал.':'За эту неделю сайт в поиске не показывали.'))}
+  h.push('<button class="lk" type="button" data-shut style="margin-top:6px">Свернуть</button>');d.innerHTML=h.join('');wire(d,'site')}
+function fill(c,o){if(isZ(c))return fillz(c,o);const d=$('k-'+c);if(!d)return;const h=[],Z=o.z||[],T=o.t||[],O=o.o||[],V=o.zv||{},L=V.L||[],today=o.day,non=t=>'<p class="lead">'+t+'</p>';
   h.push('<p class="lead">'+esc([o.m?'Ведёт '+o.m:'',o.sp?'спецификация № '+o.sp+' от '+fd(o.spd):''].filter(Boolean).join(' · '))+'</p>');
   if(O.length||Z.some(x=>x.k)||T.some(x=>x.k)||L.some(x=>x.k))h.push('<p class="lead" style="margin-top:5px"><i></i>'+(d.closest('.hot')?'Зелёным':'Голубым')+' выделено то, на чём держится вывод</p>');
   if(O.length)h.push('<h3>Заказы</h3>'+O.map(x=>it(1,fd(x[0])+', заказ на '+rub(x[1]),'',x[2]?'оплачено '+rub(x[2]):'оплаты в 1С пока нет')).join(''));
@@ -201,8 +238,8 @@ function fill(c,o){const d=$('k-'+c);if(!d)return;const h=[],Z=o.z||[],T=o.t||[]
   if(Z.length)h.push('<p class="lead">Кто сделал запись, 1С не хранит.'+(Z.some(x=>x.y)?' Знак ≈ значит, что год в записи не написан и посчитан примерно.':'')+'</p>');
   h.push('<h3>Разговоры по телефону</h3>'+(V.er?non('Звонки сейчас не прочитались.'):L.length?more(L,3,x=>it(x.k,fd(x.d)+(x.t?', '+esc(x.t):'')+(x.min?' <span>'+x.min+' мин</span>':''),x.s||'Пересказа нет.',(x.in?'Клиент позвонил'+(x.m?', ответил '+x.m:''):'Клиенту звонил '+(x.m||'менеджер'))+(x.i?'. Итог: '+x.i:''))):non(V.tel?'В записи разговоров с этим клиентом нет.':'У клиента в 1С нет телефона, поэтому найти его звонки не получилось.')));
   h.push('<button class="lk" type="button" data-shut style="margin-top:6px">Свернуть</button>');
-  d.innerHTML=h.join('');
-  d.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{let e=b.previousElementSibling;while(e&&e.tagName!=='H3'){if(e.hasAttribute('data-m'))e.hidden=false;e=e.previousElementSibling}b.remove()});
+  d.innerHTML=h.join('');wire(d,c)}
+function wire(d,c){d.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{let e=b.previousElementSibling;while(e&&e.tagName!=='H3'){if(e.hasAttribute('data-m'))e.hidden=false;e=e.previousElementSibling}b.remove()});
   d.querySelector('[data-shut]').onclick=()=>{shut(c);const b=kb(c);if(b)b.scrollIntoView({block:'start',behavior:'smooth'})}}
 
 /* голос: готовая запись с сервера идёт через <audio> (слышно и в беззвучном режиме); нет записи — читает сам телефон */
