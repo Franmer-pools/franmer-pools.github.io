@@ -75,7 +75,7 @@ function put(){var g=open,p=pick;if(busy||!g||p==null)return;var n=G(g),was=cur(
   ask(sec==='nl'?{g:g,pct:p,v:0,nl:1}:{g:g,pct:p,v:0}).then(function(r){
     if(r&&r.net)return ask().then(function(z){return{z:z,net:1}});   /* ответа нет: узнаём, что записано на самом деле */
     return{z:r}}).then(function(o){busy=false;var ok=take(o.z),c=ok?cur(G(g)):null;
-    if(ok&&c===p){pick=null;ed=false;note='<b>Готово: '+(p?'скидка '+p+'% на группу '+nm:'скидка с группы '+nm+' убрана')+'.</b> '+(G(g)&&G(g).wait?'Цены на сайте поменяются в течение часа.':'')}
+    if(ok&&c===p){pick=null;ed=false;note='<b>Готово: '+(p?'скидка '+p+'% на группу '+nm:'скидка с группы '+nm+' убрана')+'.</b> '+(G(g)&&G(g).wait?'Цены на сайте поменяются в течение часа.':'');if(O.on)O.on()}
     else if(ok)bad='<b>Не записалось, скидка прежняя: '+PN(c)+'.</b> Нажми «Выполнить» ещё раз.';
     else if(o.net){bad='<b>Связь пропала, не знаю, записалась ли скидка.</b> Проверь интернет и нажми «Выполнить» ещё раз: дважды она не сложится.'}
     else bad='<b>Не записалось, скидка прежняя: '+PN(was)+'.</b> '+esc(String(o.z&&o.z.message||'Сервер не принял').replace(/[.\s]+$/,''))+'. Можно попробовать ещё раз.';
