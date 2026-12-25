@@ -110,7 +110,7 @@ ol{padding-left:20px;margin-top:6px}ol li{margin-top:3px}
 <section id="pg" hidden></section>
 </main>
 <audio id="au" preload="none"></audio>
-<script src="sprosit.js?v=1"></script>
+<script src="sprosit.js?v=2"></script>
 <script src="likvid-sv.js?v=8"></script>
 <script>
 'use strict';
@@ -227,7 +227,7 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
   if(!d){if(D.busy)h.push('<div class="c"><b style="font-weight:650">Собираю сводку, это 1–3 минуты</b><p class="mut">Страница обновится сама.</p></div>');h.push(go+'<div id="pu"></div>')}
   h.push('<p class="msg" id="gm" role="status"></p>');
   const x0=$('dirs')?$('dirs').scrollLeft:null;p.innerHTML=h.join('');if($('dirs')){$('dirs').scrollLeft=x0||0;if(OPD&&(x0===null||RUN))dir(OPD)}
-  if(window.SP1C)SP1C.mount($('sp1c'),{code:()=>CODE,pause:()=>{if(ST==='play'){if(UT)speechSynthesis.pause();else AU.pause();ST='pause';paint()}else if(ST!=='off')hush()}});
+  if(window.SP1C)SP1C.mount($('sp1c'),{code:()=>CODE,ans:q=>api('ans',{body:{q},ms:5000}),pause:()=>{if(ST==='play'){if(UT)speechSynthesis.pause();else AU.pause();ST='pause';paint()}else if(ST!=='off')hush()}});
   if(window.LKSV)LKSV.mount({code:()=>CODE,hosts:HOSTS,on:()=>lka()});
   if($('pl'))$('pl').onclick=play;recs();folds();look();papki();
   $('go').onclick=async()=>{$('go').disabled=true;note('Прошу сервер собрать…');const r=await api('go',{body:{}});if(!r.ok){$('go').disabled=false;return note(r.message||'Не получилось.')}load()};
