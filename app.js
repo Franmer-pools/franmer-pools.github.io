@@ -133,12 +133,15 @@ function match(x){
   return true;
 }
 function card(x,i){
-  return '<div class="card store-card"><button class="open" data-i="'+i+'"><div class="card-head"><div class="nm">'+esc(x.n)+'</div><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+(x.u?'<span class="card-condition">Б/у</span>':'')+'</div></div><div class="ph">'+pic(x)+'</div><div class="body card-value">'+prHtml(x,'pr')+stk(x,'stk')+'</div></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
+  return '<div class="card store-card"><a class="open" href="'+esc(x.href||'#t='+x.id)+'" data-i="'+i+'"><div class="card-head"><div class="nm">'+esc(x.n)+'</div><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+(x.u?'<span class="card-condition">Б/у</span>':'')+'</div></div><div class="ph">'+pic(x)+'</div><div class="body card-value">'+prHtml(x,'pr')+stk(x,'stk')+'</div></a><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
 }
+/* Адрес страницы товара: то же правило, что slug() в .github/scripts/seo_build.py. Карточка в каталоге — настоящая ссылка, её видят поисковики */
+const TRL=Object.fromEntries([...'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'].map((c,i)=>[c,'a b v g d e e zh z i y k l m n o p r s t u f h c ch sh sch  y  e yu ya'.split(' ')[i]]));
+const tovar=x=>{const s=[...String(x.n).toLowerCase()].map(c=>c in TRL?TRL[c]:c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');return 'tovar/'+(s?s+'-':'')+x.id.slice(0,6)+'.html'};
 function render(){
   list=D.items.filter(match);
   const s=st.sort,by=(a,b)=>a.n.localeCompare(b.n,'ru');
-  list.sort(s==='ph'?(a,b)=>(!!b.u&&!spec(b))-(!!a.u&&!spec(a))||spec(b)-spec(a)||hasPh(b)-hasPh(a)||(price(b)!=null)-(price(a)!=null)||by(a,b):s==='az'?by:(a,b)=>{const pa=price(a),pb=price(b);if(pa==null)return pb==null?by(a,b):1;if(pb==null)return -1;return s==='lo'?pa-pb:pb-pa});
+  list.sort(s==='ph'?(a,b)=>(!!a.u&&!spec(a))-(!!b.u&&!spec(b))||spec(b)-spec(a)||hasPh(b)-hasPh(a)||(price(b)!=null)-(price(a)!=null)||by(a,b):s==='az'?by:(a,b)=>{const pa=price(a),pb=price(b);if(pa==null)return pb==null?by(a,b):1;if(pb==null)return -1;return s==='lo'?pa-pb:pb-pa});
   const v=list.slice(0,shown);
   $('grid').innerHTML=v.length?v.map(card).join(''):'<div class="empty">Ничего не нашлось. Попробуйте другое слово или снимите фильтры.</div>';
   $('ttl').textContent=st.flags.has('u')&&st.g==='all'?'Б/у оборудование':st.flags.has('p')&&st.g==='all'?'Запчасти для бассейна':st.g==='all'?(st.flags.has('s')?'Распродажа':'Весь каталог'):G[st.g];
@@ -172,6 +175,8 @@ function goHash(){const m=/^#t=([0-9a-f]{6,20})$/.exec(location.hash);if(!m||!D)
   if(i>=0){if(i>=shown){shown=i+1;render()}open(i)}}
 window.addEventListener('hashchange',goHash);
 $('grid').onclick=e=>{if(cartClick(e))return;const c=e.target.closest('.open');if(c){
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;   // открыть страницу товара в новой вкладке
+  e.preventDefault();
   const i=+c.dataset.i;
   history.pushState({shopProduct:list[i].id},'');
   open(i);
@@ -766,6 +771,7 @@ function liveNums(){ /* число позиций и «от … ₽» в тек�
 })();
 Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('montazh/retail.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,pt,rt])=>{RT=rt||{};
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
+  d.items.forEach(x=>x.href=tovar(x));   // адрес считается по имени из каталога, до замены на полное, как в seo_build.py
   /* 12.12: 1С режет «Наименование» на 100 знаках («…6,12м на»); полное — из «Полного наименования» (retail.json), без страны в конце */
   d.items.forEach(x=>{const r=RT[x.id];if(!r||!r.name||!x.n||x.n.length<94)return;let f=r.name.replace(/^б\/у\s+/i,'').trim();if(!f.startsWith(x.n.trim()))return;f=f.replace(/,?\s*\([А-ЯЁ][а-яёА-ЯЁ -]*\)\s*$/,'').replace(/[,\s]+$/,'');if(f.length>x.n.trim().length)x.n=f});
   d.items=d.items.filter(x=>price(x)!=null);d.items.forEach(x=>{if(x.q===0&&C[x.id]>0){byId[x.id]=x;STK.q[x.id]=0}}); // закончилось, пока лежало в корзине: строка остаётся с пометкой

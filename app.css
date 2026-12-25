@@ -68,7 +68,7 @@ select{border:1px solid var(--line);background:#fff;min-height:40px;padding:6px 
 .grid{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .card{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .15s}
 .card:hover{border-color:var(--or)}
-.card .open{display:flex;flex-direction:column;flex:1;text-align:left;padding:0;border:0;background:none;width:100%}
+.card .open{color:inherit;text-decoration:none;display:flex;flex-direction:column;flex:1;text-align:left;padding:0;border:0;background:none;width:100%}
 .card .open:active{transform:scale(.985)}
 .buy{padding:0 11px 11px}
 .add{width:100%;min-height:42px;border:0;background:var(--or);color:#1e232b;font-weight:700;font-size:15px}

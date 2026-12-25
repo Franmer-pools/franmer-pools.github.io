@@ -161,6 +161,49 @@ def brand(name):
     return None
 
 
+# ---- база знаний магазина (agent/franmer-shop/tovary.json): описание товара по каталогам заводов и его марка ----
+MARKA = {'abb': 'ABB', 'akvatehnika': 'Акватехника', 'aquasector': 'Аквасектор', 'aquaviva': 'Aquaviva', 'astral': 'AstralPool', 'behncke': 'Behncke',
+         'chemoform': 'Chemoform', 'chint': 'CHINT', 'ekf': 'EKF', 'electrodeel': 'Electrodeel', 'elko': 'Elko EP', 'emec': 'EMEC', 'ff': 'F&F',
+         'iek': 'IEK', 'iml': 'IML', 'koller': 'Koller', 'lahme': 'Hugo Lahme', 'markopool': 'Маркопул', 'mts': 'MTS', 'osf': 'osf', 'pahlen': 'Pahlén',
+         'pentair': 'Sta-Rite', 'peraqua': 'Peraqua', 'piarpi': 'Piarpi', 'runwill': 'Runwill', 'schneider': 'Schneider Electric', 'sm': 'SM',
+         'solmar': 'Solmar', 'wago': 'WAGO'}
+ZNAN = rd('agent/franmer-shop/tovary.json', {}) or {}
+
+
+def znan(x):
+    z = ZNAN.get(x['id'])
+    return z if isinstance(z, dict) else {}
+
+
+def znan_text(x):
+    """Описание по каталогам заводов, то же, что говорит консультант сайта; внутренние словечки базы словами для покупателя."""
+    t = (znan(x).get('t') or '').strip()
+    t = re.sub(r'примерно (\d+) до (\d+)', r'примерно от \1 до \2', t)
+    t = re.sub(r'По правилу 4–6 часов,?', 'Если вся вода проходит через фильтр за 4–6 часов,', t)
+    t = t.replace(': по правилу 4–6 часов это', ': это')
+    return re.sub(r' по правилу 4–6 часов', ', если вся вода проходит через фильтр за 4–6 часов', t)
+
+
+def marka(x):
+    """Марка самого товара. Сначала имя из 1С, потом база знаний. Деталь «к скиммеру MTS» или «для фонаря Solmar» марку не получает: чья она, не сказано."""
+    b = brand(full_name(x))
+    if b:
+        return b
+    z = znan(x)
+    m, t = MARKA.get(z.get('m')), z.get('t') or ''
+    if not m:
+        return None
+    if z['m'] in ('chemoform', 'markopool'):   # химия: марка по артикулу и торговому имени
+        return m
+    if z['m'] == 'sm' and re.match(r'(?:Фильтр|Распределительная коробка) SM\b', x['n']):
+        return m
+    i = t.find(m)
+    if i < 0:
+        return None
+    pre = re.sub(r'\bна (?:\d+|два|пять) \S+|\bс т[её]плым \S+ \S+|\bиз [а-яё]+(?:ой|ей|и|а)\b(?: стали| латуни| бронзы| пластика)?', '', re.split(r'[.!?]\s', t[:i])[-1])
+    return None if re.search(r'(?:^|\s)(?:к|ко|для|под|на|с|в|из|от)\s', pre, re.I) else m
+
+
 def nfmt(v):
     return v.replace('.', ',')
 
@@ -299,6 +342,12 @@ PAGE_CSS = """<style>
 .pcard .btn{width:100%;margin-bottom:10px}.pcard .btn.call{background:#fff;color:var(--ink);border:0;box-shadow:0 0 8px rgba(20,30,40,.12)}
 .pcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:15px}.pcard dt{color:var(--muted)}.pcard dd{margin:0;font-weight:600}
 .pcrumbs{font-size:14px;color:var(--muted);margin:18px 0 0}.pcrumbs a{color:var(--blue)}
+.pnear{padding-block:14px 84px}.ptext:has(+.pnear){padding-bottom:14px}.pnear h2{font-size:clamp(20px,2.2vw,26px);font-weight:600;margin:0 0 12px}
+.pnear ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:760px){.pnear ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pnear li a{display:flex;flex-direction:column;height:100%;padding:10px;background:#fff;border-radius:20px;box-shadow:0 0 10px rgba(17,41,146,.06);color:inherit;text-decoration:none}
+.pni{display:block;aspect-ratio:1/1}.pni img{width:100%;height:100%;object-fit:contain}
+.pnn{font-size:14px;line-height:1.35;font-weight:500;margin:8px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pnear li b{margin-top:auto;font-size:17px;font-weight:800}
+.pnall{color:var(--acc,var(--blue));font-weight:600}.pnear p{margin:14px 0 0}
 .ptext{max-width:75ch;padding-block:18px 4px}.ptext h2{font-size:20px;margin:16px 0 8px}.ptext p{margin:0 0 10px}
 </style>"""
 
@@ -320,7 +369,36 @@ def used_comparison(x):
     return '<span id="used-base" class="sdl" data-st="%s">%s <s class="used-reference">%s</s> <span class="sdt">−%d%%</span></span>' % (st, t, rub(base), sd)
 
 
-def page(x, G):
+def photo(x):
+    f = (x.get('img') or '').replace('img/', 'img-fit/', 1)
+    return f if f and os.path.exists(os.path.join(ROOT, f)) else x.get('img')
+
+
+def near(x, items, n=4):
+    """«Похожие товары»: тот же раздел, сначала тот же вид товара и та же марка, потом близкая цена. Б/у после новых."""
+    word = lambda t: re.sub(r'[^а-яёa-z].*', '', re.sub(r'^(?:запасная|фильтровальная|массажный|модульный|автоматический|теплоизол\.|теплоизолирующее)\s+', '', t.lower()))[:6]
+    w, b = word(x['n']), marka(x)
+    L = [y for y in items if y['g'] == x['g'] and y['id'] != x['id'] and y.get('img')]
+    L.sort(key=lambda y: (used(y), bool(y.get('p')) != bool(x.get('p')), word(y['n']) != w, not (b and marka(y) == b),
+                          abs(math.log(y['price'] / x['price'])), y['id']))
+    out, seen = [], {x['n']}
+    for y in L:
+        if y['n'] not in seen:   # один и тот же товар из двух партий показываем один раз
+            seen.add(y['n']); out.append(y)
+    return out[:n]
+
+
+def near_html(x, items, hname, href):
+    L = near(x, items)
+    if not L:
+        return ''
+    return '<section class="pnear"><h2>Похожие товары</h2><ul>%s</ul>%s</section>' % (''.join(
+        '<li><a href="%s"><span class="pni"><img src="../%s" alt="" loading="lazy" width="300" height="300"></span><span class="pnn">%s%s</span><b>%s</b></a></li>' % (
+            E(y['url'].split('/')[-1]), E(photo(y)), E(disp(y)), ' (б/у)' if used(y) else '', rub(y['price'])) for y in L),
+        '<p><a class="pnall" href="../%s">Все товары раздела «%s»</a></p>' % (href, E(hname)) if href else '')
+
+
+def page(x, G, items=()):
     gname = G.get(x['g'], '')
     href, hname = home(x)
     hname = hname or gname
@@ -340,15 +418,19 @@ def page(x, G):
     else:
         stock = '<span style="color:var(--red)">Нет в наличии</span>'
     sp = specs(x)
+    b = marka(x)
+    if b and not any(k == 'Бренд' for k, _ in sp):
+        sp.insert(0, ('Бренд', b))
     d = dict(sp)
     desc = '%s%s%s.%s %s%s. %s, наличие, доставка Яндексом или самовывоз со склада. Тел. %s.' % (
         n, pool, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '',
         'Фото, цена' if x.get('img') else 'Цена', TELH)
     # Только карточка. Выгрузка YML использует прежнее описание по умолчанию.
     text = about_text(x, gname, cond, sp, show_warehouse=available is True)
+    know = znan_text(x)
     img = (SITE + x['img']) if x.get('img') else SITE + 'hero.jpg'
     url = SITE + x['url']
-    ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "url": url, "description": text,
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "url": url, "description": (know + ' ' + text).strip(),
           "category": hname,
           "offers": {"@type": "Offer", "url": url, "priceCurrency": "RUB", "price": x['price'],
                      **({"availability": "https://schema.org/" + ("InStock" if available else "OutOfStock")}
@@ -384,11 +466,11 @@ def page(x, G):
     if x.get('p'):
         rows += '<dt>Тип</dt><dd>Запчасть</dd>'
     buy = '../%s#t=%s' % (href or '', x['id']) if href else '../#t=' + x['id']
-    about = '<h2>О товаре</h2><p>%s</p>' % E(text)
+    about = '<h2>О товаре</h2>%s<p>%s</p>' % ('<p>%s</p>' % E(know) if know else '', E(text))
     return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=99"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=100"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
             '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad33">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
@@ -397,7 +479,7 @@ def page(x, G):
             '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку. Есть вопрос по товару? Позвоните, проконсультируем: <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
-            '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section></main>\n'
+            '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section>\n' + near_html(x, items, hname, href).replace('%', '%%') + '</main>\n'
             '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p><a href="../politika-konfidencialnosti.html">Политика конфиденциальности</a> · <a href="../oferta.html">Публичная оферта</a> · <a href="../pravila-oplaty-i-vozvrata.html">Правила оплаты и возврата</a> · <a href="../rekvizity.html">Реквизиты</a></p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + GOLOS + '</body></html>\n') % (
         E(title), E(desc), url, E(title), E(desc), url, img,
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
@@ -464,14 +546,16 @@ def main():
     changed = set()
     os.makedirs(os.path.join(ROOT, 'tovar'), exist_ok=True)
     keep = set()
+    strip = lambda t: re.sub(r'<section class="pnear">.*?</section>', '', t, flags=re.S)
     for x in items:
         keep.add(x['url'])
         p = os.path.join(ROOT, x['url'])
-        h = page(x, G)
+        h = page(x, G, items)
         old = open(p, encoding='utf-8').read() if os.path.exists(p) else None
         if old != h:
             open(p, 'w', encoding='utf-8').write(h)
-            changed.add(x['url'])
+            if strip(old or '') != strip(h):   # у соседа в «Похожих» поменялась цена: сама страница прежняя
+                changed.add(x['url'])
     for f in glob.glob(os.path.join(ROOT, 'tovar', '*.html')):   # товар ушёл из продажи — его страницы больше нет
         if 'tovar/' + os.path.basename(f) not in keep:
             os.remove(f)
@@ -481,6 +565,7 @@ def main():
     lists = [('index.html', items)] + [(f, [x for x in items if x['g'] == g]) for g, f in SL.items() if g != 'spare']
     lists += [(FPAGE['u'], [x for x in items if used(x)]), (FPAGE['s'], [x for x in items if spec(x)]), (FPAGE['p'], [x for x in items if x.get('p')])]
     for f, L in lists:
+        L = sorted(L, key=used)   # новые вперёд, б/у в конец, как в каталоге
         a = fill_grid(f, L)
         if (f != 'index.html' and item_list(f, L)) or a:
             changed.add('' if f == 'index.html' else f)
