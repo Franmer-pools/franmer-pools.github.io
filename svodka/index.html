@@ -151,9 +151,9 @@ async function load(q){clearTimeout(TM);const r=await api('get');
     $('pg').hidden=false;$('pg').innerHTML='<h1>Вечерняя сводка</h1><div class="c bad"><b>Не открылась</b><p>'+esc(r.message||'Не получилось.')+'</p></div><button class="b2" id="again">Попробовать ещё раз</button>';$('again').onclick=()=>load();return}
   LS.s('franmer-svodka',CODE);D=r;pass();draw();goto1();if(r.busy)TM=setTimeout(load,8000);return r}
 /* нажал на уведомление: открываем именно эту карточку. В адресе случайная метка, не имя */
-let WANT=(/^#k=([0-9a-f]{12}|new|pay|inv|vis)$/.exec(location.hash)||[])[1]||'';if(WANT)try{history.replaceState(null,'',location.pathname)}catch(e){}
+let WANT=(/^#k=([0-9a-f]{12}|new|pay|inv|vis|ks)$/.exec(location.hash)||[])[1]||'';if(WANT)try{history.replaceState(null,'',location.pathname)}catch(e){}
 function goto1(){const x=$('spx');if(WANT&&x&&!$('sp').hidden&&!$('sp').querySelector('.rc'))x.click();   /* окно «Спросить 1С» закрывает страницу: по уведомлению убираем, вопрос не теряется */
-  const SC={pay:'op',inv:'iv',vis:'vs'}[WANT];if(SC){WANT='';const e=$(SC);if(e){papka(SC);e.scrollIntoView({block:'start'});setTimeout(()=>e.scrollIntoView({block:'start'}),400)}return}if(!WANT)return;const c=WANT==='new'?((D.hot||[])[0]||{}).c:WANT;WANT='';const b=c&&kb(c);if(!b){if(c)note('Этой карточки в сводке уже нет.');return}
+  const SC={pay:'op',inv:'iv',vis:'vs',ks:'ks'}[WANT];if(SC){WANT='';const e=$(SC);if(e){if(DIR[SC]&&e.classList.contains('fd'))papka(SC);e.scrollIntoView({block:'start'});setTimeout(()=>e.scrollIntoView({block:'start'}),400)}return}if(!WANT)return;const c=WANT==='new'?((D.hot||[])[0]||{}).c:WANT;WANT='';const b=c&&kb(c);if(!b){if(c)note('Этой карточки в сводке уже нет.');return}
   papka(b.closest('.fd').id);open1(c);const go=()=>b.closest('.c').scrollIntoView({block:'start'});go();setTimeout(go,400)}
 async function pass(){try{if(D.dev)await (await caches.open('franmer-svodka')).put('dev',new Response(JSON.stringify({d:D.dev,h:HOSTS})))}catch(e){}}
 const note=t=>{const m=$('gm');if(m)m.textContent=t||''};
@@ -166,6 +166,7 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
   h.push('<h1>'+(d?'Сводка за '+dm(NT?D.today:D.day):'Вечерняя сводка')+'</h1>');
   if(fr)h.push('<p class="when">'+WD[d1.getDay()]+', обновлена в '+esc(fr.at)+' по Москве<span id="wr">'+(fr.r?', дочитываю клиентов и сайт…':'')+'</span></p>');
   else h.push('<p class="when">'+(d?WD[d.getDay()]+(D.at?', собрана в '+esc(D.at)+(D.day!==(D.atd||D.day)?' '+dm(D.atd):'')+' по Москве':''):'Ещё ни разу не собиралась')+'</p>');
+  if(ksBad())sites(h);
   if(d){
     const K=D.kl||[],Z=D.zv||{},V=D.st||{},zl=Z.L||[],TK=D.tk&&D.tk.L?D.tk:null,ZT=TK?TK.L.filter(x=>x.d===D.today):zl,zok=TK?!TK.er:ok('zv');
     const HT=new Map((D.hot||[]).map(x=>[x.c,x])),IN=new Set([...K,...(ok('kl')&&D.lt||[])].map(x=>x.c)),NW=(D.hot||[]).filter(x=>!ok('kl')||!IN.has(x.c));
@@ -216,13 +217,14 @@ function draw(){$('in').hidden=true;const p=$('pg'),S=D.src||{},ok=k=>S[k]&&S[k]
       F('vs','Посетители',!vt?[null]:vt.t?[vt.t,'вчера '+vt.y]:['пока никого',vt.y?'вчера '+vt.y:0],nn(U),U?cut(vis):none('Посетители не собрались'))+
       F('pm','Разговоры с помощницей',qn(PM),nn(PM),PM?helps():none('Разговоры помощниц не собрались'))+
       F('st','Что смотрели и искали',W.s!=null?[W.s,pl(W.s,'показ','показа','показов')+' за неделю']:[null],0,st)+'</div>'));
-    h.push(dr('more','<h2>Ещё</h2><div class="fs">'+F('vp','Вопросы сотрудников',qv,nn(VP),VP?asks():none('Вопросы не собрались'))+
+    h.push(dr('more','<h2>Ещё</h2><div class="fs">'+F('vp','Вопросы сотрудников',qv,nn(VP),VP?asks():none('Вопросы не собрались'))+(D.ks&&!ksBad()?F('ks','Открываются ли сайты',ksV(),0,cut(h=>sites(h,1))):'')+
       (G?F('gg','Расход на Google',[usd(G.d),'сегодня'],0,'<div class="c"><div class="r"><b>За сегодня</b><strong>'+usd(G.d)+'</strong></div><p class="f">'+(G.m==null?'Всего ':'За месяц '+usd(G.m)+', всего ')+usd(G.a)+'. Это расшифровка звонков, пересказ и голос, по подсчёту сервера. Точный остаток видно в Google.'+(G.stop?' <b style="color:#a3480a;font-weight:650">'+esc(G.stop)+'</b>':'')+'</p></div>'):'')+'</div>'+go+'<div id="pu"></div>'));
     if(NT)h.push('<p class="when">Вечерняя соберётся около 21:00.</p>');
     if(D.busy)h.push('<div class="c"><b style="font-weight:650">Собираю сводку, это 1–3 минуты</b><p class="mut">Страница обновится сама.</p></div>');
     else if(d&&D.today&&D.day!==D.today&&!fr)h.push('<p class="when late">Это не сегодняшняя сводка, новая соберётся около 21:00.</p>');
     h.push('<div id="sp1c"></div>');
   }
+  if(!d&&!ksBad())sites(h);
   if(!d)h.push('<div id="sp1c"></div>');
   if(!d){if(D.busy)h.push('<div class="c"><b style="font-weight:650">Собираю сводку, это 1–3 минуты</b><p class="mut">Страница обновится сама.</p></div>');h.push(go+'<div id="pu"></div>')}
   h.push('<p class="msg" id="gm" role="status"></p>');
@@ -245,7 +247,7 @@ function pays(h){const O=D.op,L=O.L||[],T=O.T||{};
 /* папки: одни и те же каждый день на одних местах. Пусто: словами. Источник не ответил: «не собралось», а не ноль.
    Открыта одна; после обновления страницы остаётся открытой, при запуске закрыты все */
 let OPF='',OPD='';   /* OPD: какая папка сверху выбрана, OPF: какая строка в ней раскрыта */
-const DIR={op:'bas',iv:'bas',zv:'bas',kl:'bas',vs:'shop',pm:'shop',st:'shop',vp:'more',gg:'more'};
+const DIR={op:'bas',iv:'bas',zv:'bas',kl:'bas',vs:'shop',pm:'shop',st:'shop',vp:'more',gg:'more',ks:'more'};
 const dt=(id,t,v,n)=>'<button class="dt'+(OPD===id?' on':'')+'" type="button" id="t-'+id+'" aria-pressed="'+(OPD===id)+'"><svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path class="a" fill="#8fb8f0" d="M2 5.5A3.5 3.5 0 0 1 5.500 2h6.300c1 0 1.900.4 2.500 1.100L16 5h10.500A3.500 3.500 0 0 1 30 8.500V20H2z"/><path class="b" fill="#c3dafa" d="M2 11.500A2.500 2.500 0 0 1 4.500 9h23a2.500 2.500 0 0 1 2.500 2.500v9a3.500 3.500 0 0 1-3.500 3.500h-21A3.500 3.500 0 0 1 2 20.500z"/></svg><span>'+t+'</span><b'+(v[0]==null||v[1]===0?' class="o"':'')+'>'+(v[0]==null?'нет данных':v[0])+'</b>'+(n?'<i aria-label="новое: '+n+'">'+n+'</i>':'')+'</button>';
 const kor=n=>n>=1e6?mln(n).replace(/\s*₽/,''):n>=1e5?Math.round(n/1e3)+'\u00a0тыс.':rub(n);   /* на плитке места мало; полная сумма внутри папки */
 const dr=(id,b)=>'<div class="dr" id="d-'+id+'"'+(OPD===id?'':' hidden')+'>'+b+'</div>';
@@ -287,6 +289,17 @@ function fillpm(){const d=$('k-pm');if(!d)return;const L=(D.pm||{}).L||[],f=x=>'
   d.innerHTML=more(L.map(x=>({...x,k:x.new})),5,f)+(L.some(x=>x.b)?'<div><a class="lk" href="'+HOSTS[0]+'/rectr?kr=page" target="_blank" rel="noopener">Исправить плохие ответы</a></div>':'');
   d.querySelectorAll('.kb').forEach(b=>{b.onclick=()=>OPEN.has(b.dataset.c)?shut(b.dataset.c):open1(b.dataset.c);if(OPEN.has(b.dataset.c))open1(b.dataset.c)});wire(d);saw('pm')}
 /* увидел раздел: в следующий раз зелёным будет только то, что появится потом */
+/* контроль сайтов: сбой показываем сверху, спокойное состояние внизу */
+const ksBad=()=>{const O=D.ks;return !!O&&!!O.on&&(O.old||O.L.some(x=>x.d)||(O.v||{}).d||(O.M||[]).length)};
+const ksV=()=>{const O=D.ks;return!O.on?['выключено',0]:O.L.every(x=>x.z)?['да','']:['проверяю',0]};
+function sites(h,fold){const O=D.ks;if(!O)return;const at=a=>hm(a)+(String(a).slice(0,10)===D.today?'':' '+dm(a)),V=O.v||{};if(!fold)h.push('<h2 id="ks">Открываются ли сайты'+(O.at?'<span>проверено в '+at(O.at)+'</span>':'')+'</h2>');else if(O.at)h.push('<p class="sub">Проверено в '+at(O.at)+'</p>');
+  if(!O.on)return h.push('<div class="c"><b style="font-weight:600">Контроль выключен</b></div>');
+  if(O.old)h.push('<div class="c bad"><b>Контроль остановился</b><p>Сайты давно не проверялись. Напиши мне.</p></div>');
+  const l=(n,s,ko)=>'<div class="l"><div class="r"><b>'+esc(n)+'</b>'+(ko?'<strong style="color:#b3261e">'+s+'</strong>':'<span class="no">'+s+'</span>')+'</div>';
+  (O.M||[]).forEach(m=>h.push('<div class="c bad"><b>Не всё загрузилось: '+esc(m.n)+'</b><p>'+esc(m.c)+', с '+at(m.f)+'. Сам сайт открывается.</p><details><summary class="lk">Что именно</summary>'+m.L.map(x=>'<p class="f">'+esc(x.t?'«'+x.t+'», ':'')+esc(x.s+' '+x.u)+'</p>').join('')+(m.x?'<p class="f">И ещё '+m.x+'.</p>':'')+'</details></div>'));
+  h.push('<div class="c">'+O.L.map(x=>l(x.n,x.d?(x.p?'плохо открывается':'не открывается'):x.z?'открывается':'ещё не проверен',x.d)+(x.d?'<p class="f">С '+at(x.d)+'. '+esc(x.w)+'</p>':'')+'</div>').join('')
+    +(V.s==='нет'||!V.s?'':l('У живых посетителей',V.d?'проблема':V.s==='молчит'?'нет данных':V.s==='learn'?'коплю данные':'открывается',V.d)+(V.d?'<p class="f">С '+at(V.d)+'. '+esc(V.w)+'</p>':V.n?'<p class="f">Догрузили страницу '+(V.n-V.b)+' из '+V.n+' за сутки. Часть закрывает её сразу.</p>':'')+'</div>')
+    +(O.H&&O.H.length?'<div class="l"><p class="f" style="margin-top:0">Последние сбои</p>'+O.H.map(x=>'<p class="f">'+esc(x.n)+': '+dm(x.f)+', '+hm(x.f)+'–'+hm(x.t)+'</p>').join('')+'</div>':'')+'</div>')}
 const SAW={};function saw(k){const V=D[k],N=(V&&V.L||[]).concat(V&&V.S||[]).filter(x=>x.new).length,i=k+(V&&V.at||'')+N;if(!N||SAW[k]===i)return;SAW[k]=i;api('seen',{body:{k}})}
 function look(){document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{(b.nextElementSibling&&b.nextElementSibling.hidden?b.nextElementSibling:b.previousElementSibling).hidden=false;b.remove()});const b=$('opb');if(b)b.onclick=()=>{$('opm').hidden=false;b.remove()};if(!window.IntersectionObserver)return;for(const [i,k] of [['opc','op'],['ivc','iv'],['vsc','vs']]){const c=$(i);if(!c)continue;let t=0;const o=new IntersectionObserver(E=>{clearTimeout(t);if(E[0].isIntersecting)t=setTimeout(()=>{if(!document.hidden){saw(k);o.disconnect()}},1500)},{threshold:.25});o.observe(c)}}
 
@@ -399,8 +412,8 @@ async function bell(){const b=$('pu');if(!b)return;
   if(IOS&&!APP){b.innerHTML='<h2>Значок и уведомление</h2><div class="c">Чтобы сводка сама приходила в 21:00, вынеси её на экран «Домой».<ol><li>Открой эту страницу в Safari.</li><li>Нажми «Поделиться», квадрат со стрелкой вверх.</li><li>Выбери «На экран „Домой“» и «Добавить».</li><li>Открой сводку новым значком.</li></ol></div>';return}
   if(!('serviceWorker'in navigator)||!window.PushManager||!window.Notification){b.innerHTML='';return}
   let s=null;try{s=await (await navigator.serviceWorker.ready).pushManager.getSubscription()}catch(e){}
-  if(s&&Notification.permission==='granted'&&LS.g('franmer-svodka-push')&&D.push!==0){b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомления на этом телефоне включены: около 21:00 и сразу, если клиент приблизился к покупке, пришла оплата, выставлен счёт или на сайт пришёл новый человек из поиска.</p>';return}
-  b.innerHTML='<h2>Уведомления</h2><div class="c">Телефон напишет около 21:00, что сводка готова, и сразу, если клиент приблизился к покупке, пришла оплата, выставлен счёт или на сайт пришёл новый человек из поиска. Имён клиентов и сумм в уведомлении нет.<button class="go" id="pon" type="button">Включить уведомления</button><p class="msg" id="pom" role="status"></p></div>';
+  if(s&&Notification.permission==='granted'&&LS.g('franmer-svodka-push')&&D.push!==0){b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомления на этом телефоне включены: около 21:00 и сразу, если клиент приблизился к покупке, пришла оплата, выставлен счёт, на сайт пришёл новый человек из поиска или сайт открывается не целиком.</p>';return}
+  b.innerHTML='<h2>Уведомления</h2><div class="c">Телефон напишет около 21:00, что сводка готова, и сразу, если клиент приблизился к покупке, пришла оплата, выставлен счёт, на сайт пришёл новый человек из поиска или сайт открывается не целиком. Имён клиентов и сумм в уведомлении нет.<button class="go" id="pon" type="button">Включить уведомления</button><p class="msg" id="pom" role="status"></p></div>';
   $('pon').onclick=async()=>{const m=t=>{$('pom').textContent=t};let p;try{p=await Notification.requestPermission()}catch(e){p='default'}
     if(p!=='granted')return m('Телефон запретил уведомления. Разреши их так: Настройки, Уведомления, Сводка.');
     $('pon').disabled=true;m('Включаю…');
@@ -453,7 +466,7 @@ async function rest(){if(WAIT)return;WAIT=1;const t0=Date.now(),pic=x=>JSON.stri
 setTimeout(()=>tags().then(t=>{TAG=t}),1500);
 if(ss('sv-nt')){ss('sv-nt',null);[OPD,OPF]=((ss('sv-of')||'')+' ').split(' ');LT=setTimeout(()=>{if(!RUN&&D)fin('Обновлено, и страница новая')},1200)}
 
-if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(!CODE)return;if(e.data==='fresh')load();else if(e.data&&/^([0-9a-f]{12}|new|pay|inv|vis)$/.test(e.data.k||'')){WANT=e.data.k;load()}})}
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(!CODE)return;if(e.data==='fresh')load();else if(e.data&&/^([0-9a-f]{12}|new|pay|inv|vis|ks)$/.test(e.data.k||'')){WANT=e.data.k;load()}})}
 let HID=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)HID=Date.now();else if(CODE&&D&&ST==='off'&&Date.now()-HID>60000)load()});
 if(CODE){$('pg').hidden=false;$('pg').innerHTML='<h1>Вечерняя сводка</h1><p class="when">Открываю…</p>';load()}else login('');
 </script>
