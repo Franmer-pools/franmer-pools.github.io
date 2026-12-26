@@ -6,14 +6,14 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(new Request(e.request.url,{cache:'no-cache',credentials:'same-origin'})).catch(()=>new Response('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:17px/1.4 -apple-system,Arial,sans-serif;padding:64px 24px;background:#f2f6fc;color:#15243c"><h1 style="font-size:22px">Нет интернета</h1><p>Сводка откроется, когда появится связь.</p><p><a href="./" style="color:#1852aa">Попробовать ещё раз</a></p>',{headers:{'Content-Type':'text/html; charset=utf-8'}})));
 });
 /* что пришло: спрашиваем сервер случайным пропуском этого входа. Говорим номер последнего показанного, получаем всё, чего ещё не показывали */
-const box=()=>caches.open('franmer-svodka'),get=async k=>{try{const m=await (await box()).match(k);return m?await m.json():null}catch(e){return null}},put=async(k,v)=>{try{await (await box()).put(k,new Response(JSON.stringify(v)))}catch(e){}};
+const box=()=>caches.open(self.SVK_BOX||'franmer-svodka'),get=async k=>{try{const m=await (await box()).match(k);return m?await m.json():null}catch(e){return null}},put=async(k,v)=>{try{await (await box()).put(k,new Response(JSON.stringify(v)))}catch(e){}};
 async function kind(p,a){let net=0;if(p)for(const h of p.h){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
     const r=await fetch(h+'/rectr?svod=kind&a='+a+'&d='+p.d,{cache:'no-store',signal:c.signal});clearTimeout(t);const j=await r.json();if(j.ok)return j;net=1;break}catch(e){}}
   if(p&&!net){   /* сервер молчит, а свой сайт с этого телефона открывается: значит, дело в сервере */
     try{const c=new AbortController();setTimeout(()=>c.abort(),6000);if((await fetch('manifest.webmanifest?t='+Date.now(),{cache:'no-store',signal:c.signal})).ok)return{k:'m',h:'Сервер «Сводки» не отвечает',t:'Цены, заявки и контроль сайтов сейчас могут не работать. Напиши мне.'}}catch(e){}}
   return{k:'e'}}
 const OLD={s:['Клиент близко к покупке','klient'],p:['Пришла оплата','oplata','pay'],i:['Выставлен счёт','schet','inv'],b:['Пришла оплата и выставлен счёт','oplata','pay'],v:['Новый посетитель из поиска','sayt','vis']};
-const show=(t,b,tag,c,q)=>self.registration.showNotification(t,{body:b,icon:'icon-192.png?v=2',badge:'icon-192.png?v=2',tag,renotify:!q,silent:!!q,data:{c}});
+const show=(t,b,tag,c,q)=>self.registration.showNotification(t,{body:b,icon:'/svodka/icon-192.png?v=2',badge:'/svodka/icon-192.png?v=2',tag,renotify:!q,silent:!!q,data:{c}});
 let LINE=Promise.resolve();   /* два сигнала подряд: по очереди, иначе одно и то же покажем дважды */
 self.addEventListener('push',e=>{const f=LINE.then(got,got);LINE=f.catch(()=>{});e.waitUntil(f)});
 async function got(){

@@ -1,0 +1,3 @@
+/* «Сводка» на /gendir: тот же код, что у /svodka/, но своя память и свои уведомления */
+self.SVK_BOX='franmer-svodka-gd';
+importScripts('/svodka/sw.js');

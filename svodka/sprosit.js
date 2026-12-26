@@ -7,7 +7,7 @@
 (function(){'use strict';
 if(window.SP1C)return;
 var GAS='https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec';
-var SK='franmer-1c',PK='franmer-1c-q',O={code:function(){return''}},ST=null,STP=null,MSG=[],SHOW=[],NQ=[],RUN={},opened=false,L=null,READY='',ASKED={};
+var SFX=(window.SVK||{}).s||'',SK='franmer-1c'+SFX,PK='franmer-1c-q'+SFX,O={code:function(){return''}},ST=null,STP=null,MSG=[],SHOW=[],NQ=[],RUN={},opened=false,L=null,READY='',ASKED={};
 var MAXP=3,SLOW=20,LIM=150,GIVE=480;   // сколько вопросов искать сразу; с какой секунды объяснять ожидание; когда предложить «Повторить»; когда сдаться
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -23,7 +23,8 @@ function pput(L){try{L.length?localStorage.setItem(PK,JSON.stringify(L)):localSt
 function padd(Q){pput(pall().filter(function(x){return x.id!==Q.id}).concat([{id:Q.id,t:Q.t,at:Q.at}]).slice(-6))}
 function pdel(id){pput(pall().filter(function(x){return x.id!==id}))}
 
-function post(b,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||30000);
+function post(b,ms){if(O.via)return O.via(b);   // /gendir: кода у страницы нет, вопрос несёт наш сервер
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||30000);
   return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({k:O.code()||''},b))})
     .then(function(r){return r.json()}).catch(function(){return{ok:false,net:1,message:c.signal.aborted?'Google не ответил вовремя. Попробуй ещё раз.':'Нет связи. Проверь интернет и попробуй ещё раз.'}}).finally(function(){clearTimeout(t)})}
 var ai=function(b,ms){return post(Object.assign({kind:'ai'},b),ms)};
