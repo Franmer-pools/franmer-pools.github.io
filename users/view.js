@@ -29,6 +29,10 @@
  if(!restricted&&/^#owner-(ask|messages)$/.test(location.hash)){
    conceal();location.replace('./assistant.html#'+location.hash.slice(7));return
  }
+ if(!restricted&&last){ /* 26.12 Артём: «пишу franmer-shop.ru/users и не вижу кабинета» — владелец сам открыл /users (адрес, ссылка, обновление): память вкладки стираем, показываем его кабинет; только «Назад» ведёт как раньше */
+   let nav='';try{nav=(performance.getEntriesByType('navigation')[0]||{}).type||''}catch{}
+   if(nav!=='back_forward'){sessionStorage.removeItem(key);last=null}
+ }
  if(!restricted&&last){
    conceal();
    location.replace(last==='officeR'||last==='officeSh'?'/'+last+'/':'./closed.html');
