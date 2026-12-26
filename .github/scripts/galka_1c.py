@@ -156,6 +156,10 @@ def apply(catalog, patch, retail, d):
         e = retail.get(i)
         if not e or e.get('u') or not (isinstance(v, list) and len(v) == 2 and all(isinstance(z, (int, float)) and z > 0 for z in v) and v[1] >= v[0]):
             continue
+        if e.get('rv'):   # цена магазинов исправлена (была от чужого товара): прежний ответ сервера был про старую цену, ждём ответа про новую
+            if v[0] != e['rv']:
+                continue
+            e.pop('rv')
         mn, pr = v[1], e.get('pr')   # пока в файле лежит старая закупка, ниже неё не опускаем (втрое выше цены — она испорчена)
         if isinstance(pr, (int, float)) and mn < pr <= 3 * max(v[0], e.get('r') or 0):
             mn = int(-(-pr // 1))
