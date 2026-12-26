@@ -275,7 +275,7 @@ def in_stock(x):
     return q > 0
 
 
-def about_text(x, gname, cond, sp, *, show_warehouse=True):
+def about_text(x, gname, cond, sp, *, show_warehouse=True, art=True):
     """Свой текст у каждого товара: собран из его же данных (наименование 1С, характеристики, страна, цена, остаток)."""
     n = x['n'] + (' (б/у)' if used(x) else '')
     d = dict(sp)
@@ -287,7 +287,7 @@ def about_text(x, gname, cond, sp, *, show_warehouse=True):
         head.append('производитель %s' % d['Бренд'])
     if x.get('c'):
         head.append('страна производства %s' % x['c'])
-    if d.get('Артикул'):
+    if art and d.get('Артикул'):   # на странице товара артикул стоит наверху, в тексте не повторяем (Артём 26.12)
         head.append('артикул %s' % d['Артикул'])
     if head:
         t.append(head[0][0].upper() + head[0][1:] + (', ' + ', '.join(head[1:]) if head[1:] else '') + '.')
@@ -430,7 +430,7 @@ def page(x, G, items=()):
         n, pool, ' со склада в Москве' if available else '', (' Артикул %s.' % d['Артикул']) if d.get('Артикул') else '', cond, (', ' + x['c']) if x.get('c') else '',
         'Фото, цена' if x.get('img') else 'Цена', TELH)
     # Только карточка. Выгрузка YML использует прежнее описание по умолчанию.
-    text = about_text(x, gname, cond, sp, show_warehouse=available is True)
+    text = about_text(x, gname, cond, sp, show_warehouse=available is True, art=False)
     know = znan_text(x)
     img = (SITE + x['img']) if x.get('img') else SITE + 'hero.jpg'
     url = SITE + x['url']
@@ -462,8 +462,9 @@ def page(x, G, items=()):
         cap += ('. ' if cap else '') + 'На фото модель, а не сам б/у товар'
     fit = x['img'].replace('img/', 'img-fit/', 1) if x.get('img') else ''   # фото по одному правилу (облик 11.12), если уже готово
     pic = ('<img src="../%s" alt="%s" width="600" height="600">' % (E(fit if os.path.exists(os.path.join(ROOT, fit)) else x['img']), E(n))) if x.get('img') else '<span>Фото скоро будет</span>'
-    rows = '<dt>Раздел</dt><dd>%s</dd>' % E(gname)
-    rows += ''.join('<dt>%s</dt><dd>%s</dd>' % (E(k), E(v)) for k, v in sp)
+    rows = '<dt>Артикул</dt><dd>%s</dd>' % E(d['Артикул']) if d.get('Артикул') else ''
+    rows += '<dt>Раздел</dt><dd>%s</dd>' % E(gname)
+    rows += ''.join('<dt>%s</dt><dd>%s</dd>' % (E(k), E(v)) for k, v in sp if k != 'Артикул')
     if x.get('c'):
         rows += '<dt>Страна</dt><dd>%s</dd>' % E(x['c'])
     rows += '<dt>Состояние</dt><dd>%s</dd>' % cond
@@ -477,13 +478,12 @@ def page(x, G, items=()):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=100"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad34">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad35">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
-            '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<h1>%s</h1>'
+            '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button><h1>%s</h1>%s</div>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
-            '<div class="byr"><div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div>'
-            '<button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div><a class="btn call" href="tel:%s">Позвонить %s</a>'
+            '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку. Есть вопрос по товару? Позвоните, проконсультируем: <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section>\n' + near_html(x, items, hname, href).replace('%', '%%') + '</main>\n'
@@ -492,7 +492,7 @@ def page(x, G, items=()):
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
-        E(x['id']), E(gname), pic, E(n), used_comparison(x), rub(x['price']), stock, E(x['id']), url, E(n), TEL, TELH, rows,
+        E(x['id']), E(gname), pic, url, E(n), E(n), '<p class="part">Артикул: %s</p>' % E(d['Артикул']) if d.get('Артикул') else '', used_comparison(x), rub(x['price']), stock, E(x['id']), TEL, TELH, rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 

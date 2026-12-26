@@ -421,7 +421,7 @@ main>.ptext{padding-bottom:84px}
 .of .ship.po .shc{grid-template-columns:1fr;cursor:default;background:#fff}
 .of .ship.po~.paygo{margin-top:14px}
 /* корзина и карточка открываются с курсором на заголовке, а не на кнопке: иначе айфон обводит кнопку жирным голубым кругом (Артём 24.12, 11:55Z) */
-#ch:focus,#ldlg .dtop:focus{outline:0}
+#ch:focus,#dpos:focus,#ldlg .dtop:focus{outline:0}
 /* «Поделиться» в шапке корзины: кнопка есть, жирного голубого круга нет, клавишей Tab видна тонкая бледная обводка (Артём 24.12, 14:09Z) */
 .ib.shr{display:grid;place-items:center;color:#1852aa}
 .ib.shr[hidden]{display:none}
@@ -664,17 +664,21 @@ main>.ptext{padding-bottom:84px}
 .of .ostk .sfix{display:block;width:100%;min-height:44px;margin:8px 0 0;border:0;border-radius:22px;background:#1852aa;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .pcard.pgone{display:block;margin-bottom:28px;padding:20px 18px 24px}.pcard.pgone .btn{display:inline-flex;align-items:center;margin-top:14px}
 @media(max-width:380px){#cdlg .cl .cr{gap:6px}#cdlg .cl .so{font-size:12.5px}#cdlg .cl .so2 small{font-size:10.5px;letter-spacing:-.2px}}
-/* «В корзину» и «Поделиться» у товара: в одной строке, без обводок (Артём 26.12) */
-.byr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-.byr .buy,#dlg .dbody .byr .buy{padding:0!important;margin:0}
-.byr .buy .add{width:100%}
-.shb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:#eaf1fd;color:#1852aa;font:inherit;font-size:15px;font-weight:650;line-height:1.15;cursor:pointer}
+/* «Поделиться» у товара — на самом верху, не рядом с корзиной (Артём 26.12: «давай на самый верх пихай») */
+.ptop{order:-1;padding:4px 2px 0 0}
+.ptop .shb{float:right;margin:0 0 6px 12px}
+.ptop .part{margin:5px 8px 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+@media(min-width:760px){.ptop .part{margin-inline:0}}
+.pcard .buy{margin:2px 0 10px}
+.pcard .buy .add{width:100%}
+#ldlg .lph{position:relative}
+#ldlg .lph .shb{position:absolute;top:10px;right:10px}
+.shb span{flex:none;font:inherit;color:inherit}
+.shb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#eaf1fd;color:#1852aa;font:inherit;font-size:15px;font-weight:650;line-height:1.15;cursor:pointer}
 .shb svg{flex:none}
 .shb:hover{background:#dce8fb}
 .shb:active{filter:brightness(.94)}
 .shb:focus-visible{outline:2px solid #20519b;outline-offset:2px}
-.pcard .byr{margin:2px 0 10px}
-#ldlg .lsh{margin:12px 0 0}
 #pgone{margin:0 0 14px;padding:22px 18px;border:0;border-radius:22px;box-shadow:var(--sh)}
 /* цена на странице товара как в прежнем окне: текстом. В голубой плашке она выглядела кнопкой рядом с «В корзину» */
 body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-weight:700}
