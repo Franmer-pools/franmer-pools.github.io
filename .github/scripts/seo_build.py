@@ -26,6 +26,7 @@ def golos():   # кнопка «Поговорить» (golos.js, 24.12): без
 
 GOLOS = golos()
 SHAPKA = '<script src="../shapka.js?v=%s" defer></script>' % hashlib.sha256(open(os.path.join(ROOT, 'shapka.js'), 'rb').read()).hexdigest()[:7]   # корзина и меню в шапке, общий файл для всех страниц
+TOVAR = '<script src="../tovar.js?v=%s" defer></script>' % hashlib.sha256(open(os.path.join(ROOT, 'tovar.js'), 'rb').read()).hexdigest()[:7]   # «В корзину» и количество прямо на странице товара (26.12)
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 
 
@@ -317,9 +318,9 @@ function rub(n){return Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')
 function j(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').catch(function(){return j(H+':8443/q.json')}).then(function(d){T=d&&d.t||'';return d&&d.q||{}}).catch(function(){return {}})}
 /* нет ни одной штуки — товара на сайте нет (Артём 24.12). Страница из поиска ещё могла остаться до утренней сборки */
-function gone(){var h=el.querySelector('h1').textContent,b=document.getElementById('pbuy'),u=b?b.getAttribute('href').split('#')[0]:'../',m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);
+function gone(){var h=el.querySelector('h1').textContent,b=document.querySelector('.pcrumbs a:last-of-type'),u=b?b.getAttribute('href'):'../',m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);
  var t=document.querySelector('.ptext');if(t)t.remove();el.className='pcard pgone';el.innerHTML='<div><h1></h1><p class="pstk no">Этот товар закончился</p><a class="btn main">Посмотреть похожие</a></div>';el.querySelector('h1').textContent=h;el.querySelector('a').href=u+'#catalog'}
-function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!se)return;if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else gone()}
+function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!se)return;el.dataset.q=q;el.dispatchEvent(new Event('fr-ost'));if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else gone()}
 /* сервер отдаёт прежний список и только потом берёт новый из 1С: спрашиваем ещё раз */
 var T='';function again(){var t=T;setTimeout(function(){live().then(function(q){if(T!==t)left(q[id])})},4000)}
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
@@ -331,6 +332,8 @@ __USED_NOTE__ if(p!=null&&pe)pe.textContent=rub(p);
  left(q);if(!(q<=0))again()
 });})();
 </script>"""
+
+SHARE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 2.5l4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>'
 
 PAGE_CSS = """<style>
 .pcard{display:grid;gap:18px;background:#fff;padding:16px;box-shadow:0 0 10px rgba(20,30,40,.06);margin-top:18px}
@@ -466,27 +469,30 @@ def page(x, G, items=()):
     rows += '<dt>Состояние</dt><dd>%s</dd>' % cond
     if x.get('p'):
         rows += '<dt>Тип</dt><dd>Запчасть</dd>'
-    buy = '../%s#t=%s' % (href or '', x['id']) if href else '../#t=' + x['id']
+    # превью ссылки в мессенджере: название и цена. Заголовок для поиска (title) по-прежнему без цены
+    ogt = '%s, %s' % (n, rub(x['price']))
+    ogd = '%s%s. %s%s. Склад FRANMER в Москве, доставка Яндексом или самовывоз.' % (rub(x['price']), ', в наличии' if available else '', cond, (', ' + x['c']) if x.get('c') else '')
     about = '<h2>О товаре</h2>%s<p>%s</p>' % ('<p>%s</p>' % E(know) if know else '', E(text))
     return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
-            '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s">\n'
+            '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=100"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad33">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad34">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
-            '<article class="pcard" id="live" data-id="%s"><div class="pimg">%s</div><div>\n<h1>%s</h1>'
+            '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<h1>%s</h1>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
-            '<a class="btn main" id="pbuy" href="%s">Положить в корзину</a><a class="btn call" href="tel:%s">Позвонить %s</a>'
+            '<div class="byr"><div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div>'
+            '<button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку. Есть вопрос по товару? Позвоните, проконсультируем: <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section>\n' + near_html(x, items, hname, href).replace('%', '%%') + '</main>\n'
-            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p><a href="../politika-konfidencialnosti.html">Политика конфиденциальности</a> · <a href="../oferta.html">Публичная оферта</a> · <a href="../pravila-oplaty-i-vozvrata.html">Правила оплаты и возврата</a> · <a href="../rekvizity.html">Реквизиты</a></p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + GOLOS + '</body></html>\n') % (
-        E(title), E(desc), url, E(title), E(desc), url, img,
+            '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p><a href="../politika-konfidencialnosti.html">Политика конфиденциальности</a> · <a href="../oferta.html">Публичная оферта</a> · <a href="../pravila-oplaty-i-vozvrata.html">Правила оплаты и возврата</a> · <a href="../rekvizity.html">Реквизиты</a></p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + TOVAR + GOLOS + '</body></html>\n') % (
+        E(title), E(desc), url, E(ogt), E(ogd), url, SITE + photo(x) if x.get('img') else img, x['price'],
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
-        E(x['id']), pic, E(n), used_comparison(x), rub(x['price']), stock, buy, TEL, TELH, rows,
+        E(x['id']), E(gname), pic, E(n), used_comparison(x), rub(x['price']), stock, E(x['id']), url, E(n), TEL, TELH, rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 

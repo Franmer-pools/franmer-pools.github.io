@@ -16,6 +16,16 @@ document.getElementById('cartb').onclick=()=>{try{sessionStorage.setItem('fr-kor
 }
 })();
 
+/* «Поделиться» у товара (Артём 26.12): телефон открывает своё окно пересылки, на компьютере ссылка копируется. Кнопки: страница товара, карточка товара в корзине, запасное окно в каталоге */
+(()=>{
+const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}
+ const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';b.after(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();b.focus({preventScroll:true});return ok};
+const say=(b,t)=>{const s=b.querySelector('span');if(!b._t)b._t=s.textContent;s.setAttribute('role','status');s.textContent=t;clearTimeout(b._c);b._c=setTimeout(()=>{s.textContent=b._t},2500)};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;const url=b.dataset.share;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:b.dataset.name,url});return}catch(x){if(x&&x.name==='AbortError')return}}   // закрыл окно — ничего не делаем
+ say(b,await copy(url,b)?'Ссылка скопирована':'Не получилось скопировать')});
+})();
+
 /* Сайт обновляется сам (Артём 24.12: «ни черта не вижу», потом раз в минуту). Пока страница открыта и видна, раз в минуту спрашиваем сервер, не вышла ли новая версия
    (не менялась — ответ в несколько сотен байт). Новее стили или скрипты: перезагружаем страницу и возвращаем человека на то же место; корзина хранится в телефоне.
    Во время разговора голосом, при открытой корзине, чате, меню, с текстом в поле и при отправке заказа ждём: перезагрузим, когда освободится. */
