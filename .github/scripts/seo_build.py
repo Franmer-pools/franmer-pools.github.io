@@ -343,7 +343,7 @@ PAGE_CSS = """<style>
 .pcard h1{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:700}
 .ppr{font-size:30px;font-weight:800;margin:6px 0 4px}.ppr.none{font-size:18px;color:var(--muted)}
 .pstk{font-size:15px;font-weight:600;color:#1d7a3a;margin:0 0 16px}.pstk.no{color:var(--red)}
-.pcard .btn{width:100%;margin-bottom:10px}.pcard .btn.call{background:#fff;color:var(--ink);border:0;box-shadow:0 0 8px rgba(20,30,40,.12)}
+.pcard .btn{width:100%;margin-bottom:10px}
 .pcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:15px}.pcard dt{color:var(--muted)}.pcard dd{margin:0;font-weight:600}
 .pcrumbs{font-size:14px;color:var(--muted);margin:18px 0 0}.pcrumbs a{color:var(--blue)}
 .pnear{padding-block:14px 84px}.ptext:has(+.pnear){padding-bottom:14px}.pnear h2{font-size:clamp(20px,2.2vw,26px);font-weight:600;margin:0 0 12px}
@@ -474,26 +474,26 @@ def page(x, G, items=()):
     ogt = '%s, %s' % (n, rub(x['price']))
     ogd = '%s%s. %s%s. Склад FRANMER в Москве, доставка Яндексом или самовывоз.' % (rub(x['price']), ', в наличии' if available else '', cond, (', ' + x['c']) if x.get('c') else '')
     about = '<h2>О товаре</h2>%s<p>%s</p>' % ('<p>%s</p>' % E(know) if know else '', E(text))
-    return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+    return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=100"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad36">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad37">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><div class="phead"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s<span class="pcn"> › %s</span></nav><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div>\n'
             '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
-            '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div><a class="btn call" href="tel:%s">Позвонить %s</a>'
+            '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div>'
             '<dl>%s</dl>%s</div></article>\n'
-            '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку. Есть вопрос по товару? Позвоните, проконсультируем: <a href="tel:%s">%s</a>, пн–пт 10:00–18:00, сб и вс выходные.</p>'
+            '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку.<span id="askp" hidden> Есть вопрос по товару? Спросите помощницу на этой странице.</span></p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section>\n' + near_html(x, items, hname, href).replace('%', '%%') + '</main>\n'
             '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p><a href="../politika-konfidencialnosti.html">Политика конфиденциальности</a> · <a href="../oferta.html">Публичная оферта</a> · <a href="../pravila-oplaty-i-vozvrata.html">Правила оплаты и возврата</a> · <a href="../rekvizity.html">Реквизиты</a></p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + TOVAR + GOLOS + '</body></html>\n') % (
         E(title), E(desc), url, E(ogt), E(ogd), url, SITE + photo(x) if x.get('img') else img, x['price'],
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n), url, E(n),
-        E(x['id']), E(gname), pic, E(n), '<p class="part">Артикул: %s</p>' % E(d['Артикул']) if d.get('Артикул') else '', used_comparison(x), rub(x['price']), stock, E(x['id']), TEL, TELH, rows,
-        ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, MAPU, ADDR,
+        E(x['id']), E(gname), pic, E(n), '<p class="part">Артикул: %s</p>' % E(d['Артикул']) if d.get('Артикул') else '', used_comparison(x), rub(x['price']), stock, E(x['id']), rows,
+        ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 
 
