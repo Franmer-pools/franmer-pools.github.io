@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-26T10:58+03:00">
+<yml_catalog date="2026-12-26T11:15+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -599,7 +599,7 @@
 <name>Датчик уровня (минипоплавок) для OmniTronic, длина кабеля 10 м (без шины для крепления)</name>
 <vendorCode>2716090005</vendorCode>
 <url>https://franmer-shop.ru/tovar/datchik-urovnya-minipoplavok-dlya-omnitronic-dlina-kabelya-10-m-bez-sh-69b809.html</url>
-<price>9514</price>
+<price>9499</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/69b8097456adb0.jpg</picture>
@@ -621,7 +621,7 @@
 <name>Дезинфекция: Хлор Мини "Хлоритэкс" 0,8 кг, (таблетки по 20 гр.)</name>
 <vendorCode>0000184</vendorCode>
 <url>https://franmer-shop.ru/tovar/dezinfekciya-hlor-mini-hloriteks-0-8-kg-tabletki-po-20-gr-59599e.html</url>
-<price>831</price>
+<price>556</price>
 <currencyId>RUR</currencyId>
 <categoryId>2</categoryId>
 <picture>https://franmer-shop.ru/img/59599ee0d4585a.jpg</picture>
@@ -760,7 +760,7 @@
 <name>Запасная лампа LED GAS PAR56-360 LED SMD White, белая (1450 лм), 25 Вт</name>
 <vendorCode>20391</vendorCode>
 <url>https://franmer-shop.ru/tovar/zapasnaya-lampa-led-gas-par56-360-led-smd-white-belaya-1450-lm-25-vt-1d9389.html</url>
-<price>5629</price>
+<price>5620</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/1d938975b9e8f2.jpg</picture>
@@ -2737,7 +2737,7 @@
 <vendor>Solmar</vendor>
 <vendorCode>88011703</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtr-solmar-sp-diam-45-sm-s-klapanom-i-manometrom-9f8ff7.html</url>
-<price>18440</price>
+<price>18421</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/9f8ff7f9fe027f.jpg</picture>
