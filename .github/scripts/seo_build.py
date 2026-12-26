@@ -478,10 +478,10 @@ def page(x, G, items=()):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=100"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad35">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad36">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
-            '<main class="wrap"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s › %s</nav>\n'
-            '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button><h1>%s</h1>%s</div>'
+            '<main class="wrap"><div class="phead"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s<span class="pcn"> › %s</span></nav><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div>\n'
+            '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
             '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div><a class="btn call" href="tel:%s">Позвонить %s</a>'
             '<dl>%s</dl>%s</div></article>\n'
@@ -491,8 +491,8 @@ def page(x, G, items=()):
         E(title), E(desc), url, E(ogt), E(ogd), url, SITE + photo(x) if x.get('img') else img, x['price'],
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
-        (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n),
-        E(x['id']), E(gname), pic, url, E(n), E(n), '<p class="part">Артикул: %s</p>' % E(d['Артикул']) if d.get('Артикул') else '', used_comparison(x), rub(x['price']), stock, E(x['id']), TEL, TELH, rows,
+        (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n), url, E(n),
+        E(x['id']), E(gname), pic, E(n), '<p class="part">Артикул: %s</p>' % E(d['Артикул']) if d.get('Артикул') else '', used_comparison(x), rub(x['price']), stock, E(x['id']), TEL, TELH, rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, TEL, TELH, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 

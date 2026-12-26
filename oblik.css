@@ -665,10 +665,18 @@ main>.ptext{padding-bottom:84px}
 .pcard.pgone{display:block;margin-bottom:28px;padding:20px 18px 24px}.pcard.pgone .btn{display:inline-flex;align-items:center;margin-top:14px}
 @media(max-width:380px){#cdlg .cl .cr{gap:6px}#cdlg .cl .so{font-size:12.5px}#cdlg .cl .so2 small{font-size:10.5px;letter-spacing:-.2px}}
 /* «Поделиться» у товара — на самом верху, не рядом с корзиной (Артём 26.12: «давай на самый верх пихай») */
-.ptop{order:-1;padding:4px 2px 0 0}
-.ptop .shb{float:right;margin:0 0 6px 12px}
+.ptop{order:-1}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.phead .pcrumbs{margin:0;min-width:0}
+.phead .shb{flex:none}
 .ptop .part{margin:5px 8px 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 @media(min-width:760px){.ptop .part{margin-inline:0}}
+/* фото не выше своей рамки: Safari на айфоне не держал max-height, и фото закрывало третью строку названия (снимок Артёма 26.12) */
+.pcard .pimg{position:relative;overflow:hidden}
+.pcard .pimg img{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;max-height:none;object-fit:contain}
+.pcard h1{height:auto;max-height:none;overflow:visible;overflow-wrap:break-word}
+/* на телефоне в цепочке разделов название не повторяем: оно сразу ниже */
+@media(max-width:759px){.pcn{display:none}}
 .pcard .buy{margin:2px 0 10px}
 .pcard .buy .add{width:100%}
 #ldlg .lph{position:relative}
