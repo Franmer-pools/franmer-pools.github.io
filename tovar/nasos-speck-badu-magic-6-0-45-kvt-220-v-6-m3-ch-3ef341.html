@@ -64,7 +64,7 @@ Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patc
  if(note){
    var base=r&&r.rs_old,ok=r&&p!=null&&Number.isSafeInteger(base)&&base>=2&&Math.round(p)===r.rs&&r.rs<base,
        u=r&&r.u&&(!('u' in s)||s.u)&&!(s.sa&&s.rp!=null);
-   if(ok&&(u?r.rs===Math.floor(base/2):!r.u&&r.sd>0&&note.dataset.st===r.st)){
+   if(ok&&(u?r.rs===Math.floor(base/2):!r.u&&r.sd>0)){
      note.querySelector('s').textContent=rub(base);note.querySelector('.sdt').textContent='−'+(u?50:r.sd)+'%';
    }else note.remove();
  }

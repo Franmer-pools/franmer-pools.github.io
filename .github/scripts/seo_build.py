@@ -304,7 +304,7 @@ USED_NOTE_JS = r""" var note=document.getElementById('used-base');
  if(note){
    var base=r&&r.rs_old,ok=r&&p!=null&&Number.isSafeInteger(base)&&base>=2&&Math.round(p)===r.rs&&r.rs<base,
        u=r&&r.u&&(!('u' in s)||s.u)&&!(s.sa&&s.rp!=null);
-   if(ok&&(u?r.rs===Math.floor(base/2):!r.u&&r.sd>0&&note.dataset.st===r.st)){
+   if(ok&&(u?r.rs===Math.floor(base/2):!r.u&&r.sd>0)){
      note.querySelector('s').textContent=rub(base);note.querySelector('.sdt').textContent='−'+(u?50:r.sd)+'%';
    }else note.remove();
  }
@@ -354,7 +354,7 @@ PAGE_CSS = """<style>
 
 
 def used_comparison(x):
-    """Зачёркнутая цена и процент: новый товар — средняя цена магазинов или розница 1С, б/у — расчётная цена (nacenka.py)."""
+    """Зачёркнутая цена и процент: новый товар без подписи, с чем сравнили («не для людей», Артём 26.12.2026), б/у — расчётная цена (nacenka.py)."""
     r = x['_r']
     base = r.get('rs_old')
     if type(base) is not int or not 2 <= base <= 2**53 - 1 or x['price'] != r.get('rs') or x['price'] >= base:
@@ -364,10 +364,10 @@ def used_comparison(x):
             return ''
         st, sd, t = 'u', 50, 'Расчётная цена без скидки'
     elif r.get('sd') and r.get('st') in ('m', 'r'):
-        st, sd, t = r['st'], r['sd'], 'Средняя цена в магазинах' if r['st'] == 'm' else 'Розничная цена'
+        st, sd, t = 'n', r['sd'], ''
     else:
         return ''
-    return '<span id="used-base" class="sdl" data-st="%s">%s <s class="used-reference">%s</s> <span class="sdt">−%d%%</span></span>' % (st, t, rub(base), sd)
+    return '<span id="used-base" class="sdl" data-st="%s">%s<s class="used-reference">%s</s> <span class="sdt">−%d%%</span></span>' % (st, t and t + ' ', rub(base), sd)
 
 
 def photo(x):

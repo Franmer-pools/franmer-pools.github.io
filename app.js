@@ -98,23 +98,23 @@ const hasPh=x=>!!x.img;
 const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
 const old=x=>!spec(x)&&x.np!=null?x.np:null;
 let RT={};
-// цена сайта: на 20% ниже средней цены магазинов, б/у −50%
+// цена сайта: готовая, из montazh/retail.json
 const price=x=>{if(PRIMER&&x.id==='146b5d5a841186')return 10000;const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py *//* не ниже закупки: проверяет сервер, сюда приходит готовая rs */return Math.round(r.rs||r.r)};
 function pic(x,big){
   if(!hasPh(x))return '<div class="nop">'+ICON+'<span>Фото скоро будет</span></div>';
   return '<img '+(big?'':'loading="lazy" ')+'src="'+esc(x.img)+'" alt="'+esc(x.n)+'" onerror="this.outerHTML=\'<div class=nop><span>Фото скоро будет</span></div>\'">';
 }
-/* скидка всегда настоящая: у нового товара зачёркнута средняя цена магазинов (или розница 1С), у б/у — расчётная цена; считает nacenka.py (Артём 24.12) */
+/* скидка всегда настоящая, её считает nacenka.py. С чем сравнили, покупателю не пишем: «это для меня запись, но не для людей» (Артём 26.12) */
 function discount(x,p){
   const r=RT[x.id], base=r?.rs_old;
   if(!r||!Number.isSafeInteger(base)||base<2||p!==r.rs||p>=base)return null;
   if(x.u||r.u)return FT.u(x)&&r.u&&r.rs===Math.floor(base/2)?{base,sd:50,t:'Расчётная цена без скидки'}:null;
-  return r.sd>0&&(r.st==='m'||r.st==='r')?{base,sd:r.sd,t:r.st==='m'?'Средняя цена в магазинах':'Розничная цена'}:null;
+  return r.sd>0&&(r.st==='m'||r.st==='r')?{base,sd:r.sd,t:''}:null;
 }
 const sdTag=d=>'<span class="sdt">−'+d.sd+'%</span>';
 function usedComparison(x,p,unit=false){
   const d=discount(x,p);if(!d)return '';
-  return '<span class="sdl">'+d.t+(unit?' за шт.':'')+' <s class="used-reference">'+rub(d.base)+'</s> '+sdTag(d)+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
+  return '<span class="sdl">'+(d.t?d.t+(unit?' за шт.':'')+' ':'')+'<s class="used-reference">'+rub(d.base)+'</s> '+sdTag(d)+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
 }
 function sdMini(x,p){const d=discount(x,p);return d?'<span class="sdm"><s>'+rub(d.base)+'</s> '+sdTag(d)+'</span>':''}
 function prHtml(x,cls,big){
