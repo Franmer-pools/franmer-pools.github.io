@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с ценой и наличием, почти у всех есть фото.
 
-- Сейчас в продаже: 325 позиций (обновлено 2026-12-27)
+- Сейчас в продаже: 325 позиций (обновлено 2026-12-28)
 - Телефон: +7 (495) 565-32-70, пн–пт 10:00–18:00, сб и вс выходные
 - Склад: Москва, БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А
 - Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.
@@ -80,7 +80,7 @@
 - [Вставка-переходник на 50 мм для подключения EWT 80-70](https://franmer-shop.ru/tovar/vstavka-perehodnik-na-50-mm-dlya-podklyucheniya-ewt-80-70-9ac142.html): 1 302 ₽, Германия
 - [Втулка 65 мм с накидной гайкой 2 1/2"](https://franmer-shop.ru/tovar/vtulka-65-mm-s-nakidnoy-gaykoy-2-1-2-a0e7fe.html): 7 800 ₽, Германия
 - [Гайка накидная из PVC-U/латуни, с переходом на наружнюю резьбу, d 50×1 1/2" (арт. 6004500000)](https://franmer-shop.ru/tovar/gayka-nakidnaya-iz-pvc-u-latuni-s-perehodom-na-naruzhnyuyu-rezbu-d-50-0aa348.html): 5 069 ₽
-- [Гидро-аэро массаж, насос Calpeda Spam 41 1,5 кВт, 220 В](https://franmer-shop.ru/tovar/gidro-aero-massazh-nasos-calpeda-spam-41-1-5-kvt-220-v-0e3a2d.html): 40 788 ₽, Италия
+- [Гидро-аэро массаж, насос Calpeda Spam 41 1,5 кВт, 220 В](https://franmer-shop.ru/tovar/gidro-aero-massazh-nasos-calpeda-spam-41-1-5-kvt-220-v-0e3a2d.html): 40 786 ₽, Италия
 - [Гидромассажная установка Standart 4, пневмовыключатель PN для потребителей до 3,4 кВт, 380 В](https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-pnevmovyklyuchatel-pn-dlya-potre-ee87b7.html): 42 482 ₽
 - [Гидромассажная установка Standart 4, пневмокнопка для пленочных бассейнов, с закладным корпусом и фланцем](https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-pnevmoknopka-dlya-plenochnyh-bas-e67bfb.html): 26 206 ₽
 - [Гидромассажная установка Standart 4/6, комплект фланца и уплотнений для пневмокнопки и сенсорной кнопки](https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-6-komplekt-flanca-i-uplotneniy-d-397c3f.html): 4 674 ₽
@@ -104,7 +104,7 @@
 - [Закладной короб фонаря SSL для пленочного бассейна](https://franmer-shop.ru/tovar/zakladnoy-korob-fonarya-ssl-dlya-plenochnogo-basseyna-ec36b3.html): 10 417 ₽, Германия
 - [Закладной элемент из бронзы в пол для водопада Cobra](https://franmer-shop.ru/tovar/zakladnoy-element-iz-bronzy-v-pol-dlya-vodopada-cobra-686c34.html): 33 665 ₽, Германия
 - [Запасная лампа LED GAS PAR56-360 LED SMD RGB (1600 лм), on/off версия, 25 Вт](https://franmer-shop.ru/tovar/zapasnaya-lampa-led-gas-par56-360-led-smd-rgb-1600-lm-on-off-versiya-2-eb1e62.html): 5 632 ₽, Китай
-- [Запасная лампа LED GAS PAR56-360 LED SMD White Warm, теплый белый (1600 лм), 25 Вт](https://franmer-shop.ru/tovar/zapasnaya-lampa-led-gas-par56-360-led-smd-white-warm-teplyy-belyy-1600-755e73.html): 4 954 ₽, Китай
+- [Запасная лампа LED GAS PAR56-360 LED SMD White Warm, теплый белый (1600 лм), 25 Вт](https://franmer-shop.ru/tovar/zapasnaya-lampa-led-gas-par56-360-led-smd-white-warm-teplyy-belyy-1600-755e73.html): 4 952 ₽, Китай
 - [Запасная лампа LED GAS PAR56-360 LED SMD White, белая (1450 лм), 25 Вт](https://franmer-shop.ru/tovar/zapasnaya-lampa-led-gas-par56-360-led-smd-white-belaya-1450-lm-25-vt-1d9389.html): 5 620 ₽, Китай
 - [Запасная лампа для Терминатора Т 36 N (модель UV-C Tech 2005-2008 г.)](https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-terminatora-t-36-n-model-uv-c-tech-2005-2008-g-cf6e19.html): 4 950 ₽, Голландия
 - [Запасная лампа для Терминатора Т 36 N (модель UV-C Tech 2009 г.)](https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-terminatora-t-36-n-model-uv-c-tech-2009-g-17200c.html): 4 350 ₽, Голландия
@@ -116,7 +116,7 @@
 - [Запасная лампа для фонаря 300 Вт PAR 56 (General Electrics/Sylvania), галогенная](https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-fonarya-300-vt-par-56-general-electrics-sylvania-fdb77c.html): 1 334 ₽
 - [Зеркало подводное (полированная нерж. сталь) 1100х600 мм для противотока FASTLANE, , Endless Pools](https://franmer-shop.ru/tovar/zerkalo-podvodnoe-polirovannaya-nerzh-stal-1100h600-mm-dlya-protivotok-d150d8.html): 42 517 ₽
 - [Интелектуальный вентиль автоматической промывки Solmar с сенсорным управлением](https://franmer-shop.ru/tovar/intelektualnyy-ventil-avtomaticheskoy-promyvki-solmar-s-sensornym-upra-5306bc.html): 135 416 ₽, Китай
-- [Картридж для HAYWARD STAR-CLEAR 11 м3/ч (CX0500RE)](https://franmer-shop.ru/tovar/kartridzh-dlya-hayward-star-clear-11-m3-ch-cx0500re-934b47.html): 14 460 ₽, Франция
+- [Картридж для HAYWARD STAR-CLEAR 11 м3/ч (CX0500RE)](https://franmer-shop.ru/tovar/kartridzh-dlya-hayward-star-clear-11-m3-ch-cx0500re-934b47.html): 14 458 ₽, Франция
 - [Квадратная крышка с рамкой скиммера SM for Composite pools, цвет серый](https://franmer-shop.ru/tovar/kvadratnaya-kryshka-s-ramkoy-skimmera-sm-for-composite-pools-cvet-sery-e6052a.html): 3 872 ₽, Турция
 - [Клапан 6-ти позиционный 1 1/2 NOVUM, с фитингами подключения для Saphir (замена для 00599)](https://franmer-shop.ru/tovar/klapan-6-ti-pozicionnyy-1-1-2-novum-s-fitingami-podklyucheniya-dlya-sa-d9418d.html): 14 887 ₽
 - [Клемма соединительная 5-контактная ED 772-205-b6 (6шт) с контактной пастой Elеctrodeel. Диапазон сеч](https://franmer-shop.ru/tovar/klemma-soedinitelnaya-5-kontaktnaya-ed-772-205-b6-6sht-s-kontaktnoy-pa-faeb01.html): 21 ₽
@@ -160,7 +160,7 @@
 - [Массажный душ, насос серии Victoria Plus 26/400, 1,5 кВт, 26 м.куб/час, D63/63, 380 В](https://franmer-shop.ru/tovar/massazhnyy-dush-nasos-serii-victoria-plus-26-400-1-5-kvt-26-m-kub-chas-b480c9.html): 55 731 ₽, Испания
 - [Механический регулятор уровня Euro](https://franmer-shop.ru/tovar/mehanicheskiy-regulyator-urovnya-euro-4451f7.html): 10 000 ₽, Испания
 - [Многофункциональный клапан с кронштейном MFKTS/VPVDF+FP4х6/4X8+ST](https://franmer-shop.ru/tovar/mnogofunkcionalnyy-klapan-s-kronshteynom-mfkts-vpvdf-fp4h6-4x8-st-68fca9.html): 7 532 ₽, Италия
-- [Модуль WiFi Fairland для насосов серии BPNR](https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html): 8 326 ₽, Китай
+- [Модуль WiFi Fairland для насосов серии BPNR](https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html): 8 321 ₽, Китай
 - [Модульный контактор ESB 25-40, 230 В, АВВ](https://franmer-shop.ru/tovar/modulnyy-kontaktor-esb-25-40-230-v-avv-e1b63d.html): 4 650 ₽
 - [Модульный контактор NCH8-20/20 20A 2НО AC220/230В 50Гц (R)](https://franmer-shop.ru/tovar/modulnyy-kontaktor-nch8-20-20-20a-2no-ac220-230v-50gc-r-9f0603.html): 1 796 ₽
 - [Модульный контактор ST-25-11 с индикатором включения, F&F](https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-25-11-s-indikatorom-vklyucheniya-f-f-94a4ad.html): 1 403 ₽
@@ -169,7 +169,7 @@
 - [Накладка водозабора 5031-2](https://franmer-shop.ru/tovar/nakladka-vodozabora-5031-2-8b1d1f.html): 303 ₽, Австрия
 - [Насос 1,5 кВт 400 Вт 42 м3/час](https://franmer-shop.ru/tovar/nasos-1-5-kvt-400-vt-42-m3-chas-098e77.html): 141 078 ₽, Германия
 - [Насос Espa SILENPLUS 2M, 30 куб./ч, 230 Вт](https://franmer-shop.ru/tovar/nasos-espa-silenplus-2m-30-kub-ch-230-vt-2244ff.html): 171 564 ₽, Испания
-- [Насос LME Niagara NI 200T](https://franmer-shop.ru/tovar/nasos-lme-niagara-ni-200t-011670.html): 62 040 ₽, Германия
+- [Насос LME Niagara NI 200T](https://franmer-shop.ru/tovar/nasos-lme-niagara-ni-200t-011670.html): 62 038 ₽, Германия
 - [Насос SM Hydromassage 40 куб.м/ч., 220 В](https://franmer-shop.ru/tovar/nasos-sm-hydromassage-40-kub-m-ch-220-v-ac6227.html): 62 540 ₽, Турция
 - [Насос Solmar SD 120 1,20Нр, 14 м3/час, 0,97 кВт, 220 В, класс защиты: IP55](https://franmer-shop.ru/tovar/nasos-solmar-sd-120-1-20nr-14-m3-chas-0-97-kvt-220-v-klass-zaschity-ip-223a05.html): 33 667 ₽, Китай
 - [Насос Speck BADU Magic 11, 0,7 кВт, 220 В, 11 м3/ч](https://franmer-shop.ru/tovar/nasos-speck-badu-magic-11-0-7-kvt-220-v-11-m3-ch-6f13a1.html): 40 157 ₽, Германия
@@ -214,14 +214,14 @@
 - [Противоток встраиваемый Taifun Duo, закладной короб](https://franmer-shop.ru/tovar/protivotok-vstraivaemyy-taifun-duo-zakladnoy-korob-10d904.html): 90 582 ₽, Германия
 - [Противоток встраиваемый Taifun Duo, пьезоуправление, пусковая мощность 3,4 кВт, рабочая мощность (б/у)](https://franmer-shop.ru/tovar/protivotok-vstraivaemyy-taifun-duo-pezoupravlenie-puskovaya-moschnost-c36e90.html): 190 976 ₽
 - [Пульт дистанционного управления для лампы RGB LED](https://franmer-shop.ru/tovar/pult-distancionnogo-upravleniya-dlya-lampy-rgb-led-2b0687.html): 3 915 ₽, Германия
-- [Пульт управления RC-01 к фонарям арт.AV-23247 (LED до 5-ти ламп) и арт. AV-23827 (RGB до 2-х ламп)](https://franmer-shop.ru/tovar/pult-upravleniya-rc-01-k-fonaryam-art-av-23247-led-do-5-ti-lamp-i-art-08ee66.html): 6 921 ₽
-- [Пульт управления для LED GAS PAR56 SWITCH BOX](https://franmer-shop.ru/tovar/pult-upravleniya-dlya-led-gas-par56-switch-box-4a3f11.html): 2 618 ₽, Китай
+- [Пульт управления RC-01 к фонарям арт.AV-23247 (LED до 5-ти ламп) и арт. AV-23827 (RGB до 2-х ламп)](https://franmer-shop.ru/tovar/pult-upravleniya-rc-01-k-fonaryam-art-av-23247-led-do-5-ti-lamp-i-art-08ee66.html): 6 909 ₽
+- [Пульт управления для LED GAS PAR56 SWITCH BOX](https://franmer-shop.ru/tovar/pult-upravleniya-dlya-led-gas-par56-switch-box-4a3f11.html): 2 613 ₽, Китай
 - [Пылесосная форсунка SM for Composite pools](https://franmer-shop.ru/tovar/pylesosnaya-forsunka-sm-for-composite-pools-55c616.html): 837 ₽, Турция
 - [Пылесосная форсунка SM for Composite pools, (серый)](https://franmer-shop.ru/tovar/pylesosnaya-forsunka-sm-for-composite-pools-seryy-ef47c9.html): 1 142 ₽, Турция
 - [Рамка для прожектора SM Basic,цвет рамки белый, без винтов](https://franmer-shop.ru/tovar/ramka-dlya-prozhektora-sm-basic-cvet-ramki-belyy-bez-vintov-4bc18d.html): 1 737 ₽, Турция
 - [Рамка для прожектора SM Basic,цвет рамки серый, без винтов (б/у)](https://franmer-shop.ru/tovar/ramka-dlya-prozhektora-sm-basic-cvet-ramki-seryy-bez-vintov-3a98a9.html): 818 ₽, Турция
 - [Рамка для фонаря Solmar (нерж.сталь AISI 304)](https://franmer-shop.ru/tovar/ramka-dlya-fonarya-solmar-nerzh-stal-aisi-304-cb89e1.html): 1 630 ₽, Китай
-- [Рамка для фонаря ЕВРО Standard 300 Вт (пластик) арт.278560000](https://franmer-shop.ru/tovar/ramka-dlya-fonarya-evro-standard-300-vt-plastik-art-278560000-5165fd.html): 3 389 ₽, Испания
+- [Рамка для фонаря ЕВРО Standard 300 Вт (пластик) арт.278560000](https://franmer-shop.ru/tovar/ramka-dlya-fonarya-evro-standard-300-vt-plastik-art-278560000-5165fd.html): 3 388 ₽, Испания
 - [Распаячная коробка квадратная 120 х 120 мм, (нерж.сталь AISI 304)](https://franmer-shop.ru/tovar/raspayachnaya-korobka-kvadratnaya-120-h-120-mm-nerzh-stal-aisi-304-bf096f.html): 4 224 ₽, Россия
 - [Распределительная коробка SM (пласт.)](https://franmer-shop.ru/tovar/raspredelitelnaya-korobka-sm-plast-e8cadd.html): 1 936 ₽, Турция
 - [Раствор для хранения электродов калий хлористый KCL-3M, 100 мл](https://franmer-shop.ru/tovar/rastvor-dlya-hraneniya-elektrodov-kaliy-hloristyy-kcl-3m-100-ml-e19698.html): 650 ₽, Россия
@@ -308,7 +308,7 @@
 - [Фильтр Solmar SP, диам 45 см, с клапаном и манометром](https://franmer-shop.ru/tovar/filtr-solmar-sp-diam-45-sm-s-klapanom-i-manometrom-9f8ff7.html): 18 421 ₽, Китай
 - [Фильтр Solmar SP, диам 50 см, с клапаном и манометром](https://franmer-shop.ru/tovar/filtr-solmar-sp-diam-50-sm-s-klapanom-i-manometrom-3b302b.html): 17 635 ₽, Китай
 - [Фильтр Solmar SP, диам 65 см, с клапаном и манометром](https://franmer-shop.ru/tovar/filtr-solmar-sp-diam-65-sm-s-klapanom-i-manometrom-146b5d.html): 23 987 ₽, Китай
-- [Фильтр картриджный HAYWARD STAR CLEAR 11м3/ч (C0500 EURO)](https://franmer-shop.ru/tovar/filtr-kartridzhnyy-hayward-star-clear-11m3-ch-c0500-euro-2ab638.html): 40 104 ₽, Франция
+- [Фильтр картриджный HAYWARD STAR CLEAR 11м3/ч (C0500 EURO)](https://franmer-shop.ru/tovar/filtr-kartridzhnyy-hayward-star-clear-11m3-ch-c0500-euro-2ab638.html): 39 860 ₽, Франция
 - [Фильтровальная емкость BEHNCKE Cristall, диам. 500 мм](https://franmer-shop.ru/tovar/filtrovalnaya-emkost-behncke-cristall-diam-500-mm-17c91b.html): 40 488 ₽, Германия
 - [Фильтровальная емкость BEHNCKE Cristall, диам. 600 мм](https://franmer-shop.ru/tovar/filtrovalnaya-emkost-behncke-cristall-diam-600-mm-a43862.html): 52 329 ₽, Германия
 - [Фильтровальная емкость Cristal-Flo 5, диам. 380 мм, с поддном, с 6-ти поз. клапаном](https://franmer-shop.ru/tovar/filtrovalnaya-emkost-cristal-flo-5-diam-380-mm-s-poddnom-s-6-ti-poz-kl-551ef3.html): 24 221 ₽, Германия
@@ -316,7 +316,7 @@
 - [Фильтровальная емкость Koln, диам. 400 мм (б/у)](https://franmer-shop.ru/tovar/filtrovalnaya-emkost-koln-diam-400-mm-420d15.html): 26 906 ₽, Германия
 - [Фильтровальная емкость Koln, диам. 400 мм](https://franmer-shop.ru/tovar/filtrovalnaya-emkost-koln-diam-400-mm-3fcdbc.html): 56 979 ₽, Германия
 - [Фильтровальная емкость Koln, диам. 500 мм (б/у)](https://franmer-shop.ru/tovar/filtrovalnaya-emkost-koln-diam-500-mm-808dea.html): 25 380 ₽, Германия
-- [Фильтровальная установка HAYWARD PWL 401 (81070), 6м3/ч](https://franmer-shop.ru/tovar/filtrovalnaya-ustanovka-hayward-pwl-401-81070-6m3-ch-a126bf.html): 39 922 ₽, Китай
+- [Фильтровальная установка HAYWARD PWL 401 (81070), 6м3/ч](https://franmer-shop.ru/tovar/filtrovalnaya-ustanovka-hayward-pwl-401-81070-6m3-ch-a126bf.html): 39 919 ₽, Китай
 - [Фильтровальная ёмкость Синяя 650, D=650 мм, без клапана (б/у)](https://franmer-shop.ru/tovar/filtrovalnaya-emkost-sinyaya-650-d-650-mm-bez-klapana-e9f0ae.html): 14 908 ₽
 - [Фланец БЕЗ винтов для фонаря SWIMTEC и Standard (2785600000/2785500000+Astral 07847, 07850, 07851](https://franmer-shop.ru/tovar/flanec-bez-vintov-dlya-fonarya-swimtec-i-standard-2785600000-278550000-69e199.html): 3 290 ₽
 - [Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (пласт.)](https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-boltami-m5-i-uplotneniem-dlya-stenovogo-prohoda-22cd7d.html): 1 728 ₽

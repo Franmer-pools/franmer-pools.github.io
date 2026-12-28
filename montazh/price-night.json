@@ -1,16 +1,16 @@
 {
- "start": "2026-12-27T07:29:58Z",
- "finish": "2026-12-27T07:34:51Z",
- "last_ok": "2026-12-27T07:34:51Z",
+ "start": "2026-12-28T07:54:45Z",
+ "finish": "2026-12-28T08:04:54Z",
+ "last_ok": "2026-12-28T08:04:54Z",
  "event": "schedule",
  "total": 233,
  "sites": [
-  554,
-  15,
+  551,
+  18,
   100,
   16,
-  319,
-  157
+  316,
+  160
  ],
  "plans": {
   "B": 72,
@@ -18,14 +18,13 @@
   "A": 22,
   "R_интернет": 15
  },
- "when": "2026-12-27 07:34 UTC",
+ "when": "2026-12-28 08:04 UTC",
  "checked": 233,
  "status": {
-  "updated": 12,
-  "same": 149,
+  "same": 161,
   "review": 72
  },
- "changed": 13,
+ "changed": 0,
  "cheaper_than_1c": [
   "032e022cfd75cc",
   "062e856129b45c",
@@ -147,60 +146,7 @@
   "fb2d41b2d46f73",
   "ff5b8d61975c40"
  ],
- "changes": {
-  "011670119c9623": [
-   77550,
-   77547
-  ],
-  "237ff49708663b": [
-   72400,
-   72390
-  ],
-  "eb1e6291e2cd1a": [
-   8397,
-   8383
-  ],
-  "755e73d3db50b8": [
-   7316,
-   7304
-  ],
-  "1d938975b9e8f2": [
-   6949,
-   6938
-  ],
-  "0e3a2dafbefe79": [
-   50985,
-   50982
-  ],
-  "31308bd52f153b": [
-   66533,
-   66524
-  ],
-  "a126bf34304ebd": [
-   55454,
-   55447
-  ],
-  "502cdfc40f642a": [
-   11571,
-   11551
-  ],
-  "2ab6387d3b820a": [
-   50130,
-   49825
-  ],
-  "08ee6614df1caf": [
-   10765,
-   10746
-  ],
-  "4a3f11d5c579f9": [
-   4315,
-   4308
-  ],
-  "934b479964d83e": [
-   19086,
-   19083
-  ]
- },
+ "changes": {},
  "review": {
   "05bb34d57dc37f": "магазины сегодня не прочитались — взята прошлая средняя интернета; marcobravo.ru: другое название; aquapooll.ru: по адресу страница раздела, а не товара",
   "06ff070c5432cb": "магазины сегодня не прочитались — взята прошлая средняя интернета; s-k-o.ru: нет цены на странице",
@@ -795,11 +741,11 @@
    ],
    [
     "glavpooltorg.su",
-    "нет ответа",
-    null,
-    "DNS error: https://glavpooltorg.su/product/filtr-laminirovannyj-pi-london-iris-d-660-mm-s-prozrachnoj-kryshkoj/",
-    "transient_ok",
-    1
+    200,
+    209361,
+    "",
+    "ok",
+    0
    ]
   ],
   "17200c93d3fe64": [
@@ -1017,19 +963,19 @@
   "2244ff4c63a1b2": [
    [
     "idealturnik.ru",
-    200,
-    247114,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://idealturnik.ru/product/nasos-s-prefiltrom-espa-silenplus-2m/",
+    "transient_ok",
+    1
    ],
    [
     "prudtorg.ru",
-    200,
-    201355,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://prudtorg.ru/katalog/oborudovanie_dlya_basseynov/nasosy_dlya_basseyna/nasosy_dlya_basseyna_s",
+    "transient_ok",
+    1
    ],
    [
     "apexpools.ru",
@@ -1094,7 +1040,7 @@
    [
     "glavpooltorg.su",
     200,
-    20322,
+    20088,
     "",
     "ok",
     0
@@ -1448,7 +1394,7 @@
    [
     "poolmarket.ru",
     200,
-    59875,
+    59867,
     "",
     "ok",
     0
@@ -1456,7 +1402,7 @@
    [
     "glavpooltorg.su",
     200,
-    60562,
+    59867,
     "",
     "ok",
     0
@@ -1864,7 +1810,7 @@
    [
     "glavpooltorg.su",
     200,
-    12541,
+    12482,
     "",
     "ok",
     0
@@ -2084,18 +2030,18 @@
    [
     "poolmarket.ru",
     200,
-    10413,
+    10395,
     "",
     "ok",
     0
    ],
    [
     "prudtorg.ru",
-    200,
-    10395,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://prudtorg.ru/katalog/oborudovanie_dlya_basseynov/podogrev_vody_dlya_basseyna/raskhodniki_i_d",
+    "transient_ok",
+    1
    ]
   ],
   "5165fd6073c675": [
@@ -2375,7 +2321,7 @@
     null,
     "защита от роботов",
     "transient",
-    0
+    1
    ],
    [
     "shop.aquabas.ru",
@@ -5439,11 +5385,11 @@
    ],
    [
     "prudtorg.ru",
-    200,
-    140000,
-    "",
-    "ok",
-    0
+    "нет ответа",
+    null,
+    "Address unavailable: https://prudtorg.ru/katalog/oborudovanie_dlya_basseynov/attraktsiony_dlya_basseynov/vodopady_dlya_b",
+    "transient_ok",
+    1
    ]
   ],
   "ff5b8d61975c40": [
@@ -5476,7 +5422,7 @@
   ]
  },
  "c1": {
-  "t": "2026-12-27T09:50:56",
+  "t": "2026-12-28T10:07:02",
   "err": "",
   "apply": true,
   "ticked": 381,
