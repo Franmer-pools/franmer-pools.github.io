@@ -2,7 +2,7 @@
    выгрузить этот список и отправить поставщику для возврата… или с ценами, или без цен… выстроить товар или по наименованию, или по цене»).
    На /svodkaart у Артёма и на /gendir у Ксении. Страница /svodka/ общая, но на старом адресе файл ничего не показывает и не спрашивает.
    Какие товары в «Ликвиде», какие в «Неликвиде», говорит likvid-sv.js (LKSV.list); у кого куплено и почём — сервер по коду (svod=pv). Здесь ни поставщиков, ни цен нет.
-   Файл «Товар к возврату» собирает сервер, каждому поставщику свой. Программа никому ничего не отправляет: кнопка открывает меню телефона «Поделиться».
+   Файл «Товар из наличия» собирает сервер, каждому поставщику свой. Программа никому ничего не отправляет: кнопка открывает меню телефона «Поделиться».
    Убрать: стереть строку этого файла в index.html, остальное работает. */
 (function(){'use strict';
 if(window.PVSV||typeof ART==='undefined'||typeof GD==='undefined'||!(ART||GD)||typeof draw!=='function'||typeof api!=='function')return;
@@ -75,7 +75,7 @@ function goods(k,g,so){var K=key(k,g.i),A=sorted(g.I),ph=A.some(function(x){retu
     (n<A.length?'<button class="tx mr" type="button" data-al="'+esc(g.i)+'">Показать ещё '+(A.length-n)+'</button>':'')+file(k,g)}
 function file(k,g){if(!g.i)return'<p class="hint">Накладной поставщика в 1С нет, поэтому файл для возврата не сделать.</p>';
   var f=F[key(k,g.i)],a=' data-i="'+esc(g.i)+'"';if(!f)return'<button class="gf" type="button" data-mk'+a+'>Файл для возврата</button>';
-  return'<div class="fl"><b>Файл «Товар к возврату»</b><button class="sw" type="button" role="switch" data-z'+a+' aria-checked="'+(f.z?'true':'false')+'"'+(f.sh?' disabled':'')+'><span>С ценами<small>'+(f.z?'В файле закупочные цены и сумма':'Сейчас в файле цен нет')+'</small></span><i aria-hidden="true"></i></button>'+
+  return'<div class="fl"><b>Файл «Товар из наличия»</b><button class="sw" type="button" role="switch" data-z'+a+' aria-checked="'+(f.z?'true':'false')+'"'+(f.sh?' disabled':'')+'><span>С ценами<small>'+(f.z?'В файле закупочные цены и сумма':'Сейчас в файле цен нет')+'</small></span><i aria-hidden="true"></i></button>'+
     (f.er?'<p class="st no" role="alert">'+esc(f.er)+'</p><button class="gf" type="button" data-mk'+a+'>Попробовать ещё раз</button>':
     '<button class="go" type="button" data-sh'+a+(f.f&&!f.sh?'':' disabled')+'>'+(f.busy?'Готовлю файл…':UP+(PHONE?'Поделиться':'Скачать файл'))+'</button><p class="st'+(f.bad?' no':f.ok?' ok':'')+'" role="status">'+(f.ms?esc(f.ms):f.busy?'Пара секунд…':'PDF, '+tov(f.c)+(f.t[1]?', '+esc(f.t[1]).replace(/шт$/,'шт.'):'')+', '+(f.z?'с ценами':'без цен')+'. '+(PHONE?'Кому отправить, выберешь в меню.':''))+'</p>')+'</div>'}
 var sel=function(k,C){return C.O.filter(function(g){return V[k].sel['s'+g.i]})};
