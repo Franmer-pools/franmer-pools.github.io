@@ -37,16 +37,12 @@ def dokupit(d, items):
     out, keys = '', []
     for r in d.get('dokupit') or []:
         x = by.get(r.get('id'))
-        if r.get('esli_est') and not x:   # советуем только то, что есть на складе
+        if not x:   # показываем только то, что есть на складе (Артём 29.12.2026: про то, чего нет, писать незачем)
             continue
         keys.append(r.get('i', ''))
-        t = '<b>%s</b><span>%s</span>' % (E(r['t']), E(r['k']))
-        if x:
-            pic = '<img src="../%s" alt="" width="72" height="72" loading="lazy">' % E(foto(x)) if x.get('img') else ''
-            out += '<li><a href="%s">%s<span class="kt-t">%s<em>%s</em></span></a></li>' % (E(x['url'].split('/')[-1]), pic, t, rub(x['price']))
-        else:
-            net = r.get('net') or r.get('id')
-            out += '<li><div><span class="kt-t">%s%s</span></div></li>' % (t, '<i>Сейчас у нас нет в наличии</i>' if net else '')
+        pic = '<img src="../%s" alt="" width="72" height="72" loading="lazy">' % E(foto(x)) if x.get('img') else ''
+        out += '<li><a href="%s">%s<span class="kt-t"><b>%s</b><span>%s</span><em>%s</em></span></a></li>' % (
+            E(x['url'].split('/')[-1]), pic, E(r['t']), E(r['k']), rub(x['price']))
     return ('<div class="kt-p"><h2>%s</h2><ul class="kt-d">%s</ul>%s</div>' % (E(d.get('d_h', 'Что докупить')), out, ist(d, keys))) if out else ''
 
 
