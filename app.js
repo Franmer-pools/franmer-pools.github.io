@@ -408,17 +408,16 @@ const isReg=v=>!!v&&!/^(россия,?\s*)?((г\.?|город)\s*)?(москва
  dn=n=>'От '+n+(n%10===1&&n%100!==11?' дня':' дней'),nmz=L=>{const a=(L||[]).slice(0,3).map(n=>'«'+n+'»').join(', ');return a+((L||[]).length>3?' и ещё '+(L.length-3):'')};
 function regWhy(j){const y=j.why,N=nmz(j.names);
   if(y==='chem')return['Химию в регионы не отправляем','Уберите из заказа: '+N+'. Или заберите заказ сами со склада.','В заказе есть химия, в регионы мы её не отправляем.'];
-  if(y==='ves')return['Доставку сюда пока не посчитать','Без точного веса и размеров Яндекс не считает сумму, а у нас их пока нет: '+N+'. Уберите этот товар из заказа или заберите заказ сами.','Сумму доставки в регион для этого заказа пока не посчитать.'];
+  if(y==='ves'){const m=(j.names||[]).length>1,t=m?'Для этих товаров':'Для этого товара';return[t+' доставку по России пока не считаем','У нас ещё нет точного веса и размеров'+(N?': '+N:'')+'. '+(m?'Уберите их':'Уберите его')+' из заказа или заберите заказ со склада.',t+' доставку по России пока не считаем. Можно забрать со склада.']}
   if(y==='far')return[N?'Этот товар Яндекс сюда не возьмёт':'Этот заказ Яндекс сюда не возьмёт','В этот регион он возит заказы до '+j.kg+' кг, сторона до 65 см.'+(N?' Не подходит: '+N+'.':'')+' Укажите другой адрес или заберите заказ сами.','Сюда Яндекс этот заказ не возит. Укажите другой адрес.'];
   if(y==='big')return['Заказ слишком большой',(N?'Одна коробка может быть до '+j.kg+' кг и 150 см. Не подходит: '+N+'.':'Яндекс берёт в регион до 200 кг за один раз.')+' Измените заказ или заберите его сами.','Яндекс не возьмёт этот заказ в регион.'];
-  if(y==='nr')return['Доставку в ваш город подключаем','Сейчас сайт считает доставку по Москве и Московской области. А пока заказ можно забрать со склада.','Доставку в ваш город ещё подключаем. Сейчас можно выбрать «Заберу сам».'];
   if(j.ok&&!j.pvz.ok&&!j.door.ok&&j.pvz.no&&j.door.no)return['Яндекс сюда не возит','Укажите другой адрес или заберите заказ сами со склада.','Яндекс сюда не возит. Укажите другой адрес.'];
   return null}
-function regDraw(){const on=far(),j=on?reg():null,W=j?regWhy(j):null,B=$('oreg');$('oshs').hidden=$('oshw').hidden=on;$('owcars').textContent=on?'Куда привезти':'Выберите машину';$('owcars').hidden=on&&(!j||!j.ok)||!!W;B.hidden=!on||!j||!j.ok||!!W;$('orgh').hidden=B.hidden;$('oshno').classList.toggle('calm',!!j&&j.why==='nr');
+function regDraw(){const on=far(),j=on?reg():null,W=j?regWhy(j):null,B=$('oreg');$('oshs').hidden=$('oshw').hidden=on;$('owcars').textContent=on?'Куда привезти':'Выберите машину';$('owcars').hidden=on&&(!j||!j.ok)||!!W;B.hidden=!on||!j||!j.ok||!!W;$('orgh').hidden=B.hidden;$('oshno').classList.toggle('calm',!!j&&j.why==='ves');
   const b=$('oshno');if(!b._h)b._h=b.querySelector('b').textContent,b._p=b.querySelector('p').textContent;b.querySelector('b').textContent=W?W[0]:b._h;b.querySelector('p').textContent=W?W[1]:b._p;
   if(!on)return;$('oshno').hidden=!W;if(!j){$('oshn').textContent=SHIP.busy?'Считаем доставку…':'';return}
-  const n=$('oshn'),bad=!W&&!SHIP.busy&&(!j.ok||!j.pvz.ok&&!j.door.ok&&!j.door.need);n.textContent=bad?(j.why==='addr'?'':'Цена доставки не посчитана: Яндекс сейчас не ответил.'):!W&&j.ok&&!SHIP.busy?(SHIP.a?'Стоимость посчитана по вашему адресу.':'Стоимость посчитана по вашему городу.')+' Срок считает Яндекс, он может измениться.':'';
-  if(bad&&j.why!=='addr'){const r=document.createElement('button');r.type='button';r.className='shre';r.textContent='Посчитать ещё раз';r.onclick=()=>{SHIP.key='';SHIP.q=null;SHIP.nor=false;$('oerr').hidden=true;payDraw(totals())};n.append(r)}
+  const n=$('oshn'),bad=!W&&!SHIP.busy&&(!j.ok||!j.pvz.ok&&!j.door.ok&&!j.door.need);n.textContent=bad?(j.why==='addr'?'':'Не удалось посчитать доставку.'):!W&&j.ok&&!SHIP.busy?(SHIP.a?'Стоимость посчитана по вашему адресу.':'Стоимость посчитана по вашему городу.')+' Срок считает Яндекс, он может измениться.':'';
+  if(bad&&j.why!=='addr'){const r=document.createElement('button');r.type='button';r.className='shre';r.textContent='Посчитать ещё раз';r.onclick=()=>{SHIP.key='';SHIP.q=null;$('oerr').hidden=true;payDraw(totals())};n.append(r)}
   if(B.hidden)return;const P=j.pts||[],p=P.find(x=>x.id===j.pt),card=(k,t,d)=>{const r=j[k],no=!r.ok&&!r.need&&!SHIP.busy;return '<label class="shc v rg'+(no?' no':'')+'"><input type="radio" name="osr" data-k="'+k+'"'+(SHIP.s===k&&!no?' checked':'')+(no?' disabled':'')+'><span class="sn"><b>'+t+'</b></span><em>'+(SHIP.busy&&!(r.need&&!SHIP.a)?'считаю…':r.ok?rub(r.sum):r.need?'<small>цена по адресу</small>':r.no?(k==='pvz'&&!P.length?'пункта нет':'не возит'):'не посчитана')+'</em><span class="vd">'+d+'</span></label>'};
   const h=card('pvz','В пункт выдачи',(j.pvz.days?'<b>'+dn(j.pvz.days)+'.</b> ':'')+'Пункт Яндекс Маркета, хранят 7 дней.'+(p?'<span class="rgp"><b>'+esc(p.a)+'</b>'+(p.h?'<br>'+esc(p.h):'')+(p.km!=null?'<br>'+String(p.km).replace('.',',')+' км от вашего адреса':'')+'<br><a href="'+esc(regMap(p))+'" target="_blank" rel="noopener">Показать на карте</a></span>':''))
    +(P.length>1?'<div class="rgw"><button type="button" class="rgm" aria-expanded="'+!!SHIP.pts+'">'+(SHIP.pts?'Свернуть список':'Выбрать другой пункт')+'</button>'+(SHIP.pts?'<div class="rgl">'+P.map((x,i)=>'<button type="button" data-p="'+esc(x.id)+'"'+(x.id===j.pt?' class="on"':'')+'><i>'+(i+1)+'</i><span><b>'+esc(x.a)+'</b>'+(x.h?esc(x.h):'')+(x.km!=null?' · '+String(x.km).replace('.',',')+' км':'')+'</span></button>').join('')+'</div>':'')+'</div>':'')
@@ -435,14 +434,16 @@ function demoQuote(v){const r=DA.find(x=>x[0]===v)||[v,-1,-1],f=n=>n>0?{ok:true,
 const shipQ=k=>SHIP.q&&SHIP.q[k],shipCar=()=>SHIP.s&&shipQ(SHIP.s)&&shipQ(SHIP.s).ok?shipQ(SHIP.s).sum:0,shipSum=()=>SHIP.y?shipCar():0;
 const shipBad=r=>r.no?'не возит сюда':r.addr?'нужен дом':'не посчитана';
 /* машина выбрана, а отвезти нельзя: отметку снимаем и оплату не даём, пока не выбран самовывоз, другая машина или другой адрес */
-function shipStop(){if(!SHIP.on||!SHIP.y||!SHIP.c||!SHIP.q)return '';if(reg()){const j=reg(),W=regWhy(j),r=SHIP.s&&shipQ(SHIP.s);if(W)return W[2];if(j.why==='addr')return SHIP.a?'Выберите улицу и номер дома из подсказок.':'';if(!j.ok||!j.pvz.ok&&!j.door.ok&&!j.door.need)return 'Цена доставки не посчитана. Нажмите «Посчитать ещё раз» или выберите «Заберу сам».';return r&&!r.ok&&!r.need?'Выберите другой способ доставки.':''}
+function shipStop(){if(!SHIP.on||!SHIP.y||!SHIP.c||!SHIP.q)return '';if(reg()){const j=reg(),W=regWhy(j),r=SHIP.s&&shipQ(SHIP.s);if(W)return W[2];if(j.why==='addr')return SHIP.a?'Выберите улицу и номер дома из подсказок.':'';if(!j.ok||!j.pvz.ok&&!j.door.ok&&!j.door.need)return 'Не удалось посчитать доставку. Нажмите «Посчитать ещё раз» или выберите «Заберу сам».';return r&&!r.ok&&!r.need?'Выберите другой способ доставки.':''}
   const r=shipQ(SHIP.s||'car');if(r.ok)return '';
   if(r.addr)return 'Выберите улицу и номер дома из подсказок.';
   if(shipQ('car').ok||shipQ('truck').ok)return SHIP.s?(r.no?'Эта машина сюда не поедет.':'Цена этой машины не посчитана.')+' Выберите другую машину или «Заберу сам».':'';
   return (r.no?'Яндекс сюда не возит':'Цена доставки не посчитана')+'. Выберите «Заберу сам» или укажите другой адрес.'}
 /* какой сервер: 2 — подсказки отдельно города и улицы, регион считается по городу; 0 — прежний. Обещаем доставку по России, только когда сервер её и правда считает и у всех товаров корзины известен вес */
-const shipSrv=()=>SHIP.srvp||(SHIP.srvp=COPY?Promise.resolve(0):shipApi('/stock?ship=region',null,1500,5000).then(j=>{SHIP.srv=j&&j.v==='rg2'?2:0;
-   if(SHIP.srv&&j.on)fetch('ves.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{SHIP.ru=d.items;if($('cdlg').open)payDraw(totals())}).catch(()=>{});return SHIP.srv}).catch(()=>0));
+const shipSrv=()=>SHIP.srvp||(SHIP.srvp=COPY?Promise.resolve(0):shipApi('/stock?ship=region',null,1500,5000).then(j=>{SHIP.srv=j&&j.v==='rg2'?2:0;if(!SHIP.srv||!j.on)again();
+   if(SHIP.srv&&j.on)fetch('ves.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{SHIP.ru=d.items;if($('cdlg').open)payDraw(totals())}).catch(()=>{});return SHIP.srv}).catch(()=>{again();return SHIP.srv||0})),
+ /* сервер перезапускался или связь моргнула: ответ не запоминаем навсегда, спросим снова */
+ again=()=>setTimeout(()=>{SHIP.srvp=null},15000);
 function shipDraw(){wayDraw();shipSrv();
   $('ostr').hidden=!wantA();$('ors').hidden=!SHIP.ru||!!SHIP.c||!lines().every(l=>SHIP.ru[l.x.id]&&l.x.g!=='chem');regDraw();if(far())return;
   for(const k in SI){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k&&!no;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
@@ -460,9 +461,11 @@ function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,su
   /* цена зависит только от адреса; старше десяти минут считаем заново. Сбой сами не повторяем, только по кнопке */
   const adr=SHIP.a?SHIP.a.q||SHIP.a.v:SHIP.c.v,rg=far(),I=rg?lines().map(({x,n})=>({id:x.id,q:n})):null,key=rg?adr+'|'+JSON.stringify(I)+'|'+(SHIP.pt||''):adr;if(key===SHIP.key&&(SHIP.busy||SHIP.q&&Date.now()-SHIP.at<6e5))return;
   const my=++SHIP.seq,kin=rg&&SHIP.rg&&SHIP.rg.ok&&SHIP.rcity===SHIP.c.v,same=kin&&SHIP.radr===adr;SHIP.key=key;SHIP.at=Date.now();SHIP.q=null;SHIP.busy=true;if(!same){if(!kin)SHIP.rg=null;SHIP.pts=false;if(SHIP.pt){SHIP.pt='';SHIP.key=rg?adr+'|'+JSON.stringify(I)+'|':key}}if(rg!==/^(pvz|door)$/.test(SHIP.s))SHIP.s='';
-  if(rg&&SHIP.nor){SHIP.busy=false;SHIP.rg={ok:false,why:'nr',pvz:{},door:{}};SHIP.q={pvz:{},door:{}};return}
-  if(rg){new Promise(r=>setTimeout(r,same?450:0)).then(()=>my===SHIP.seq?shipApi('/stock?ship=region',Object.assign({a:adr,items:I,pt:SHIP.pt||''},SHIP.a?{}:{c:1}),12000,36000):0).catch(()=>null).then(j=>{if(my!==SHIP.seq)return;
-    if(!j&&SHIP.srv)j={v:'rg2',ok:false,why:''};if(!j||!/^rg[12]$/.test(j.v)||j.why==='msk'||j.why==='off'){if(j&&j.why==='msk')SHIP.c.home=true;else SHIP.nor=true;SHIP.key='';return payDraw(totals())}
+  /* сбой, «занято» или нет ответа: сами спрашиваем ещё дважды, покупатель видит «Считаем доставку…». Потом «Не удалось посчитать» и кнопка (Артём 29.12: регионы работают, «подключаем» больше не пишем) */
+  const body=rg&&Object.assign({a:adr,items:I,pt:SHIP.pt||''},SHIP.a?{}:{c:1}),t0=Date.now(),good=j=>!!j&&/^rg[12]$/.test(j.v)&&(j.ok===true?[j.pvz,j.door].some(r=>r&&(r.ok||r.no||r.need)):/^(msk|chem|ves|far|big|addr)$/.test(j.why)),
+   askR=n=>my!==SHIP.seq?0:shipApi('/stock?ship=region',body,12000,30000).catch(()=>null).then(j=>good(j)?j:n<2&&Date.now()-t0<3e4?new Promise(r=>setTimeout(r,n?6000:2000)).then(()=>askR(n+1)):{v:'rg2',ok:false,why:''});
+  if(rg){new Promise(r=>setTimeout(r,same?450:0)).then(()=>askR(0)).then(j=>{if(my!==SHIP.seq)return;
+    if(j.why==='msk'){SHIP.c.home=true;SHIP.key='';return payDraw(totals())}
     const g=r=>r&&r.ok===true&&r.sum>0?{ok:true,sum:Math.round(r.sum),days:+r.days||0}:{ok:false,no:!!(r&&r.no),need:!!(r&&r.need)};j.ok=j.ok===true;j.pvz=g(j.pvz);j.door=g(j.door);SHIP.busy=false;SHIP.radr=adr;SHIP.rcity=SHIP.c.v;SHIP.rg=j;SHIP.q={pvz:j.pvz,door:j.door};if(SHIP.s&&!j[SHIP.s].ok&&!j[SHIP.s].need)SHIP.s='';payDraw(totals())});return}
   shipCars(adr,my)}
 /* цены машин: только Москва и область */
@@ -548,7 +551,7 @@ function SUGF(inp,box,o){let tm,L=[],n=0,seen=0,gen=0,again='',got='',wt,held=nu
  const cAsk=q=>COPY?Promise.resolve(DC.filter(v=>low(v).includes(low(q))).map(v=>({v}))):shipSrv().then(two=>two?SUGL('city',{q}):SUGL('suggest',{q:'г '+q}).then(l=>{const r=cities(q,l);return r.length?r:SUGL('suggest',{q}).then(l=>cities(q,l))}));
  let base='',bv='';
  const setC=c=>{if(!SHIP.c||SHIP.c.v!==c.v){drop();SHIP.rg=SHIP.q=null;SHIP.pt='';SHIP.a=null;base='';S.clear()}SHIP.c=c;payDraw(totals());if(wantA()&&!SHIP.a)need('oaddr')};
- cityOk=()=>!!SHIP.c&&$('ocity').value.trim()===SHIP.c.v&&!(reg()&&reg().why==='nr');
+ cityOk=()=>!!SHIP.c&&$('ocity').value.trim()===SHIP.c.v;
  const K=SUGF($('ocity'),$('ocil'),{min:2,wait:'Ищу город…',ask:cAsk,pick:x=>setC({v:x.v,k:x.k||''}),plain:q=>setC({v:q,p:1}),
   typed:q=>{if(SHIP.c&&SHIP.c.v!==q){drop();SHIP.c=SHIP.a=SHIP.rg=SHIP.q=null;base='';S.clear()}},
   none:q=>COPY?'На копии работают только учебные города: Москва, Химки, Верхоянск (туда не возят).':/[\d,]/.test(q)?'Здесь нужен только город. Улицу и дом укажете ниже.':'Такой город не нашёлся. Проверьте название.'});
@@ -682,14 +685,14 @@ function twoDraw(on){let e=$('opart');if(!e){e=document.createElement('div');e.i
 const HOW=$('ohow').textContent;
 function payDraw(t){fieldsDraw();const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,snd=SEND&&!(PAY.on&&can);$('opay').hidden=!on;const real=PAY.on&&can;$('ohowp').hidden=!real;$('ohow').hidden=real;$('ohow').textContent=snd?HOW:'Вопросы и заказ по телефону: +7 (495) 565-32-70.';
   const sh=on&&SHIP.on;if(sh&&SHIP.y)shipAsk();const d=sh?shipSum():0;const po=PICK&&!sh&&can;$('oship').hidden=!sh&&!po;$('oship').classList.toggle('po',po);$('oship').querySelector('h4').textContent=po?'Можно забрать самому':'Как получить заказ';if(po){$('owp').classList.add('on');$('os0').checked=true}$('osum').hidden=!sh;$('oobtn').hidden=!snd;$('ocoml').textContent=sh?'Комментарий к адресу':'Адрес доставки или комментарий';$('ocom').placeholder=sh?'Подъезд, этаж, как проехать':'';comPlace(sh);grow();$('cdlg').classList.toggle('sh',sh);
-  if(sh){shipDraw();const D=d,w=!SHIP.y?'Самовывоз со склада':D?(SHIP.s==='pvz'?'Доставка в пункт выдачи':SHIP.s==='door'?'Доставка до двери':'Доставка, '+SV[SHIP.s].toLowerCase()):'Доставка',r=!SHIP.y?'0 ₽':D?rub(D):SHIP.busy?'считаю…':!SHIP.c?'укажите город':wantA()&&!SHIP.a?'укажите улицу и дом':shipStop()?(reg()?(reg().why==='addr'?'нужен дом':reg().why==='nr'?'подключаем':'не посчитана'):shipBad(shipQ(SHIP.s||'car'))):reg()?'выберите, куда':'выберите машину';
+  if(sh){shipDraw();const D=d,w=!SHIP.y?'Самовывоз со склада':D?(SHIP.s==='pvz'?'Доставка в пункт выдачи':SHIP.s==='door'?'Доставка до двери':'Доставка, '+SV[SHIP.s].toLowerCase()):'Доставка',r=!SHIP.y?'0 ₽':D?rub(D):SHIP.busy?'считаю…':!SHIP.c?'укажите город':wantA()&&!SHIP.a?'укажите улицу и дом':shipStop()?(reg()?(reg().why==='addr'?'нужен дом':reg().why==='ves'?'не считаем':'не посчитана'):shipBad(shipQ(SHIP.s||'car'))):reg()?'выберите, куда':'выберите машину';
     $('osum').innerHTML='<p><span>Товары</span><b>'+rub(t.s)+'</b></p><p'+(D?' class="dl"':'')+'><span>'+w+'</span><b>'+(D&&est()?'<small>примерно</small>':'')+r+'</b></p><p class="all"><span>Итого</span><b>'+(D&&est()?'<small>примерно</small>':'')+rub(t.s+D)+'</b></p>'}
   if(!PAY.busy){$('opay').querySelector('b').textContent='Оплатить '+rub(t.s+d);$('opay').querySelector('span').innerHTML=(d?'<b class="dp">с доставкой</b>':'')+'картой или по СБП';
     const P=twoDraw(on);if(P)$('opay').querySelector('b').textContent='Оплатить часть 1: '+rub(P[0].s);
     const st=sh?shipStop():'',ask=sh&&SHIP.y&&!d&&!st?shipErr():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
     /* согласие с условиями доставки: только при доставке Яндексом, по умолчанию не стоит (Артём 23.12, 19:09Z) */
     let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
-    g.hidden=!d;const na=!!d&&!$('oagc').checked;e.classList.toggle('soft',na||!!ask||!!st&&!!reg()&&reg().why==='nr');const nr=!!st&&!!reg()&&reg().why==='nr';e.classList.toggle('calm',!!ask&&PAY.said!==ask||nr);
+    g.hidden=!d;const na=!!d&&!$('oagc').checked;const nr=!!st&&!!reg()&&reg().why==='ves';e.classList.toggle('soft',na||!!ask||nr);e.classList.toggle('calm',!!ask&&PAY.said!==ask||nr);
     e.hidden=!st&&!na&&!ask;e.textContent=st?(nr?'':'Оплатить пока нельзя. ')+st:ask?ask:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st||ask){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
     $('opay').disabled=on&&(stkDraw()||!!lack()||!!st||SHIP.busy&&!!ask||na);PAY.need=!ask||SHIP.busy?'':!SHIP.c?'ocity':wantA()&&!SHIP.a?'oaddr':'owcars'}
   if(sh)grow()}
