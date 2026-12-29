@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-30T00:58+03:00">
+<yml_catalog date="2026-12-30T01:24+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -432,13 +432,13 @@
 </offer>
 <offer id="206539255a3011efb2be005056015ec6" available="true">
 <name>Муфта ПВХ 25/20 мм под клей, внутренняя резьба 1/2"</name>
-<vendorCode>TCK3401</vendorCode>
+<vendorCode>518000202</vendorCode>
 <url>https://franmer-shop.ru/tovar/mufta-pvh-25-20-mm-pod-kley-vnutrennyaya-rezba-1-2-206539.html</url>
 <price>32</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/206539255a3011efb2be005056015ec6.jpg</picture>
-<description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул TCK3401. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул 518000202. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Турция</country_of_origin>
 </offer>
 <offer id="615edd82173311ee9ecc4ea14262873a" available="true">
@@ -620,35 +620,32 @@
 </offer>
 <offer id="9428ca7187ca11db9a2a001558177c42" available="true">
 <name>Песок кварцевый для фильтра бассейна, 0,4–0,8 мм, мешок 25 кг</name>
-<vendorCode>124452 A</vendorCode>
 <url>https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-4-0-8-mm-meshok-25-kg-9428ca.html</url>
 <price>692</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/9428ca7187ca11db9a2a001558177c42.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия, артикул 124452 A. Новый товар со склада в Москве.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="7489545718bd11e880f1d4ae5290bab1" available="true">
 <name>Песок кварцевый для фильтра бассейна, 0,5–1,0 мм, мешок 25 кг</name>
-<vendorCode>124455 A</vendorCode>
 <url>https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-5-1-0-mm-meshok-25-kg-748954.html</url>
 <price>790</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/7489545718bd11e880f1d4ae5290bab1.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия, артикул 124455 A. Новый товар со склада в Москве.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="9428cadb87ca11db9a2a001558177c42" available="true">
 <name>Песок кварцевый для фильтра бассейна, 0,7–1,2 мм, мешок 25 кг</name>
-<vendorCode>3003000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-7-1-2-mm-meshok-25-kg-9428ca.html</url>
 <price>990</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/9428cadb87ca11db9a2a001558177c42.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия, артикул 3003000000. Новый товар со склада в Москве.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="6a0d2e04e79811e680ead4ae5290bab1" available="true">
@@ -796,13 +793,13 @@
 </offer>
 <offer id="6bf96932ac1611efb2be005056015ec6" available="true">
 <name>Тройник ПВХ 50 мм под клей, 90°</name>
-<vendorCode>СК0405_и</vendorCode>
+<vendorCode>1001028</vendorCode>
 <url>https://franmer-shop.ru/tovar/troynik-pvh-50-mm-pod-kley-90-6bf969.html</url>
 <price>215</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/6bf96932ac1611efb2be005056015ec6.jpg</picture>
-<description>Арматура для трубной обвязки бассейна. Страна производства Испания, артикул СК0405_и. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<description>Арматура для трубной обвязки бассейна. Страна производства Испания, артикул 1001028. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="61e4997314a411eca2e0005056a25324" available="true">
@@ -818,13 +815,13 @@
 </offer>
 <offer id="8037859de1ef11ee810a0050569544e0" available="true">
 <name>Тройник ПВХ 50×40 мм под клей, переходной 90°</name>
-<vendorCode>TCK0616</vendorCode>
+<vendorCode>508000500402</vendorCode>
 <url>https://franmer-shop.ru/tovar/troynik-pvh-50-40-mm-pod-kley-perehodnoy-90-803785.html</url>
 <price>186</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/8037859de1ef11ee810a0050569544e0.jpg</picture>
-<description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул TCK0616. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул 508000500402. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Турция</country_of_origin>
 </offer>
 <offer id="ddf3d091439111eba2df005056a25324" available="true">
@@ -931,13 +928,13 @@
 <offer id="7e7c08bb493511eda2e2005056a25324" available="true">
 <name>Штанга телескопическая AstralPool Blue Line 1,8–3,6 м, алюминий</name>
 <vendor>AstralPool</vendor>
-<vendorCode>6965900000</vendorCode>
+<vendorCode>69659</vendorCode>
 <url>https://franmer-shop.ru/tovar/shtanga-teleskopicheskaya-astralpool-blue-line-1-8-3-6-m-alyuminiy-7e7c08.html</url>
 <price>3276</price>
 <currencyId>RUR</currencyId>
 <categoryId>1</categoryId>
 <picture>https://franmer-shop.ru/img/7e7c08bb493511eda2e2005056a25324.jpg</picture>
-<description>Лестница, поручень или аксессуар для бассейна. Производитель AstralPool, артикул 6965900000. Новый товар со склада в Москве.</description>
+<description>Лестница, поручень или аксессуар для бассейна. Производитель AstralPool, артикул 69659. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="61c93189afd611eaa2d8005056a25324" available="true">
 <name>Электрод pH для станций PoolStyle Alchemist</name>
