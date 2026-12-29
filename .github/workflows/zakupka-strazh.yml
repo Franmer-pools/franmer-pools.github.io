@@ -1,0 +1,33 @@
+name: Закупка не должна попасть на сайт
+# Репозиторий открытый. После любой выкладки: нашлась закупочная цена — убираем и сохраняем; не убирается сама — красная отметка и письмо от GitHub.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: zakupka-strazh
+  cancel-in-progress: false
+jobs:
+  strazh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Убрать закупку, если попала
+        run: |
+          for n in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 .github/scripts/zakupka_strazh.py --chistit || true
+            rm -rf .github/scripts/__pycache__
+            git diff --quiet && break
+            git config user.name "franmer-night"
+            git config user.email "franmer-night@users.noreply.github.com"
+            git commit -qam "Закупка убрана из открытых файлов" && git push -q origin HEAD:main && break
+            sleep 5
+          done
+      - name: Проверить
+        run: python3 .github/scripts/zakupka_strazh.py

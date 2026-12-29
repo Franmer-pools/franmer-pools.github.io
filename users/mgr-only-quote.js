@@ -947,7 +947,7 @@ function reviewContext(){
  }
  return {...extra,num,label:row?.mc?.label||'',total:lines.length&&s.ok?money(s.net):'',canPrint:!!lines.length&&!by('fqShow').disabled};
 }
-window.frQuote={release:2316,officeFind,endFind,openEditor,sourceTotal,load,fromNumbers,pick,clear,dirty,replace,reviewContext};
+window.frQuote={release:2317,officeFind,endFind,openEditor,sourceTotal,load,fromNumbers,pick,clear,dirty,replace,reviewContext};
 })();
 
 /* Adapt the existing calculator in place. All original action and price bindings stay on their elements. */

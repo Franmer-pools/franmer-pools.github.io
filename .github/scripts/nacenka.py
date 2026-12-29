@@ -140,6 +140,7 @@ def site_price(e):
 def apply(rt):
     n = 0
     for e in rt.values():
+        e.pop('pr', None)   # закупке в открытом файле не место
         F = ('rs', 'rs_old', 'sd', 'st', 'rc')
         before = [e.get(k) for k in F + ('bh', 'sk')]
         e.pop('sk', None)   # свой процент товара больше не нужен: закупку сторожит сервер (26.12.2026)

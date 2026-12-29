@@ -548,7 +548,7 @@ function replace(c){
 }
 window.addEventListener('pagehide',()=>{clear()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-window.frQuote={release:2316,sourceTotal,load,fromNumbers,pick,clear,dirty,replace};
+window.frQuote={release:2317,sourceTotal,load,fromNumbers,pick,clear,dirty,replace};
 })();
 
 /* Adapt the existing calculator in place. All original action and price bindings stay on their elements. */

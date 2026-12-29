@@ -167,7 +167,7 @@ def apply(catalog, patch, retail, d):
             rep['up2'].append([i, nm(i), e['rs']])
             continue
         if e.get('rs') and mn > e['rs']:
-            rep['up'].append([i, nm(i), e['rs'], mn])
+            rep['up'].append([i, nm(i), e['rs']])   # новую границу в открытый отчёт не пишем
         e['mn'] = mn
     rep['bad'] = [[i, nm(i)] for i in d.get('bad') or []]
     # 3. что доделать руками у добавленных товаров: найти цены магазинов и фото точной модели (правило Артёма 24.12.2026)

@@ -3,6 +3,7 @@
 24.12.2026: раньше здесь был git pull --rebase, он падал на собранных файлах («Prices failed»), и цены дня терялись.
 Запуск из корня: save_site.py <коммит начала> <подпись>"""
 import json, os, subprocess, sys, time
+import zakupka_strazh as strazh
 
 DATA = ('montazh/retail.json', 'patch.json')   # эти файлы правят и люди, и проверка: сливаем по товарам
 REPORTS = ('montazh/price-night.json', 'montazh/ostatki-night.json', 'montazh/galka-night.json')   # отчёты самой проверки
@@ -48,6 +49,10 @@ def show(ref, f):
 
 
 def commit(msg):
+    strazh.clean()   # закупке в открытых файлах не место (Артём 26.12.2026)
+    bad = strazh.find()
+    if bad:
+        raise SystemExit('закупка в открытом файле, на сайт не сохраняю: %s' % bad)
     for f in DATA + REPORTS + PAGES:
         git('add', '-A', '--', f, ok=False)
     if git('diff', '--cached', '--quiet', ok=False).returncode == 0:

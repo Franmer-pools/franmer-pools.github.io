@@ -1,11 +1,12 @@
 """Ночная проверка цен franmer-shop.ru: зовёт Google-скрипт кусками и сохраняет montazh/retail.json.
 Правила — в самом Google-скрипте (Night.gs). Здесь только сбор и запись. Отчёт — montazh/price-night.json."""
 import json, os, time, urllib.request, urllib.parse, datetime, sys
+import zakupka_strazh as strazh
 
 GAS = 'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'
 RETAIL = 'montazh/retail.json'
 # Постоянные данные позиции в реестре: ночная проверка их не трогает, меняет только цену.
-KEEP = ('name', 'art', 'ref', 'pr', 'mn', 'q', 'qd', 'u', 'off', 'why', 'lk', 'md', 'bh', 'rv')   # bh — сверенные пары «цена, средняя» (nacenka.py), md — день, когда смотрели цены магазинов
+KEEP = ('name', 'art', 'ref', 'mn', 'q', 'qd', 'u', 'off', 'why', 'lk', 'md', 'bh', 'rv')   # bh — сверенные пары «цена, средняя» (nacenka.py), md — день, когда смотрели цены магазинов
 REPORT = 'montazh/price-night.json'
 PATCH = 'patch.json'
 # Данные рабочей 1С (сервер, обновление №44): пока Артём не сказал «ставь», только сравниваем и пишем в отчёт.
@@ -77,7 +78,7 @@ def run(start):
             rows[k] = v['row']
             if v.get('e'):
                 keep = {f: retail[k][f] for f in KEEP if f in retail.get(k, {})}
-                new[k] = dict(keep, **v['e'])
+                new[k] = strazh.entry(dict(keep, **v['e']))   # закупка в открытый файл не попадает
                 if v['e'].get('shops'):
                     new[k]['md'] = start[:10]
         frm = d['next']
@@ -109,7 +110,7 @@ def run(start):
         'checked': len(rows), 'status': st, 'changed': len(changed),
         'cheaper_than_1c': sorted(k for k, v in new.items() if v.get('cheaper')),
         'changes': changed,
-        'review': {k: r.get('why', '') for k, r in rows.items() if r.get('st') in ('review', 'error')},
+        'review': {k: strazh.text(r.get('why', '')) for k, r in rows.items() if r.get('st') in ('review', 'error')},
         # результат каждой страницы: [сайт, код ответа, цена, причина, вид, повтор] — чтобы разобрать «нет цены» до страницы
         'pages': {k: r.get('pg') for k, r in rows.items() if r.get('pg')},
     }
