@@ -594,7 +594,7 @@ def main():
     # Закончился, но цена есть: страница остаётся и не в поиске. По ссылке видно «Этот товар закончился», а вернулся остаток в 1С — сразу продаётся (Артём 30.12: своя страница у каждого)
     for x in zero:
         keep.add(x['url'])
-        h = kartochka.vstavit(page(x, G, items), x, items).replace('<head>', '<head><meta name="robots" content="noindex">', 1).replace(' id="live"', ' id="live" data-z="1"', 1)
+        h = kartochka.vstavit(page(x, G, items), x, items).replace('<head>', '<head><meta name="robots" content="noindex"><style>#live[data-z]:not([data-q]) .add{display:none}</style>', 1).replace(' id="live"', ' id="live" data-z="1"', 1)
         assert 'noindex' in h and 'data-z' in h
         open(os.path.join(ROOT, x['url']), 'w', encoding='utf-8').write(h)
     for f in glob.glob(os.path.join(ROOT, 'tovar', '*.html')):   # товар ушёл из продажи — его страницы больше нет
