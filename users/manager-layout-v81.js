@@ -315,7 +315,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   const durf=v=>{v=Math.round(+v||0);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
   const AR='<svg class="ofAr" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const AD='<svg class="ofAr" width="12" height="7" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="#193e78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  let secKind='',callsFor='',callsRes=null;
+  let secKind='',callsFor='',callsRes=null,secTurn=0;
   function secHead(t){
    const h=button(null,()=>{sec.hidden=true;secKind='';for(const [,n] of buttons)n.setAttribute('aria-pressed','false')});
    h.className='ofSecHead';h.innerHTML='<svg width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M6.5 1.5l-5 5 5 5" fill="none" stroke="#193e78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';h.append(el('span',t));h.setAttribute('aria-label','Назад: '+t);return h
@@ -339,7 +339,7 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
   }
   window.frOfficeSection=async(k,refresh)=>{
    const d=window.frQuote?.reviewContext?.()??null;
-   secKind=k;sec.hidden=false;sec.replaceChildren(secHead(k==='calls'?'Звонки клиента':'Сообщения из мессенджеров'));
+   secKind=k;const me=++secTurn;sec.hidden=false;sec.replaceChildren(secHead(k==='calls'?'Звонки клиента':'Сообщения из мессенджеров'));
    const empty=t=>{const e=el('div',null,'ofEmpty');e.append(el('span',t));sec.append(e)};
    if(!d?.num){empty('Сначала откройте КП.');return}
    if(k==='chats'){empty('Сообщения не загружены');return}
@@ -349,11 +349,13 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const st=el('div',null,'ofEmpty');st.append(el('span','Загружаю звонки…'));sec.append(st);
    let r=callsFor===d.num?callsRes:null;
    if(!r){try{r=await window.frClientCalls(d.num)}catch{r=null}if(r&&r.ok!==false&&!r.denied){callsFor=d.num;callsRes=r}}
-   if(secKind!=='calls'||(window.frQuote?.reviewContext?.()?.num)!==d.num)return;
+   if(me!==secTurn||secKind!=='calls'||(window.frQuote?.reviewContext?.()?.num)!==d.num)return;
    st.remove();
    if(r?.denied){empty('Звонки клиента видит только владелец кабинета.');return}
    const its=r&&r.ok!==false?r.items||[]:[];
-   if(!its.length){empty('Звонки не загружены');qb.remove();return}
+   if(!its.length){qb.remove(); /* 29.12: «Звонки не загружены» писалось и тогда, когда сервер ответил, что звонков нет */
+    if(!r||r.ok===false){empty('Звонки не загрузились. Попробуйте ещё раз.');const b=button('Повторить',()=>window.frOfficeSection('calls'));b.className='ofMore';sec.lastChild.style.cssText='flex-direction:column;gap:8px;padding:12px';b.style.alignSelf='center';sec.lastChild.append(b);return}
+    empty(r.nph===0?'В 1С у клиента нет телефона, поэтому звонки не найти.':r.idx===false?'Список звонков ещё собирается. Зайдите через пару минут.':'Записанных звонков с этим клиентом нет.');return}
    const cards=new Map();for(const x of its){const c=callCard(x);cards.set(x,c);sec.append(c)}
    const tr=its.filter(x=>x.tr);
    if(!tr.length||!window.frAskCalls){qb.remove();return}

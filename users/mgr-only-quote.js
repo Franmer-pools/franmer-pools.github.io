@@ -728,7 +728,7 @@ function sourceTotal(card){
  if(!matches.length||matches.some(x=>!Number.isFinite(x.final)||!amount(x)?.fixed))return null;
  const q=matches.reduce((v,x)=>v+x.q,0),gross=matches.reduce((v,x)=>v+x.p*x.q,0);
  const dGross=matches.reduce((v,x)=>v+x.p*x.q*x.d,0);
- if(Math.abs(q-card.sq)>1e-6||Math.abs(gross-card.sp*q)>.005||Math.abs(dGross-(card.sd||0)*gross)>.005)return null;
+ if(Math.abs(q-card.sq)>1e-6||Math.abs(gross-card.sp*q)>.005||Math.abs(dGross-(card.sd||0)*gross)>.005+.0101*gross)return null;
  const value=matches.reduce((v,x)=>v+amount(x).net,0);
  return Number.isSafeInteger(value)?{value,q,count:matches.length}:null;
 }
