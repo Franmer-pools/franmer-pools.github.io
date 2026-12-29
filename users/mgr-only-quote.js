@@ -83,7 +83,7 @@ const numberLabel=by('fqNumber'),choose=by('fqSelect'),list=by('fqRows'),search=
 /* The production panel uses v15's screen composition, not the demo database. */
 const work=by('frWork'),board=el('details',null,'frBlock'),cards=el('div'),offerRows=new Map();
 const counter=el('span','0','fmCount'),query=el('input'),more=el('button'),notice=el('p'),clearQuery=el('button','Сбросить'),openedOnly=el('button','Открытые');
-const editor=el('details',null,'wpEditor'),manual=el('button'),task=el('textarea'),make=el('button','Создать КП'),note=el('span'),memo=el('p'),briefs=new Map();
+const editor=el('details',null,'wpEditor'),manual=el('button'),task=el('textarea'),make=el('button','Подобрать товары'),note=el('span'),memo=el('p'),briefs=new Map();
 let take=5,justOpened=false,dictation=null,comparing=false,selectedDocs=new Set();
 const compare=el('button','Сравнить КП','wpCompare'),compared=el('div',null,'wpComparison');
 const glyphs={size:'M3 6h18v12H3z M7 6v5m5-5v3m5-3v5',file:'M5 3h10l4 4v14H5z M14 3v5h5M9 12h6m-6 4h6',mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1M12 19v3',doc:'M6 3h9l4 4v14H6V3z M14 3v5h5M8 14l3 3 5-6',close:'M5 5l14 14M19 5L5 19',hide:'M5 12h14',profile:'M3 12h.1m8.9 0h.1m8.9 0h.1',chevron:'m6 9 6 6 6-6'};
@@ -187,7 +187,7 @@ async function makeDraft(){
  mkClose();const run=mkRun;mkLock(true);note.textContent='Подбираю товары и цены в 1С…';
  const r=await mkCall('plan',{text},75000);
  mkLock(false);if(run!==mkRun)return;
- if(!r){note.textContent='1С не ответила. Нажмите «Создать КП» ещё раз.';return}
+ if(!r){note.textContent='1С не ответила. Нажмите «Подобрать товары» ещё раз.';return}
  if(!r.ok){note.textContent=r.message||'Не удалось разобрать задание.';return}
  mkPlan={...r,rid:mkId(),text,ck:mkPick(r),cnew:r.cname||'',zero:0,rows:r.rows.map(x=>({...x,i:0}))};
  mkDraw();mk.scrollIntoView({block:'nearest'})
@@ -245,7 +245,7 @@ function mkDraw(){
   line.append(q,price,off);box.append(line,own);mk.append(box);draw()
  });
  for(const m of p.miss)mk.append(el('p','Не нашла в 1С: '+m,'mkMiss'));
- const bar=el('div',null,'mkBar'),go=el('button',p.fix?'Исправить КП № '+p.fix.num:'Записать в 1С','mkGo'),no=el('button','Отмена');
+ const bar=el('div',null,'mkBar'),go=el('button',p.fix?'Исправить КП № '+p.fix.num:'Создать КП в 1С','mkGo'),no=el('button','Отмена');
  go.type=no.type='button';go.onclick=mkWrite;no.onclick=()=>{mkClose();idleMessage()};
  if(p.rows.length){sum();mk.append(total,ask);if(!p.fix?.bad)bar.append(go)}
  bar.append(no);mk.append(bar)
@@ -265,7 +265,7 @@ async function mkWrite(){
  mkLock(true);note.textContent='Записываю в 1С…';
  const r=await mkCall('new',{rid:p.rid,office:window.frOffice||0,text:p.text,client:p.ck==='new'?{new:p.cnew.trim(),make:1}:{k:p.ck},zero:p.zero?1:0,...(p.fix?{ver:p.fix.ver}:{}),rows:p.rows.map(x=>({k:x.alt[x.i].k,q:x.q,...(x.alt[x.i].p||!x.own?{}:{p:x.own})}))},150000);
  mkLock(false);if(p!==mkPlan)return;
- if(!r){note.textContent='Ответ от 1С не пришёл. Нажмите «'+(p.fix?'Исправить КП № '+p.fix.num:'Записать в 1С')+'» ещё раз, второе КП не появится.';return}
+ if(!r){note.textContent='Ответ от 1С не пришёл. Нажмите «'+(p.fix?'Исправить КП № '+p.fix.num:'Создать КП в 1С')+'» ещё раз, второе КП не появится.';return}
  if(!r.ok){note.textContent=r.message||'КП не создано.';return}
  task.value='';mkClose();mk.hidden=false;
  mk.append(el('b','КП № '+r.num+(r.fixed?' исправлено':' создано')+' в 1С','mkDone'),el('p',r.client+' · '+r.n+' поз. · '+money(cents(Number(r.sum)||0))));
@@ -283,7 +283,7 @@ const help=el('details',null,'mkHelp');
  steps.append(
   li(el('b','Микрофон. '),'Нажмите его в поле и разрешите доступ. Не слышит? Диктуйте микрофоном на клавиатуре телефона.'),
   li(el('b','Клиент, потом товары. '),'Название, марка или размер, количество. Между товарами говорите «запятая».'),
-  li(el('b','Проверка. '),'Нажмите «Создать КП», проверьте товары, впишите цену чаши и доставки. Потом «Записать в 1С».'));
+  li(el('b','Проверка. '),'Нажмите «Подобрать товары», проверьте их, впишите цену чаши и доставки. Потом «Создать КП в 1С».'));
  help.append(el('summary','Как надиктовать КП'),steps,
   ex('Только чаша','КП для Иванова Петра, чаша Корсика гранитные цвета, утепление 3 сантиметра, доставка чаши'),
   ex('Оборудование','КП для Смирновой Анны, насос Мэджик 6, фильтр Солмар 50, песок кварцевый 4 мешка, две форсунки возвратные'),

@@ -74,7 +74,7 @@ const css2=`#sp{position:fixed;inset:0;z-index:2147483000;display:flex;flex-dire
 #sp.w .it:not(.off){grid-template-columns:64px minmax(0,1fr) 36px;padding:10px 14px}#sp.w .it.off{padding:8px 14px}#sp.w .in{display:grid;grid-template-columns:minmax(0,1fr) 262px;column-gap:18px}#sp.w .in>*{grid-column:1}#sp.w .in>.cr{grid-column:2;grid-row:1/7;margin:0;align-self:center}#sp.w .in>.ed{grid-column:1/-1;max-width:430px}#sp.w .bx{grid-template-columns:1fr 1fr;gap:10px 22px}#sp.w .bx>:is(.tw,.sg,p,.xt){grid-column:1/-1}#sp.w .bx>.bt{justify-self:start}
 #sp.w .gr{grid-template-columns:repeat(auto-fill,minmax(208px,1fr))}#sp.w .sr{max-width:560px}#sp.w .cs{flex-wrap:wrap;margin:0;padding:12px 0 14px}#sp.w .now{max-width:560px}#sp.w .ft{background:none}#sp.w .ft>*{max-width:560px}#sp.w .mob{margin:-22px 0 0;padding:14px 0}
 @media(max-width:1000px){#sp.w .wd{grid-template-columns:minmax(0,1fr) 280px;gap:16px}#sp.w .in{grid-template-columns:minmax(0,1fr)}#sp.w .in>.cr{grid-column:1;grid-row:auto;margin-top:6px}}
-@media(prefers-reduced-motion:reduce){#sp *{transition:none!important}}
+@media(max-width:400px){#sp.m .bn .go{padding:0 16px}#sp.m .bn .go svg{display:none}}@media(max-width:375px){#sp.m .bn{padding-left:16px}#sp.m .bn .go{padding:0 12px;font-size:14px}#sp.m .bn small{font-size:11.5px}}@media(prefers-reduced-motion:reduce){#sp *{transition:none!important}}
 `;
 async function api(q,body,ms){
  if(!anSession())return {ok:false,message:'Войдите заново.'};
@@ -245,7 +245,7 @@ function home(m){
  if(E.length){const x=el('button',null,'oth');x.dataset.f='oth';add(x,document.createTextNode(S.oth?'Свернуть пустые разделы':'Ещё разделы, пока пустые: '+E.length));x.setAttribute('aria-expanded',String(!!S.oth));x.onclick=()=>{S.oth=!S.oth;panel()};L.append(x);if(S.oth)for(const s of E)L.append(sect(s))}
  if(!e)L.append(note());
  if(w){const g=el('div',null,'wd'),sd=el('div',null,'sd');add(sd,S.msg,totals(e),o);add(g,L,sd);m.append(g)}else L.append(totals(e));
- if(!w){const n=el('div',null,'bn'),t=el('span'),g=e?bt('Назад к правке',mback,'go'):bt('Создать',()=>write(),'go');if(!e)g.append(svg('go',16,2.4));add(n,t,g);add(V.ft,S.msg,n);V.sm.push(()=>{const q=warn();t.replaceChildren(el('small',e?'Стоимость КП':goods()+' '+pl(goods(),'товар','товара','товаров')+(q?' · '+q:'')),el('b',rub(total())))})}
+ if(!w){const n=el('div',null,'bn'),t=el('span'),g=e?bt('Назад к правке',mback,'go'):bt('Создать КП в 1С',()=>write(),'go');if(!e)g.append(svg('go',16,2.4));add(n,t,g);add(V.ft,S.msg,n);V.sm.push(()=>{const q=warn();t.replaceChildren(el('small',e?'Стоимость КП':goods()+' '+pl(goods(),'товар','товара','товаров')+(q?' · '+q:'')),el('b',rub(total())))})}
  if(!e)ost(S.rows.filter(r=>own1(r)&&S.open.has(r.sec)).map(r=>r.k)).then(x=>{if(x)S.rows.forEach(r=>r.pt?.())})
 }
 const warn=()=>{const z=nop(),nb=S.by.length&&!theBowl(),A=S.rows.filter(r=>live(r)&&r.ask).length+S.wish.filter(w=>!w.no).length;return nb?'без чаши':z.length?'без цены: '+z.length:A?'уточнить: '+A:''};
@@ -256,7 +256,7 @@ function totals(e){
   L.replaceChildren(...T.map(([a,b])=>add(el('div',null,'l'),el('span',a),el('b',rub(b)))));t.textContent=rub(total());
   const D=Math.round(S.rows.filter(r=>live(r)).reduce((q,r)=>q+disc(r)*100,0))/100;d.hidden=!D;d.textContent=(D>0?'Скидка уже учтена: ':'Наценка уже учтена: ')+rub(Math.abs(D));
   rd.hidden=!S.rows.some(r=>live(r)&&auto(r)&&price(r));const q=warn();am.hidden=!q;am.textContent=q==='без чаши'?'Чаша ещё не выбрана':q.startsWith('без')?'Сумма неполная, '+q:'Нужно '+q});
- if(!S.ph)add(w,e?bt('Назад к правке',mback,'go'):bt('Создать',()=>write(),'go'));
+ if(!S.ph)add(w,e?bt('Назад к правке',mback,'go'):bt('Создать КП в 1С',()=>write(),'go'));
  if(!e)add(w,bt('Скидка на товары',()=>{S.sel='';discAll()},'bt','perc'));
  if(!S.ph&&!e)add(w,bt('Глазами клиента',()=>{S.eye=1;S.eo=new Set();S.ex=0;panel()},'bt','eye'),bt('Комментарий',()=>{S.nt=1;panel();root.querySelector('.sec[data-k="#"]')?.scrollIntoView({block:'center'});root.querySelector('textarea')?.focus()},'bt','pen'));
  return w
@@ -309,7 +309,7 @@ const snap=()=>{const p=S,a=[...S.rows],b=S.bowl,c=S.col,x=new Map(a.map(r=>[r,r
 function remove(r){const z=snap();if(r.bowl){S.rows=S.rows.filter(q=>q!==r);S.bowl=null}else{r.x=1;if(r.sv)r.hand=1}S.ex=0;touch();service();panel();toast('Убрала из КП: '+r.n.trim(),'Вернуть',z)}
 function row(r){
  const e=S.eye,li=el('li',null,'it');if(r.x&&r.sv!=='k'){
-  if(e)return null;li.className='it off';const t=el('span'),y=bt(r.sv?'Включить':'Вернуть',()=>{r.x=0;if(r.sv)r.hand=1;touch();service();panel()}),d=r.sv?el('span'):ib('x','Удалить строку: '+r.n,()=>{const z=snap();S.rows=S.rows.filter(q=>q!==r);touch();service();panel();toast('Удалила строку','Вернуть',z)});t.style.minWidth=0;add(t,el('span',r.n.trim(),'n'),el('small',r.sv?'Не входит в КП':'Убрали из КП, в сумму не входит'));add(li,t,y,d);r.pt=0;return li}
+  if(e)return null;li.className='it off';const t=el('span'),y=bt(r.sv?'Включить':'Вернуть',()=>{r.x=0;if(r.sv)r.hand=1;V.t?.remove();V.t=null;touch();service();panel()}),d=r.sv?el('span'):ib('x','Удалить строку: '+r.n,()=>{const z=snap();S.rows=S.rows.filter(q=>q!==r);touch();service();panel();toast('Удалила строку','Вернуть',z)});t.style.minWidth=0;add(t,el('span',r.n.trim(),'n'),el('small',r.sv?'Не входит в КП':'Убрали из КП, в сумму не входит'));add(li,t,y,d);r.pt=0;return li}
  if(e&&r.sv&&!price(r))return null;
  const U=r.sv==='k'?'км':r.u||'шт',D=S.d.dis?.[r.sec],op=!e&&S.ex===r.i,inn=el('div',null,'in'),nm=el(e?'div':'button',null,'nm'),pr=el('div',null,'pr'),st=el('div'),ht=el('div',null,'ht'),cr=el('div',null,'cr'),su=el('b',null,'su');let qi=null,pi=null,dm=null,mb=null;
  nm.append(el('span',r.n.trim()));if(!e){nm.dataset.f='n'+r.i;nm.setAttribute('aria-expanded',String(op));nm.onclick=()=>{S.ex=op?0:r.i;panel()}}
@@ -482,7 +482,7 @@ async function write(){
  const W=[...p.wish.filter(w=>!w.no),...(p.by.length&&!theBowl()?p.by.slice(0,1).map(y=>({...y,sec:'Чаша'})):[])];
  if(W.length&&!p.lost){ask('В КП не войдёт: '+W.map(w=>w.what).join('; '),'Товар из 1С не выбран. Слова клиента добавлю в комментарий, дописать можно в этом же КП в 1С.',[['Выбрать сейчас',()=>goto(W[0].sec||'Чаша',W[0].mod?null:{sec:W[0].sec||'Чаша',q:W[0].what,wish:p.wish.includes(W[0])?W[0]:null}),1],['Создать без этого',()=>{p.lost=1;write()}]]);return}
  const Q=G.filter(r=>r.ask);
- if(Q.length&&!p.sure){ask('Не уточнено: '+Q.map(r=>r.n).join('; '),'Эти строки программа подобрала сама, проверьте их.',[['Проверю',()=>goto(Q[0].sec),1],['Всё верно, создать',()=>{p.sure=1;write()}]]);return}
+ if(Q.length&&!p.sure){ask('Не уточнено: '+Q.map(r=>r.n).join('; '),'Эти строки программа подобрала сама, проверьте их.',[['Проверю',()=>goto(Q[0].sec),1],['Всё верно, создать КП в 1С',()=>{p.sure=1;write()}]]);return}
  const Z=nop();
  if(Z.length&&!p.zero){ask('Без цены: '+Z.map(r=>r.n).join('; '),'В КП эти строки встанут по 0 ₽, итог будет неполный.',[['Впишу цену',()=>goto(Z[0].sec),1],['Создать с нулевой ценой',()=>{p.zero=1;write()}]]);return}
  const miss=W.map(w=>({s:w.sec||'',w:w.what})),note=[p.note.trim(),W.length?'Дописать: '+W.map(w=>w.what+(w.say?' («'+w.say+'»)':'')).join('; '):''].filter(Boolean).join('\n').slice(0,990);
@@ -490,7 +490,7 @@ async function write(){
  const r=await api('sp=new',{rid:p.rid,office:window.frOffice||0,zv:p.id,note,client:p.test?{k:p.clients[0]?.k}:p.ck?{k:p.ck}:{new:p.name.trim(),make:1},zero:p.zero?1:0,...(p.d.fix?{ver:p.d.fix.ver}:{}),loc:p.loc,dist:p.dist||0,col:p.col,beton:p.beton,pereliv:p.pereliv,miss,
   rows:order(p.rows).filter(z=>z.sv?live(z)||z.p||price(z)||'dk'.includes(z.sv):true).map(z=>({k:z.k,q:z.q||0,p:auto(z)?0:z.p||z.own||0,d:z.d||0,...(z.x?{x:1}:{}),...(z.man?{man:1}:{}),...(z.ns?{sec:z.sec}:{})}))},150000);
  clearInterval(tm);busy=0;v.remove();if(p!==S)return;
- if(!r){say('Ответ от 1С не пришёл. Нажмите «Создать» ещё раз, второе КП не появится.');return}
+ if(!r){say('Ответ от 1С не пришёл. Нажмите «Создать КП в 1С» ещё раз, второе КП не появится.');return}
  if(!r.ok){
   if(r.stage==='price')for(const x of r.prices||[])for(const z of p.rows)if(z.k===x.k){z.p=x.p;p.rid=uid()}
   if(r.stage==='disc'){const z=p.rows.find(z=>z.k===r.k);if(z)goto(z.sec)}

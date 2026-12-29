@@ -216,7 +216,7 @@ function drawIn(){
  const fit=()=>{n.style.height='auto';n.style.height=Math.max(96,n.scrollHeight)+'px'};n.oninput=()=>{cur.note=n.value;touch();fit()};box.append(n);
  if(cur.fix)box.append(el('p',cur.fix.bad||'Проба: нового КП не будет, запишу в КП № '+cur.fix.num+' на «Тест Claude». Прежние строки заменятся.','zOk w'));
  const ask=el('div',null,'zAsk');ask.hidden=true;
- const go=el('button','Создать','zGo');go.onclick=()=>write();if(cur.fix?.bad||(cur.test&&!cur.clients.length)){go.dataset.off='1';go.disabled=true}
+ const go=el('button','Создать КП в 1С','zGo');go.onclick=()=>write();if(cur.fix?.bad||(cur.test&&!cur.clients.length)){go.dataset.off='1';go.disabled=true}
  const m=el('p','','zM');m.setAttribute('role','status');box.append(ask,go,m);foot();fit()
 }
 const touch=()=>{if(cur){cur.touched=1;cur.zero=0;cur.sure=0;cur.lost=0;cur.rid=cur.sent?uid():cur.rid;cur.sent=0;const a=box.querySelector('.zAsk');if(a)a.hidden=true}};
@@ -392,8 +392,8 @@ async function write(){
  if(free.length&&!p.zero){question('Без цены: '+free.map(r=>pos(r).n).join('; '),'В КП эти строки встанут по 0 ₽.',[['Создать с нулевой ценой',()=>{p.zero=1;write()},1],['Впишу цену',()=>{free[0].open=1;draw();box.querySelector('.zE:not([hidden]) input[aria-label^="Цена"]')?.focus()}]]);return}
  const go=box.querySelector('.zGo');lock(true);go.textContent='Записываю в 1С…';p.sent=1;
  const r=await api('mk=new',{rid:p.rid,office:window.frOffice||0,text:'',zv:p.id,note:p.note.trim(),client:p.test?{k:p.clients[0].k}:p.ck?{k:p.ck}:{new:p.name.trim(),make:1},zero:p.zero?1:0,...(p.fix?{ver:p.fix.ver}:{}),rows:L.map(x=>({k:pos(x).k,q:x.q,...(pos(x).p||!x.own?{}:{p:x.own})}))},150000);
- lock(false);go.textContent='Создать';if(p!==cur)return;
- if(!r){msg('Ответ от 1С не пришёл. Нажмите «Создать» ещё раз, второе КП не появится.',1);return}
+ lock(false);go.textContent='Создать КП в 1С';if(p!==cur)return;
+ if(!r){msg('Ответ от 1С не пришёл. Нажмите «Создать КП в 1С» ещё раз, второе КП не появится.',1);return}
  if(!r.ok){
   if(r.stage==='changed'){const n=await api('zv=one',{id:p.id},75000);if(p===cur&&n?.ok){p.fix=n.fix||null;p.rid=uid()}}
   msg(r.message||'КП не создано.',1);return}
