@@ -56,7 +56,7 @@ def blok(d, items):
     h += '<ul class="kt-g">%s</ul>' % ''.join('<li><b>%s</b><span>%s</span></li>' % (E(r[0]), E(r[1])) for r in d['glavnoe'])
     h += ist(d, [src(r, 2) for r in d['glavnoe']])
     h += '<div class="kt-2"><div class="kt-p"><h2>%s</h2>%s%s</div>%s</div>' % (
-        E(d.get('v_h', 'Что в коробке')), spisok(d['v_komplekte']), ist(d, [src(r, 1) for r in d['v_komplekte']]), dokupit(d, items))
+        E(d.get('v_h', 'Комплект от завода')), spisok(d['v_komplekte']), ist(d, [src(r, 1) for r in d['v_komplekte']]), dokupit(d, items))
     if d.get('shagi'):
         h += '<div class="kt-p"><h2>Как применять</h2><ol class="kt-s">%s</ol>%s</div>' % (
             ''.join('<li>%s</li>' % E(r[0]) for r in d['shagi']), ist(d, [src(r, 1) for r in d['shagi']]))
