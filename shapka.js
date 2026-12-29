@@ -46,8 +46,9 @@ const V=/(?:src|href)="((?:\.\.\/)?[\w.-]+\.(?:js|css)\?v=[\w.]+)"/g,num=l=>+(/a
 let at=0,run=false,tag='',wait='',act=0;const born=Date.now();
 for(const t of['pointerdown','touchmove','wheel','keydown','scroll'])addEventListener(t,()=>act=Date.now(),{passive:true,capture:true});
 const P=location.pathname;   // свой адрес: у открытого поверх корзины товара в строке другой
+const D0=new Set(document.querySelectorAll('details[open]'));   // раскрыты самой страницей (характеристики товара): не признак, что человек занят
 const F='textarea,input:not([type=radio]):not([type=checkbox]):not([type=hidden])';
-const busy=()=>!!(window.__frBusy&&window.__frBusy())||!!document.querySelector('dialog[open],details[open],.rbox,.gs-fr,.gsm')||!!(document.activeElement&&document.activeElement.matches(F+',select'))
+const busy=()=>!!(window.__frBusy&&window.__frBusy())||!!document.querySelector('dialog[open],.rbox,.gs-fr,.gsm')||[...document.querySelectorAll('details[open]')].some(e=>!D0.has(e))||!!(document.activeElement&&document.activeElement.matches(F+',select'))
  ||[...document.querySelectorAll(F)].some(e=>e.value!==e.defaultValue)||Date.now()-act<(Date.now()-born<1e4?1200:4000);
 /* одну и ту же версию пробуем не больше двух раз за посещение: даже если кэш упорно отдаёт старую, по кругу не пойдём. Негде отметить — не перезагружаем */
 const go=()=>{if(!wait||busy())return;let n={};try{n=JSON.parse(ss(KEY)||'{}')||{}}catch(e){}const h=n[wait]||[0,0];if(h[0]>=2){wait='';return}if(Date.now()-h[1]<5e4)return;
