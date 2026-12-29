@@ -221,9 +221,13 @@ html:not(#s):not(#s):not(#s):not(#s) .frDesk #frQuote .mkHelp{background:var(--f
 html:not(#s):not(#s):not(#s):not(#s) #plog#plog .plg{background:var(--fs-soft)!important;color:var(--fs-blue)!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk button:not(:disabled):active,html:not(#s):not(#s):not(#s):not(#s) #aidlg button:not(:disabled):active{filter:brightness(.93)!important}
 html:not(#s):not(#s):not(#s):not(#s).frOv .frDesk #frWork.frManagerTabs>#frStock{background:none!important;box-shadow:none!important;border-radius:0!important}
-@media(max-width:340px){html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerLaunch>button{grid-template-columns:32px minmax(0,1fr)!important;column-gap:8px!important;padding-right:6px!important}
+@media(max-width:374px){html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerLaunch>button{grid-template-columns:32px minmax(0,1fr)!important;column-gap:8px!important;padding-left:8px!important;padding-right:6px!important}
 html:not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button svg{width:32px!important;height:32px!important;padding:7px!important;border-radius:12px!important}
+html:not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button .ofSub{font-size:11.5px!important;letter-spacing:-.01em!important}
+html:not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button[data-tab=quote].zvOn::after{top:5px!important;right:5px!important;width:8px!important;height:8px!important;box-shadow:0 0 0 3px rgba(47,158,79,.18)!important}
 }
+html:not(#s):not(#s):not(#s):not(#s) #pmasw select{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;text-overflow:ellipsis!important}
+html:not(#s):not(#s):not(#s):not(#s) :is(#pmadmai,#pmasw,#pmasw>*,#pmasw .aipl,#pmasw .aipl>*){min-width:0!important;max-width:100%!important}
 html:not(#s):not(#s):not(#s):not(#s) .officeBody #officeMatches button{padding:10px 14px!important}
 html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv{color:var(--fs-ink)!important}
 html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zT,.zC,.zLn,.nbC,.nbN),html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv small,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbV p,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbE label,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk>p.h{color:var(--fs-mut)!important}

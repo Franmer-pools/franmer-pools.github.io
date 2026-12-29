@@ -370,14 +370,28 @@ function setupBoard(){
  window.addEventListener('message',e=>{
   const child=drawings.querySelector('iframe'),h=e.data?.sheetHeight;
   if(child&&child.contentWindow===e.source&&Number.isInteger(h)&&h>100&&h<2500)child.style.height=h+'px';
+  if(child&&child.contentWindow===e.source&&Number.isInteger(h))sheetReady();
  });
+ /* 29.12: пока редактор едет, видно, что он едет и сколько прошло; через 40 секунд можно начать заново */
+ let sheetWait=null,sheetTick=0;
+ const sheetReady=()=>{clearInterval(sheetTick);sheetWait?.remove();sheetWait=null;const f=drawings.querySelector('iframe');if(f)f.style.opacity=''};
+ const sheetLoading=frame=>{
+  sheetReady();const box=sheetWait=el('div'),say=el('p','Загружаю редактор…'),line=el('div'),run=el('i'),t0=Date.now();
+  box.setAttribute('role','status');box.style.cssText='display:grid;gap:12px;justify-items:center;text-align:center;padding:26px 16px 14px;font-size:15px;line-height:20px;font-weight:600';
+  say.style.margin='0';line.style.cssText='width:180px;height:4px;border-radius:4px;overflow:hidden;background:rgba(24,82,170,.14)';run.style.cssText='display:block;width:38%;height:100%;border-radius:4px;background:#2670d6';
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)run.animate?.([{transform:'translateX(-105%)'},{transform:'translateX(268%)'}],{duration:1500,iterations:Infinity});
+  line.append(run);box.append(say,line);frame.before(box);frame.style.height='24px';frame.style.opacity='0';
+  sheetTick=setInterval(()=>{const n=Math.round((Date.now()-t0)/1000);if(!box.isConnected)return clearInterval(sheetTick);
+   if(n>=5)say.textContent='Загружаю редактор, прошло '+n+' с';
+   if(n>=40&&!box.querySelector('button')){const again=el('button','Загрузить заново');again.type='button';again.style.cssText='min-height:44px;padding:0 18px;border:0;border-radius:100px;background:#eaf1fd;color:#1852aa;font:inherit;font-weight:700';again.onclick=()=>{sheetReady();frame.remove();drawings.ontoggle()};box.append(again)}
+  },1000)};
  drawings.ontoggle=()=>{
   if(!drawings.open||drawings.querySelector('iframe'))return;
-  const frame=document.createElement('iframe');frame.title='Редактор чертежей';frame.src='mgr-sheet.html';
+  const frame=document.createElement('iframe');frame.title='Редактор чертежей';frame.src='mgr-sheet.html'+(window.frMagazin?'#fs':'');
   frame.setAttribute('sandbox','allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox');
-  drawings.append(frame);
+  drawings.append(frame);sheetLoading(frame);
  };
- document.addEventListener('frClearSheet',()=>{drawings.open=false;drawings.querySelector('iframe')?.remove()});
+ document.addEventListener('frClearSheet',()=>{drawings.open=false;sheetReady();drawings.querySelector('iframe')?.remove()});
  work.append(spec,mail,board,by('frStock'),by('frInbox'),drawings,root);
  const add=el('button','К списку КП','fmBack');add.type='button';add.onclick=()=>jump(board,query);
  by('fqForm').prepend(add);
