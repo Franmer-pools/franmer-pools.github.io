@@ -5,7 +5,7 @@
 (function(){'use strict';
 if(window.OZSV||typeof draw!=='function'||typeof SD!=='object'||typeof api!=='function'||!(ART||GD))return;
 var RO=GD,QS='oz&p='+(RO?'gd':'art');   /* RO: /gendir, только просмотр (29.12, Артём: «просто пусть, чтобы она видела суммы») */
-var R=null,WHY='',LB=false,LT=0,T=0,OP='',FM=null,MSG=null,AL={},NALL=false,OFF=false,HA='',TW='',GO=false,ME='',NB='\u00a0';
+var R=null,WHY='',LB=false,LT=0,T=0,OP='',FM=null,MSG=null,AL={},NALL=false,OFF=false,HA='',TW='',GO=false,ME='',PH='',NB='\u00a0';
 SD.oz=[RO?'nt':'oz'];   /* 'nt' открыт всегда: раздела оплат в списке Ксении нет нарочно, доступ проверяет сервер */
 var SY={RUB:'₽',USD:'$',EUR:'€'},RN_={USD:'доллар',EUR:'евро',SGD:'сингапурский доллар'},CN={RUB:'₽ рубли',USD:'$ доллары',EUR:'€ евро',SGD:'SGD сингапурские доллары'};
 var num=function(n){var a=Math.abs(n).toFixed(2).split('.');return(n<0?'−':'')+a[0].replace(/\B(?=(\d{3})+$)/g,NB)+(a[1]==='00'?'':','+a[1])};
@@ -26,6 +26,7 @@ var s=document.createElement('style');s.textContent='#t-oz{width:91px}#pg:has(#t
 /* две плашки: иностранные и российские */
 '.oz .two{display:flex;gap:9px}.oz .two .c{flex:1;min-width:0;margin-top:0;padding:12px 13px 10px;text-align:left;display:flex;flex-direction:column;color:var(--ink)}.oz .two .c>span{font-size:14px;font-weight:600;line-height:1.3}.oz .two .c>b{font-size:21px;font-weight:780;line-height:1.25;margin-top:5px}.oz .two .c>b em{display:block;font-size:13px;line-height:1.3}.oz .two .c>small{margin-top:3px}.oz .two .c>i{margin-top:auto;padding-top:7px;font-style:normal;font-weight:600;font-size:13.5px;color:var(--blue);display:flex;align-items:center;gap:6px}.oz .two .cv{width:12px;transition:transform .18s}.oz .two .on .cv{transform:rotate(180deg)}'+
 '.oz .li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:8px 0;text-align:left;font-weight:400;font-size:15px;line-height:1.3;color:var(--ink)}.oz .li+.li{box-shadow:0 -1px 0 #edf1f8}.oz .li>span{flex:1;min-width:0;overflow-wrap:anywhere}.oz .li>b{flex:none;max-width:56%;text-align:right;font-weight:700}.oz .li.z>b{font-weight:400;font-size:14px;color:var(--mut)}'+
+'.oz .bl_+.two{margin-top:9px}.oz .bl_ .g{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:11px;padding:9px 12px;border-radius:13px;background:var(--blue);color:#fff;font-weight:650;font-size:15.5px;line-height:1.2}.oz .bl_ .g:disabled{opacity:.6}'+
 '.oz .sw{display:flex;align-items:center;gap:12px}.oz .sw>span{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}.oz .sw .tx{flex:none}'+
 /* сервис */
 '.oz .hd{display:flex;align-items:baseline;justify-content:space-between;margin:17px 2px 0}.oz .hd b{font-size:16px;font-weight:750}.oz .hd span{font-size:14px;color:var(--mut)}'+
@@ -72,7 +73,7 @@ function view(){
   var h='';if(WHY)h+='<div class="c bad"><b>Обновить не получилось</b><p>'+esc(WHY==='off'?'Сервер сейчас не отвечает.':WHY)+' Показываю то, что было.</p><button class="lk" type="button" data-oz="re">Попробовать ещё раз</button></div>';
   if(R.nod)h+='<div class="c"><b style="font-weight:600">'+(R.busy?'Забираю список сервисов…':'Список сервисов ещё не пришёл на сервер')+'</b><p class="f">'+(R.busy?'Это несколько секунд, появится сам.':'Он появится здесь сам.'+(RO?'':' Свой сервис можно добавить уже сейчас.'))+'</p></div>';
   var G=[0,1,2,3].map(function(g){return R.S.filter(function(x){return(x.g==null?x.off?3:1:x.g)===g})}),ON=G[0].concat(G[1],G[2]),OF=G[3];
-  if(ON.length)h+=two()+near(ON)+bell_();
+  var top=!RO&&R.uv&&(PH!=='on'||!R.uv.on);if(top)h+=bell_();if(ON.length)h+=two()+near(ON);if(!top)h+=bell_();
   h+=part_(0,'Скоро платить',G[0],99)+part_(1,G[0].length?'Остальные, сначала крупные':'Сначала крупные',G[1],6)+part_(2,'Сумму не знаю',G[2],4);
   if(MSG&&!MSG.i)h+='<div class="c">'+said()+'</div>';
   if(!RO)h+=FM&&FM.a==='add'?'<div class="c" id="oz-add">'+form()+'</div>':'<button class="b2" type="button" data-oz="add">Добавить сервис</button>';
@@ -100,10 +101,18 @@ function comp(z,c,m){var C={};
   return'<div class="c"><h3>'+(c==='RUB'?'Российские':'Иностранные')+', расход в '+m+'</h3>'+(h||'<p class="mut">Платежей в этом месяце пока нет.</p>')+(z.N.length?'<h3 style="margin-top:12px">По месяцам не разбито, в итог не вошло</h3>'+ads(z.N,0):'')+
     (z.U.length?'<h3 style="margin-top:12px">Сумма не найдена, в итог не вошли</h3>'+z.U.map(function(x){return'<button class="li z" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+'</span><b>'+(RO?'не найдена':'вписать')+'</b></button>'}).join(''):'')+
     (K.length?'<p class="f">Перевела по курсу ЦБ на '+dmy(R.k.at)+': '+K.join(', ')+'. Банк мог списать немного больше.</p>':'')+'</div>'}
-/* напоминание накануне: телефон считается, только если уведомления включены здесь, на /svodkaart */
-function bell_(){var u=R.uv;if(!u||RO)return'';var me=ME&&u.T.indexOf(ME.slice(0,16))>=0;
-  return'<div class="c"><div class="sw"><span>Напоминания '+(u.on?me?'включены':'не включены на этом телефоне':'выключены')+'<small>'+(!u.on?'О платежах накануне не напишу.':me?'Накануне платежа в 10:00 по Москве напишу, сколько спишут и сколько должно быть на карте.':'Включи уведомления в папке «Ещё», тогда буду писать накануне платежа.')+'</small></span>'+(u.on&&!me?'':'<button class="tx" type="button" data-oz="uv">'+(u.on?'Выключить':'Включить')+'</button>')+'</div>'+
-    (u.on&&me?'<button class="tx" type="button" data-oz="try" style="margin-top:5px"'+(MSG&&MSG.wait?' disabled':'')+'>Прислать пробное</button>':'')+(MSG&&MSG.uv?'<p class="'+(MSG.bad?'er':'f')+'" role="status">'+esc(MSG.uv)+'</p>':'')+'</div>'}
+/* напоминание накануне (29.12, Артём с айфона: «Что-то я не увидел там кнопки «Включить уведомления» в разделе, где оплаты за сервисы»): пока на этом телефоне не включено, стоит первым в разделе.
+   16:48 он же: «Ты поставил галочку, что будут приходить уведомления, и все. Зачем мне там еще что-то нажимать?» Включены уведомления «Сводки»: записывается сам, здесь одна строка без кнопок, проверочное сервер шлёт сам.
+   PH: '' ещё смотрим, on записан, off можно включить, saf айфон не со значка, no запрещены в телефоне, nil этот браузер не умеет */
+var ICO='«Сводка Арт»',DEV=IOS||/Android|Mobile/.test(UA)?'телефон':'компьютер',ETOM=DEV==='телефон'?'этом телефоне':'этом компьютере';
+function bell_(){var u=R.uv;if(!u||RO)return'';var w=MSG&&MSG.wait,h,t,b='';if(u.on&&PH==='on')return'<p class="n" id="oz-bell" role="status">Напоминания приходят на этот '+DEV+', накануне платежа в 10:00 по Москве.</p>';
+  if(!u.on){h='Напоминания выключены';t='О платежах накануне не напишу.';b='<button class="g" type="button" data-oz="uv"'+(w?' disabled':'')+'>Включить напоминания</button>'}
+  else if(PH==='saf'){h='Здесь напоминания не включить';t='Сейчас «Сводка» открыта в браузере. Открой её значком '+ICO+' на экране «Домой»: айфон присылает уведомления только с него.'}
+  else if(PH==='no'){h='Уведомления запрещены в настройках';t=IOS?'Открой Настройки, Уведомления, '+ICO+' и включи «Допуск уведомлений». Потом вернись сюда.':'Нажми на значок слева от адреса страницы, разреши уведомления и обнови страницу.'}
+  else if(PH==='nil'){h='Этот браузер уведомления не показывает';t='Открой «Сводку» на айфоне значком '+ICO+' и включи их там.'}
+  else if(!PH){h='Напоминания о платежах';t='Смотрю, включены ли уведомления на '+ETOM+'…'}
+  else{h='Напоминания о платежах не включены';t='Включи, и накануне платежа напишу, сколько спишут и сколько должно быть на карте.';b='<button class="g" type="button" data-oz="sub"'+(w?' disabled':'')+'>'+(w?'Включаю…':'Включить уведомления')+'</button>'}
+  return'<div class="c bl_" id="oz-bell"><div class="sw"><span>'+h+'<small>'+t+'</small></span>'+'</div>'+b+(MSG&&MSG.uv?'<p class="'+(MSG.bad?'er':'f')+'" role="status">'+esc(MSG.uv)+'</p>':'')+'</div>'}
 /* правый столбец свёрнутой строки: когда и сколько, словами */
 function rgt(x,w){var st=x.nx.st,use=x.per==='use',o=function(t){return'<b class="o">'+t+'</b>'},q=x.nx.qd?'<em>примерно</em> ':'';
   if(x.off||x.free)return o(x.off?'отключён':'бесплатно');
@@ -154,7 +163,7 @@ function save(){var v=FM.v,a=FM.a,i=FM.i,m=money(a==='paid'?v.s:v.ns);
 
 function to(i){var e=$('oz-'+i);if(e)e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz]');if(!b)return;var a=b.dataset.oz,i=b.dataset.i,x=R&&i?by(i):null;if(RO&&!/^(re|all|near|two|off|hist|op|go)$/.test(a))return;
-  if(a==='re')return load1();if(a==='all')AL[b.dataset.g]=1;else if(a==='near')NALL=true;else if(a==='two')TW=TW===b.dataset.g?'':b.dataset.g;else if(a==='uv'){var on=R.uv.on?0:1;return bellsend({a:'uv',v:on},'')}else if(a==='try')return bellsend({a:'try'},'Отправила. Сейчас придёт на телефон.');else if(a==='off')OFF=!OFF;else if(a==='hist')HA=i;
+  if(a==='re')return load1();if(a==='all')AL[b.dataset.g]=1;else if(a==='near')NALL=true;else if(a==='two')TW=TW===b.dataset.g?'':b.dataset.g;else if(a==='uv'){var on=R.uv.on?0:1;return bellsend({a:'uv',v:on},'')}else if(a==='sub')return subs();else if(a==='off')OFF=!OFF;else if(a==='hist')HA=i;
   else if(a==='op'){OP=OP===i?'':i;HA='';if(!FM||!FM.busy)FM=null;if(OP)MSG=MSG&&MSG.i===i?MSG:null}
   else if(a==='go'){if(R.S.some(function(x){return x.i===i&&x.g===3}))OFF=true;OP=i;FM=null;MSG=null;show();return to(i)}
   else if(a==='add'){open_('add');show();var f=$('oz-add');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});return}
@@ -162,14 +171,30 @@ function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz
   else if(a==='del'){var n=x.n;return send({a:'del',i:i},function(r){OP='';MSG={u:i,k:r.did,h:'Удалила «'+esc(n)+'».',t:''}})}
   else if(a==='undo'){FM=null;return send({a:'undo',i:i,k:b.dataset.k},function(){MSG=by(i)?{i:i,h:'Отменила.',t:'Всё как было.'}:{h:'Отменила.',t:'Всё как было.'}})}
   show()}
-function bellsend(b,t){MSG={uv:b.a==='try'?'Отправляю…':'',wait:1};show();api(QS,{body:Object.assign({q:rid()},b),ms:60000}).then(function(r){if(r.ok&&r.S){take(r);MSG=t?{uv:t}:null}else MSG={uv:r.net?'Нет связи, попробуй ещё раз.':r.message||'Не получилось.',bad:1};show()})}
-/* этот телефон: отдаём серверу отпечаток подписки (не сам адрес), чтобы напоминания шли только подпискам с /svodkaart; фоновой части страницы кладём пропуск за текстом */
-function phone(){if(RO||!R||!R.uv||!('serviceWorker'in navigator)||!window.caches)return;var u=R.uv;
-  Promise.resolve().then(function(){return caches.open(KS_)}).then(function(c){return c.put('/svodka/oz',new Response(JSON.stringify({d:u.dev,h:HOSTS})))}).catch(function(){});
-  if(!window.Notification||Notification.permission!=='granted')return;
-  navigator.serviceWorker.ready.then(function(g){if(!/\/svodkaart\/$/.test(g.scope))return;if(!phone.u){phone.u=1;try{g.update().catch(function(){})}catch(e){}}return g.pushManager.getSubscription()}).then(function(s){if(!s||!s.endpoint)return;
+function bellsend(b){MSG={uv:'',wait:1};show();return api(QS,{body:Object.assign({q:rid()},b),ms:60000}).then(function(r){if(r.ok&&r.S){take(r);MSG=null}else MSG={uv:r.net?'Нет связи, попробуй ещё раз.':r.message||'Не получилось.',bad:1};show()})}
+/* рабочая подписка этого телефона. Ждём не вечно: без фоновой части обещание не выполняется никогда */
+var late=function(p,ms){return Promise.race([p,new Promise(function(_,n){setTimeout(function(){n(new Error('late'))},ms)})])};
+var reg_=function(){return late(navigator.serviceWorker.ready,8000)};
+var able=function(){return'serviceWorker'in navigator&&!!window.PushManager&&!!window.Notification&&!!window.caches};
+/* включить прямо отсюда: то же, что общая кнопка «Сводки». Вопрос телефона задаём сразу по нажатию, иначе айфон его не покажет */
+function subs(){if(MSG&&MSG.wait)return;var p;try{p=Notification.requestPermission()}catch(e){p='default'}MSG={uv:'',wait:1};show();
+  var no=function(t){MSG=t?{uv:t,bad:1}:null;show()};
+  Promise.resolve(p).then(function(p){if(p==='denied'){PH='no';return no('')}if(p!=='granted')return no('Телефон спросил разрешение, но ответа не было. Нажми ещё раз и выбери «Разрешить».'.replace('Телефон',DEV==='телефон'?'Телефон':'Браузер'));
+    return reg_().then(function(g){return g.pushManager.getSubscription().then(function(q){return q||g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k8(VAPID)})})}).then(function(q){
+      return caches.open(KS_).then(function(c){return c.put('note',new Response('1'))}).then(function(){return api('sub',{body:{sub:q.toJSON()},ms:45000})}).then(function(r){
+        if(!r.ok)return no(r.net?'Нет связи, уведомления не включились. Нажми ещё раз.':r.message||'Не получилось включить. Нажми ещё раз.');
+        LS.s(KS_+'-push',D.u||'1');D.push=1;return phone().then(function(){if(PH!=='on')return no('Уведомления включены, но сервер не записал '+DEV+' для напоминаний. Нажми ещё раз.');MSG=null;show();try{bell()}catch(e){}})})})
+  }).catch(function(){no('Не получилось включить. Закрой «Сводку», открой её снова и нажми ещё раз.')})}
+/* этот телефон: отдаём серверу отпечаток подписки (не сам адрес), чтобы напоминания шли только подпискам с /svodkaart; фоновой части страницы кладём пропуск за текстом. Уведомления «Сводки» уже включены: записывается сам, второй раз включать не надо */
+function phone(){if(RO||!R||!R.uv)return Promise.resolve();var u=R.uv,set=function(x){if(PH!==x){PH=x;show()}};
+  if(window.caches)Promise.resolve().then(function(){return caches.open(KS_)}).then(function(c){return c.put('/svodka/oz',new Response(JSON.stringify({d:u.dev,h:HOSTS})))}).catch(function(){});
+  if(IOS&&!APP)return Promise.resolve(set('saf'));if(!able())return Promise.resolve(set('nil'));
+  if(Notification.permission==='denied')return Promise.resolve(set('no'));if(Notification.permission!=='granted')return Promise.resolve(set('off'));
+  return reg_().then(function(g){if(!/\/svodkaart\/$/.test(g.scope))return null;if(!phone.u){phone.u=1;try{g.update().catch(function(){})}catch(e){}}return g.pushManager.getSubscription()}).then(function(s){if(!s||!s.endpoint)return set('off');
     return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint.slice(0,800))).then(function(h){ME=Array.from(new Uint8Array(h),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
-      if(R.uv.T.indexOf(ME.slice(0,16))>=0)return show();return api(QS,{body:{q:rid(),a:'tel',h:ME},ms:25000}).then(function(r){if(r.ok&&r.S)take(r);show()})})}).catch(function(){})}
+      if(R.uv.T.indexOf(ME.slice(0,16))>=0)return set('on');return api(QS,{body:{q:rid(),a:'tel',h:ME},ms:25000}).then(function(r){if(r.ok&&r.S)take(r);set(R.uv.T.indexOf(ME.slice(0,16))>=0?'on':'off')})})}).catch(function(){set('off')})}
+/* включил общей кнопкой «Сводки», разрешил в настройках или вернулся в приложение: смотрим заново */
+if(!RO)document.addEventListener('visibilitychange',function(){if(!document.hidden&&R&&!(MSG&&MSG.wait))phone()});
 /* пока пишут в поле, его не трогаем: иначе айфон прячет клавиатуру */
 function show(){var b=document.querySelector('#d-oz .oz'),t=document.querySelector('#t-oz b');
   if(t){var N=R?R.S.filter(function(x){return!x.off&&x.nx.d})[0]:null;t.className=N?'':'o';t.textContent=N?N.nx.dd<0?'проверь':N.nx.dd===0?'сегодня':N.nx.dd===1?'завтра':(N.nx.qd?'≈'+NB:'')+tile(N.nx.d):R?'дат нет':WHY==='off'?'скоро':WHY?'нет данных':'смотрю…';
@@ -192,9 +217,10 @@ function go(){var x=$('spx');if(!$('t-oz'))return;GO=false;if(x&&$('sp')&&!$('sp
   if(OPD!=='oz'){papka('');dir('oz')}if(!LB)load1();var n=0,e=function(){var b=$('oz-near')||$('d-oz');if(b)b.scrollIntoView({block:'start'});if(++n<8&&(LB||n<3))setTimeout(e,250)};e()}
 if(!RO&&location.hash==='#k=oz'){GO=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 if(!RO&&'serviceWorker'in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.k==='oz'&&CODE){GO=true;go()}});
-var draw0=draw,dir0=dir;
+var draw0=draw,dir0=dir,bell0=typeof bell==='function'?bell:null;
+if(!RO&&bell0)bell=function(){var x=bell0.apply(this,arguments);if(R&&PH!=='on'&&!(MSG&&MSG.wait))phone();return x};   /* включил общей кнопкой «Сводки»: здесь видно сразу */
 draw=function(){draw0.apply(this,arguments);try{put()}catch(e){}};
-dir=function(id){dir0(id);if(id==='oz'&&!LB&&Date.now()-LT>(WHY?3000:600000))load1()};
+dir=function(id){dir0(id);if(id==='oz'&&!LB){if(Date.now()-LT>(WHY?3000:600000))load1();else if(R&&PH!=='on')phone()}};
 window.OZSV={v:1};
 if(D)try{put()}catch(e){}
 })();
