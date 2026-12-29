@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>/* 29.12 Артём про Ксению: «У нее ж и так должно всё появиться». Старый адрес /svodka/ теперь та же «Сводка», что /gendir: прежний код сам меняется на пропуск, значок и уведомления остаются. На /gendir и /svodkaart window.SVK уже есть, там эта строка ничего не делает. Где открывали /svodkaart, туда и ведёт. */
+if(!window.SVK){window.SVK={gd:1,s:'',home:'/svodka/',sw:'/svodka/sw.js'};try{if(localStorage.getItem('franmer-svodka-art')){window.SVK={gd:1,s:'-gd',home:'/gendir/',sw:'/gendir/sw.js'};location.replace('/svodkaart/'+location.hash)}}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -162,7 +164,7 @@ function other(){hush();OLDC=CODE;CODE='';login('')}
 $('inb').onclick=()=>{CODE=OLDC;OLDC='';$('in').hidden=true;$('pg').hidden=false;load()};
 $('inf').onsubmit=async e=>{e.preventDefault();const v=$('code').value.trim();if(!v){$('inm').textContent='Впиши код.';return}$('ingo').disabled=true;$('inm').textContent='Проверяю код…';if(GD)return enter(v);CODE=v;await load()};
 /* /gendir: код меняем на пропуск, сам код на телефоне не остаётся */
-async function enter(v){CODE=v;const r=await api('gdin',{body:{}});CODE='';if(r.ok&&r.t){CODE=r.t;return load()}login(r.http===404?'Сервер ещё не обновлён. Попробуй чуть позже.':r.message||'Код не подошёл.')}
+async function enter(v){CODE=v;const r=await api('gdin',{body:{}});CODE='';if(r.ok&&r.t){CODE=r.t;return load()}if(r.http===403&&LS.g(KS_)===v)LS.s(KS_,null);login(r.http===404?'Сервер ещё не обновлён. Попробуй чуть позже.':r.message||'Код не подошёл.')}
 
 async function load(q){clearTimeout(TM);const r=await api('get');
   if(r.http===401||r.http===403||r.http===429){if(!OLDC&&r.http!==429)LS.s(KS_,null);CODE='';login(r.message||'Код не подошёл.');return r}
