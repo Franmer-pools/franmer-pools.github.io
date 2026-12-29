@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-29T22:47+03:00">
+<yml_catalog date="2026-12-29T23:50+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -26,7 +26,7 @@
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="07c3acb52a889d" available="true">
-<name>Барабан телескопический NOVOLUX 3,7 - 4,6 м с 5 крепежными лентами (стойки в комплект не входят), (Ч</name>
+<name>Барабан телескопический NOVOLUX 3,7 - 4,6 м с 5 крепежными лентами (стойки в комплект не входят)</name>
 <vendorCode>6060116460</vendorCode>
 <url>https://franmer-shop.ru/tovar/baraban-teleskopicheskiy-novolux-3-7-4-6-m-s-5-krepezhnymi-lentami-sto-07c3ac.html</url>
 <price>26000</price>
@@ -125,7 +125,7 @@
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="c36e90ab0bb912" available="true">
-<name>Противоток встраиваемый Taifun Duo, пьезоуправление, пусковая мощность 3,4 кВт, рабочая мощность (б/у)</name>
+<name>Противоток встраиваемый Taifun Duo, пьезоуправление, пусковая мощность 3,4 кВт, рабочая мощность 2,6 (насос 2.2 кВт) (б/у)</name>
 <vendorCode>7640020000</vendorCode>
 <url>https://franmer-shop.ru/tovar/protivotok-vstraivaemyy-taifun-duo-pezoupravlenie-puskovaya-moschnost-c36e90.html</url>
 <price>191035</price>
@@ -157,7 +157,7 @@
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="b0a8b296a3718a" available="true">
-<name>Сматывающее устройство передвижное (одна стойка с колесом), телескопическое, 2,6-4,3 м, комплект, (А</name>
+<name>Сматывающее устройство передвижное (одна стойка с колесом), телескопическое, 2,6-4,3 м, комплект</name>
 <vendorCode>74367</vendorCode>
 <url>https://franmer-shop.ru/tovar/smatyvayuschee-ustroystvo-peredvizhnoe-odna-stoyka-s-kolesom-teleskopi-b0a8b2.html</url>
 <price>55583</price>

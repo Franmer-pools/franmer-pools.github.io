@@ -6,6 +6,7 @@
 import json, re, os, html, datetime, glob, math, hashlib
 import podbor
 import artikuly
+import imena
 import kartochka
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -102,6 +103,7 @@ def load():
             continue   # на сайте только то, что продаётся: есть цена и свободный остаток
         x['price'] = p
         x['url'] = 'tovar/' + slug(x['n'], x['id']) + '.html'
+        x['n'] = x.get('imya') or x['n']   # целое имя (imena.py); адрес страницы считается по прежнему
         x['_r'] = rt.get(x['id']) or {}
         items.append(x)
     items.sort(key=lambda x: x['n'].lower())
@@ -145,16 +147,8 @@ def no_country(t):
 
 
 def disp(x):
-    """Имя для страницы и списков: в каталоге имена обрезаны на 100 знаках («…, (Герм»), целиком они есть в 1С."""
-    n = x['n']
-    if len(n) < 98 and n.count('(') == n.count(')'):
-        return n
-    c, raw = n.rstrip(' ,.('), full_name(x)
-    if len(raw) > len(n):   # в 1С имя целиком
-        return no_country(raw)
-    if n.count('(') != n.count(')'):   # обрезано и там: убираем недописанную скобку
-        return n[:n.rindex('(')].rstrip(' ,.')
-    return c.rsplit(', ', 1)[0] if len(n) >= 100 and not re.search(r'[)»"]$|двойная$|Pools$', c) else c
+    """Имя для страницы и списков: уже целое, его ставит load() из поля imya (imena.py), одно на весь сайт."""
+    return x['n']
 
 
 def brand(name):
@@ -297,7 +291,7 @@ def about_text(x, gname, cond, sp, *, show_warehouse=True, art=True):
         t.append('Характеристики: ' + '; '.join(tech) + '.')
     t.append(cond + (' товар со склада в Москве.' if show_warehouse else ' товар.'))
     fn = full_name(x)
-    if len(no_country(fn)) > len(no_country(x['n'])):
+    if not x.get('imya') and len(no_country(fn)) > len(no_country(x['n'])):
         t.append('Полное наименование: %s.' % no_country(fn))
     return ' '.join(t)
 
@@ -359,7 +353,7 @@ PAGE_CSS = """<style>
 .pnear ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:760px){.pnear ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pnear li a{display:flex;flex-direction:column;height:100%;padding:10px;background:#fff;border-radius:20px;box-shadow:0 0 10px rgba(17,41,146,.06);color:inherit;text-decoration:none}
 .pni{display:block;aspect-ratio:1/1}.pni img{width:100%;height:100%;object-fit:contain}
-.pnn{font-size:14px;line-height:1.35;font-weight:500;margin:8px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pnear li b{margin-top:auto;font-size:17px;font-weight:800}
+.pnn{font-size:14px;line-height:1.35;font-weight:500;margin:8px 0 6px;overflow-wrap:anywhere}.pnear li b{margin-top:auto;font-size:17px;font-weight:800}
 .pnall{color:var(--acc,var(--blue));font-weight:600}.pnear p{margin:14px 0 0}
 .ptext{max-width:75ch;padding-block:18px 4px}.ptext h2{font-size:20px;margin:16px 0 8px}.ptext p{margin:0 0 10px}
 </style>"""
@@ -504,8 +498,8 @@ def page(x, G, items=()):
     return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=100"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad38">\n' + METRIKA + '</head><body>\n'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=101"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad42">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><div class="phead"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s<span class="pcn"> › %s</span></nav><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div>\n'
             '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
@@ -571,6 +565,7 @@ DOCS = ['politika-konfidencialnosti.html', 'oferta.html', 'pravila-oplaty-i-vozv
 
 def main():
     artikuly.run(ROOT)   # артикулы: поле a в patch.json для всего сайта
+    imena.run(ROOT)   # целые имена: поле imya в patch.json для всего сайта
     items, G = load()
     today = datetime.date.today().isoformat()
     # дата в карте сайта — день, когда страница на самом деле поменялась (иначе поисковики перестают ей верить)

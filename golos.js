@@ -55,7 +55,7 @@ const CSS=`
 
 .gs .warn{background:#fff3d6;border-radius:16px;padding:12px 15px;font-size:17px}
 .gs .it{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 0 12px rgba(17,41,146,.05)}.gs .it img{flex:none;width:60px;height:60px;object-fit:contain;border-radius:12px;background:#fff}.gs .it div{flex:1;min-width:0;display:grid;gap:5px}
-.gs .it span{font-size:15px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gs .it em{font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}.gs .it p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.gs .it span{font-size:15px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.gs .it em{font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}.gs .it p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
 .gs .it button{border:0;border-radius:100px;background:#1852aa;color:#fff;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 15px;cursor:pointer}.gs .it button.in{background:#dff2e6;color:#1d6b40}
 .gs .vv{display:grid;gap:8px;background:#fff;border-radius:18px;padding:12px 14px}.gs .vv button{border:0;border-radius:14px;background:#eef3fa;color:#15243c;font:inherit;font-size:16px;font-weight:600;min-height:46px;padding:6px 12px;cursor:pointer}.gs .vv button.on{background:#1852aa;color:#fff}
 .gsb:focus-visible,.gs :is(button,a):focus-visible{outline:2px solid #2f78dd;outline-offset:2px}.gs:focus{outline:none}`;
@@ -128,15 +128,19 @@ async function ear(s,rate){const c=s.ctx,src=c.createMediaStreamSource(s.mic),z=
   const n=new AudioWorkletNode(c,'gsm',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit',processorOptions:{r:rate}});n.port.onmessage=e=>heard(s,e.data);src.connect(n);n.connect(z);s.node=n}
  else{const n=c.createScriptProcessor(4096,1,1),k=c.sampleRate/rate;let t=0;n.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),o=[];for(;t<x.length;t+=k)o.push(Math.max(-1,Math.min(1,x[t|0]))*32767);t-=x.length;heard(s,Int16Array.from(o))};src.connect(n);n.connect(z);s.node=n}
  s.src=src}
-/* пока говорит она, в микрофон возвращается её же голос. Пускаем дальше только явную речь покупателя, остальное заменяем тишиной */
-function heard(s,b){if(S!==s||!s.go||s.ws.readyState!==1)return;let q=0,m=0;for(let i=0;i<b.length;i++){q+=b[i]*b[i];const a=Math.abs(b[i]);if(a>m)m=a}const v=Math.sqrt(q/b.length)/32768,now=Date.now();if(m>12)s.lastSnd=now;
- const talk=s.ctx.currentTime<s.next+.25;
- if(!talk||now<s.open)s.ws.send(b.buffer);
- if(talk&&now>=s.open){s.pre.push(b);if(s.pre.length>5)s.pre.shift();s.loud=v>.05?s.loud+1:0;if(s.loud>=4){s.open=now+900;s.pre.forEach(x=>s.ws.send(x.buffer))}else s.ws.send(new Int16Array(b.length).buffer)}
- else{if(talk&&v>.03)s.open=now+900;s.pre=[];s.loud=0}
+/* пока говорит она, в микрофон возвращается её же голос, на айфоне сильнее всего в первые секунды, пока телефон учится его убирать.
+   Раньше хватало 0,16 с громкого звука, и она обрывала сама себя (Артём 29.12). Теперь сравниваем с тем, что звучит из динамика:
+   s.eg это доля её голоса, которая вернулась. Перебивает только звук почти вдвое громче этой доли и не короче 0,4 с за последние 0,64 с */
+function barge(s,v,ct){let r=0;while(s.ref.length&&s.ref[0][0]<ct-.5)s.ref.shift();for(const[t,x]of s.ref){if(t>ct+.05)break;if(x>r)r=x}
+ const hit=v>.04&&v>1.8*s.eg*r;s.vm.push(v);if(s.vm.length>12)s.vm.shift();if(r>.008){const k=Math.max(...s.vm)/r;s.eg=k>s.eg?s.eg+(Math.min(k,1.5)-s.eg)*.006:Math.max(k,s.eg*.96)}
+ s.hits=((s.hits||0)<<1|(hit?1:0))&65535;let n=0;for(let i=s.hits;i;i&=i-1)n++;s.loud=n;return n>=10}
+function heard(s,b){if(S!==s||!s.go||s.ws.readyState!==1)return;let q=0,m=0;for(let i=0;i<b.length;i++){q+=b[i]*b[i];const a=Math.abs(b[i]);if(a>m)m=a}const v=Math.sqrt(q/b.length)/32768,now=Date.now(),ct=s.ctx.currentTime;if(m>12)s.lastSnd=now;
+ const talk=ct<s.next+.4;
+ if(talk&&now>=s.open){s.pre.push(b);if(s.pre.length>18)s.pre.shift();if(barge(s,v,ct)){s.open=now+900;s.pre.forEach(x=>s.ws.send(x.buffer));s.pre=[];s.loud=s.hits=0}else s.ws.send(new Int16Array(b.length).buffer)}
+ else{if(!talk&&s.loud>2)s.pre.forEach(x=>s.ws.send(x.buffer));s.ws.send(b.buffer);if(talk&&v>.03)s.open=now+900;s.pre=[];s.loud=s.hits=0}
  s.lv=talk?0:Math.max(v,s.lv*.72)}
-function play(s,ab){const d=new Int16Array(ab),n=d.length;if(!n)return;const b=s.ctx.createBuffer(1,n,s.out),f=b.getChannelData(0);for(let i=0;i<n;i++)f[i]=d[i]/32768;const q=s.ctx.createBufferSource();q.buffer=b;q.connect(s.ctx.destination);const t=Math.max(s.ctx.currentTime+.05,s.next),w=Math.round(s.out*.04);for(let i=0;i<n;i+=w){let e=0,m=Math.min(n,i+w);for(let k=i;k<m;k+=2)e+=f[k]*f[k];s.env.push([t+i/s.out,Math.sqrt(e*2/(m-i))])}q.start(t);s.next=t+b.duration;s.q.add(q);q.onended=()=>s.q.delete(q);st('say')}
-function hushNow(s){s.q.forEach(q=>{try{q.onended=null;q.stop()}catch(e){}});s.q.clear();s.next=0;s.env=[]}
+function play(s,ab){const d=new Int16Array(ab),n=d.length;if(!n)return;const b=s.ctx.createBuffer(1,n,s.out),f=b.getChannelData(0);for(let i=0;i<n;i++)f[i]=d[i]/32768;const q=s.ctx.createBufferSource();q.buffer=b;q.connect(s.ctx.destination);const t=Math.max(s.ctx.currentTime+.05,s.next),w=Math.round(s.out*.04);for(let i=0;i<n;i+=w){let e=0,m=Math.min(n,i+w);for(let k=i;k<m;k+=2)e+=f[k]*f[k];const p=[t+i/s.out,Math.sqrt(e*2/(m-i))];s.env.push(p);s.ref.push(p)}q.start(t);s.next=t+b.duration;s.q.add(q);q.onended=()=>s.q.delete(q);st('say')}
+function hushNow(s){s.q.forEach(q=>{try{q.onended=null;q.stop()}catch(e){}});s.q.clear();s.next=0;s.env=[];if(s.ref&&s.ctx){const T=s.ctx.currentTime;s.ref=s.ref.filter(x=>x[0]<=T)}}
 
 /* ---------- дорога до сервера. Прямая (WebSocket) быстрее, но открыта не во всех сетях; запасная идёт обычными запросами через обычный порт 443 */
 const sock=(u,ms)=>new Promise(r=>{let w;try{w=new WebSocket(u)}catch(e){return r(null)}w.binaryType='arraybuffer';const t=setTimeout(()=>{w.onopen=w.onerror=null;w.close();r(null)},ms);w.onopen=()=>{clearTimeout(t);r(w)};w.onerror=()=>{clearTimeout(t);r(null)}});
@@ -159,7 +163,7 @@ function tube(base,hi){return new Promise(done=>{const c=new AbortController(),Q
   kill()}).catch(kill)})}
 
 /* ---------- разговор */
-async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),next:0,open:0,loud:0,pre:[],env:[],lv:0,lastSnd:Date.now(),text:'',max:600,put:0};
+async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),next:0,open:0,loud:0,pre:[],env:[],ref:[],vm:[],eg:1,lv:0,lastSnd:Date.now(),text:'',max:600,put:0};
  live();st('mic');const sc=scout();   // дорогу ищем, пока человек отвечает про микрофон
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw{name:'gsapp'};
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
