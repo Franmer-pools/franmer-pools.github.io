@@ -46,11 +46,15 @@ function unpack(x){const h=x.head||{},dw=new Set((x.dims||[]).map(q=>S0(q.word).
 /* Числа сверяем между собой: общий размер равен сумме своих частей. Не сходится: спрашиваем о том, который выбивается из масштаба эскиза, и подсказываем, что выходит по соседним.
    29.12 на настоящем эскизе «10900» прочиталось как «16000», хотя 1600+8000+1300 = 10900 */
 function check(d,W,H){
- const tol=Math.max(16,Math.max(W,H)*.012),A=(d.dims||[]).filter(q=>q.mm>0).map(q=>{const x=q.axis||(Math.abs(q.a[0]-q.b[0])>=Math.abs(q.a[1]-q.b[1])?'h':'v'),i=x==='h'?0:1,u=Math.min(q.a[i],q.b[i]),v=Math.max(q.a[i],q.b[i]);return{q,x,u,v,k:q.mm/Math.max(1,v-u)}});
+ const tol=Math.max(16,Math.max(W,H)*.012),A=(d.dims||[]).filter(q=>q.mm>0).map(q=>{const x=q.axis||(Math.abs(q.a[0]-q.b[0])>=Math.abs(q.a[1]-q.b[1])?'h':'v'),i=x==='h'?0:1,u=Math.min(q.a[i],q.b[i]),v=Math.max(q.a[i],q.b[i]);return{q,x,u,v,i,l:q.line,k:q.mm/Math.max(1,v-u)}});
  if(A.length<3)return d;const s=A.map(z=>z.k).sort((a,b)=>a-b),k=s[s.length>>1],off=z=>Math.abs(z.q.mm/k-(z.v-z.u))/(tol+(z.v-z.u)*.15);   // на сколько размер расходится со своей длиной на эскизе
+ /* на одной размерной линии отрезки стоят друг за другом. Если большой накрыл соседа с края, у него неверно взят конец, а не число: ставим конец по соседу */
+ const near=(a,b,m)=>a.x===b.x&&(a.l==null||b.l==null||Math.abs(a.l-b.l)<=tol*m);
+ for(const Q of A)for(const z of A)if(z!==Q&&near(Q,z,.8)&&z.v-z.u<Q.v-Q.u){const R=Math.abs(z.v-Q.v)<=tol&&z.u-Q.u>tol,L=Math.abs(z.u-Q.u)<=tol&&Q.v-z.v>tol;if(!R&&!L)continue;
+  const n={q:Q.q,u:L?z.v:Q.u,v:R?z.u:Q.v};if(off(n)>1||off(n)>=off(Q))continue;const e=R?Q.v:Q.u,w=R?n.v:n.u;for(const s of['a','b'])if(Q.q[s][Q.i]===e){Q.q[s]=Q.q[s].slice();Q.q[s][Q.i]=w}Q.u=n.u;Q.v=n.v}
  for(const Q of A){let best=null;
   const go=(at,ch,sum)=>{if(best&&best.ok)return;if(ch.length>1&&Math.abs(at-Q.v)<=tol){const ok=Math.abs(sum-Q.q.mm)<=Math.max(3,Q.q.mm*.003);if(ok||!best)best={ok,ch,sum};return}
-   if(ch.length>9)return;for(const z of A)if(z!==Q&&z.x===Q.x&&!ch.includes(z)&&Math.abs(z.u-at)<=tol&&z.v>at+tol*.5&&z.v<=Q.v+tol&&z.v-z.u<Q.v-Q.u)go(z.v,ch.concat(z),sum+z.q.mm)};
+   if(ch.length>9)return;for(const z of A)if(z!==Q&&z.x===Q.x&&(!ch.length||near(ch[0],z,2.5))&&!ch.includes(z)&&Math.abs(z.u-at)<=tol&&z.v>at+tol*.5&&z.v<=Q.v+tol&&z.v-z.u<Q.v-Q.u)go(z.v,ch.concat(z),sum+z.q.mm)};
   go(Q.u,[],0);if(!best||best.ok)continue;
   const all=[Q].concat(best.ch).sort((a,b)=>off(b)-off(a)),sus=off(all[0])>1&&off(all[0])>off(all[1])*1.5?[all[0]]:all;
   for(const z of sus){if(z.q.ok)continue;if(z.q.sure)z.q.by=1;z.q.sure=false;const h=z===Q?best.sum:Q.q.mm-(best.sum-z.q.mm);if((sus.length===1||z===Q)&&h>0)z.q.hint=h}}
@@ -235,6 +239,9 @@ function frSheet(src,W,H,opt){
  const R0=(d.round||[])[0],over=h=>{if(!R0)return false;const xs=h.poly.map(p=>p[0]),ys=h.poly.map(p=>p[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];return b.every((v,j)=>Math.abs(v-R0.box[j])<=Math.max(12,(R0.box[2]-R0.box[0])*.05))};
  const hatch=h=>o.push(`<path d="M${h.poly.map(p=>f(U(X.soft(p[0])))+' '+f(V(Y.soft(p[1])))).join('L')}Z" fill="url(#${HID})" fill-rule="evenodd"/>`);
  if(!hid.has('hatch'))for(const h of d.hatch||[])if(!over(h))hatch(h);
+ /* комната с подписью внутри (баня, дом) не дорожка: штриховку под ней убираем */
+ if(!hid.has('hatch'))for(const l of d.lines||[])if(l.type==='main'&&l.pts.length===4&&l.m){const g=l.pts,ax=(p,q)=>Math.min(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]))<=10,xs=g.map(p=>p[0]),ys=g.map(p=>p[1]),b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  if(ax(g[0],g[1])&&ax(g[1],g[2])&&ax(g[2],g[3])&&ax(g[3],g[0])&&(d.labels||[]).some(q=>/[а-яё]{3}/i.test(q.text)&&q.at[0]>b[0]&&q.at[0]<b[2]&&q.at[1]>b[1]&&q.at[1]<b[3]))o.push(`<path d="M${l.m.map(p=>f(U(p[0]))+' '+f(V(p[1]))).join('L')}Z" fill="#fff"/>`)}
  // чаша: вода только в самом внутреннем контуре (в нём нет других), площадка вокруг белая
  const inn=(p,q)=>p!==q&&p.box[0]>=q.box[0]-3&&p.box[1]>=q.box[1]-3&&p.box[2]<=q.box[2]+3&&p.box[3]<=q.box[3]+3,jet=r=>(d.marks||[]).some(m=>m.kind!=='circle'&&m.kind!=='box'&&m.at[0]>r.box[0]&&m.at[0]<r.box[2]&&m.at[1]>r.box[1]&&m.at[1]<r.box[3]),water=r=>((d.round||[]).some(q=>inn(r,q))||jet(r))&&!(d.round||[]).some(q=>inn(q,r));
  (d.round||[]).forEach((r,j)=>{const[a,b,c,e]=r.m,R=Math.min((r.r||10)*M.k,(c-a)/2,(e-b)/2)/sc;o.push(`<rect x="${f(U(a))}" y="${f(V(b))}" width="${f((c-a)/sc)}" height="${f((e-b)/sc)}" rx="${f(R)}" fill="${blue&&water(r)?`url(#${HID}w)`:'#fff'}" stroke="${INK}" stroke-width="${j===0?LW.main:LW.thin+.1}"/>`);if(j===0&&!hid.has('hatch'))(d.hatch||[]).filter(over).forEach(hatch)});
