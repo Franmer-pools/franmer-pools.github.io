@@ -435,8 +435,8 @@ main>.ptext{padding-bottom:84px}
 .of .ship .shn{font-size:14px}
 /* комментарий под адресом; оба поля растут вниз, чтобы текст был виден целиком */
 .yd label:has(#ocom){margin-top:12px}
-.of #oaddr{font:inherit;font-size:16px;line-height:1.4;min-height:52px}
-.of #oaddr,.of #ocom{font-weight:500;resize:none;overflow:hidden;box-sizing:border-box}
+.of #ocity,.of #oaddr{font:inherit;font-size:16px;line-height:1.4;min-height:52px}
+.of #ocity,.of #oaddr,.of #ocom{font-weight:500;resize:none;overflow:hidden;box-sizing:border-box}
 
 /* поля корзины видны как поля: голубая обводка, заполнено верно — зелёная с сиянием и галочкой (Артём 24.12, 08:27Z) */
 .fw{position:relative;display:block}
@@ -513,7 +513,7 @@ main>.ptext{padding-bottom:84px}
 #cdlg .of .fw.ok input,#cdlg .of .fw.ok textarea{box-shadow:inset 0 0 0 1px #2f9e4f,0 0 0 2px rgba(47,158,79,.12),0 0 9px rgba(47,158,79,.28)}
 #cdlg .of .fw.ok input:focus,#cdlg .of .fw.ok textarea:focus{box-shadow:inset 0 0 0 1.5px #2f9e4f,0 0 0 2px rgba(47,158,79,.12),0 0 9px rgba(47,158,79,.28)}
 #cdlg .fw::after{right:12px;width:20px;height:20px;margin-top:-10px;background-size:20px}
-#cdlg .of #oaddr{line-height:1.35}
+#cdlg .of #ocity,#cdlg .of #oaddr{line-height:1.35}
 #cdlg .adl{padding:4px;border-radius:13px}
 #cdlg .adl button{min-height:42px;padding:8px 10px;border-radius:10px;font-size:13.5px}
 #cdlg .adl p{padding:8px 10px;font-size:12px}
@@ -717,3 +717,7 @@ body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0
 .rgl b{display:block;font-weight:650}
 .rgh{padding:11px 13px;border-radius:14px;background:#f1f5fc;font-size:12.5px;line-height:1.4}
 .rgh>b{font-size:13.5px;font-weight:750}.rgh ol{margin:5px 0 0;padding-left:19px}.rgh li{margin:3px 0}
+/* город отдельно от улицы (Артём 29.12) */
+.ostr{display:grid;gap:inherit}.ostr[hidden],.yd label:has(#ocom)[hidden],.rgh[hidden],.ors[hidden]{display:none}
+.ors{margin:0;font-size:13px;line-height:1.4;color:var(--ink)}.ors b{font-weight:750;color:#1c7c3c}
+#cdlg .of .shno.calm{background:#eef4fd}#cdlg .shno.calm b{color:var(--ink);font-size:15.5px}
