@@ -401,6 +401,15 @@ def near(x, items, n=4):
     return out[:n]
 
 
+VES = (rd('ves.json') or {}).get('items') or {}   # вес и размеры: без них сервер цену в регион не считает
+
+
+def dost_text(x):   # «по всей России» только там, где корзина правда посчитает цену: есть вес и размеры, не химия
+    if VES.get(x['id']) and x.get('g') != 'chem':
+        return 'Доставка Яндексом по всей России: выберите город в корзине, и появится цена.'
+    return 'Доставка Яндексом, цена считается в корзине по вашему адресу.'
+
+
 def near_html(x, items, hname, href):
     L = near(x, items)
     if not L:
@@ -495,7 +504,7 @@ def page(x, G, items=()):
             '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку.<span id="askp" hidden> Есть вопрос по товару? Спросите помощницу на этой странице.</span> Работаем пн–пт 10:00–18:00, сб и вс выходные.</p>'
-            '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section>\n' + near_html(x, items, hname, href).replace('%', '%%') + '</main>\n'
+            '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. ' + dost_text(x) + '</p></section>\n' + near_html(x, items, hname, href).replace('%', '%%') + '</main>\n'
             '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p><a href="../politika-konfidencialnosti.html">Политика конфиденциальности</a> · <a href="../oferta.html">Публичная оферта</a> · <a href="../pravila-oplaty-i-vozvrata.html">Правила оплаты и возврата</a> · <a href="../rekvizity.html">Реквизиты</a></p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + TOVAR + GOLOS + '</body></html>\n') % (
         E(title), E(desc), url, E(ogt), E(ogd), url, SITE + photo(x) if x.get('img') else img, x['price'],
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
