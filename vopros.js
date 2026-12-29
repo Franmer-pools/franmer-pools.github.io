@@ -65,14 +65,20 @@ function fold(){const n=list.children.length;[...list.children].forEach((t,i)=>{
 function fill(e,w,t){t.replace(/\u00a0/g,' ').split(TEL).forEach((p,i)=>{if(i){const a=el('a','',TEL);a.href='tel:+74955653270';e.append(a)}e.append(w==='a'?p.replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/ ₽/g,'\u00a0₽'):p)})}
 function line(to,w,t){const e=el('div','vm '+w);if(w==='a')e.append(el('small','','ИИ-помощник'));fill(e,w,t);to.append(e);return e}
 /* ответ появляется по мере написания: сервер отдаёт только проверенные фразы, в конце придёт весь ответ */
-function live(w,r){const x=document.createElement('span'),dots=w.querySelector('.di');let was='';const go=()=>{if(!w.isConnected)return;net('/stock?chat=part&r='+r,null,6000).then(j=>{const a=j&&typeof j.a==='string'?j.a:'';if(!w.isConnected)return;if(a.length>was.length){was=a;x.textContent='';fill(x,'a',a+' ');dots.before(x)}setTimeout(go,600)}).catch(()=>setTimeout(go,2000))};setTimeout(go,1200)}
+function live(w,r){const x=w._x||(w._x=document.createElement('span')),dots=w.querySelector('.di');let was='';const go=()=>{if(!w.isConnected)return;net('/stock?chat=part&r='+r,null,6000).then(j=>{const a=j&&typeof j.a==='string'?j.a:'';if(!w.isConnected)return;if(a.length>was.length){was=a;w._on=true;x.textContent='';fill(x,'a',a+' ');dots.before(x)}setTimeout(go,600)}).catch(()=>setTimeout(go,2000))};setTimeout(go,1200)}
 /* поле и свежий ответ вместе в верхней части корзины; на телефоне клавиатура убирается, чтобы не закрывала ответ */
 function up(){if(matchMedia('(pointer:coarse)').matches)ta.blur();let d=box.parentElement;while(d&&!(/auto|scroll/.test(getComputedStyle(d).overflowY)&&d.scrollHeight>d.clientHeight))d=d.parentElement;if(!d)return;const h=dlg.querySelector('.dtop'),e=box.querySelector('.tk form')||box;d.scrollTop+=e.getBoundingClientRect().top-Math.max(d.getBoundingClientRect().top,h&&d.contains(h)&&/sticky|fixed/.test(getComputedStyle(h).position)?h.getBoundingClientRect().bottom:0)-10}
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,'0')).join('');
+/* ИИ иногда молчит 40 секунд (29.12). Первый вопрос без единого слова за 12 секунд задаём ещё раз рядом, чей ответ раньше, тот и показываем. В начатом разговоре сервер второй вопрос рядом не берёт: повторяем один раз после отказа */
+function send(b,w){return new Promise(res=>{const t0=Date.now(),say=x=>net('/stock?chat=say',x,60000).catch(()=>null);let left=1,first=null,again=false;
+ const two=x=>{again=true;left++;say(x).then(j=>{left--;if(j&&j.ok)res(j);else if(!left)res(first||j)})},
+ h=setTimeout(()=>{if(!b.s&&!w._on&&!again){const x={...b};delete x.r;two(x)}},12000);
+ say(b).then(j=>{left--;clearTimeout(h);if(j&&(j.ok||j.why!=='fail'))return res(j);first=j;if(!again&&(j||Date.now()-t0<30000)){const x={...b};if(b.r){x.r=rid();live(w,x.r)}two(x)}else if(!left)res(j)})})}
 function ask(t){t=t.trim().slice(0,500);if(!t||busy)return;busy=true;ta.value='';if(fail){fail.remove();fail=null}
  const n=turn();line(n,'u',t);S.m.push(['u',t]);keep();
  const w=el('div','vm a dt');w.setAttribute('aria-label','ИИ-помощник печатает');w.innerHTML='<small>ИИ-помощник</small><span class="di"><i></i><i></i><i></i></span>';n.append(w);fold();size();up();
- const b={q:t,s:S.s,c:cart()};if(X)b.x=X;if(ST&&ST.part&&window.crypto&&crypto.getRandomValues){b.r=[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,'0')).join('');live(w,b.r)}
- net('/stock?chat=say',b,60000).catch(()=>null).then(j=>{busy=false;w.remove();
+ const b={q:t,s:S.s,c:cart()};if(X)b.x=X;if(ST&&ST.part&&window.crypto&&crypto.getRandomValues){b.r=rid();live(w,b.r)}
+ send(b,w).then(j=>{busy=false;w.remove();
   const a=j&&typeof j.a==='string'&&j.a?j.a:'Не получилось ответить: нет связи. Спросите ещё раз или позвоните: '+TEL+', будни с 10 до 18.';
   if(j&&j.s)S.s=String(j.s);line(n,'a',a);if(j&&j.ok)S.m.push(['a',a]);else{S.m.pop();fail=n;if(!j||j.why!=='long')ta.value=ta.value||t}
   keep();size()})}
