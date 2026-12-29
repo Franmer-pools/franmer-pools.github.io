@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-29T23:50+03:00">
+<yml_catalog date="2026-12-30T00:49+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -12,9 +12,46 @@
 <category id="4">Автоматика и электрика</category>
 <category id="5">Фильтрация и клапаны</category>
 <category id="6">Противотоки и гидромассаж</category>
-<category id="7">Насосы</category>
+<category id="7">Трубы, фитинги и арматура</category>
+<category id="8">Насосы</category>
+<category id="9">Обеззараживание и дозирование</category>
 </categories>
 <offers>
+<offer id="3a02cf1f35f911e9a2c9005056a25324" available="true">
+<name>Calzestab Eisenex Chemoform от железа и извести, 1 л</name>
+<vendor>Chemoform</vendor>
+<vendorCode>1105001</vendorCode>
+<url>https://franmer-shop.ru/tovar/calzestab-eisenex-chemoform-ot-zheleza-i-izvesti-1-l-3a02cf.html</url>
+<price>2010</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/3a02cf1f35f911e9a2c9005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Производитель Chemoform, страна производства Германия, артикул 1105001. Характеристики: фасовка — 1 л. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="818f9614aaca11e480ccd4ae5290bab1" available="true">
+<name>Redox-электрод Seko SRH-1 для станций Basic, кабель 5 м, BNC</name>
+<vendor>Seko</vendor>
+<vendorCode>4166190020</vendorCode>
+<url>https://franmer-shop.ru/tovar/redox-elektrod-seko-srh-1-dlya-stanciy-basic-kabel-5-m-bnc-818f96.html</url>
+<price>12636</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/818f9614aaca11e480ccd4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Производитель Seko, страна производства Италия, артикул 4166190020. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="423e97e3a89211e580d6d4ae5290bab1" available="true">
+<name>Redox-электрод для станций Aqua Consulting, кабель 40 см</name>
+<vendorCode>4166050000</vendorCode>
+<url>https://franmer-shop.ru/tovar/redox-elektrod-dlya-stanciy-aqua-consulting-kabel-40-sm-423e97.html</url>
+<price>21108</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/423e97e3a89211e580d6d4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Германия, артикул 4166050000. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
 <offer id="a20b3571220ed8" available="true">
 <name>Rubber-Fitness</name>
 <url>https://franmer-shop.ru/tovar/rubber-fitness-a20b35.html</url>
@@ -23,6 +60,51 @@
 <categoryId>1</categoryId>
 <picture>https://franmer-shop.ru/img/a20b3571220ed8.jpg</picture>
 <description>Лестница, поручень или аксессуар для бассейна. Страна производства Россия. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="f27d8261a62211eca2e2005056a25324" available="true">
+<name>Аквадехлор, порошок для снижения хлора в воде бассейна, 1 кг</name>
+<vendorCode>0000519</vendorCode>
+<url>https://franmer-shop.ru/tovar/akvadehlor-poroshok-dlya-snizheniya-hlora-v-vode-basseyna-1-kg-f27d82.html</url>
+<price>494</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/f27d8261a62211eca2e2005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Страна производства Россия, артикул 0000519. Характеристики: фасовка — 1 кг. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="0b4069e0776611eba2df005056a25324" available="true">
+<name>Альба Супер К Chemoform от водорослей, непенящийся, 1 л</name>
+<vendor>Chemoform</vendor>
+<vendorCode>0610001</vendorCode>
+<url>https://franmer-shop.ru/tovar/alba-super-k-chemoform-ot-vodorosley-nepenyaschiysya-1-l-0b4069.html</url>
+<price>853</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/0b4069e0776611eba2df005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Производитель Chemoform, страна производства Германия, артикул 0610001. Характеристики: фасовка — 1 л. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="f27d825ba62211eca2e2005056a25324" available="true">
+<name>Альгитинн непенящийся, средство от водорослей, 1 л</name>
+<vendorCode>0000137</vendorCode>
+<url>https://franmer-shop.ru/tovar/algitinn-nepenyaschiysya-sredstvo-ot-vodorosley-1-l-f27d82.html</url>
+<price>497</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/f27d825ba62211eca2e2005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Страна производства Россия, артикул 0000137. Характеристики: фасовка — 1 л. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="f27d825fa62211eca2e2005056a25324" available="true">
+<name>Антикальцит, средство от известкового налёта в бассейне, 1 л</name>
+<vendorCode>0000147</vendorCode>
+<url>https://franmer-shop.ru/tovar/antikalcit-sredstvo-ot-izvestkovogo-naleta-v-basseyne-1-l-f27d82.html</url>
+<price>469</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/f27d825fa62211eca2e2005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Страна производства Россия, артикул 0000147. Характеристики: фасовка — 1 л. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="07c3acb52a889d" available="true">
@@ -34,6 +116,96 @@
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/07c3acb52a889d.jpg</picture>
 <description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Артикул 6060116460. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="3a02cf1335f911e9a2c9005056a25324" available="true">
+<name>Быстрый хлор Кемохлор Т Chemoform, таблетки по 20 г, 1 кг</name>
+<vendor>Chemoform</vendor>
+<vendorCode>0504101</vendorCode>
+<url>https://franmer-shop.ru/tovar/bystryy-hlor-kemohlor-t-chemoform-tabletki-po-20-g-1-kg-3a02cf.html</url>
+<price>1523</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/3a02cf1335f911e9a2c9005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Производитель Chemoform, страна производства Германия, артикул 0504101. Характеристики: фасовка — 1 кг. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="35e8ae093c9f11eca2e1005056a25324" available="true">
+<name>Втулка переходная ПВХ 16/25 мм с внутренней резьбой 1/2"</name>
+<vendorCode>3.27.021</vendorCode>
+<url>https://franmer-shop.ru/tovar/vtulka-perehodnaya-pvh-16-25-mm-s-vnutrenney-rezboy-1-2-35e8ae.html</url>
+<price>421</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/35e8ae093c9f11eca2e1005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 3.27.021. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="78269c18f70511e9a2d0005056a25324" available="true">
+<name>Датчик pH EMEC EPHS для станции Micromaster WDPHRH, разъём BNC</name>
+<vendorCode>10800341</vendorCode>
+<url>https://franmer-shop.ru/tovar/datchik-ph-emec-ephs-dlya-stancii-micromaster-wdphrh-razem-bnc-78269c.html</url>
+<price>17834</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/78269c18f70511e9a2d0005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Италия, артикул 10800341. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="e9fa04bc5da411e880f3d4ae5290bab1" available="true">
+<name>Датчик pH Etatron, кабель 5 м, для станции eMyPOOL PH</name>
+<vendor>Etatron</vendor>
+<vendorCode>AEL0004921</vendorCode>
+<url>https://franmer-shop.ru/tovar/datchik-ph-etatron-kabel-5-m-dlya-stancii-emypool-ph-e9fa04.html</url>
+<price>13891</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/e9fa04bc5da411e880f3d4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Производитель Etatron, страна производства Италия, артикул AEL0004921. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="e9fa04be5da411e880f3d4ae5290bab1" available="true">
+<name>Датчик Redox (Rx) Etatron для станции eMyPOOL RX, кабель 5 м</name>
+<vendor>Etatron</vendor>
+<vendorCode>AEL0005021</vendorCode>
+<url>https://franmer-shop.ru/tovar/datchik-redox-rx-etatron-dlya-stancii-emypool-rx-kabel-5-m-e9fa04.html</url>
+<price>14615</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/e9fa04be5da411e880f3d4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Производитель Etatron, страна производства Италия, артикул AEL0005021. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="d6c2d477d17d11e580e1d4ae5290bab1" available="true">
+<name>Датчик Redox EMEC ERHM, кабель 4,5 м, разъём BNC</name>
+<vendorCode>10800131</vendorCode>
+<url>https://franmer-shop.ru/tovar/datchik-redox-emec-erhm-kabel-4-5-m-razem-bnc-d6c2d4.html</url>
+<price>21156</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/d6c2d477d17d11e580e1d4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Италия, артикул 10800131. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="78269c1af70511e9a2d0005056a25324" available="true">
+<name>Датчик Redox EMEC ERHS для станции Micromaster, разъём BNC</name>
+<vendorCode>10800351</vendorCode>
+<url>https://franmer-shop.ru/tovar/datchik-redox-emec-erhs-dlya-stancii-micromaster-razem-bnc-78269c.html</url>
+<price>20726</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/78269c1af70511e9a2d0005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Италия, артикул 10800351. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="3c686f8ac5ce11eaa2d9005056a25324" available="true">
+<name>Двигатель 230 В для станции Etatron eMyPOOL 1.5-1.5</name>
+<vendorCode>AMOM020603</vendorCode>
+<url>https://franmer-shop.ru/tovar/dvigatel-230-v-dlya-stancii-etatron-emypool-1-5-1-5-3c686f.html</url>
+<price>7430</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/3c686f8ac5ce11eaa2d9005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Артикул AMOM020603. Характеристики: напряжение — 230 В. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="fb2d41b2d46f73" available="true">
 <name>Дезинфекция: Хлор Макси "Лонгафор" 1 кг, (таблетки по 200 гр.)</name>
@@ -57,6 +229,98 @@
 <description>Химия для ухода за водой бассейна. Страна производства Россия, артикул 0000184. Характеристики: фасовка — 0,8 кг. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
+<offer id="4c097f157b3b11eba2df005056a25324" available="true">
+<name>Держатель датчика Etatron 1/2 дюйма в трубу, полипропилен</name>
+<vendor>Etatron</vendor>
+<vendorCode>KPS0002301</vendorCode>
+<url>https://franmer-shop.ru/tovar/derzhatel-datchika-etatron-1-2-dyuyma-v-trubu-polipropilen-4c097f.html</url>
+<price>3049</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/4c097f157b3b11eba2df005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Производитель Etatron, страна производства Италия, артикул KPS0002301. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="062a9226b6a511e880f6d4ae5290bab1" available="true">
+<name>Держатель для трубы 25 мм, полипропилен</name>
+<vendorCode>5.25.025</vendorCode>
+<url>https://franmer-shop.ru/tovar/derzhatel-dlya-truby-25-mm-polipropilen-062a92.html</url>
+<price>160</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/062a9226b6a511e880f6d4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 5.25.025. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="3a02cf1935f911e9a2c9005056a25324" available="true">
+<name>Жидкий хлор Кемохлор Chemoform для дозатора, канистра 28 кг</name>
+<vendor>Chemoform</vendor>
+<vendorCode>0586028</vendorCode>
+<url>https://franmer-shop.ru/tovar/zhidkiy-hlor-kemohlor-chemoform-dlya-dozatora-kanistra-28-kg-3a02cf.html</url>
+<price>11832</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/3a02cf1935f911e9a2c9005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Производитель Chemoform, страна производства Германия, артикул 0586028. Характеристики: фасовка — 28 кг. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="a958cfd087ca11db9a2a001558177c42" available="true">
+<name>Закладной короб противотока BADU JET Smart, Wave, Vogue</name>
+<vendor>BADU</vendor>
+<vendorCode>2321100000</vendorCode>
+<url>https://franmer-shop.ru/tovar/zakladnoy-korob-protivotoka-badu-jet-smart-wave-vogue-a958cf.html</url>
+<price>41021</price>
+<currencyId>RUR</currencyId>
+<categoryId>6</categoryId>
+<picture>https://franmer-shop.ru/img/a958cfd087ca11db9a2a001558177c42.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Производитель BADU, страна производства Германия, артикул 2321100000. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="f27d825da62211eca2e2005056a25324" available="true">
+<name>Кальцистаб от известкового налёта в бассейне, 1 л</name>
+<vendorCode>0000149</vendorCode>
+<url>https://franmer-shop.ru/tovar/kalcistab-ot-izvestkovogo-naleta-v-basseyne-1-l-f27d82.html</url>
+<price>1089</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/f27d825da62211eca2e2005056a25324.jpg</picture>
+<description>Химия для ухода за водой бассейна. Страна производства Россия, артикул 0000149. Характеристики: фасовка — 1 л. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="12a82e3a3a8011e9a2c9005056a25324" available="true">
+<name>Клапан впрыска EMEC 1/2 дюйма под шланг 4×6 мм, PVDF</name>
+<vendorCode>07310621</vendorCode>
+<url>https://franmer-shop.ru/tovar/klapan-vpryska-emec-1-2-dyuyma-pod-shlang-4-6-mm-pvdf-12a82e.html</url>
+<price>3981</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/12a82e3a3a8011e9a2c9005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Италия, артикул 07310621. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="8bec251622b011eca2e0005056a25324" available="true">
+<name>Клапан забора реагента Etatron, шланг 4×6 мм, до 20 л/ч, ПП</name>
+<vendor>Etatron</vendor>
+<vendorCode>AVA2000301ER</vendorCode>
+<url>https://franmer-shop.ru/tovar/klapan-zabora-reagenta-etatron-shlang-4-6-mm-do-20-l-ch-pp-8bec25.html</url>
+<price>2322</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/8bec251622b011eca2e0005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Производитель Etatron, страна производства Италия, артикул AVA2000301ER. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="5342b5a6f57e11ed84a84ea14262873a" available="true">
+<name>Клапан забора средств для станций PoolStyle, керамика</name>
+<vendorCode>KLZ</vendorCode>
+<url>https://franmer-shop.ru/tovar/klapan-zabora-sredstv-dlya-stanciy-poolstyle-keramika-5342b5.html</url>
+<price>2054</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/5342b5a6f57e11ed84a84ea14262873a.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Россия, артикул KLZ. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
 <offer id="4cff91033b9f26" available="true">
 <name>Коагулянт: Флокфикс жидкий, 1 л</name>
 <vendorCode>0901001</vendorCode>
@@ -67,6 +331,71 @@
 <picture>https://franmer-shop.ru/img/4cff91033b9f26.jpg</picture>
 <description>Химия для ухода за водой бассейна. Страна производства Германия, артикул 0901001. Характеристики: фасовка — 1 л. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="eccf0855901011e880f5d4ae5290bab1" available="true">
+<name>Контргайка латунная 3/4" с бортиком, Uni-Fitt</name>
+<vendorCode>605G3000</vendorCode>
+<url>https://franmer-shop.ru/tovar/kontrgayka-latunnaya-3-4-s-bortikom-uni-fitt-eccf08.html</url>
+<price>154</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/eccf0855901011e880f5d4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул 605G3000. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="ec2d2fb7845111e480ccd4ae5290bab1" available="true">
+<name>Корпус насоса 1,6 л/ч станций Consulting, с крышкой</name>
+<vendorCode>4719125000</vendorCode>
+<url>https://franmer-shop.ru/tovar/korpus-nasosa-1-6-l-ch-stanciy-consulting-s-kryshkoy-ec2d2f.html</url>
+<price>5902</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/ec2d2fb7845111e480ccd4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Германия, артикул 4719125000. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="9ad4c5be948e11f18f8a005056024eef" available="true">
+<name>Кран 1/2 дюйма под шланг 10 мм для ячейки PoolStyle</name>
+<url>https://franmer-shop.ru/tovar/kran-1-2-dyuyma-pod-shlang-10-mm-dlya-yacheyki-poolstyle-9ad4c5.html</url>
+<price>873</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/9ad4c5be948e11f18f8a005056024eef.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Россия. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="6616aa262b4711eca2e0005056a25324" available="true">
+<name>Кран шаровой ПВХ 50 мм, под клей, с двумя гайками, BVD40</name>
+<vendorCode>BVD40050PVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/kran-sharovoy-pvh-50-mm-pod-kley-s-dvumya-gaykami-bvd40-6616aa.html</url>
+<price>2454</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/6616aa262b4711eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул BVD40050PVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="7d6383cf2b4411eca2e0005056a25324" available="true">
+<name>Кран шаровой ПВХ 63 мм, под клей, с двумя гайками, BVD40</name>
+<vendorCode>BVD40063PVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/kran-sharovoy-pvh-63-mm-pod-kley-s-dvumya-gaykami-bvd40-7d6383.html</url>
+<price>3931</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/7d6383cf2b4411eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул BVD40063PVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="e1e4361ef57d11ed84a84ea14262873a" available="true">
+<name>Крестовина насоса ETTR для станций PoolStyle Alchemist</name>
+<vendorCode>PS17.6/KR-E</vendorCode>
+<url>https://franmer-shop.ru/tovar/krestovina-nasosa-ettr-dlya-stanciy-poolstyle-alchemist-e1e436.html</url>
+<price>7899</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/e1e4361ef57d11ed84a84ea14262873a.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Россия, артикул PS17.6/KR-E. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="67ea0369024c27" available="true">
 <name>Лестница 3 ступени (со стальными ступенями)</name>
@@ -83,7 +412,7 @@
 <vendor>Novum</vendor>
 <vendorCode>5541110000</vendorCode>
 <url>https://franmer-shop.ru/tovar/lestnica-novum-1-nerzh-stal-v2a-4-stupeni-s-protivoskolzyaschimi-nakla-bcd593.html</url>
-<price>26600</price>
+<price>27100</price>
 <currencyId>RUR</currencyId>
 <categoryId>1</categoryId>
 <picture>https://franmer-shop.ru/img/bcd59367935b46.jpg</picture>
@@ -101,16 +430,115 @@
 <description>Противоток, гидромассаж или аттракцион для бассейна. Страна производства Россия, артикул 8805500000. Характеристики: материал — нержавеющая сталь AISI 304. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
+<offer id="206539255a3011efb2be005056015ec6" available="true">
+<name>Муфта ПВХ 25/20 мм под клей, внутренняя резьба 1/2"</name>
+<vendorCode>TCK3401</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-pvh-25-20-mm-pod-kley-vnutrennyaya-rezba-1-2-206539.html</url>
+<price>32</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/206539255a3011efb2be005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул TCK3401. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Турция</country_of_origin>
+</offer>
+<offer id="615edd82173311ee9ecc4ea14262873a" available="true">
+<name>Муфта переходная ПВХ 25 мм с внутренней резьбой 1/2", PN16</name>
+<vendorCode>3.25.026</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-perehodnaya-pvh-25-mm-s-vnutrenney-rezboy-1-2-pn16-615edd.html</url>
+<price>358</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/615edd82173311ee9ecc4ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 3.25.026. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="156429c817b311eca2e0005056a25324" available="true">
+<name>Муфта разборная ПВХ 50 мм с латунной наружной резьбой 1 1/2"</name>
+<vendorCode>US72050FPVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-50-mm-s-latunnoy-naruzhnoy-rezboy-1-1-2-156429.html</url>
+<price>4618</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/156429c817b311eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул US72050FPVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="090d0e00f74511ed84a84ea14262873a" available="true">
+<name>Муфта разборная ПВХ 63 мм с латунной наружной резьбой 2"</name>
+<vendorCode>US72063GPVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-63-mm-s-latunnoy-naruzhnoy-rezboy-2-090d0e.html</url>
+<price>8387</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/090d0e00f74511ed84a84ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул US72063GPVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="6ed9d293493b11eca2e1005056a25324" available="true">
+<name>Муфта разборная ПВХ 63 мм с наружной резьбой 2"</name>
+<vendorCode>US82063GPVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-63-mm-s-naruzhnoy-rezboy-2-6ed9d2.html</url>
+<price>1132</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/6ed9d293493b11eca2e1005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул US82063GPVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="8ae120c3d79211e8a2c8005056a25324" available="true">
+<name>Муфта разборная ПВХ 75 мм с внутренней резьбой 2 1/2"</name>
+<vendorCode>3.65.075</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-75-mm-s-vnutrenney-rezboy-2-1-2-8ae120.html</url>
+<price>4685</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/8ae120c3d79211e8a2c8005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 3.65.075. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
 <offer id="994ded8614bc81" available="true">
 <name>Насос для противотока Jet Swim 1200, бронзовый, 2,2 кВт</name>
 <vendorCode>1301280</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-dlya-protivotoka-jet-swim-1200-bronzovyy-2-2-kvt-994ded.html</url>
 <price>135172</price>
 <currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
+<categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/994ded8614bc81.jpg</picture>
 <description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Страна производства Швеция, артикул 1301280. Характеристики: мощность — 2,2 кВт; материал — бронза. Новый товар со склада в Москве.</description>
 <country_of_origin>Швеция</country_of_origin>
+</offer>
+<offer id="fd3ed69c2d9f11eca2e0005056a25324" available="true">
+<name>Ниппель переходной ПВХ 63 мм с внутренней резьбой 2", SF12</name>
+<vendorCode>SF12063GPVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/nippel-perehodnoy-pvh-63-mm-s-vnutrenney-rezboy-2-sf12-fd3ed6.html</url>
+<price>468</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/fd3ed69c2d9f11eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул SF12063GPVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="fd3ed69e2d9f11eca2e0005056a25324" available="true">
+<name>Ниппель переходной ПВХ 75 мм с внутренней резьбой 2 1/2"</name>
+<vendorCode>SF12075HPVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/nippel-perehodnoy-pvh-75-mm-s-vnutrenney-rezboy-2-1-2-fd3ed6.html</url>
+<price>974</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/fd3ed69e2d9f11eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул SF12075HPVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="9c2bef8f820711e780ead4ae5290bab1" available="true">
+<name>Обратный клапан ПВХ 63 мм, пружинный, под клей</name>
+<vendorCode>6.60.063</vendorCode>
+<url>https://franmer-shop.ru/tovar/obratnyy-klapan-pvh-63-mm-pruzhinnyy-pod-kley-9c2bef.html</url>
+<price>6528</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/9c2bef8f820711e780ead4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 6.60.063. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
 </offer>
 <offer id="ca79fdadf9c0ba" available="true">
 <name>Панель управления Behncke Control-PLUS</name>
@@ -124,6 +552,128 @@
 <description>Автоматика и электрика для оборудования бассейна. Производитель Behncke, страна производства Германия, артикул 39019030. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
+<offer id="e452ee51f11b11eba2e0005056a25324" available="true">
+<name>Переход на ёмкость донный ПВХ 32 мм, резьба 1 1/2" с гайкой</name>
+<vendorCode>5.17.032</vendorCode>
+<url>https://franmer-shop.ru/tovar/perehod-na-emkost-donnyy-pvh-32-mm-rezba-1-1-2-s-gaykoy-e452ee.html</url>
+<price>2006</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/e452ee51f11b11eba2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 5.17.032. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="9aa948dc529511e780ead4ae5290bab1" available="true">
+<name>Переход на ёмкость ПВХ 25/32 мм, резьба 1" с гайкой</name>
+<vendorCode>5.16.025</vendorCode>
+<url>https://franmer-shop.ru/tovar/perehod-na-emkost-pvh-25-32-mm-rezba-1-s-gaykoy-9aa948.html</url>
+<price>1841</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/9aa948dc529511e780ead4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 5.16.025. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="2aee3bcc1e3e11e580cfd4ae5290bab1" available="true">
+<name>Переход на ёмкость ПВХ 50/63 мм, резьба 2" с гайкой</name>
+<vendorCode>5.16.048</vendorCode>
+<url>https://franmer-shop.ru/tovar/perehod-na-emkost-pvh-50-63-mm-rezba-2-s-gaykoy-2aee3b.html</url>
+<price>2752</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/2aee3bcc1e3e11e580cfd4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 5.16.048. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="1b189c04deb811e580e1d4ae5290bab1" available="true">
+<name>Переход на ёмкость ПВХ 63/75 мм, резьба 2 1/2" с гайкой</name>
+<vendorCode>5.16.065</vendorCode>
+<url>https://franmer-shop.ru/tovar/perehod-na-emkost-pvh-63-75-mm-rezba-2-1-2-s-gaykoy-1b189c.html</url>
+<price>5824</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/1b189c04deb811e580e1d4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 5.16.065. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="7d6383cb2b4411eca2e0005056a25324" available="true">
+<name>Переходник ПВХ 50/63 мм под клей, наружная резьба 1 1/2"</name>
+<vendorCode>AD12050FPVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/perehodnik-pvh-50-63-mm-pod-kley-naruzhnaya-rezba-1-1-2-7d6383.html</url>
+<price>291</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/7d6383cb2b4411eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул AD12050FPVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="ed4860d501b611eca2e0005056a25324" available="true">
+<name>Переходник резьбовой ПВХ 1/2" наружная на 3/8" внутреннюю</name>
+<vendorCode>RE61020APVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/perehodnik-rezbovoy-pvh-1-2-naruzhnaya-na-3-8-vnutrennyuyu-ed4860.html</url>
+<price>119</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/ed4860d501b611eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул RE61020APVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="9428ca7187ca11db9a2a001558177c42" available="true">
+<name>Песок кварцевый для фильтра бассейна, 0,4–0,8 мм, мешок 25 кг</name>
+<vendorCode>124452 A</vendorCode>
+<url>https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-4-0-8-mm-meshok-25-kg-9428ca.html</url>
+<price>692</price>
+<currencyId>RUR</currencyId>
+<categoryId>5</categoryId>
+<picture>https://franmer-shop.ru/img/9428ca7187ca11db9a2a001558177c42.jpg</picture>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия, артикул 124452 A. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="7489545718bd11e880f1d4ae5290bab1" available="true">
+<name>Песок кварцевый для фильтра бассейна, 0,5–1,0 мм, мешок 25 кг</name>
+<vendorCode>124455 A</vendorCode>
+<url>https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-5-1-0-mm-meshok-25-kg-748954.html</url>
+<price>790</price>
+<currencyId>RUR</currencyId>
+<categoryId>5</categoryId>
+<picture>https://franmer-shop.ru/img/7489545718bd11e880f1d4ae5290bab1.jpg</picture>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия, артикул 124455 A. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="9428cadb87ca11db9a2a001558177c42" available="true">
+<name>Песок кварцевый для фильтра бассейна, 0,7–1,2 мм, мешок 25 кг</name>
+<vendorCode>3003000000</vendorCode>
+<url>https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-7-1-2-mm-meshok-25-kg-9428ca.html</url>
+<price>990</price>
+<currencyId>RUR</currencyId>
+<categoryId>5</categoryId>
+<picture>https://franmer-shop.ru/img/9428cadb87ca11db9a2a001558177c42.jpg</picture>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Страна производства Россия, артикул 3003000000. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="6a0d2e04e79811e680ead4ae5290bab1" available="true">
+<name>Подставка под держатель для трубы 32 мм, полипропилен</name>
+<vendorCode>5.24.032</vendorCode>
+<url>https://franmer-shop.ru/tovar/podstavka-pod-derzhatel-dlya-truby-32-mm-polipropilen-6a0d2e.html</url>
+<price>94</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/6a0d2e04e79811e680ead4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 5.24.032. Новый товар со склада в Москве.</description>
+<country_of_origin>Голландия</country_of_origin>
+</offer>
+<offer id="a958cfcd87ca11db9a2a001558177c42" available="true">
+<name>Противоток BADU JET Smart без закладной, 40 м³/ч, 1,6 кВт, 230 В</name>
+<vendor>BADU</vendor>
+<vendorCode>2300400000</vendorCode>
+<url>https://franmer-shop.ru/tovar/protivotok-badu-jet-smart-bez-zakladnoy-40-m-ch-1-6-kvt-230-v-a958cf.html</url>
+<price>207349</price>
+<currencyId>RUR</currencyId>
+<categoryId>6</categoryId>
+<picture>https://franmer-shop.ru/img/a958cfcd87ca11db9a2a001558177c42.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Производитель BADU, страна производства Германия, артикул 2300400000. Характеристики: производительность — 40 м³/ч; мощность — 1,6 кВт; напряжение — 230 В. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
 <offer id="c36e90ab0bb912" available="true">
 <name>Противоток встраиваемый Taifun Duo, пьезоуправление, пусковая мощность 3,4 кВт, рабочая мощность 2,6 (насос 2.2 кВт) (б/у)</name>
 <vendorCode>7640020000</vendorCode>
@@ -135,10 +685,33 @@
 <description>Противоток, гидромассаж или аттракцион для бассейна. Артикул 7640020000. Характеристики: мощность — 3,4 кВт. Б/у товар со склада в Москве.</description>
 <condition type="preowned"><quality>good</quality><reason>Б/у оборудование со склада</reason></condition>
 </offer>
+<offer id="c31cce7398e111eaa2d7005056a25324" available="true">
+<name>Пьезокнопка Аквасектор с подсветкой, сталь AISI 316L, IP68</name>
+<vendorCode>АС10.300/L</vendorCode>
+<url>https://franmer-shop.ru/tovar/pezoknopka-akvasektor-s-podsvetkoy-stal-aisi-316l-ip68-c31cce.html</url>
+<price>9000</price>
+<currencyId>RUR</currencyId>
+<categoryId>6</categoryId>
+<picture>https://franmer-shop.ru/img/c31cce7398e111eaa2d7005056a25324.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Россия, артикул АС10.300/L. Характеристики: материал — нержавеющая сталь AISI 316. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="e9fa04ba5da411e880f3d4ae5290bab1" available="true">
+<name>Рабочий шланг Etatron 4,8×8 мм, 16 см, для станции eMyPOOL</name>
+<vendor>Etatron</vendor>
+<vendorCode>RTU0005101</vendorCode>
+<url>https://franmer-shop.ru/tovar/rabochiy-shlang-etatron-4-8-8-mm-16-sm-dlya-stancii-emypool-e9fa04.html</url>
+<price>2500</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/e9fa04ba5da411e880f3d4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Производитель Etatron, страна производства Италия, артикул RTU0005101. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
 <offer id="e19698714ef9ea" available="true">
 <name>Раствор для хранения электродов калий хлористый KCL-3M, 100 мл</name>
 <url>https://franmer-shop.ru/tovar/rastvor-dlya-hraneniya-elektrodov-kaliy-hloristyy-kcl-3m-100-ml-e19698.html</url>
-<price>650</price>
+<price>689</price>
 <currencyId>RUR</currencyId>
 <categoryId>2</categoryId>
 <picture>https://franmer-shop.ru/img/e19698714ef9ea.jpg</picture>
@@ -187,6 +760,94 @@
 <picture>https://franmer-shop.ru/img/c315e93f4fc76f.jpg</picture>
 <description>Химия для ухода за водой бассейна. Страна производства Германия, артикул 0505001. Характеристики: фасовка — 1 кг. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="0eba9edbd6e211e580e1d4ae5290bab1" available="true">
+<name>Тестер воды Lovibond Pooltester, pH и активный кислород</name>
+<vendorCode>151605</vendorCode>
+<url>https://franmer-shop.ru/tovar/tester-vody-lovibond-pooltester-ph-i-aktivnyy-kislorod-0eba9e.html</url>
+<price>2257</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/0eba9edbd6e211e580e1d4ae5290bab1.jpg</picture>
+<description>Химия для ухода за водой бассейна. Страна производства Германия, артикул 151605. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="a3202e0187ca11db9a2a001558177c42" available="true">
+<name>Тестер воды Lovibond Pooltester, pH и свободный хлор, 20 проверок</name>
+<vendorCode>151600</vendorCode>
+<url>https://franmer-shop.ru/tovar/tester-vody-lovibond-pooltester-ph-i-svobodnyy-hlor-20-proverok-a3202e.html</url>
+<price>2178</price>
+<currencyId>RUR</currencyId>
+<categoryId>2</categoryId>
+<picture>https://franmer-shop.ru/img/a3202e0187ca11db9a2a001558177c42.jpg</picture>
+<description>Химия для ухода за водой бассейна. Страна производства Германия, артикул 151600. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="6dfa339b0d4211e780ead4ae5290bab1" available="true">
+<name>Тройник ДКС для жёсткой трубы 20 мм, разъёмный, IP40</name>
+<vendorCode>50620</vendorCode>
+<url>https://franmer-shop.ru/tovar/troynik-dks-dlya-zhestkoy-truby-20-mm-razemnyy-ip40-6dfa33.html</url>
+<price>34</price>
+<currencyId>RUR</currencyId>
+<categoryId>4</categoryId>
+<picture>https://franmer-shop.ru/img/6dfa339b0d4211e780ead4ae5290bab1.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Россия, артикул 50620. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="6bf96932ac1611efb2be005056015ec6" available="true">
+<name>Тройник ПВХ 50 мм под клей, 90°</name>
+<vendorCode>СК0405_и</vendorCode>
+<url>https://franmer-shop.ru/tovar/troynik-pvh-50-mm-pod-kley-90-6bf969.html</url>
+<price>215</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/6bf96932ac1611efb2be005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Испания, артикул СК0405_и. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Испания</country_of_origin>
+</offer>
+<offer id="61e4997314a411eca2e0005056a25324" available="true">
+<name>Тройник ПВХ 50×20 мм под клей, переходной 90°</name>
+<vendorCode>TR40050BPVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/troynik-pvh-50-20-mm-pod-kley-perehodnoy-90-61e499.html</url>
+<price>345</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/61e4997314a411eca2e0005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул TR40050BPVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="8037859de1ef11ee810a0050569544e0" available="true">
+<name>Тройник ПВХ 50×40 мм под клей, переходной 90°</name>
+<vendorCode>TCK0616</vendorCode>
+<url>https://franmer-shop.ru/tovar/troynik-pvh-50-40-mm-pod-kley-perehodnoy-90-803785.html</url>
+<price>186</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/8037859de1ef11ee810a0050569544e0.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул TCK0616. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Турция</country_of_origin>
+</offer>
+<offer id="ddf3d091439111eba2df005056a25324" available="true">
+<name>Трубка насоса EMEC с креплением, перистальтическая, 2,2 л/ч</name>
+<vendorCode>15001340</vendorCode>
+<url>https://franmer-shop.ru/tovar/trubka-nasosa-emec-s-krepleniem-peristalticheskaya-2-2-l-ch-ddf3d0.html</url>
+<price>3560</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/ddf3d091439111eba2df005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Италия, артикул 15001340. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="7a7a0dd2f57d11ed84a84ea14262873a" available="true">
+<name>Трубка насоса ETTR для станций PoolStyle Alchemist</name>
+<vendorCode>PS17.5/TR-E</vendorCode>
+<url>https://franmer-shop.ru/tovar/trubka-nasosa-ettr-dlya-stanciy-poolstyle-alchemist-7a7a0d.html</url>
+<price>5386</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/7a7a0dd2f57d11ed84a84ea14262873a.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Россия, артикул PS17.5/TR-E. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="8897ff0d98ce44" available="true">
 <name>Уменьшитель уровня рн воды: рH-минус гранулированный 1,5 кг</name>
@@ -255,6 +916,62 @@
 <picture>https://franmer-shop.ru/img/da1a77f0dd1b5e.jpg</picture>
 <description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Производитель Solmar, страна производства Китай, артикул 9015702. Характеристики: диаметр — 75 см. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
+</offer>
+<offer id="b8e82bf77bbb11e580d0d4ae5290bab1" available="true">
+<name>Шланг Pharmed для насоса 1,6 л/ч станций Consulting, для pH</name>
+<vendorCode>4719106010</vendorCode>
+<url>https://franmer-shop.ru/tovar/shlang-pharmed-dlya-nasosa-1-6-l-ch-stanciy-consulting-dlya-ph-b8e82b.html</url>
+<price>3378</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/b8e82bf77bbb11e580d0d4ae5290bab1.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Германия, артикул 4719106010. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="7e7c08bb493511eda2e2005056a25324" available="true">
+<name>Штанга телескопическая AstralPool Blue Line 1,8–3,6 м, алюминий</name>
+<vendor>AstralPool</vendor>
+<vendorCode>6965900000</vendorCode>
+<url>https://franmer-shop.ru/tovar/shtanga-teleskopicheskaya-astralpool-blue-line-1-8-3-6-m-alyuminiy-7e7c08.html</url>
+<price>3276</price>
+<currencyId>RUR</currencyId>
+<categoryId>1</categoryId>
+<picture>https://franmer-shop.ru/img/7e7c08bb493511eda2e2005056a25324.jpg</picture>
+<description>Лестница, поручень или аксессуар для бассейна. Производитель AstralPool, артикул 6965900000. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="61c93189afd611eaa2d8005056a25324" available="true">
+<name>Электрод pH для станций PoolStyle Alchemist</name>
+<vendorCode>PS18.2/PH</vendorCode>
+<url>https://franmer-shop.ru/tovar/elektrod-ph-dlya-stanciy-poolstyle-alchemist-61c931.html</url>
+<price>13671</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/61c93189afd611eaa2d8005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Россия, артикул PS18.2/PH. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="61c93187afd611eaa2d8005056a25324" available="true">
+<name>Электрод Redox (Rx) для станций PoolStyle Alchemist</name>
+<vendorCode>PS18.1/RX</vendorCode>
+<url>https://franmer-shop.ru/tovar/elektrod-redox-rx-dlya-stanciy-poolstyle-alchemist-61c931.html</url>
+<price>15869</price>
+<currencyId>RUR</currencyId>
+<categoryId>9</categoryId>
+<picture>https://franmer-shop.ru/img/61c93187afd611eaa2d8005056a25324.jpg</picture>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Страна производства Россия, артикул PS18.1/RX. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="9b929a2687ca11db9a2a001558177c42" available="true">
+<name>Электромагнитный клапан NOVUM L 180, 3/4", 220 В, латунь</name>
+<vendor>Novum</vendor>
+<vendorCode>9502454000</vendorCode>
+<url>https://franmer-shop.ru/tovar/elektromagnitnyy-klapan-novum-l-180-3-4-220-v-latun-9b929a.html</url>
+<price>11804</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/9b929a2687ca11db9a2a001558177c42.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Производитель Novum, страна производства Германия, артикул 9502454000. Характеристики: напряжение — 220 В. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
 </offer>
 </offers>
 </shop>
