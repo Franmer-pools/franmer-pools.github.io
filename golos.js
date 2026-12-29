@@ -31,6 +31,8 @@ const CSS=`
 .gs .go,.gs .gend,.gs .g2{display:grid;place-items:center;width:100%;flex:none;min-height:50px;padding:6px 16px;border:0;border-radius:16px;font:inherit;font-size:17px;font-weight:750;text-align:center;text-decoration:none;cursor:pointer}
 .gs .go{background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff}.gs .gend{background:#c62834;color:#fff}.gs .g2{min-height:46px;background:#fff;color:#15243c;font-size:16px;font-weight:650;box-shadow:0 0 12px rgba(17,41,146,.05)}
 .gs .gf{flex:none;display:grid;gap:10px}
+.gs .mi,.gsm .mi{display:flex;align-items:center;justify-content:center;gap:9px}.gs .mi svg{flex:none;width:21px;height:21px;color:#1852aa}.gs .mi:disabled{opacity:.5}
+.gs .mi.on,.gsm .mi.on{background:#1852aa;color:#fff}.gs .mi.on svg{color:#fff}.gs .mi.on path[stroke="#fff"],.gsm .mi.on path[stroke="#fff"]{stroke:#1852aa}
 .gs .wv{flex:none;display:block;width:100%;height:136px;margin:6px 0 0}.gs .st{margin-top:0}.gs .gm.has .wv{height:80px;margin:0}.gs .gl{display:grid;gap:6px;margin-bottom:8px}
 .gs .wn{text-align:center;font-size:13px}.gs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .gs .it a{color:inherit;text-decoration:none;display:contents;cursor:pointer}
@@ -42,14 +44,16 @@ const CSS=`
 .gsm::after{background:linear-gradient(280deg,#22a866,#9df0c6 40%,#4fd79a 65%,#c9f7dd);animation:gsa 4.6s ease-in-out -2.3s infinite}
 @keyframes gsa{0%,100%{opacity:.12}50%{opacity:.92}}
 .gsm.off::before,.gsm.off::after{display:none}
-.gsm>div{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 9px;border-radius:21px;background:#fff;box-shadow:0 0 16px rgba(17,41,146,.09)}
+.gsm>div{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:7px 7px 7px 9px;border-radius:21px;background:#fff;box-shadow:0 0 16px rgba(17,41,146,.09)}
 .gsm button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 .gsm .mo{flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;min-height:44px}
-.gsm .mw{flex:none;display:block;width:54px;height:38px;margin-left:3px}
+.gsm .mw{flex:none;display:block;width:42px;height:38px;margin-left:2px}
 .gsm b{display:block;font-size:15px;font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsm span{display:flex;align-items:center;gap:4px;margin-top:1px;font-size:13px;font-weight:600;line-height:1.25;color:#1852aa}.gsm span svg{flex:none;width:14px;height:14px}
 .gsm .mt{min-width:0}.gsm .me{flex:none;min-height:44px;padding:0 14px;border-radius:15px;background:#c62834;color:#fff;font-size:15px;font-weight:700}
+.gsm .mi{flex:none;gap:6px;min-width:44px;min-height:44px;border-radius:15px;background:#eaf1fb;color:#1852aa;font-size:15px;font-weight:700}.gsm .mi.on{padding:0 11px 0 9px}.gsm .mi u{text-decoration:none}.gsm .mi svg{flex:none;width:21px;height:21px}.gsm .mi path[stroke="#fff"]{stroke:#eaf1fb}
+.gsm .mi+.me{padding:0 12px}.gsm.mu .mw{display:none}.gsm.mu .mo{padding-left:5px}
 .gsm .me.b{background:#1852aa}.gsm .mx{flex:none;width:44px;height:44px;font-size:26px;line-height:1;color:#4a5872}
-@media(max-width:350px){.gsm>div{gap:9px}.gsm .me{padding:0 12px;font-size:15px}.gsm .mo{gap:8px}}
+@media(max-width:374px){.gsm .mi+.me{padding:0 10px}.gsm .mo{gap:6px}.gsm .mw{width:32px}.gsm .mi.on{padding:0}.gsm .mi.on u{display:none}}@media(max-width:350px){.gsm .mw{display:none}}
 @media(prefers-reduced-motion:reduce){.gsm::before{animation:none;opacity:.5}.gsm::after{animation:none;opacity:.25}}
 .gs .st{text-align:center;font-size:21px;font-weight:800;line-height:1.2}.gs .ss{text-align:center;font-size:15px;color:#4a5872}
 
@@ -73,6 +77,7 @@ function dlg(){if(D)return;D=el('dialog','gs ym-hide-content');D.setAttribute('a
  document.body.append(D);F.m=D.querySelector('.gm');F.f=D.querySelector('.gf');F.x=D.querySelector('.gx');F.x.onclick=away;D.addEventListener('cancel',e=>{e.preventDefault();away()});D.addEventListener('click',e=>{if(e.target===D&&!S)shut()})}
 function shut(){hang();if(D&&D.open)D.close()}
 const away=()=>S&&S.go?mini():shut(),head=()=>{if(F.x){F.x.textContent=S&&S.go?'Свернуть':'Закрыть';F.x.disabled=false}};
+const MOFF=MIC.replace('</svg>','<path d="M4 3.6l16 17" stroke="#fff" stroke-width="5"/><path d="M4 3.6l16 17"/></svg>');
 const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
 /* телефона в окне нет: он только в шапке сайта (Артём 26.12: «Я не хочу, чтобы нам звонили»). Запасной путь один: чат, он живёт в корзине */
 const txt=()=>cart().length?btn('g2','Написать вопрос',ask):null,
@@ -99,7 +104,13 @@ function noMic(e){const n=e&&e.name;
 
 /* ---------- экран разговора */
 function live(){const w=el('canvas','wv'),l=el('div','gl');w.setAttribute('aria-hidden','true');F.wv=w;F.st=el('p','st');F.ss=el('p','ss');F.w=el('p','warn');F.w.hidden=true;F.you=el('p','sr');F.say=el('p','sr');F.g=el('div');F.g.style.cssText='display:grid;gap:10px';l.append(F.st,F.ss,F.w,F.say,F.you);
- F.st.setAttribute('role','status');show([w,l,F.g],[btn('gend','Закончить разговор',()=>bye('user')),warn()]);wave()}
+ F.st.setAttribute('role','status');show([w,l,F.g],[F.mi=btn('g2 mi','',mute),btn('gend','Закончить разговор',()=>bye('user')),warn()]);F.mi.disabled=true;lab();wave()}
+/* «Выключить микрофон» (Артём 29.12: «она сойдет с ума, если кто-то подойдет к звонящему и начнет что-то у него спрашивать»). Звук с микрофона остаётся в телефоне,
+   на сервер уходит тишина, как и пока говорит она. Её речь идёт дальше. Новый разговор всегда начинается с включённым микрофоном */
+function mute(){const s=S;if(!s||!s.go)return;s.mut=!s.mut;s.pre=[];s.open=s.loud=s.hits=s.lv=0;s.lastSnd=s.kt=Date.now();tell({t:'mic',on:s.mut?0:1});note('');lab();pill()}
+function lab(){const s=S;if(!s)return;const T={mic:['Нажмите «Разрешить»',IOS||AND?'Телефон спрашивает про микрофон':'Браузер спрашивает про микрофон'],net:['Соединяю…','Это несколько секунд'],hear:['Слушаю вас','Говорите, как по телефону'],think:['Думаю…',''],say:['Отвечаю','Можно перебить: просто говорите']}[s.k]||['',''];
+ if(s.mut){if(s.k==='hear'){T[0]='Микрофон выключен';T[1]='Помощница вас не слышит'}else T[1]='Микрофон выключен, вас не слышно'}
+ F.st.textContent=T[0];F.ss.textContent=T[1];F.mi.classList.toggle('on',!!s.mut);F.mi.innerHTML=(s.mut?MOFF:MIC)+'<span>'+(s.mut?'Включить':'Выключить')+' микрофон</span>'}
 /* волна вместо текста (Артём 24.12: «голос, которая громкость, вот это синусоида. Текст не нужен»). Громкость берём из самого звука, лишних узлов в звук не добавляем.
    Синяя — человек, зелёная — помощница, тихо — почти ровная линия. Слова остаются только для программ чтения с экрана */
 let wvOn=0;const WC=[[24,82,170],[70,140,235]],WG=[[29,130,78],[72,200,132]],WW=[[120,140,170],[170,186,210]];
@@ -108,12 +119,11 @@ function wave(){if(wvOn)return;wvOn=1;let v=0,g=0,q=1,ph=0,t0=0;const slow=match
   const big=W>120,mix=i=>[0,1,2].map(n=>{const x=WC[i][n]+(WG[i][n]-WC[i][n])*g;return Math.round(x+(WW[i][n]-x)*q)}).join(),A=mix(0),B=mix(1),n=big?2.6:1.7,L=[[.45,1.35,.28,1.9],[.7,-.9,.45,.8],[1,1,1,0]];
   for(const[h,sp,al,of]of L){const G=X.createLinearGradient(0,0,W,0);G.addColorStop(0,'rgba('+B+',0)');G.addColorStop(.16,'rgba('+B+','+al+')');G.addColorStop(.5,'rgba('+A+','+al+')');G.addColorStop(.84,'rgba('+B+','+al+')');G.addColorStop(1,'rgba('+B+',0)');X.strokeStyle=G;X.lineWidth=(big?5:3)*(al===1?1:.75);X.beginPath();
    for(let x=0;x<=W;x+=big?3:2){const u=x/W,e=Math.sin(Math.PI*u)**1.6,y=H/2+Math.sin(u*Math.PI*2*n+ph*sp+of)*e*h*(big?2.2+a*(H/2-8):1.2+a*(H/2-4));x?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}};
- const go=t=>{const s=S;if(!s){wvOn=0;return}requestAnimationFrame(go);if(t-t0<30)return;const d=Math.min(t-t0,90)/16.7;t0=t;const say=s.k==='say',on=say||s.k==='hear';let x=0;
+ const go=t=>{const s=S;if(!s){wvOn=0;return}requestAnimationFrame(go);if(t-t0<30)return;const d=Math.min(t-t0,90)/16.7;t0=t;const say=s.k==='say',on=say||s.k==='hear'&&!s.mut;let x=0;
   if(say&&s.ctx){const T=s.ctx.currentTime;while(s.env.length>1&&s.env[1][0]<=T)s.env.shift();const e=s.env[0];if(e&&e[0]<=T)x=e[1]}else if(on)x=s.lv*1.6;
   x=Math.min(1,Math.pow(Math.max(0,x-.006)*5.5,.75));v+=(x-v)*Math.min(1,(x>v?.34:.13)*d);g+=((say?1:0)-g)*Math.min(1,.16*d);q+=((on?0:1)-q)*Math.min(1,.14*d);ph+=(slow?.02:.085)*d;s.amp=v;
   if(s.min)paint(M&&M.w,v);else paint(F.wv,v)};requestAnimationFrame(go)}
-function st(k){if(!S||S.k===k)return;S.k=k;S.kt=Date.now();const T={mic:['Нажмите «Разрешить»','Телефон спрашивает про микрофон'],net:['Соединяю…','Это несколько секунд'],hear:['Слушаю вас','Говорите, как по телефону'],think:['Думаю…',''],say:['Отвечаю','Можно перебить: просто говорите']}[k];
- if(k==='mic'&&!IOS&&!AND)T[1]='Браузер спрашивает про микрофон';F.st.textContent=T[0];F.ss.textContent=T[1];note('');pill()}
+function st(k){if(!S||S.k===k)return;S.k=k;S.kt=Date.now();lab();note('');pill()}
 function note(t){if(F.w.textContent===t)return;F.w.textContent=t;F.w.hidden=!t}
 function card(x){const d=el('div','it'),i=el('img'),b=el('div'),p=el('p');i.alt='';i.src=ROOT+'img-fit/'+x.id+'.jpg';i.onerror=()=>{if(i.dataset.t)i.remove();else{i.dataset.t=1;i.src=ROOT+'img/'+x.id+'.jpg'}};
  const u=btn('','',()=>{const n=read()[x.id]||0;if(n)return;put(x.id,1);dr()}),dr=()=>{const n=read()[x.id]||0;u.className=n?'in':'';u.textContent=n?(n>1?'В корзине: '+n:'В корзине'):'В корзину'};dr();d.dr=dr;
@@ -136,8 +146,9 @@ function barge(s,v,ct){let r=0;while(s.ref.length&&s.ref[0][0]<ct-.5)s.ref.shift
  s.hits=((s.hits||0)<<1|(hit?1:0))&65535;let n=0;for(let i=s.hits;i;i&=i-1)n++;s.loud=n;return n>=10}
 function heard(s,b){if(S!==s||!s.go||s.ws.readyState!==1)return;let q=0,m=0;for(let i=0;i<b.length;i++){q+=b[i]*b[i];const a=Math.abs(b[i]);if(a>m)m=a}const v=Math.sqrt(q/b.length)/32768,now=Date.now(),ct=s.ctx.currentTime;if(m>12)s.lastSnd=now;
  const talk=ct<s.next+.4;
- if(talk&&now>=s.open){s.pre.push(b);if(s.pre.length>18)s.pre.shift();if(barge(s,v,ct)){s.open=now+900;s.pre.forEach(x=>s.ws.send(x.buffer));s.pre=[];s.loud=s.hits=0}else s.ws.send(new Int16Array(b.length).buffer)}
- else{if(!talk&&s.loud>2)s.pre.forEach(x=>s.ws.send(x.buffer));s.ws.send(b.buffer);if(talk&&v>.03)s.open=now+900;s.pre=[];s.loud=s.hits=0}
+ if(s.mut){if(talk)barge(s,v,ct);s.pre=[];s.open=s.loud=s.hits=s.lv=0;return s.ws.send(new Int16Array(b.length).buffer)}
+ if(talk&&now>=s.open){s.pre.push(b);if(s.pre.length>18)s.pre.shift();if(barge(s,v,ct)){s.open=now+900;tell({t:'br',a:[Math.round(s.eg*100),Math.round(v*1000),Math.round(s.ctx.currentTime*10)]});s.pre.forEach(x=>s.ws.send(x.buffer));s.pre=[];s.loud=s.hits=0}else s.ws.send(new Int16Array(b.length).buffer)}
+ else{if(!talk&&s.loud>2)s.pre.forEach(x=>s.ws.send(x.buffer));s.ws.send(b.buffer);if(talk&&(barge(s,v,ct),s.hits&1))s.open=now+900;/* держим открытой только на голосе громче эха */s.pre=[];s.loud=s.hits=0}
  s.lv=talk?0:Math.max(v,s.lv*.72)}
 function play(s,ab){const d=new Int16Array(ab),n=d.length;if(!n)return;const b=s.ctx.createBuffer(1,n,s.out),f=b.getChannelData(0);for(let i=0;i<n;i++)f[i]=d[i]/32768;const q=s.ctx.createBufferSource();q.buffer=b;q.connect(s.ctx.destination);const t=Math.max(s.ctx.currentTime+.05,s.next),w=Math.round(s.out*.04);for(let i=0;i<n;i+=w){let e=0,m=Math.min(n,i+w);for(let k=i;k<m;k+=2)e+=f[k]*f[k];const p=[t+i/s.out,Math.sqrt(e*2/(m-i))];s.env.push(p);s.ref.push(p)}q.start(t);s.next=t+b.duration;s.q.add(q);q.onended=()=>s.q.delete(q);st('say')}
 function hushNow(s){s.q.forEach(q=>{try{q.onended=null;q.stop()}catch(e){}});s.q.clear();s.next=0;s.env=[];if(s.ref&&s.ctx){const T=s.ctx.currentTime;s.ref=s.ref.filter(x=>x[0]<=T)}}
@@ -189,8 +200,8 @@ function noway(){if(navigator.onLine===false)return fail('Нет интерне�
 function ask(){openCart();let n=0;const t=setInterval(()=>{const b=view().document.getElementById('cask');if(b||++n>20)clearInterval(t);if(b)b.scrollIntoView({block:'start'})},150)}
 const lost=()=>S&&S.hid?fail('Разговор прервался',[el('p','','Так бывает, если погас экран или открыта другая вкладка. Нажмите кнопку, и продолжим.')],[again('Продолжить разговор'),txt()]):fail('Нет связи',[el('p','','Проверьте интернет и попробуйте ещё раз.')],[again(),txt()]);
 function on(s,j){switch(j.t){
- case'go':s.go=1;head();hold(1);s.out=j.out;s.max=j.max||600;s.lastSnd=Date.now();ear(s,j.in).catch(()=>{if(S===s)noMic({name:'NotReadableError'})});break;
- case'hear':hushNow(s);st('hear');F.ss.textContent='Слышу вас…';break;
+ case'go':s.go=1;F.mi.disabled=false;head();hold(1);s.out=j.out;s.max=j.max||600;s.lastSnd=Date.now();ear(s,j.in).catch(()=>{if(S===s)noMic({name:'NotReadableError'})});break;
+ case'hear':hushNow(s);st('hear');if(!s.mut)F.ss.textContent='Слышу вас…';break;
  case'think':st('think');break;
  case'you':F.you.textContent='Вы сказали: '+j.s;break;
  case'work':st('think');F.ss.textContent=j.s;break;
@@ -207,9 +218,9 @@ function tick(s){if(S!==s)return;const now=Date.now();if(s.go){const c=JSON.stri
  if(s.k==='say'&&s.ctx.currentTime>=s.next)st('hear');
  
  if(s.left)return;
- if(now-s.lastSnd>5000)note('Не слышу звука с микрофона. Проверьте, не закрыт ли он пальцем или чехлом и не идёт ли звонок.');
+ if(!s.mut&&now-s.lastSnd>5000)note('Не слышу звука с микрофона. Проверьте, не закрыт ли он пальцем или чехлом и не идёт ли звонок.');
  else if(s.ctx.state!=='running')note('Телефон остановил звук. Коснитесь экрана.');
- else if(s.k==='hear'&&now-s.kt>14000)note('Спросите, например: «Какой насос нужен на бассейн тридцать кубов?» Плохо слышно? Прибавьте громкость кнопкой сбоку телефона.');
+ else if(!s.mut&&s.k==='hear'&&now-s.kt>14000)note('Спросите, например: «Какой насос нужен на бассейн тридцать кубов?» Плохо слышно? Прибавьте громкость кнопкой сбоку телефона.');
  else if(F.w.textContent)note('')}
 function bye(why){const s=S;if(!s)return;const small=s.min;hang();const L=[...s.goods.values()].reverse().slice(0,6).map(card),n=cart().length;
  const T=why==='end'||why==='user'?'Разговор закончен':why==='quiet'?'Стало тихо':why==='long'?'Время вышло':'Разговор закончен',a=bez(s.last&&s.last.a);
@@ -263,8 +274,8 @@ async function mini(url){const s=S;if(!s||!s.go||s.mv)return;s.nw=0;
  if(S!==s){if(D.open&&!F.f.firstChild)D.close();return}s.min=1;if(D.open)D.close();pill();pad(1)}
 addEventListener('popstate',()=>{if(armed&&S&&!(history.state&&history.state.gs))history.pushState({gs:1},'')});
 function up(){if(S&&S.go){S.min=0;S.nw=0;unpill();head();opn();return}if(S)return;unpill();hello()}
-function pill(){const s=S;if(!s||!s.min)return;if(!M){clearTimeout(endT);const m=el('div','gsm'),b=el('div');m.setAttribute('role','region');m.setAttribute('aria-label','Разговор с помощницей идёт');const o=btn('mo','',up),e=btn('me','Завершить',()=>bye('user'));o.innerHTML='<canvas class="mw" aria-hidden="true"></canvas><div class="mt"><b></b><span></span></div>';b.append(o,e);m.append(b);document.body.append(m);M={m,w:o.querySelector('canvas'),t:o.querySelector('b'),s:o.querySelector('span')}}
- const T={hear:'Слушаю вас',say:'Отвечаю',think:'Думаю…'}[s.k]||'На связи',h=(s.lf?'Осталась минута':s.nw?'Есть товар':'Открыть')+UPI;if(M.t.textContent!==T)M.t.textContent=T;if(M.h!==h)M.s.innerHTML=M.h=h}
+function pill(){const s=S;if(!s||!s.min)return;if(!M){clearTimeout(endT);const m=el('div','gsm'),b=el('div');m.setAttribute('role','region');m.setAttribute('aria-label','Разговор с помощницей идёт');const o=btn('mo','',up),i=btn('mi','',mute),e=btn('me','Завершить',()=>bye('user'));o.innerHTML='<canvas class="mw" aria-hidden="true"></canvas><div class="mt"><b></b><span></span></div>';b.append(o,i,e);m.append(b);document.body.append(m);M={m,i,w:o.querySelector('canvas'),t:o.querySelector('b'),s:o.querySelector('span')}}
+ let T={hear:'Слушаю вас',say:'Отвечаю',think:'Думаю…'}[s.k]||'На связи';const h=(s.lf?'Ещё минута':s.nw?'Есть товар':'Открыть')+UPI;if(s.mut&&s.k==='hear')T='Не слышу';if(M.u!==!!s.mut){M.u=!!s.mut;M.m.classList.toggle('mu',M.u);M.i.classList.toggle('on',M.u);M.i.innerHTML=(M.u?MOFF+'<u>Включить</u>':MIC);M.i.setAttribute('aria-label',(M.u?'Включить':'Выключить')+' микрофон')}if(M.t.textContent!==T)M.t.textContent=T;if(M.h!==h)M.s.innerHTML=M.h=h}
 function unpill(){clearTimeout(endT);if(!S&&fr)setTimeout(()=>{if(!M)pad(0)},0);if(M){M.m.remove();M=null}}
 function over(T,scr){unpill();const m=el('div','gsm off'),b=el('div'),o=btn('mo','',()=>{unpill();scr()}),x=btn('mx','×',unpill);o.innerHTML='<div class="mt"><b></b><span>Что обсудили'+UPI+'</span></div>';o.querySelector('b').textContent=T;x.setAttribute('aria-label','Убрать');b.append(o,btn('me b','Ещё раз',()=>{unpill();dlg();start()}),x);m.append(b);document.body.append(m);M={m};if(fr)pad(1);endT=setTimeout(unpill,14000)}
 
