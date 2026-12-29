@@ -67,6 +67,14 @@ const css2=`#sp{position:fixed;inset:0;z-index:2147483000;display:flex;flex-dire
 #sp .sr{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 16px;border-radius:100px;background:#fff;box-shadow:0 3px 10px #11299214;color:#1852aa}#sp .sr:focus-within{box-shadow:inset 0 0 0 2px #2f78dd}#sp .sr input,#sp .sr input:focus{background:none;box-shadow:none;padding:0;height:42px;-webkit-appearance:none;appearance:none}
 #sp .cs{display:flex;gap:7px;margin:0 -14px;padding:11px 14px 12px;overflow-x:auto;scrollbar-width:none}#sp .cs button{display:flex;align-items:center;gap:5px;flex:none;height:34px;padding:0 13px;border-radius:100px;background:#fff;box-shadow:0 3px 10px #11299214;font-weight:600;font-size:13px;white-space:nowrap}#sp .cs button[aria-pressed=true]{background:#1852aa;color:#fff}
 #sp .now{display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;background:#e9f7ec;border-radius:18px;margin-bottom:12px}#sp .now .ph{width:52px;height:52px;align-self:center;background:#fff;flex:none}#sp .now small{display:block;font-size:12px;color:#17602a;font-weight:700}#sp .now b{display:block;font-weight:600;font-size:13.5px;line-height:17px}#sp .now span:not(.ph){font-size:13px;font-weight:700}#sp .now em{color:#5f6b7a;font-weight:600}
+/* фото крупнее */
+#sp .zm:has(img){cursor:zoom-in;outline:0;-webkit-tap-highlight-color:transparent}#sp .zm:focus-visible{box-shadow:0 0 0 3px #1a52b055}
+#sp .zf{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:#11309200;transition:background .25s;overscroll-behavior:contain;touch-action:none}#sp .zf.on{background:#1130924d}
+#sp .zc{position:relative;width:min(100%,440px,calc(100dvh - 150px));min-width:240px;background:#fff;border-radius:24px;box-shadow:0 14px 44px #11299233;padding:12px;will-change:transform}
+#sp .zs{aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fff;touch-action:none;cursor:zoom-in;user-select:none;-webkit-user-select:none}#sp .zs.big{cursor:zoom-out}#sp .zs img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;-webkit-touch-callout:none}
+#sp .zn{padding:10px 6px 4px;text-align:center}#sp .zn b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:14px;line-height:18px;color:#1c1c1c}#sp .zn small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:#626b78}
+#sp .zx{position:absolute;right:10px;top:10px;width:38px;height:38px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:#eaf0fc;color:#1a52b0;cursor:pointer;box-shadow:0 1px 6px #1129921f}#sp .zx:focus-visible{outline:0;box-shadow:0 0 0 3px #1a52b055}
+@media print{#sp .zf{display:none}}
 #sp .gr{display:grid;grid-template-columns:1fr 1fr;gap:12px}#sp .gr>p{grid-column:1/-1;font-weight:700;padding:4px 2px 0}#sp .gr>.bt{grid-column:1/-1}#sp .cd{background:#fff;border-radius:20px;box-shadow:0 3px 10px #11299214;padding:12px 10px 10px;display:flex;flex-direction:column;min-width:0}#sp .cn{font-weight:600;font-size:13px;line-height:17px;min-height:34px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:3px;overflow-wrap:anywhere}#sp .np .cn{min-height:0;font-size:14px}#sp .me{font-size:11.5px;line-height:16px;color:#6b6b6b;overflow:hidden;text-overflow:ellipsis}#sp .pcl{font-size:11.5px;line-height:15px;color:#6b6b6b}#sp .cp{height:104px;margin:8px 0;display:grid;place-items:center;color:#345d89;border-radius:14px;overflow:hidden}#sp .cp:not(:has(img)){background:#f1f6fd}#sp .cp img{max-width:100%;height:104px;object-fit:contain}#sp .pb{margin:auto 0 9px;padding:0 2px}#sp .pb b{display:block;font-weight:800;font-size:16px;line-height:21px}
 #sp .mm{padding:18px 6px;color:#5f6b7a;text-align:center}#sp .mm+.gr{margin-top:0}
 #sp .sg .g4{grid-column:1/-1}#sp .wt{margin:70px auto;text-align:center;display:grid;gap:12px;justify-items:center;font-size:15px;line-height:20px;padding:0 20px}#sp .wt i{width:260px;height:5px;border-radius:5px;background:#1852aa1f;overflow:hidden}#sp .wt i::before{content:"";display:block;width:38%;height:100%;background:#1852aa;border-radius:5px;animation:spL 1.4s ease-in-out infinite}@keyframes spL{0%{transform:translateX(-105%)}100%{transform:translateX(268%)}}
@@ -120,7 +128,7 @@ const wipe=()=>isB(S)?['Очистить',()=>ask('Очистить это КП?
 setInterval(()=>{const h=document.getElementById('frQuote');if(!may||!h||h.querySelector('.spNew'))return;const b=el('button',null,'spNew');b.type='button';add(b,el('b','Собрать КП по разделам'),el('small','Как увидит клиент. Звонок не нужен'));b.onclick=()=>open(BL);const m=h.querySelector('summary');m?m.after(b):h.prepend(b)},700);
 /* ---------- черновик ---------- */
 const KEY='fr-sp1';const mem=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
-let sv=0;function keep(){clearTimeout(sv);const s=S;sv=setTimeout(()=>{if(!s?.touched)return;try{const m=mem();m[s.id]={t:Date.now(),v:Object.fromEntries(['rows','name','ck','make','clients','asked','note','loc','dist','col','beton','pereliv','z','lv','bowl','wish','by','own'].map(k=>[k,s[k]]))};for(const k of Object.keys(m).sort((a,b)=>m[b].t-m[a].t).slice(25))delete m[k];localStorage.setItem(KEY,JSON.stringify(m))}catch{}},300)}
+let sv=0;function keep(){clearTimeout(sv);const s=S;sv=setTimeout(()=>{if(!s?.touched)return;try{const m=mem();m[s.id]={t:Date.now(),f:2,v:Object.fromEntries(['rows','name','ck','make','clients','asked','note','loc','dist','col','beton','pereliv','z','lv','bowl','wish','by','own'].map(k=>[k,s[k]]))};for(const k of Object.keys(m).sort((a,b)=>m[b].t-m[a].t).slice(25))delete m[k];localStorage.setItem(KEY,JSON.stringify(m))}catch{}},300)}
 const drop=id=>{try{const m=mem();delete m[id];localStorage.setItem(KEY,JSON.stringify(m))}catch{}};
 let seq=1;const R=(x,o)=>({d:0,x:0,own:0,...x,...o,i:seq++});
 const secs=()=>S.d.sec,sname=c=>secs().find(s=>s.c===c)?.n||c;
@@ -150,7 +158,7 @@ function build(d,id){
  const s={id,c,d,at:Date.now(),st:'ok',rid:uid(),name:d.name||'',ck:'',make:0,clients:d.clients||[],asked:norm(d.name),note:d.note||'',loc:'',dist:0,col:'',beton:0,pereliv:0,z:d.z||0,lv:d.lv||0,sets:d.sets||{},setz:d.z||0,bowl:d.bowl||null,wish:d.wish||[],by:d.by||[],rows:[],open:new Set(),sel:'Чаша',test:d.test||0,own:0};
  s.rows=d.rows.map(r=>R(r));if(s.lv)s.rows.push(...(s.sets[s.lv]||[]).map(r=>R(r)));s.rows.push(...(d.svc||[]).map(r=>R(r)));
  if(s.bowl?.col?.length===1&&!s.rows.find(r=>r.bowl)?.ask)s.col=s.bowl.col[0].k;
- const m=mem()[id];if(m?.v&&Date.now()-m.t<9e8){Object.assign(s,m.v);s.rows=m.v.rows.map(r=>R(r));s.touched=1;s.was=1}
+ const m=mem()[id];if(m?.v&&(m.f===2||!d.fill)&&Date.now()-m.t<9e8){Object.assign(s,m.v);s.rows=m.v.rows.map(r=>R(r));s.touched=1;s.was=1}
  else s.loc=d.loc||'';
  return s
 }
@@ -197,6 +205,34 @@ let FT=null,FL=0;const foto=()=>{if(FT||FL)return;FL=1;fetch('/users/mgr-foto.js
 const pmod=r=>{const m=(r.bowl?/^(?:Чаша\s+)?([^"«(,]+)/i:/^Чаша\s+([^"«(,]+)/i).exec(r.n||'');return m?m[1].trim().toLowerCase().replace(/\s+/g,' '):''},pkey=r=>FT.k[r.k]||FT.a[String(r.a||'').toLowerCase().replace(/[^0-9a-zа-я]/g,'')]||'',pic=r=>FT?pkey(r)||FT.m?.[pmod(r)]||'':'';
 /* чаша снята в голубом: у других покрытий говорим, что цвет показан для примера */
 const pcol=r=>{const i=FT&&pic(r);return i&&(FT.c?.includes(r.k)||!pkey(r)&&!/голуб/i.test(r.n))?el('div','Цвет на фото показан для примера','pcl'):null};
+/* фото крупнее по нажатию: небольшая картинка со скруглениями, увеличить двумя пальцами. Крупный файл «-b» может не быть, тогда остаётся основной */
+const zcap=r=>typeof pcol==='function'?!!pcol(r):!!(FT&&FT.c&&FT.c.includes(r.k));
+const zoomPic=(box,r)=>{
+ const small=box.querySelector('img');if(!small||!root)return;
+ const id=pic(r),bg=el('div',null,'zf'),cd=el('div',null,'zc'),st=el('div',null,'zs'),im=el('img'),nm=el('div',null,'zn'),x=el('button',null,'zx'),touch=matchMedia('(hover:none)').matches;
+ const hint=el('small',touch?'Увеличить: двумя пальцами':'Нажмите на фото, чтобы увеличить');
+ const name=String(r.n||'').trim();im.src=small.src;im.alt=name;im.draggable=false;
+ const pre=new Image();pre.onload=()=>{if(pre.naturalWidth>im.naturalWidth)im.src=pre.src};pre.src='/img/'+id+'-b.jpg';
+ x.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.type='button';x.setAttribute('aria-label','Закрыть фото');
+ bg.setAttribute('role','dialog');bg.setAttribute('aria-modal','true');bg.setAttribute('aria-label','Фото: '+name);
+ st.append(im);nm.append(el('b',name));if(zcap(r))nm.append(el('small','Цвет на фото показан для примера'));nm.append(hint);cd.append(st,nm,x);bg.append(cd);root.append(bg);
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,from=()=>{const a=box.getBoundingClientRect(),b=cd.getBoundingClientRect();return a.width&&box.isConnected?`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`:'scale(.9)'};
+ if(!still)cd.animate([{transform:from(),opacity:.2},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});requestAnimationFrame(()=>bg.classList.add('on'));
+ let k=1,X=0,Y=0,gone=0;const P=new Map();let base=null,moved=0,last=0;
+ const put=()=>{const w=st.clientWidth*(k-1)/2,h=st.clientHeight*(k-1)/2;X=Math.max(-w,Math.min(w,X));Y=Math.max(-h,Math.min(h,Y));im.style.transform=`translate(${X}px,${Y}px) scale(${k})`;st.classList.toggle('big',k>1.01);if(k>1.01)hint.style.visibility='hidden'};
+ const at=(nk,cx,cy)=>{nk=Math.max(1,Math.min(4,nk));const b=st.getBoundingClientRect(),dx=cx-b.left-b.width/2,dy=cy-b.top-b.height/2;X=dx-(dx-X)*nk/k;Y=dy-(dy-Y)*nk/k;k=nk;put()};
+ const glide=f=>{im.style.transition='transform .2s ease-out';f();setTimeout(()=>im.style.transition='',220)};
+ const mid=()=>{const [a,b]=[...P.values()];return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:{x:a.x,y:a.y,d:0}};
+ st.onpointerdown=e=>{if(P.size>1)return;try{st.setPointerCapture(e.pointerId)}catch{}if(!P.size)moved=0;P.set(e.pointerId,{x:e.clientX,y:e.clientY});base=mid()};
+ st.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>3||moved)moved=1;else return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid();X+=m.x-base.x;Y+=m.y-base.y;if(m.d&&base.d)at(k*m.d/base.d,m.x,m.y);else put();base=m};
+ const up=e=>{if(!P.delete(e.pointerId))return;if(P.size){base=mid();return}if(moved||e.type==='pointercancel')return;const t=Date.now(),dbl=t-last<320;last=dbl?0:t;if(e.pointerType==='mouse'||dbl)glide(()=>k>1.01?at(1,e.clientX,e.clientY):at(2.5,e.clientX,e.clientY))};
+ st.onpointerup=up;st.onpointercancel=up;st.addEventListener('wheel',e=>{e.preventDefault();at(k*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)},{passive:false});
+ for(const n of ['gesturestart','touchmove'])bg.addEventListener(n,e=>e.preventDefault(),{passive:false});
+ const key=e=>{if(!bg.isConnected){removeEventListener('keydown',key,true);return}if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();shut()}else if(e.key==='Tab'){e.preventDefault();x.focus()}};
+ const shut=()=>{if(gone)return;gone=1;removeEventListener('keydown',key,true);bg.classList.remove('on');const end=()=>{bg.remove();if(box.isConnected)box.focus({preventScroll:true})};if(still)return end();const a=cd.animate([{transform:'none',opacity:1},{transform:from(),opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'});a.onfinish=a.oncancel=end;setTimeout(()=>bg.isConnected&&end(),400)};
+ addEventListener('keydown',key,true);x.onclick=shut;bg.onclick=e=>{e.stopPropagation();if(e.target===bg)shut()};x.focus({preventScroll:true})
+};
+const zoomable=(box,r)=>{if(!pic(r))return box;box.classList.add('zm');box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Показать фото крупнее: '+String(r.n||'').trim());const go=e=>{if(!box.querySelector('img'))return;e.stopPropagation();e.preventDefault();zoomPic(box,r)};box.onclick=go;box.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go(e)};return box};
 const PK=[['доставк','truck'],['монтаж|пускон|установка закл|документ|водоподгот','tool'],['песок','sand'],['фильтр|мкост','tank'],['насос','pump'],['теплообм|нагрев|термо|температ','heat'],['камень|камн|плитк|утепл|настил','stone'],['прожектор|фонар|ламп','lamp'],['трансформ|панел|щит|электро|блок упр','bolt'],['щетк|щётк|штанг|сачок|пылесос','brush'],['труб|обвяз|шланг|муфт|клапан|вентил|кран|гайк','pipe'],['реле|датчик|регулятор','gauge'],['чаша|купель','bowl']].map(([a,b])=>[new RegExp('^(?:.*?)(?:'+a+')','i'),b]);
 const SI={Чаша:['','bowl'],Рециркуляция:['2244ff4c63a1b2','pump'],ПодогревВоды:['a1027399e87862','heat'],Обеззараживание:['0dab6e92712bd1','drop'],Электрооборудование:['40c142fe34f46f','bolt'],УборкаЧаши:['5665becfa0c2eb','brush'],Аксессуары:['67ea0369024c27','star'],Отделка:['','stone'],Настил:['','stone'],Павильоны:['','stone'],Террассы:['','stone'],МонтажОборудования:['','tool'],ДополнительныеУслуги:['','truck'],Комплектующие:['8734aa6566964e','pipe']};
 const img=(e,i,ic,s)=>{if(i){const m=el('img');m.src='/img/'+i+'.jpg';m.alt='';m.loading='lazy';m.onerror=()=>{m.remove();e.append(svg(ic,s,1.5))};e.append(m)}else e.append(svg(ic,s,1.5));return e};
@@ -283,7 +319,7 @@ function totals(e){
 }
 function sums(){for(const f of V.sm)f()}
 const lk=t=>{const p=el('p',null,'lk');add(p,svg('lock',16,2),document.createTextNode(t||'Клиент этого не увидит'));return p};
-function wishes(c){return S.wish.filter(w=>!w.no&&(!c||(w.sec||'Чаша')===c)).map(w=>{const q=el('div',null,'wish'),t=el('span','Не нашла в 1С: '+w.what),b=el('span',null,'bs');if(c&&w.say)t.append(el('small','«'+w.say+'»'));add(b,bt('Найти',()=>{S.find={sec:w.sec||'Чаша',q:w.what,wish:w};panel()}),ib('x','Не нужно: '+w.what,()=>{w.no=1;touch();panel();toast('Убрала просьбу: '+w.what,'Вернуть',()=>{w.no=0;touch();panel()})}));add(q,t,b);return q})}
+function wishes(c){return S.wish.filter(w=>!w.no&&(!c||(w.sec||'Чаша')===c)).map(w=>{const q=el('div',null,'wish'),t=el('span',w.it?'Говорили про '+w.what.toLowerCase()+'. Могу поставить: '+w.it.n.split(/ \(|, /)[0].replace(/"([^"]+)"/g,'«$1»')+(w.it.p?', '+rub(w.it.p):''):'Не нашла в 1С: '+w.what),b=el('span',null,'bs');if(c&&w.say)t.append(el('small','«'+w.say+'»'));if(w.it)add(b,bt('Поставить',()=>{const z=snap(),r=R(w.it);let k=S.rows.findIndex(x=>x.sec===r.sec);if(k<0)k=S.rows.findIndex(x=>x.sv&&x.sv!=='b');S.rows.splice(k<0?S.rows.length:k,0,r);w.no=1;S.open.add(r.sec);touch();service();panel();toast('Поставила: '+w.it.n.split(/ \(|, /)[0],'Вернуть',()=>{w.no=0;z()})}));add(b,bt(w.it?'Другой':'Найти',()=>{S.find={sec:w.sec||'Чаша',q:w.what,wish:w};panel()}),ib('x','Не нужно: '+w.what,()=>{w.no=1;touch();panel();toast('Убрала просьбу: '+w.what,'Вернуть',()=>{w.no=0;touch();panel()})}));add(q,t,b);return q})}
 /* ---------- №132: сказать или написать, что нужно клиенту. Разбор тот же, что в прежнем окне (/rectr?mk=plan, только чтение), строки ложатся в разделы ---------- */
 let dic=null;const micOff=()=>{const r=dic;dic=null;if(r)try{r.abort()}catch{}};
 const secOf=w=>/чаш|бассейн|купел/i.test(w)?'Чаша':(typ(w)?.s||[]).find(c=>secs().some(z=>z.c===c))||'Аксессуары';
@@ -330,10 +366,10 @@ function own(){ /* всё, что видит только менеджер */
  const w=el('div',null,'own'),L=[];
  if(S.test&&S.d.fix?.bad)L.push(el('p',S.d.fix.bad));
  const wa=S.d.was;if(wa){const f=wa.src==='max'?'В переписке':'В звонке',L1=(wa.L||[]).filter(x=>x.now),L2=(wa.L||[]).filter(x=>!x.now),q=el('p',f+' '+wa.day+' в '+wa.at+(L1.length||L2.length?' говорили иначе. Взяла то, что сказано позже':' говорили о том же'));for(const x of L1)q.append(el('small','Было: '+x.was+'. Теперь: '+x.now));if(L2.length)q.append(el('small','Раньше ещё называли: '+L2.map(x=>x.was).join('; ')));L.push(q)}
- const ld=S.d.ld?.say&&!/^Заявк\S* с сайта по этому номеру нет/.test(S.d.ld.say)?S.d.ld.say+(S.d.ld.ask?'. '+S.d.ld.ask:''):'';if(ld)L.push(el('p',ld));
+ const ld=S.d.ld?.say&&!/^Заявк\S* с сайта по этому номеру нет/.test(S.d.ld.say)&&!(mx(S.c)&&/^Номер звонка не определился/.test(S.d.ld.say))?S.d.ld.say+(S.d.ld.ask?'. '+S.d.ld.ask:''):'';if(ld)L.push(el('p',ld));
  if(S.by.length&&!theBowl()){const q=el('div',null,'wish'),t=el('span','Просит чашу: '+S.by[0].what);if(S.by[0].say)t.append(el('small','«'+S.by[0].say+'»'));add(q,t,bt('Выбрать',()=>goto('Чаша',S.by[0].mod?.length?null:{sec:'Чаша',q:''})));L.push(q)}
  L.push(...wishes());const A=S.rows.filter(r=>live(r)&&r.ask);if(A.length){const q=el('div',null,'wish');add(q,el('span','Проверьте '+A.length+' '+pl(A.length,'строку','строки','строк')+', они с пометкой'),bt('Показать',()=>goto(A[0].sec)));L.push(q)}
- const n=A.length+S.wish.filter(w=>!w.no).length,mxs=!isB(S)||S.d.was,h=el('button',null,'o1'),z=[mx(S.c)?'Переписка '+when(S.c):isB(S)?'':'Звонок '+when(S.c),n?'проверьте '+n:'всё подобрано'].filter(Boolean).join(', ');if(!L.length||isB(S)&&!n)return null;h.dataset.f='own';h.setAttribute('aria-expanded',String(!!S.ow));add(h,svg('lock',16,2),el('span',z),svg(S.ow?'minus':'plus',16,2.2));h.onclick=()=>{S.ow=!S.ow;panel()};if(S.ow&&S.d.low?.length)L.push(el('p','В мелочах уверенности меньше, взгляните: '+S.d.low.map(n=>n.split(',')[0].trim()).join(', ')));if(S.ow&&S.d.base)L.unshift(el('p','Просьбы из разговора уже внесены. Само КП № '+S.d.base.num+' не меняется, это новое.'));w.className='own'+(S.ow?'':' cl1');return S.ow?add(w,h,el('small','Клиент этого не увидит'),...L,arch()):add(w,h)
+ const n=A.length+S.wish.filter(w=>!w.no).length,mxs=!isB(S)||S.d.was,h=el('button',null,'o1'),z=[mx(S.c)?'Переписка '+when(S.c):isB(S)?'':'Звонок '+when(S.c),n?'проверьте '+n:goods()?'всё подобрано':'товаров нет'].filter(Boolean).join(', ');if(!L.length||isB(S)&&!n)return null;h.dataset.f='own';h.setAttribute('aria-expanded',String(!!S.ow));add(h,svg('lock',16,2),el('span',z),svg(S.ow?'minus':'plus',16,2.2));h.onclick=()=>{S.ow=!S.ow;panel()};if(S.ow&&S.d.low?.length)L.push(el('p','В мелочах уверенности меньше, взгляните: '+S.d.low.map(n=>n.split(',')[0].trim()).join(', ')));if(S.ow&&S.d.base)L.unshift(el('p','Просьбы из разговора уже внесены. Само КП № '+S.d.base.num+' не меняется, это новое.'));w.className='own'+(S.ow?'':' cl1');return S.ow?add(w,h,el('small','Клиент этого не увидит'),...L,arch()):add(w,h)
 }
 /* ---------- раздел: плюсик раскрывает на месте ---------- */
 /* длинное слово на телефоне переносим, а не прячем под цифру */
@@ -345,7 +381,7 @@ function sect(s){
  const k=s.c||s.n,e=S.eye,O=e?S.eo:S.open,op=O.has(k),[i,ic]=SI[s.c]||['','star'],{x,t,b,w}=shell(k,img(el('span',null,'ti'),i,ic,24),s.n,null,op,()=>{op?O.delete(k):O.add(k);S.ex=0;panel()});
  V.sm.push(()=>{
   const A=s.c?secRows(s.c):[],n=A.filter(r=>!r.sv||r.sv==='b').length,v=A.length-n,bw=s.c==='Чаша'?theBowl():0,nd=e||!s.c?0:need(s.c).length,ws=!e&&!A.length&&S.wish.find(z=>!z.no&&z.sec===s.c);
-  const tx=bw?nice(bw.n)+(A.length>2?' и ещё '+(A.length-1):''):s.c==='Чаша'&&S.by.length&&!e?'Просит: '+S.by[0].what:ws?'Не нашла: '+ws.what:n?n+' '+pl(n,'товар','товара','товаров'):v?v+' '+(s.c==='МонтажОборудования'?pl(v,'работа','работы','работ'):pl(v,'услуга','услуги','услуг')):'Пусто';
+  const tx=bw?nice(bw.n)+(A.length>2?' и ещё '+(A.length-1):''):s.c==='Чаша'&&S.by.length&&!e?'Просит: '+S.by[0].what:ws?(ws.it?'Предлагаю по слову «'+ws.what.toLowerCase()+'»':'Не нашла: '+ws.what):n?n+' '+pl(n,'товар','товара','товаров'):v?v+' '+(s.c==='МонтажОборудования'?pl(v,'работа','работы','работ'):pl(v,'услуга','услуги','услуг')):'Пусто';
   t.replaceChildren(...nmw(s.n),el('small',tx));if(!e&&A.some(auto))t.append(el('small','Примерно, точная сумма будет в 1С','rd'));
   b.textContent=A.length?rub(Math.round(A.reduce((q,r)=>q+sum(r)*100,0))/100):'';w.hidden=!nd;w.textContent=nd;w.title='Нужно уточнить: '+nd});
  if(op)body(x,s);return x
@@ -398,7 +434,7 @@ function row(r){
  if(op){const E=el('div',null,'ed'),fl=(l,i,sm)=>add(el('div',null,'fl'),el('span',l),i,sm);dm=el('small');add(E,fl('Скидка, %',inp('Скидка, %',r.d?nq.format(r.d):'',i=>{const v=num(i.value);r.d=v>=-500&&v<=100?v:0;ch()},'0'),dm));
   if(can){pi=inp('Цена',price(r)?n2.format(price(r)):'',i=>{const v=num(i.value);if(r.sv&&'mpwz'.includes(r.sv)){r.man=i.value.trim()?1:0;r.p=v>=0?v:0}else r.own=v>=0?v:0;ch()},'впишите');E.append(fl('Цена, ₽',pi))}
   const f=el('div',null,'add');f.style.cssText='padding:0;border:0';add(f,bt('Готово',()=>{S.ex=0;panel()}),r.sv==='k'?null:bt('Убрать из КП',()=>remove(r),'bt q','bin'));E.append(f);inn.append(E)}
- add(li,ph(r),inn);if(!e&&!r.sv&&!r.opt){const c=el('button',null,'ch'),t=r.bowl?0:typ(r.n);c.append(svg('go',18,2.2));c.dataset.f='c'+r.i;c.setAttribute('aria-label','Заменить: '+r.n);c.title='Заменить';c.onclick=()=>{S.find=r.bowl?{sec:'Чаша',q:'',sw:1}:{sec:r.sec,q:'',t,t0:t,rep:r};S.ex=0;panel()};li.append(c)}
+ add(li,zoomable(ph(r),r),inn);if(!e&&!r.sv&&!r.opt){const c=el('button',null,'ch'),t=r.bowl?0:typ(r.n);c.append(svg('go',18,2.2));c.dataset.f='c'+r.i;c.setAttribute('aria-label','Заменить: '+r.n);c.title='Заменить';c.onclick=()=>{S.find=r.bowl?{sec:'Чаша',q:'',sw:1}:{sec:r.sec,q:'',t,t0:t,rep:r};S.ex=0;panel()};li.append(c)}
  Object.defineProperty(r,'pt',{enumerable:false,value:paint,writable:true,configurable:true});paint();return li
 }
 /* ---------- чаша: покрытие, цвет, похожая, утепление ---------- */
@@ -455,7 +491,7 @@ function note(){
 /* ---------- каталог: заменить или добавить ---------- */
 function card(r,t,go,ok,cur){
  const c=el('div',null,'cd'+(r.nop?' np':'')),p=el('div',null,'pb'),k=cur&&r.p?Math.round((r.p-cur)*100)/100:0,b=bt(ok?'Уже в КП':t,go,ok?'bt ok':'bt ice');b.setAttribute('aria-label',(ok?'Уже в КП, добавить ещё: ':t+': ')+r.n);
- add(c,el('div',r.bowl?nice(r.n):r.n.trim(),'cn'));for(const m of (r.me||[r.a?'Артикул '+r.a:'']).filter(Boolean))c.append(el('div',m,'me'));if(r.far)c.append(el('div','Раздел: '+r.far,'me'));if(!r.nop||pic(r))add(c,ph(r,'cp',34),pcol(r));
+ add(c,el('div',r.bowl?nice(r.n):r.n.trim(),'cn'));for(const m of (r.me||[r.a?'Артикул '+r.a:'']).filter(Boolean))c.append(el('div',m,'me'));if(r.far)c.append(el('div','Раздел: '+r.far,'me'));if(!r.nop||pic(r))add(c,zoomable(ph(r,'cp',34),r),pcol(r));
  add(p,el('b',r.p?rub(r.p):'цены нет'),k?el('i',(k<0?'дешевле на ':'дороже на ')+rub(Math.abs(k)),'bd '+(k<0?'dn':'up')):null);const s=el('div');s.pt=()=>{if(!r.bowl){const q=stq(r.k,r.sec,r.u);s.replaceChildren(...(q?[q]:[]))}};s.pt();s.className='sk';add(p,s);add(c,p,b);return c
 }
 function finder(m){
