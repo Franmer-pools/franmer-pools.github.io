@@ -63,3 +63,8 @@ def main():
 
 if __name__ == '__main__':
     main()
+    try:   # файл для Google собирается следом; его сбой файлу Яндекса не мешает
+        import google_feed
+        google_feed.main()
+    except (Exception, SystemExit) as e:
+        print('::warning::google-tovary.xml не обновлён: %s' % e)

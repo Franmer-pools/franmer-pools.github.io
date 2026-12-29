@@ -7,7 +7,7 @@ import zakupka_strazh as strazh
 
 DATA = ('montazh/retail.json', 'patch.json')   # эти файлы правят и люди, и проверка: сливаем по товарам
 REPORTS = ('montazh/price-night.json', 'montazh/ostatki-night.json', 'montazh/galka-night.json')   # отчёты самой проверки
-PAGES = ('tovar', 'sitemap.xml', 'llms.txt', 'yandex-tovary.xml', 'index.html',
+PAGES = ('tovar', 'sitemap.xml', 'llms.txt', 'yandex-tovary.xml', 'google-tovary.xml', 'index.html',
          './*-dlya-basseyna.html', './*-basseyna.html', './rasprodazha-oborudovaniya-dlya-basseyna.html')
 BUILD = ('nacenka.py', 'seo_build.py', 'yml_feed.py')
 GONE = object()

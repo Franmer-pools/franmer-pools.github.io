@@ -329,7 +329,7 @@ Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patc
  if(r&&!r.off&&r.r)p=r.rs||r.r;
  var pe=document.getElementById('ppr');
 __USED_NOTE__ if(p!=null&&pe)pe.textContent=rub(p);
- if(p==null&&pe){pe.textContent='Цена по запросу';pe.className='ppr none'}
+ if(p==null&&pe&&Object.keys(a[0]).length){pe.textContent='Цена по запросу';pe.className='ppr none'}
  left(q);if(!(q<=0))again()
 });})();
 </script>"""

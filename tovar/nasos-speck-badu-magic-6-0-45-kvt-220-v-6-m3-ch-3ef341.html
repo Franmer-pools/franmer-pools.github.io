@@ -70,7 +70,7 @@ Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patc
    }else note.remove();
  }
  if(p!=null&&pe)pe.textContent=rub(p);
- if(p==null&&pe){pe.textContent='Цена по запросу';pe.className='ppr none'}
+ if(p==null&&pe&&Object.keys(a[0]).length){pe.textContent='Цена по запросу';pe.className='ppr none'}
  left(q);if(!(q<=0))again()
 });})();
 </script>
