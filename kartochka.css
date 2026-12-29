@@ -1,0 +1,57 @@
+/* Подробная карточка товара (kartochka.py). Плашки без обводок, слабая тень, главное жирным, второстепенное серым. */
+.ptext.pkt{max-width:none}
+.pkt>h2,.pkt>p{max-width:75ch}
+.kt{margin-bottom:26px}
+.kt .kt-k{max-width:72ch;margin:0 0 8px;font-size:17px;line-height:1.5}
+.kt ul,.kt ol{list-style:none;margin:0;padding:0}
+.kt h2{margin:0 0 12px;font-size:20px;font-weight:700}
+.kt-p{margin-top:14px;padding:18px 16px;border-radius:24px;background:#fff;box-shadow:0 0 10px rgba(17,41,146,.05)}
+.kt .kt-i{margin:12px 0 0;color:var(--mut);font-size:12.5px;line-height:1.4}
+.kt-n{margin:14px 0 4px;padding:13px 16px;border-radius:18px;background:#fff4d6;font-size:14.5px;line-height:1.45}
+.kt-n b{display:block;margin-bottom:3px;font-size:16px;font-weight:700}
+.kt .kt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.kt-g li{padding:14px;border-radius:20px;background:#fff;box-shadow:0 0 10px rgba(17,41,146,.05)}
+.kt-g b{display:block;font-size:19px;line-height:1.2;font-weight:800}
+.kt-g span{display:block;margin-top:4px;color:var(--mut);font-size:13.5px;line-height:1.35}
+.kt-l li{position:relative;padding:5px 0 5px 24px;font-size:15.5px;line-height:1.45;font-weight:500}
+.kt-l li:before{content:"";position:absolute;left:3px;top:11px;width:10px;height:5px;border:solid #1d7a3a;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.kt-v li:before{left:5px;top:13px;width:7px;height:7px;border:0;border-radius:50%;background:#e0a100;transform:none}
+.kt-d li+li{margin-top:12px}
+.kt-d a,.kt-d li>div{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}
+.kt-d img{flex:none;width:72px;height:72px;object-fit:contain}
+.kt-t b{display:block;font-size:15.5px;font-weight:700}
+.kt-d a .kt-t>b{color:var(--acc)}
+.kt-t span{display:block;margin-top:2px;color:var(--mut);font-size:14px;line-height:1.4}
+.kt-t em{display:block;margin-top:4px;font-style:normal;font-weight:800;font-size:16px}
+.kt-t i{display:block;margin-top:3px;font-style:normal;font-size:13.5px;font-weight:600}
+.kt-s{counter-reset:s}
+.kt-s li{counter-increment:s;position:relative;min-height:28px;padding:3px 0 9px 40px;font-size:15.5px;line-height:1.45;font-weight:500}
+.kt-s li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:800;line-height:28px;text-align:center}
+.kt details summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;padding:5px 0;font-size:16px;font-weight:700;line-height:1.3;cursor:pointer;list-style:none}
+.kt details summary::-webkit-details-marker{display:none}
+.kt details summary:after{content:"";flex:none;width:8px;height:8px;margin:-4px 5px 0 0;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.kt details[open] summary:after{margin-top:4px;transform:rotate(225deg)}
+.kt details p{margin:0 0 12px;max-width:72ch;font-size:15.5px;line-height:1.5}
+.kt-x dl{margin:0;font-size:15px}
+.kt-x dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:7px 10px;border-radius:10px}
+.kt-x dl div:nth-child(odd){background:var(--bg)}
+.kt-x dt{color:var(--mut)}.kt-x dd{margin:0;font-weight:700}
+.kt .kt-x .kt-i{margin:8px 10px 14px}
+/* цена и «В корзину» внизу экрана телефона, пока верхняя кнопка не видна */
+.kbar{display:none}
+@media(max-width:759px){
+ .kbar:not([hidden]){position:fixed;z-index:45;inset:auto 10px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 7px 7px 18px;border-radius:100px;background:#fff;box-shadow:0 4px 22px rgba(17,41,146,.18)}
+ .kbar b{font-size:19px;font-weight:800;white-space:nowrap}
+ body .kbar button{min-height:44px;padding:0 24px;border:1px solid #b9d2f0;border-radius:100px;background:var(--ice-fill,#dcebff);color:var(--ice-ink,#14396a);font-family:inherit;font-size:15px;font-weight:650;cursor:pointer}
+ body.kb .cartbar{display:none}
+}
+@media(min-width:760px){
+ .kt .kt-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .kt-g li{padding:18px}.kt-g b{font-size:22px}
+ .kt-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ .kt-2>.kt-p:only-child{grid-column:1/-1}
+ .kt-p{padding:22px 24px}
+ .kt-x dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .kt-x dl div:nth-child(odd){background:none}
+ .kt-x dl div:nth-child(4n+1),.kt-x dl div:nth-child(4n+2){background:var(--bg)}
+}

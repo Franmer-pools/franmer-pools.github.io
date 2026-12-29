@@ -6,6 +6,7 @@
 import json, re, os, html, datetime, glob, math, hashlib
 import podbor
 import artikuly
+import kartochka
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
@@ -566,7 +567,7 @@ def main():
     for x in items:
         keep.add(x['url'])
         p = os.path.join(ROOT, x['url'])
-        h = page(x, G, items)
+        h = kartochka.vstavit(page(x, G, items), x, items)   # подробная карточка, если для товара есть kartochki/<код>.json
         old = open(p, encoding='utf-8').read() if os.path.exists(p) else None
         if old != h:
             open(p, 'w', encoding='utf-8').write(h)
