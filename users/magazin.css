@@ -1,0 +1,228 @@
+/* 29.12.2026 Артём: «Кнопки, цвета и так далее. Будет единый стиль у нас». Один слой поверх стилей кабинета: цвета, кнопки и плашки franmer-shop.ru.
+   Собран из magazin.src.css (sobrat.mjs). Подключён только на /officeR и /officeSh. Снять: убрать строку magazin.css из их index.html. */
+@media screen{
+html:not(#s):not(#s):not(#s):not(#s){--fs-ink:#1c1c1c!important;--fs-mut:#6b6b6b!important;--fs-bg:#f6f6f6!important;--fs-blue:#1852aa!important;--fs-soft:#eaf1fd!important;--fs-info:#dfeafc!important;--fs-sh:0 3px 10px rgba(17,41,146,.08)!important;--fs-sh2:0 0 10px rgba(17,41,146,.05)!important;--fs-go:linear-gradient(100deg,#1852aa,#2670d6)!important;--fs-gosh:0 2px 12px rgba(24,82,170,.14)!important;--fs-ice:linear-gradient(155deg,rgba(244,250,255,.97),rgba(211,231,255,.91))!important;--fs-iceink:#193e78!important;--fs-iceline:#b9d2f0!important;--fs-iceedge:inset 0 1px 0 #ffffffeb,0 2px 6px #2c508407!important;--fs-field:inset 0 0 0 1px #7fb0ee!important;--fs-focus:inset 0 0 0 2px #2f78dd!important;--fs-ok:#2f9e4f!important;--fs-stock:#1d7a3a!important;--fs-gainbg:#dff3e3!important;--fs-gain:#1f7a30!important;--fs-salebg:#ffe7ec!important;--fs-sale:#92243c!important;--fs-old:#34465b!important;--fs-strike:#d13b49!important;--fs-err:#c8161f!important;--fs-errbg:#fdecec!important;--fs-warnbg:#fff3d6!important;--fs-warn:#4a3300!important;--ink:#1c1c1c!important;--muted:#6b6b6b!important;--blue:#1852aa!important;--green:#1f7a30!important;--og-ink:#1c1c1c!important;--og-mut:#6b6b6b!important;--og-acc:#1852aa!important;--og-ice:#193e78!important;--og-soft:#eaf1fd!important;--og-glass:#fff!important;--cb-ink:#1c1c1c!important;--cb-muted:#6b6b6b!important;--cb-line:#e3edfb!important}
+html:not(#s):not(#s):not(#s):not(#s) body:not(.fqReading){background:var(--fs-bg)!important;color:var(--fs-ink)!important;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+html:not(#s):not(#s):not(#s):not(#s) body:not(.fqReading)::before,html:not(#s):not(#s):not(#s):not(#s) body:not(.fqReading)::after{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(#s):not(#s):not(#s):not(#s) body>.wrap.frDesk{background:var(--fs-bg)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(#s):not(#s):not(#s):not(#s).frOv body,html:not(#s):not(#s):not(#s):not(#s).frOv body>.wrap.frDesk{background:none!important;box-shadow:none!important;border-radius:0!important}
+@media(min-width:701px){html:not(#s):not(#s):not(#s):not(#s):not(.frOv) body:not(.fqReading)::before{background:linear-gradient(180deg,#f3f6ff,#e4ecff)!important}
+html:not(#s):not(#s):not(#s):not(#s):not(.frOv) body>.wrap.frDesk{border-radius:30px!important;box-shadow:0 10px 30px rgba(17,41,146,.14)!important}
+}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk .top button{background:#fff!important;border:0!important;box-shadow:var(--fs-sh)!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk .wpUser :is(button,a),html:not(#s):not(#s):not(#s):not(#s) .wpSizes button,html:not(#s):not(#s):not(#s):not(#s) #wpProfile button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border:0!important;border-radius:100px!important;box-shadow:none!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #frRelease,html:not(#s):not(#s):not(#s):not(#s) #frRelease .ofHere{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .wpRestore{background:#fff!important;border:0!important;border-radius:24px!important;box-shadow:var(--fs-sh)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk :is(button,a,summary,[role=button]):focus-visible{outline:2px solid #1852aa!important;outline-offset:2px!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk :is(input,textarea,select):focus-visible{outline:0!important}
+html:not(#s):not(#s):not(#s):not(#s) #frManagerCurrent.officePane{background:#fff!important;border-radius:24px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody label{color:var(--fs-ink)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody form input{background:#fff!important;box-shadow:var(--fs-field)!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody form input:focus{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody form button.primary{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .foot{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .status{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .status.error{background:var(--fs-errbg)!important;color:var(--fs-err)!important;border-radius:16px!important;padding:9px 14px!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .warn{background:var(--fs-warnbg)!important;color:var(--fs-warn)!important;border-radius:16px!important;padding:9px 14px!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody #officeMatches button{background:#fff!important;box-shadow:var(--fs-sh)!important;border-radius:18px!important;color:var(--fs-ink)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody #officeMatches button:hover{background:#fff!important;box-shadow:0 10px 30px rgba(17,41,146,.14)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerLaunch>button{background:#fff!important;border-radius:20px!important;box-shadow:var(--fs-sh)!important;color:var(--fs-ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button svg{background:var(--fs-soft)!important;stroke:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerLaunch>button[aria-pressed=true]{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerLaunch>button[aria-pressed=true] svg{background:var(--fs-go)!important;stroke:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerLaunch>button[aria-pressed=true] .ofSub{color:var(--fs-iceink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofCard,html:not(#s):not(#s):not(#s):not(#s) .officeBody #frOpen1c .o1Card{background:var(--fs-info)!important;border-radius:20px!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofCardTop b,html:not(#s):not(#s):not(#s):not(#s) .officeBody .o1Top b{color:var(--fs-ink)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofCardTop span,html:not(#s):not(#s):not(#s):not(#s) .officeBody .o1Top span{color:var(--fs-ink)!important;font-weight:800!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofCard small,html:not(#s):not(#s):not(#s):not(#s) .officeBody #frOpen1c .o1Sub{color:#34465b!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody #frOpen1c .o1Go:not(.o1Mute){color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .price{background:#fff!important;box-shadow:var(--fs-sh2)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .price strong{color:var(--fs-ink)!important;font-weight:800!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofFull s{color:var(--fs-old)!important;text-decoration-color:var(--fs-strike)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofPct{background:var(--fs-salebg)!important;color:var(--fs-sale)!important;border-radius:8px!important;padding:1px 6px!important;font-size:13px!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofEco{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important;border-radius:10px!important;padding:2px 9px!important;font-weight:800!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .actions button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;box-shadow:none!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .actions button.primary{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofChips{background:#fff!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofChips button{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .ofChips button[aria-pressed=true]{background:var(--fs-ice)!important;color:var(--fs-iceink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody details{background:#fff!important;border-radius:20px!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.kIn{background:#fff!important;border-radius:16px!important;box-shadow:var(--fs-sh2)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.kIn>h4{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.kIn>h4 span,html:not(#s):not(#s):not(#s):not(#s) .pk .kT{color:var(--fs-warn)!important;background:var(--fs-warnbg)!important;border-radius:10px!important;padding:2px 10px!important;justify-self:start!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk .kF{color:var(--fs-warn)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk .kZ,html:not(#s):not(#s):not(#s):not(#s) .pk .kW{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk .kM{background:var(--fs-soft)!important;border-radius:14px!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk .kM p{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.pk .kL{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.pk .kK{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.pk .kK.ok{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important;border-color:transparent!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk .kC{border-radius:20px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk .kS{font-weight:800!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.pk .kA button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk.pk .kA button.m,html:not(#s):not(#s):not(#s):not(#s) .pk.pk .kA button.m:hover{background:var(--fs-go)!important;color:#fff!important;box-shadow:var(--fs-gosh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pk .kD{background:#fff!important;box-shadow:var(--fs-sh2)!important;border-radius:20px!important;color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aipl,html:not(#s):not(#s):not(#s):not(#s) #pmasw .aipl{background:#fff!important;border-radius:24px!important;box-shadow:var(--fs-sh)!important;font-family:inherit!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmasw .aipl{background:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .ait b,html:not(#s):not(#s):not(#s):not(#s) #pmasw .ast b{font-family:inherit!important;color:var(--fs-ink)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .ait small,html:not(#s):not(#s):not(#s):not(#s) #pmasw .ast small{font-family:inherit!important;color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aiv,html:not(#s):not(#s):not(#s):not(#s) #pmasw .asv{border-color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk .ast:focus-visible,html:not(#s):not(#s):not(#s):not(#s) .frDesk .ait:focus-visible{outline:0!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmasw .asn{background:#d7e9ff!important;color:#14396a!important;font-family:inherit!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmasw .asi{font-family:inherit!important;color:var(--fs-ink)!important;border-top-color:#e3edfb!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmasw .asi.nw{font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmasw .asi i,html:not(#s):not(#s):not(#s):not(#s) #pmasw .ase{color:var(--fs-mut)!important;font-family:inherit!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmasw select,html:not(#s):not(#s):not(#s):not(#s) #pmasw .asr{background-color:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;font-family:inherit!important;font-weight:700!important;padding:0 14px!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aic,html:not(#s):not(#s):not(#s):not(#s) #aidlg .ic{background:var(--fs-soft)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aic svg,html:not(#s):not(#s):not(#s):not(#s) #aidlg .ic svg{stroke:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd>div{border-radius:14px!important;padding:5px 10px 6px!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd .h{font-family:inherit!important;color:var(--fs-mut)!important;font-size:11px!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd .v{font-family:inherit!important;font-weight:800!important;font-size:12px!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd .v s{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicb,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicb,html:not(#s):not(#s):not(#s):not(#s) .aicb{background:#fff!important;border-radius:18px!important;box-shadow:var(--fs-field)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicb:focus-within,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicb:focus-within{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) .aicb textarea,html:not(#s):not(#s):not(#s):not(#s) #aidlg textarea,html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aii{font-family:inherit!important;color:var(--fs-ink)!important;caret-color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .aicb textarea::placeholder,html:not(#s):not(#s):not(#s):not(#s) #aidlg textarea::placeholder{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicr button,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicr button{font-family:inherit!important;border-radius:100px!important;background:var(--fs-soft)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicr .g,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicr .g{background:var(--fs-go)!important;color:#fff!important;box-shadow:var(--fs-gosh)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicr .s,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicr .s{background:var(--fs-err)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .aicr .d b{background:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aie{color:var(--fs-err)!important;font-family:inherit!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) #frAiRetry{color:var(--fs-blue)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg{background:var(--fs-bg)!important;color:var(--fs-ink)!important;font-family:Manrope,system-ui,sans-serif!important;border-radius:30px!important;box-shadow:0 10px 30px rgba(17,41,146,.14)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg::backdrop,html:not(#s):not(#s):not(#s):not(#s) .frOrderDialog::backdrop,html:not(#s):not(#s):not(#s):not(#s) #frDialog::backdrop{background:rgba(25,53,84,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .ah b{color:var(--fs-ink)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .ah small{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .ah button{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .ah .nw{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;padding:8px 14px!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p{border-radius:20px!important;box-shadow:var(--fs-sh2)!important;background:#fff!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.q{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;font-weight:600!important;box-shadow:inset 0 0 0 1px var(--fs-iceline)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.a b{font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.a th,html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.a td{border-color:#ccddf2!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.a th{background:var(--fs-soft)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.e{background:var(--fs-errbg)!important;color:var(--fs-err)!important;font-weight:600!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.e .rq{background:#fff!important;color:var(--fs-blue)!important;border-radius:100px!important;padding:8px 16px!important;font-weight:700!important;text-decoration:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.w{background:var(--fs-info)!important;color:var(--fs-ink)!important;font-weight:600!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.w .hg{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.m,html:not(#s):not(#s):not(#s):not(#s) #aidlg .h2,html:not(#s):not(#s):not(#s):not(#s) #aidlg .h3,html:not(#s):not(#s):not(#s):not(#s) #aidlg .am,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aby,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aq,html:not(#s):not(#s):not(#s):not(#s) #aidlg .fb,html:not(#s):not(#s):not(#s):not(#s) #aidlg .tgd,html:not(#s):not(#s):not(#s):not(#s) #aidlg .ls{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .h1{color:var(--fs-ink)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .tb,html:not(#s):not(#s):not(#s):not(#s) #aidlg .mm{color:var(--fs-err)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .fb button,html:not(#s):not(#s):not(#s):not(#s) #aidlg .rl button,html:not(#s):not(#s):not(#s):not(#s) #aidlg .am button{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .rk button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .xt{background:var(--fs-soft)!important;color:var(--fs-ink)!important;border-radius:14px!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .gk{background:var(--fs-go)!important;color:#fff!important;border-radius:100px!important;font-family:inherit!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .ak input,html:not(#s):not(#s):not(#s):not(#s) #aidlg .wzf input{border-radius:13px!important;box-shadow:var(--fs-field)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .tgd input{accent-color:var(--fs-ok)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofSecHead{color:var(--fs-ink)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofSecHead svg{stroke:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofEmpty,html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofCallCard,html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk{background:#fff!important;border-radius:20px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofEmpty{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofCallCard:active{background:var(--fs-soft)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofCallTop span,html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofCallWho,html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofFullLb{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofFullTx hr{background:#e3edfb!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofMore{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;box-shadow:none!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input{box-shadow:var(--fs-field)!important;border-radius:100px!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input:focus{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input::placeholder{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk form button{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAns{background:var(--fs-info)!important;border-radius:20px!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAnsLink{color:var(--fs-blue)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frWork.frManagerTabs>:is(#fmOffers,#frStock,#frDrawings){background:#fff!important;border:0!important;border-radius:24px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frWork>.frBlock>summary{color:var(--fs-ink)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #frWork>.frBlock>summary::after,html:not(#s):not(#s):not(#s):not(#s) .fmItem>summary::after{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frExplain{color:var(--fs-mut)!important;font-size:14px!important;line-height:1.45!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem{background:#fff!important;border-radius:20px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem .wpDesc b{color:var(--fs-ink)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem small,html:not(#s):not(#s):not(#s):not(#s) .fmItem>div,html:not(#s):not(#s):not(#s):not(#s) #fmOffers .fmCount,html:not(#s):not(#s):not(#s):not(#s) .wpFilters p{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem small strong{color:var(--fs-ink)!important;font-weight:800!important}
+html:not(#s):not(#s):not(#s):not(#s) #fmQuery{border:0!important;border-radius:100px!important;background:#fff!important;box-shadow:var(--fs-field)!important;color:var(--fs-ink)!important;padding-inline:18px!important}
+html:not(#s):not(#s):not(#s):not(#s) #fmQuery:focus{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers .fmItem>div button{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers .wpCompare{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;box-shadow:none!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers #go,html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers .wpFilters button,html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers>button{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers button[aria-pressed=true]{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) .wpComparison{background:var(--fs-info)!important;color:var(--fs-ink)!important;border-radius:20px!important}
+html:not(#s):not(#s):not(#s):not(#s) #frRefresh{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border:0!important;border-radius:100px!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .wg{background:transparent!important;padding:0!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.sp,html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.sp.c0{background:var(--fs-info)!important;border-radius:18px!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.sp[data-a]:active,html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.av[data-a]:active{background:#d3e7ff!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pos>.blk{border-radius:18px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c{background:var(--fs-soft)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack :is(.lbl,.ofBack,.rf){color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl .lbl{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .lb .no,html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .ofBack{color:var(--fs-blue)!important;background:none!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl .nm{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl :is(.sec,.art,.u){color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl :is(.pa,.pa b),html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c :is(.prof,.prof b){color:var(--fs-gain)!important;font-weight:800!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .prof{border-top-color:#ccddf2!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld{border:0!important;border-radius:8px!important;box-shadow:var(--fs-field)!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld:focus{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld[readonly]{box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack .frReplace,html:not(#s):not(#s):not(#s):not(#s) .fq #fqVerify{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frIn1c button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frIn1c .o1Tabs button[aria-pressed=true]{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;box-shadow:inset 0 0 0 1px var(--fs-iceline)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frIn1c .o1For,html:not(#s):not(#s):not(#s):not(#s) #frOpen1c .o1Note,html:not(#s):not(#s):not(#s):not(#s) #frOpen1c .o1Cap{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .dlg{background:#fff!important;border-radius:24px!important;box-shadow:0 10px 30px rgba(17,41,146,.14)!important}
+html:not(#s):not(#s):not(#s):not(#s) .dlg p{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .dlg .bb button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .dlg .bb .yes{background:var(--fs-go)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) #tip{background:#fff!important;color:var(--fs-ink)!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(17,41,146,.14)!important}
+html:not(#s):not(#s):not(#s):not(#s) .fr80-skeleton i{background-color:var(--fs-soft)!important;background-image:linear-gradient(100deg,#eaf1fd 25%,#f3f8fe 50%,#eaf1fd 75%)!important}
+html:not(#s):not(#s):not(#s):not(#s) #officeState.ofWait{color:var(--fs-ink)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) #officeState.ofWait::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231852aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h12M6 22h12'/%3E%3Cpath d='M7 2c0 5 10 6 10 10S7 17 7 22'/%3E%3Cpath d='M17 2c0 5-10 6-10 10s10 5 10 10'/%3E%3Cpath d='M9 19h6' stroke-width='3'/%3E%3C/svg%3E")!important}
+html:not(#s):not(#s):not(#s):not(#s) .frOrderDialog{border:0!important;border-radius:30px!important;background:var(--fs-bg)!important;color:var(--fs-ink)!important;box-shadow:0 10px 30px rgba(17,41,146,.14)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frOrderDialog li:not(:last-child){border-bottom-color:#e3edfb!important}
+html:not(#s):not(#s):not(#s):not(#s) .frOrderDialog button{border:0!important;border-radius:100px!important;background:var(--fs-soft)!important;color:var(--fs-blue)!important;font-weight:700!important;padding:6px 14px!important}
+html:not(#s):not(#s):not(#s):not(#s) .frOrderDialog .frOrderFoot button:last-child{background:var(--fs-go)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog{background:linear-gradient(180deg,#f3f6ff,#e4ecff)!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog .pbox{background:#fff!important;border:0!important;border-radius:30px!important;box-shadow:var(--fs-sh)!important;font-family:Manrope,system-ui,sans-serif!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcode{background:#fff!important;border:0!important;border-radius:13px!important;box-shadow:var(--fs-field)!important;color:var(--fs-ink)!important;font-family:inherit!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcode:focus{outline:0!important;box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pf .go{background:var(--fs-go)!important;color:#fff!important;border:0!important;border-radius:100px!important;font-family:inherit!important;font-weight:700!important;box-shadow:var(--fs-gosh)!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pown{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border:0!important;border-radius:100px!important;font-family:inherit!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcodeHelp a{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk .top{margin-bottom:8px!important;gap:8px!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerCurrent.officePane{background:none!important;box-shadow:none!important;padding:2px 0 0!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody form input{box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody form input:focus{box-shadow:0 10px 30px rgba(17,41,146,.14)!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody label{padding-left:4px!important}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody .foot{padding-left:4px!important;margin-top:4px!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmadmai #pmaiw .wrap{padding-inline:0!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk .frBlock>summary:focus-visible{outline:0!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmadmai>.ofHelp{color:var(--fs-mut)!important;font-size:14px!important;line-height:1.45!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem .mcPanel .mcSurname{color:var(--fs-ink)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem .mcPanel .mcAmount{color:var(--fs-ink)!important;font-weight:800!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem .mcPanel .mcAddress,html:not(#s):not(#s):not(#s):not(#s) .fmItem .mcHeader .mcWhen{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem .mcHeader .mcNumber{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .fmItem .mcPanel .mcArrow,html:not(#s):not(#s):not(#s):not(#s) .fmItem>summary::after{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk .wpUser :is(button,a){font-size:14px!important;min-height:40px!important;padding:0 14px!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpDbSlot button{background:none!important;padding:0 6px!important;color:var(--fs-mut)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd>div[style*="#2e9e5b"]{--wc:var(--fs-gain)!important;--wb:var(--fs-gainbg)!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd>div[style*="#2b6cb0"]{--wc:var(--fs-blue)!important;--wb:var(--fs-soft)!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd>div[style*="#c97a12"]{--wc:var(--fs-warn)!important;--wb:var(--fs-warnbg)!important}
+html:not(#s):not(#s):not(#s):not(#s) .aiwd>div[style*="#d64545"]{--wc:var(--fs-err)!important;--wb:var(--fs-errbg)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.q{box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .p.e .rq{margin:8px 0 0!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl .fw[data-sk]{background:var(--fs-salebg)!important;border-radius:8px!important;padding:1px 6px!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl .fw[data-sk] :is(.fd,.u){color:var(--fs-sale)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frWork.frManagerTabs>#frQuote{background:#fff!important;border:0!important;border-radius:24px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote :is(.fr80-label,.fr80-hint,.mkCap,.wpAction span){color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .wpComposer{background:#fff!important;border-radius:18px!important;box-shadow:var(--fs-field)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .wpComposer:focus-within{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote #wpTask{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote #wpTask::placeholder{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice{background:var(--fs-soft)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice svg{stroke:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice.wpListening{background:var(--fs-err)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice.wpListening svg{stroke:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpMake,html:not(#s):not(#s):not(#s):not(#s) .fq button.fqPrimary{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #frQuote .mkHelp{background:var(--fs-soft)!important;border-radius:18px!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog .plg{background:var(--fs-soft)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk button:not(:disabled):active,html:not(#s):not(#s):not(#s):not(#s) #aidlg button:not(:disabled):active{filter:brightness(.93)!important}
+html:not(#s):not(#s):not(#s):not(#s).frOv .frDesk #frWork.frManagerTabs>#frStock{background:none!important;box-shadow:none!important;border-radius:0!important}
+@media(max-width:340px){html:not(#s):not(#s):not(#s):not(#s) .frDesk #frManagerLaunch>button{grid-template-columns:32px minmax(0,1fr)!important;column-gap:8px!important;padding-right:6px!important}
+html:not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button svg{width:32px!important;height:32px!important;padding:7px!important;border-radius:12px!important}
+}
+html:not(#s):not(#s):not(#s):not(#s) .officeBody #officeMatches button{padding:10px 14px!important}
+}
