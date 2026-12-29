@@ -6,7 +6,7 @@ import zakupka_strazh as strazh
 GAS = 'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'
 RETAIL = 'montazh/retail.json'
 # Постоянные данные позиции в реестре: ночная проверка их не трогает, меняет только цену.
-KEEP = ('name', 'art', 'ref', 'mn', 'q', 'qd', 'u', 'off', 'why', 'lk', 'md', 'bh', 'rv')   # bh — сверенные пары «цена, средняя» (nacenka.py), md — день, когда смотрели цены магазинов
+KEEP = ('name', 'art', 'ref', 'mn', 'q', 'qd', 'u', 'off', 'why', 'lk', 'md', 'bh', 'rv', 'rk', 'mh')   # bh — сверенные пары «цена, средняя» (nacenka.py), md — день, когда смотрели цены магазинов
 REPORT = 'montazh/price-night.json'
 PATCH = 'patch.json'
 # Данные рабочей 1С (сервер, обновление №44): пока Артём не сказал «ставь», только сравниваем и пишем в отчёт.

@@ -17,6 +17,10 @@
   bh — последние пары [цена по правилу, средняя, процент, день]. Нет подходящей пары или она старше HOLD_DAYS: цену держит
   закупка, тогда процент честный, меньше 20.
   Если mn не ниже средней, скидки нет: rs_old, sd и st не пишутся.
+Самая низкая цена (Артём 26.12.2026: «наш товар должен быть по самой низкой цене на рынке», «просто тупо ниже всех»): если живой магазин
+  из shops дешевле средней минус 20%, наша цена на NIZHE% ниже него; процент тогда больше 20 и тоже настоящий.
+  Не считаются: сайты из NE_ZHIVOI (сами пишут, что цена не окончательная) и цена ниже ANOMAL от средней — старый сайт или чужой товар.
+  rk — [цена, день]: цена живого магазина, найденная руками в Яндексе, действует RK_DAYS дней. mh=1 — ниже 20% сами не опускаемся: закупку проверить нечем.
 Нет ни магазинов, ни розницы 1С: цена прежняя (r минус 15%), без скидки.
 Б/у (u=1): скидка 50% от расчётной обычной цены (средняя минус 15%), как раньше; ограничение по закупке на неё не действует.
 Итог — поле rs: его показывают витрина, страницы товаров, корзина, чат, оплата и файл для Яндекс Товаров.
@@ -29,6 +33,10 @@ SKIDKA = 20           # процентов от средней цены мага
 BASE15 = 15           # расчётная обычная цена: основа для б/у и для товара, которому не с чем сравнить
 MIN_SHOW = 3          # скидку меньше 3% не рисуем
 HOLD_DAYS = 7         # сколько дней держим сверенную пару, если сервер молчит
+NIZHE = 1             # на сколько процентов ставим ниже самого дешёвого живого магазина
+ANOMAL = 0.7          # цена магазина ниже этой доли средней — аномальная, не догоняем
+NE_ZHIVOI = ('vse-bas.ru',)
+RK_DAYS = 30
 RETAIL = 'montazh/retail.json'
 
 
@@ -77,13 +85,38 @@ def regular_site_price(e):
     return floor(e, round((e['r'] if m is None else m) * (100 - (lik(e) or BASE15)) / 100))
 
 
+def cheapest(e, today=None):
+    """Самая низкая цена живого магазина или None."""
+    m = market_mean(e)
+    if m is None or e.get('u') or lik(e) or e.get('mh'):
+        return None
+    ps = [s['p'] for s in e['shops'] if isinstance(s, dict) and isinstance(s.get('p'), (int, float)) and s['p'] > 0 and s.get('s') not in NE_ZHIVOI]
+    rk = e.get('rk')
+    if rk and rk[1] >= ((today or datetime.date.today()) - datetime.timedelta(days=RK_DAYS)).isoformat():
+        ps.append(rk[0])
+    ps = [p for p in ps if p >= m * ANOMAL]
+    return min(ps) if ps else None
+
+
+def target(e, old, today=None):
+    """Цена по правилу: средняя минус процент, но ниже самого дешёвого живого магазина."""
+    v = rnd(old * (100 - pct(e)) / 100)
+    c = cheapest(e, today)
+    return v if c is None else min(v, int(c * (100 - NIZHE) / 100))
+
+
+def shown(e, p, old):
+    """Процент, который видит покупатель, — от настоящей цены."""
+    return pct(e) if p == rnd(old * (100 - pct(e)) / 100) else int((1 - p / old) * 100)
+
+
 def rule_price(e):
     """Цена нового товара по правилу до сверки с закупкой: её читает сервер. None — б/у или цены нет. Снятым товарам тоже: вернутся с готовой границей."""
     if not e or e.get('u') or not e.get('r'):
         return None
     b = compare_base(e)
     if b:
-        return rnd(b[0] * (100 - pct(e)) / 100)
+        return target(e, b[0])
     return round(e['r'] * (100 - (lik(e) or BASE15)) / 100)
 
 
@@ -91,7 +124,7 @@ def held(e, today=None):
     """Сверенная сервером пара [цена, средняя, процент, день], на которой держится mn. None — mn держит закупка."""
     day = (today or datetime.date.today()) - datetime.timedelta(days=HOLD_DAYS)
     for h in e.get('bh') or []:
-        if h[0] == e.get('mn') and h[2] == pct(e) and rnd(h[1] * (100 - h[2]) / 100) == h[0] and h[3] >= day.isoformat():
+        if h[0] == e.get('mn') and h[2] >= pct(e) and h[0] <= rnd(h[1] * (100 - pct(e)) / 100) and h[3] >= day.isoformat():
             return h
     return None
 
@@ -103,7 +136,8 @@ def remember(e, today=None):
         e.pop('bh', None)
         return
     day = (today or datetime.date.today()).isoformat()
-    new = [rnd(b[0] * (100 - pct(e)) / 100), b[0], pct(e), day]
+    v = target(e, b[0], today)
+    new = [v, b[0], shown(e, v, b[0]), day]
     old = [h for h in e.get('bh') or [] if h[:3] != new[:3]]
     keep = [h for h in old if h[0] == e.get('mn')][-1:]
     e['bh'] = keep + [h for h in old if h not in keep][-2:] + [new]
@@ -120,13 +154,13 @@ def quote(e, today=None):
     if b is None:
         return {'rs': reg}
     old, st = b
-    pc = pct(e)
-    v = rnd(old * (100 - pc) / 100)
+    v = target(e, old, today)
+    pc = shown(e, v, old)
     p = floor(e, v)
     if p > v and held(e, today):
         p, old, pc = held(e, today)[:3]
         v = p
-    sd = pc if p == v else int((1 - p / old) * 100)
+    sd = pc if p == v else shown(e, p, old)
     if p >= old or sd < MIN_SHOW:
         return {'rs': p}
     return {'rs': p, 'rs_old': old, 'sd': sd, 'st': st}
