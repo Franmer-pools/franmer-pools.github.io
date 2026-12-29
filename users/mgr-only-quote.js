@@ -125,7 +125,7 @@ function speakTask(){
  const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Engine){micUnavailable();task.focus();return}
  try{
- let heard=false,failed='';
+ let heard=false,failed='',began=false;
  const r=dictation=new Engine();r.lang='ru-RU';r.interimResults=false;
  r.continuous=!/Android/i.test(navigator.userAgent); /* длинное задание с паузами; на Android непрерывный режим повторяет фразы */
  r.onresult=e=>{
@@ -142,10 +142,12 @@ function speakTask(){
   }
   task.value=combined;note.textContent='Слушаю…'
  };
+ r.onstart=r.onaudiostart=()=>{began=true};
  r.onerror=e=>{if(dictation===r)failed=e?.error||'error'};
  r.onend=()=>{if(dictation!==r)return;stopVoice();
   if(heard)idleMessage();
   else if(failed&&failed!=='no-speech'&&failed!=='aborted')micUnavailable(note,failed);
+  else if(!began)note.textContent='Микрофон на этом устройстве не отвечает. Проверьте, что он включён в настройках и не занят другой программой, или впишите задание текстом.';
   else note.textContent='Ничего не услышала. Нажмите микрофон и повторите.'};
  note.textContent='Слушаю…';by('wpVoice').classList.add('wpListening');by('wpVoice').setAttribute('aria-pressed','true');r.start()
  }catch{stopVoice();micUnavailable()}
