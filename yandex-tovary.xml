@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-28T11:31+03:00">
+<yml_catalog date="2026-12-29T10:27+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -34,44 +34,45 @@
 </offer>
 <offer id="6ee1e5a34a3d6e" available="true">
 <name>Bionet, колба для титановых элекродов</name>
+<vendorCode>RCS22</vendorCode>
 <url>https://franmer-shop.ru/tovar/bionet-kolba-dlya-titanovyh-elekrodov-6ee1e5.html</url>
 <price>10398</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/6ee1e5a34a3d6e.jpg</picture>
-<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Новый товар со склада в Москве.</description>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Артикул RCS22. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="e6b6429eb1ae7c" available="true">
 <name>Flatline Midi корпус форсунки серии М10112-ХХ</name>
-<vendorCode>С-М00112-10</vendorCode>
+<vendorCode>C-M00112-10</vendorCode>
 <url>https://franmer-shop.ru/tovar/flatline-midi-korpus-forsunki-serii-m10112-hh-e6b642.html</url>
 <price>1250</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/e6b6429eb1ae7c.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул С-М00112-10. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул C-M00112-10. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="751c6aea730aa6" available="true">
 <name>Flatline MidiJet внутренняя часть кольцо Х-М10112-20</name>
-<vendorCode>С-М00112-20</vendorCode>
+<vendorCode>C-M00112-20</vendorCode>
 <url>https://franmer-shop.ru/tovar/flatline-midijet-vnutrennyaya-chast-kolco-h-m10112-20-751c6a.html</url>
 <price>794</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/751c6aea730aa6.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул С-М00112-20. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул C-M00112-20. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="5a01c25b808e40" available="true">
 <name>Flatline водозабор для толщины стенок 2-10 мм</name>
-<vendorCode>С-М00252</vendorCode>
+<vendorCode>C-M00252</vendorCode>
 <url>https://franmer-shop.ru/tovar/flatline-vodozabor-dlya-tolschiny-stenok-2-10-mm-5a01c2.html</url>
 <price>3227</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/5a01c25b808e40.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул С-М00252. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул C-M00252. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="04837b08273be6" available="true">
@@ -174,13 +175,13 @@
 </offer>
 <offer id="9ddbf197d30cb2" available="true">
 <name>MidiJet шар 0161</name>
-<vendorCode>С-0161</vendorCode>
+<vendorCode>C-0161</vendorCode>
 <url>https://franmer-shop.ru/tovar/midijet-shar-0161-9ddbf1.html</url>
 <price>797</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/9ddbf197d30cb2.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул С-0161. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул C-0161. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="a20b3571220ed8" available="true">
@@ -195,13 +196,13 @@
 </offer>
 <offer id="290ec0295eea65" available="true">
 <name>SuperJet Small серии 0504-51</name>
-<vendorCode>Р-0504-51</vendorCode>
+<vendorCode>P-0504-51</vendorCode>
 <url>https://franmer-shop.ru/tovar/superjet-small-serii-0504-51-290ec0.html</url>
 <price>1159</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/290ec0295eea65.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул Р-0504-51. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул P-0504-51. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="4987e575e3b61a" available="true">
@@ -352,102 +353,113 @@
 </offer>
 <offer id="ed118b9be0e111" available="true">
 <name>Автоматический выключатель SE EASY 9 3П 25А С 4,5кА 400В</name>
+<vendorCode>EZ9F34325</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-se-easy-9-3p-25a-s-4-5ka-400v-ed118b.html</url>
 <price>1457</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/ed118b9be0e111.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Характеристики: напряжение — 400 В. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул EZ9F34325. Характеристики: напряжение — 400 В. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="afe4e5f687ca11" available="true">
 <name>Автоматический выключатель SH201L, 10 А, 1 полюс, АВВ</name>
+<vendorCode>2CDS241001R0104</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-10-a-1-polyus-avv-afe4e5.html</url>
 <price>331</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/afe4e5f687ca11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS241001R0104. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="afe4e60087ca11" available="true">
 <name>Автоматический выключатель SH201L, 25 А, 1 полюс, АВВ</name>
+<vendorCode>2CDS241001R0254</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-25-a-1-polyus-avv-afe4e6.html</url>
 <price>332</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/afe4e60087ca11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS241001R0254. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="1745b4d0d99c11" available="true">
 <name>Автоматический выключатель SH201L, 32А, 1 полюс, АВВ</name>
+<vendorCode>2CDS241001R0324</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-32a-1-polyus-avv-1745b4.html</url>
 <price>343</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/1745b4d0d99c11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS241001R0324. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="280f2147a96711" available="true">
 <name>Автоматический выключатель SH201L, 40А, 1 полюс, АВВ</name>
+<vendorCode>2CDS241001R0404</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-40a-1-polyus-avv-280f21.html</url>
 <price>312</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/280f2147a96711.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS241001R0404. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="a0ee40e2567d11" available="true">
 <name>Автоматический выключатель SH201L, 6А, 1 полюс, АВВ</name>
+<vendorCode>2CDS241001R0064</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh201l-6a-1-polyus-avv-a0ee40.html</url>
 <price>380</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/a0ee40e2567d11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS241001R0064. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="fd9fe5b2d5ff11" available="true">
 <name>Автоматический выключатель SH202L, 6А, 2 полюс, АВВ</name>
+<vendorCode>2CDS242001R0064</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh202l-6a-2-polyus-avv-fd9fe5.html</url>
 <price>944</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/fd9fe5b2d5ff11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS242001R0064. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="afe4e5f887ca11" available="true">
 <name>Автоматический выключатель SH203L, 10А, 3 полюса, АВВ</name>
+<vendorCode>2CDS243001R0104</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-10a-3-polyusa-avv-afe4e5.html</url>
 <price>1166</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/afe4e5f887ca11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS243001R0104. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="afe4e60287ca11" available="true">
 <name>Автоматический выключатель SH203L, 20А, 3 полюса, АВВ</name>
+<vendorCode>2CDS243001R0204</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-20a-3-polyusa-avv-afe4e6.html</url>
 <price>1370</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/afe4e60287ca11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS243001R0204. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="de186b424f1611" available="true">
 <name>Автоматический выключатель SH203L, 25А, 3 полюса, АВВ</name>
+<vendorCode>2CDS243001R0254</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-25a-3-polyusa-avv-de186b.html</url>
 <price>1448</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/de186b424f1611.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS243001R0254. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="afe4e60887ca11" available="true">
 <name>Автоматический выключатель SH203L, 40А, 3 полюса, АВВ</name>
+<vendorCode>2CDS243001R0404</vendorCode>
 <url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-sh203l-40a-3-polyusa-avv-afe4e6.html</url>
 <price>1639</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/afe4e60887ca11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул 2CDS243001R0404. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="3d38055a195538" available="true">
 <name>Адаптер крышки скиммеров ЕВРО, (пластик)</name>
@@ -867,13 +879,13 @@
 </offer>
 <offer id="934b479964d83e" available="true">
 <name>Картридж для HAYWARD STAR-CLEAR 11 м3/ч (CX0500RE)</name>
-<vendorCode>16005</vendorCode>
+<vendorCode>CX0500RE</vendorCode>
 <url>https://franmer-shop.ru/tovar/kartridzh-dlya-hayward-star-clear-11-m3-ch-cx0500re-934b47.html</url>
 <price>14458</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/934b479964d83e.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Это запасная часть. Страна производства Франция, артикул 16005. Характеристики: производительность — 11 м³/ч. Новый товар со склада в Москве.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Это запасная часть. Страна производства Франция, артикул CX0500RE. Характеристики: производительность — 11 м³/ч. Новый товар со склада в Москве.</description>
 <country_of_origin>Франция</country_of_origin>
 </offer>
 <offer id="e6052a4472850c" available="true">
@@ -1017,13 +1029,13 @@
 </offer>
 <offer id="29ac032f2834fd" available="true">
 <name>Корпус водозабора прямой</name>
-<vendorCode>Р-5001</vendorCode>
+<vendorCode>P-5001</vendorCode>
 <url>https://franmer-shop.ru/tovar/korpus-vodozabora-pryamoy-29ac03.html</url>
 <price>484</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/29ac032f2834fd.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул Р-5001. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул P-5001. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="3871489c6d482e" available="true">
@@ -1050,24 +1062,24 @@
 </offer>
 <offer id="3ff2b3698abc2a" available="true">
 <name>Круглая рама их нерж стали для фонаря SSL ЕСО 300 Вт</name>
-<vendorCode>Е803001</vendorCode>
+<vendorCode>E803001</vendorCode>
 <url>https://franmer-shop.ru/tovar/kruglaya-rama-ih-nerzh-stali-dlya-fonarya-ssl-eso-300-vt-3ff2b3.html</url>
 <price>20125</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/3ff2b3698abc2a.jpg</picture>
-<description>Подводное освещение бассейна. Это запасная часть. Страна производства Германия, артикул Е803001. Характеристики: мощность — 300 Вт; материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+<description>Подводное освещение бассейна. Это запасная часть. Страна производства Германия, артикул E803001. Характеристики: мощность — 300 Вт; материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="9909f51e3e2134" available="true">
 <name>Крышка Аэро джет</name>
-<vendorCode>Р-W-0142-2/5</vendorCode>
+<vendorCode>P-W-0142-2/5</vendorCode>
 <url>https://franmer-shop.ru/tovar/kryshka-aero-dzhet-9909f5.html</url>
 <price>246</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/9909f51e3e2134.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул Р-W-0142-2/5. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул P-W-0142-2/5. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="45515dacc2e382" available="true">
 <name>Крышка водозабора</name>
@@ -1288,7 +1300,7 @@
 <vendor>Fairland</vendor>
 <vendorCode>20682</vendorCode>
 <url>https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html</url>
-<price>8321</price>
+<price>8316</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/502cdfc40f642a.jpg</picture>
@@ -1316,12 +1328,13 @@
 </offer>
 <offer id="94a4ade0251e11" available="true">
 <name>Модульный контактор ST-25-11 с индикатором включения, F&amp;F</name>
+<vendorCode>EA13.001.002</vendorCode>
 <url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-25-11-s-indikatorom-vklyucheniya-f-f-94a4ad.html</url>
 <price>1403</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/94a4ade0251e11.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул EA13.001.002. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="02d09c0a428611ee854a4ea14262873a" available="true">
 <name>Модульный контактор ST-25-40 с индикатором включения, F&amp;F</name>
@@ -1335,13 +1348,13 @@
 </offer>
 <offer id="80b538847c7211" available="true">
 <name>Модульный контактор ST-40-40 с индикатором включения, F&amp;F</name>
-<vendorCode>ЕА13.001.004</vendorCode>
+<vendorCode>EA13.001.004</vendorCode>
 <url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-40-40-s-indikatorom-vklyucheniya-f-f-80b538.html</url>
 <price>3700</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/80b538847c7211.jpg</picture>
-<description>Автоматика и электрика для оборудования бассейна. Артикул ЕА13.001.004. Новый товар со склада в Москве.</description>
+<description>Автоматика и электрика для оборудования бассейна. Артикул EA13.001.004. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="8b1d1f7508bd7b" available="true">
 <name>Накладка водозабора 5031-2</name>
@@ -1369,12 +1382,13 @@
 <offer id="011670119c9623" available="true">
 <name>Насос LME Niagara NI 200T</name>
 <vendor>LME</vendor>
+<vendorCode>NI200T</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-lme-niagara-ni-200t-011670.html</url>
 <price>62038</price>
 <currencyId>RUR</currencyId>
 <categoryId>10</categoryId>
 <picture>https://franmer-shop.ru/img/011670119c9623.jpg</picture>
-<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Производитель LME, страна производства Германия. Новый товар со склада в Москве.</description>
+<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Производитель LME, страна производства Германия, артикул NI200T. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="ac622777dc4acc" available="true">
@@ -1486,12 +1500,13 @@
 </offer>
 <offer id="d4ad7d8d1727fe" available="true">
 <name>Обратный клапан (Р-71032-1)</name>
+<vendorCode>P-71032-1</vendorCode>
 <url>https://franmer-shop.ru/tovar/obratnyy-klapan-r-71032-1-d4ad7d.html</url>
 <price>1541</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/d4ad7d8d1727fe.jpg</picture>
-<description>Арматура для трубной обвязки бассейна. Это запасная часть. Новый товар со склада в Москве.</description>
+<description>Арматура для трубной обвязки бассейна. Это запасная часть. Артикул P-71032-1. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="ca79fdadf9c0ba" available="true">
 <name>Панель управления Behncke Control-PLUS</name>
@@ -1507,13 +1522,13 @@
 </offer>
 <offer id="33625585ee7536" available="true">
 <name>Плоское уплотнение 5000-D</name>
-<vendorCode>Р-5000-D</vendorCode>
+<vendorCode>P-5000-D</vendorCode>
 <url>https://franmer-shop.ru/tovar/ploskoe-uplotnenie-5000-d-336255.html</url>
 <price>156</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/33625585ee7536.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул Р-5000-D. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул P-5000-D. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="34f24438dcd3e5" available="true">
@@ -1922,13 +1937,12 @@
 </offer>
 <offer id="e19698714ef9ea" available="true">
 <name>Раствор для хранения электродов калий хлористый KCL-3M, 100 мл</name>
-<vendorCode>100-МЛ</vendorCode>
 <url>https://franmer-shop.ru/tovar/rastvor-dlya-hraneniya-elektrodov-kaliy-hloristyy-kcl-3m-100-ml-e19698.html</url>
 <price>650</price>
 <currencyId>RUR</currencyId>
 <categoryId>2</categoryId>
 <picture>https://franmer-shop.ru/img/e19698714ef9ea.jpg</picture>
-<description>Химия для ухода за водой бассейна. Страна производства Россия, артикул 100-МЛ. Новый товар со склада в Москве.</description>
+<description>Химия для ухода за водой бассейна. Страна производства Россия. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="b388c7af3a463e" available="true">
@@ -1944,24 +1958,24 @@
 </offer>
 <offer id="997b7126155176" available="true">
 <name>Резьбовое соединение водозабора 5012</name>
-<vendorCode>Р-5012</vendorCode>
+<vendorCode>P-5012</vendorCode>
 <url>https://franmer-shop.ru/tovar/rezbovoe-soedinenie-vodozabora-5012-997b71.html</url>
 <price>608</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/997b7126155176.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул Р-5012. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул P-5012. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="ae0ee76f7b9bd2" available="true">
 <name>Резьбовое соединение водозабора 5013</name>
-<vendorCode>Р-5013</vendorCode>
+<vendorCode>P-5013</vendorCode>
 <url>https://franmer-shop.ru/tovar/rezbovoe-soedinenie-vodozabora-5013-ae0ee7.html</url>
 <price>608</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/ae0ee76f7b9bd2.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул Р-5013. Новый товар со склада в Москве.</description>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул P-5013. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
 </offer>
 <offer id="42e7a5e297b911" available="true">
@@ -2215,7 +2229,7 @@
 <name>Сток донный (нерж. сталь/бронза), с боковым патрубком</name>
 <vendorCode>A201502000</vendorCode>
 <url>https://franmer-shop.ru/tovar/stok-donnyy-nerzh-stal-bronza-s-bokovym-patrubkom-22c320.html</url>
-<price>20235</price>
+<price>20173</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/22c320de89d11f.jpg</picture>
@@ -2414,7 +2428,7 @@
 <vendor>Elecro</vendor>
 <vendorCode>17463</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploobmennik-elecro-sst-36-kw-titanium-spiralnyy-31308b.html</url>
-<price>48081</price>
+<price>47894</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/31308bd52f153b.jpg</picture>
@@ -2621,16 +2635,6 @@
 <picture>https://franmer-shop.ru/img/fd3ff4c2bf1111.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Артикул 200224. Новый товар со склада в Москве.</description>
 </offer>
-<offer id="cf99d763d15dec" available="true">
-<name>Устройство КаМар</name>
-<url>https://franmer-shop.ru/tovar/ustroystvo-kamar-cf99d7.html</url>
-<price>9600</price>
-<currencyId>RUR</currencyId>
-<categoryId>11</categoryId>
-<picture>https://franmer-shop.ru/img/cf99d763d15dec.jpg</picture>
-<description>Запасная часть для оборудования бассейна. Страна производства Россия. Новый товар со склада в Москве.</description>
-<country_of_origin>Россия</country_of_origin>
-</offer>
 <offer id="3ae18835b398ea" available="true">
 <name>Фильтр Iris с прозрачным люком, диам 45 см, с клапаном и манометром</name>
 <vendorCode>03030452</vendorCode>
@@ -2771,13 +2775,13 @@
 <offer id="2ab6387d3b820a" available="true">
 <name>Фильтр картриджный HAYWARD STAR CLEAR 11м3/ч (C0500 EURO)</name>
 <vendor>Hayward</vendor>
-<vendorCode>1001093</vendorCode>
+<vendorCode>C0500EURO</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtr-kartridzhnyy-hayward-star-clear-11m3-ch-c0500-euro-2ab638.html</url>
 <price>39860</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/2ab6387d3b820a.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Производитель Hayward, страна производства Франция, артикул 1001093. Характеристики: производительность — 11 м³/ч. Новый товар со склада в Москве.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Производитель Hayward, страна производства Франция, артикул C0500EURO. Характеристики: производительность — 11 м³/ч. Новый товар со склада в Москве.</description>
 <country_of_origin>Франция</country_of_origin>
 </offer>
 <offer id="17c91bb6846bc6" available="true">
@@ -2864,13 +2868,13 @@
 <offer id="a126bf34304ebd" available="true">
 <name>Фильтровальная установка HAYWARD PWL 401 (81070), 6м3/ч</name>
 <vendor>Hayward</vendor>
-<vendorCode>15175</vendorCode>
+<vendorCode>81070</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-ustanovka-hayward-pwl-401-81070-6m3-ch-a126bf.html</url>
 <price>39919</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/a126bf34304ebd.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Производитель Hayward, страна производства Китай, артикул 15175. Характеристики: производительность — 6 м³/ч. Новый товар со склада в Москве.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Производитель Hayward, страна производства Китай, артикул 81070. Характеристики: производительность — 6 м³/ч. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
 </offer>
 <offer id="e9f0aeafbe6681" available="true">
@@ -3081,13 +3085,13 @@
 </offer>
 <offer id="1ae3bc67dff89d" available="true">
 <name>Шестипозиционный вентиль 1,5 " боков,подкл, резьб. к фильтру SM</name>
-<vendorCode>02400Т-00004960</vendorCode>
+<vendorCode>02400T</vendorCode>
 <url>https://franmer-shop.ru/tovar/shestipozicionnyy-ventil-1-5-bokov-podkl-rezb-k-filtru-sm-1ae3bc.html</url>
 <price>12000</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/1ae3bc67dff89d.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Это запасная часть. Артикул 02400Т-00004960. Новый товар со склада в Москве.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Это запасная часть. Артикул 02400T. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="bf9f88e41ed49f" available="true">
 <name>Шестипозиционный клапан KOLN, 1 1/2"</name>
@@ -3230,13 +3234,13 @@
 <offer id="e686fbb2069ca5" available="true">
 <name>Эл. водонагреватель Elecro Flow Line Incoloy 6,0 кВт, 230 В</name>
 <vendor>Elecro</vendor>
-<vendorCode>806В-017833</vendorCode>
+<vendorCode>806B-017833</vendorCode>
 <url>https://franmer-shop.ru/tovar/el-vodonagrevatel-elecro-flow-line-incoloy-6-0-kvt-230-v-e686fb.html</url>
 <price>14385</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/e686fbb2069ca5.jpg</picture>
-<description>Нагрев воды бассейна. Производитель Elecro, страна производства Великобритания, артикул 806В-017833. Характеристики: мощность — 6,0 кВт; напряжение — 230 В. Новый товар со склада в Москве.</description>
+<description>Нагрев воды бассейна. Производитель Elecro, страна производства Великобритания, артикул 806B-017833. Характеристики: мощность — 6,0 кВт; напряжение — 230 В. Новый товар со склада в Москве.</description>
 <country_of_origin>Великобритания</country_of_origin>
 </offer>
 <offer id="4376b5d89900b1" available="true">
