@@ -51,7 +51,8 @@ function build(){document.head.append(css);const r=el('section','vo');r.setAttri
  const two=(e,d,b,t)=>{e.className='two';e.innerHTML='<svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#dfeafb"/>'+d+'</svg>';e.append(el('b','',b),el('small','',t));return e};
  /* Артём 24.12, 13:55Z: голос первым, «в синюю жирную кнопку», письмо «вторым номером» */
  vc=el('button','talk');vc.innerHTML='<svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#fff"/><rect x="17.9" y="10" width="8.2" height="14.2" rx="4.1" fill="#1852aa"/><path d="M14 20.6a8 8 0 0 0 16 0M22 28.6v4.9" stroke="#1852aa" stroke-width="2.4" stroke-linecap="round"/></svg>';vc.append(el('b','','Поговорить голосом с ИИ'),el('small','','Прямо здесь, звонить никуда не нужно'));r.querySelector('form').before(vc);vc.type='button';vc.hidden=true;vc.onclick=()=>{const f=talk();if(f)f()};
- const tl=two(el('a'),'<path d="M11.3 8.2l1.9 3.4-1.4 1.6c.9 1.9 2.3 3.3 4.2 4.2l1.6-1.4 3.4 1.9c-.2 2-1.5 3.2-3.2 3-5-.7-8.9-4.6-9.6-9.6-.2-1.7 1.1-3 3.1-3.1z" fill="#1852aa"/>','Позвонить в магазин','Ответит живой сотрудник, будни с 10 до 18');tl.href='tel:+74955653270';vb.append(mx,tl);
+ /* Артём 26.12, 09:02 МСК: «Я не хочу, чтобы нам звонили», поэтому кнопки «Позвонить в магазин» здесь нет */
+ vb.append(mx);
  HI.forEach(t=>{const b=el('button','',t);b.type='button';b.onclick=()=>ask(t);hints.append(b)});
  more.onclick=()=>{all=!all;fold()};
  ta.addEventListener('input',size);
