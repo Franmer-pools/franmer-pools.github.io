@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-29T13:24+03:00">
+<yml_catalog date="2026-12-29T14:20+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -543,18 +543,6 @@
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/0aa3484898b065.jpg</picture>
 <description>Арматура для трубной обвязки бассейна. Это запасная часть. Артикул 7006150. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
-</offer>
-<offer id="0e3a2dafbefe79" available="true">
-<name>Гидро-аэро массаж, насос Calpeda Spam 41 1,5 кВт, 220 В</name>
-<vendor>Calpeda</vendor>
-<vendorCode>G8620022</vendorCode>
-<url>https://franmer-shop.ru/tovar/gidro-aero-massazh-nasos-calpeda-spam-41-1-5-kvt-220-v-0e3a2d.html</url>
-<price>40813</price>
-<currencyId>RUR</currencyId>
-<categoryId>10</categoryId>
-<picture>https://franmer-shop.ru/img/0e3a2dafbefe79.jpg</picture>
-<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Производитель Calpeda, страна производства Италия, артикул G8620022. Характеристики: мощность — 1,5 кВт; напряжение — 220 В. Новый товар со склада в Москве.</description>
-<country_of_origin>Италия</country_of_origin>
 </offer>
 <offer id="0d185db5695c1d" available="true">
 <name>Датчик давления для клапана OmniTronic (Speck), Eurotronik, EUROMATIK (OSF), настройка 0,5-1,5 бар,</name>
@@ -1358,6 +1346,18 @@
 <picture>https://franmer-shop.ru/img/8b1d1f7508bd7b.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул P-W-5031-2. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
+</offer>
+<offer id="0e3a2dafbefe79" available="true">
+<name>Насос Calpeda Spam 41 для гидро-аэро массажа, 1,5 кВт, 220 В</name>
+<vendor>Calpeda</vendor>
+<vendorCode>G8620022</vendorCode>
+<url>https://franmer-shop.ru/tovar/nasos-calpeda-spam-41-dlya-gidro-aero-massazha-1-5-kvt-220-v-0e3a2d.html</url>
+<price>40813</price>
+<currencyId>RUR</currencyId>
+<categoryId>10</categoryId>
+<picture>https://franmer-shop.ru/img/0e3a2dafbefe79.jpg</picture>
+<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Производитель Calpeda, страна производства Италия, артикул G8620022. Характеристики: мощность — 1,5 кВт; напряжение — 220 В. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
 </offer>
 <offer id="2244ff4c63a1b2" available="true">
 <name>Насос Espa SILENPLUS 2M, 30 куб./ч, 230 Вт</name>
