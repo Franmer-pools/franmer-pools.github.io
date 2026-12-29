@@ -460,7 +460,7 @@ async function read(box,e){
  if(!d||r.x.ok===false)return fail('На фото не нашла чертежа. Сфотографируйте лист целиком, ровно и при свете.');
  if(!box&&d.views.length>1){const k=S.full.width/S.W;S.views=d.views.map(v=>({name:v.name,box:v.box.map(z=>z*k)}));S.view=0}
  if(!d.lines.length&&!d.round.length)return fail('Линии чертежа не разобрала. Сфотографируйте лист ближе и ровнее.');
- S.read=d;S.photo=0;S.open=d.dims.findIndex(z=>!z.sure);S.ask=d.ask.filter(q=>!/дат[аыуе]/i.test(q)&&!(d.dims.some(z=>z.hint)&&/сумм/i.test(q)));{const u=d.labels.filter(l=>!l.sure).map(l=>'«'+l.text+'»');if(u.length)S.ask.unshift((u.length>1?'Подписи ':'Подпись ')+u.slice(0,5).join(', ')+(u.length>1?' прочитала неуверенно. Сверьте их':' прочитала неуверенно. Сверьте её')+' по фото, исправить можно ниже.')}S.extra=[];S.undo=[];
+ S.read=d;S.photo=0;S.open=firstBad();S.ask=d.ask.filter(q=>!/дат[аыуе]/i.test(q)&&!(d.dims.some(z=>z.hint)&&/сумм/i.test(q)));{const u=d.labels.filter(l=>!l.sure).map(l=>'«'+l.text+'»');if(u.length)S.ask.unshift((u.length>1?'Подписи ':'Подпись ')+u.slice(0,5).join(', ')+(u.length>1?' прочитала неуверенно. Сверьте их':' прочитала неуверенно. Сверьте её')+' по фото, исправить можно ниже.')}S.extra=[];S.undo=[];
  if(!S.edit.title)S.title=d.what;
  if(!S.edit.client){S.client=[d.header.name,d.header.address].filter(Boolean).join(', ');S.clientBy=S.client?'Прочитала на чертеже':''}
  fillContract();
@@ -475,6 +475,8 @@ function fillContract(){const c=S.con;if(!c)return;if(c.list)c.list=c.list.filte
 const conNote=()=>{const c=S.con;if(!c)return'Смотрю договор в 1С';if(!c.kp)return'КП не открыто. Откройте КП, и договор найдётся сам, или впишите';if(c.ok===false)return'1С сейчас не ответила. Впишите сами';if(!c.list?.length)return S.contract&&!S.edit.contract?'Прочитала на чертеже. В 1С у КП № '+c.kp+' договора пока нет':'У КП № '+c.kp+' договора в 1С пока нет';return'Из 1С, КП № '+c.kp+(c.who?', '+c.who:'')};
 const CT={'НаЧашу':'Чаша','НаПоставкуОборудования':'Оборудование','НаМонтаж':'Монтаж','НаПавильон':'Павильон','НаСервис':'Сервис','СчетФаролОбщий':'Счёт-оферта'};
 /* ---- лист ---- */
+/* первым открываем размер с подсказкой: поправил его, и остальные часто сходятся сами */
+const firstBad=()=>{const D=S.read.dims,i=D.findIndex(z=>z.hint&&!z.sure);return i<0?D.findIndex(z=>!z.sure||!z.mm):i};
 const bad=()=>S.read?S.read.dims.filter(q=>!q.sure||!q.mm):[];
 function sheet(style,id){return frSheet(S.read||{what:S.title,header:{}},S.W,S.H,{style,title:S.title||'Чертёж',client:S.client,contract:S.contract,hide:[...S.hide],size:S.size,extra:S.extra,logo:LOGO,id:id||'h',photo:S.photo?photoUrl():''})}
 let pu={};function photoUrl(){const k=S.rot||0;if(pu.f===S.img&&pu.k===k)return pu.u;const s=S.photoC;const c=canvas(k%2?s.height:s.width,k%2?s.width:s.height),g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(k*Math.PI/2);g.drawImage(s,-s.width/2,-s.height/2);pu={f:S.img,k,u:c.toDataURL('image/jpeg',.88)};return pu.u}
@@ -575,14 +577,14 @@ function recheck(){for(const z of S.read.dims)if(!z.ok){if(z.by)z.sure=true;z.by
 function dimSave(){const q=S.read.dims[S.open],t=$('dimv').value.trim(),num=t.replace(/\s/g,'').replace(',','.'),m=/^(\d+(?:\.\d+)?)(мм|mm|см|cm|м|m)?$/i.exec(num);
  if(!m||!+m[1]){$('dimv').value='';$('dimv').placeholder='Впишите число';$('dimv').focus();return}
  if(t!==q.text){const u=(m[2]||'').toLowerCase(),r=q.mm&&+q.text.replace(/\s/g,'').replace(',','.')?q.mm/+q.text.replace(/\s/g,'').replace(',','.'):1;q.mm=Math.round(+m[1]*(u==='см'||u==='cm'?10:u==='м'||u==='m'?1000:u?1:r));q.text=t}
- q.sure=true;q.ok=1;q.hint=0;q.alt='';recheck();S.open=S.read.dims.findIndex(z=>!z.sure||!z.mm);paint()}
+ q.sure=true;q.ok=1;q.hint=0;q.alt='';recheck();S.open=firstBad();paint()}
 const act={
  pick(){const i=$('file');i.value='';i.click()},stop(){epoch++;halt();clearInterval(tick);S=Object.assign(fresh(),{style:S.style});paint()},
  again(){if(!S.full)return open(S.file,S.page,1);S.edit={};S.photo=0;read(S.views[S.view]&&S.view?S.views[S.view].box:null,++epoch)},photo(){toPhoto()},rot(){S.rot=((S.rot||0)+1)%4;Z.sheet=z0();zapply('sheet');draw()},
  style(v){S.style=v;for(const b of document.querySelectorAll('.sty')){const o=b.dataset.v===v;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}draw()},
  view(v){v=+v;if(v===S.view)return;S.view=v;S.edit.title=0;const b=S.views[v].box,p=.04*Math.max(b[2]-b[0],b[3]-b[1]);read([Math.max(0,b[0]-p),Math.max(0,b[1]-p),Math.min(S.full.width,b[2]+p),Math.min(S.full.height,b[3]+p)],++epoch)},
  page(v){open(S.file,S.page+ +v)},tab(v){A.classList.toggle('ph',v==='1');for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.v===v)},
- dim(v){S.open=S.open===+v?-1:+v;paint()},flip(){S.flip=!S.flip;crop()},dimok:dimSave,dimhint(v){$('dimv').value=v;dimSave()},dimdel(){S.read.dims.splice(S.open,1);recheck();S.open=S.read.dims.findIndex(z=>!z.sure||!z.mm);paint()},
+ dim(v){S.open=S.open===+v?-1:+v;paint()},flip(){S.flip=!S.flip;crop()},dimok:dimSave,dimhint(v){$('dimv').value=v;dimSave()},dimdel(){S.read.dims.splice(S.open,1);recheck();S.open=firstBad();paint()},
  askdel(v){S.ask.splice(+v,1);paint()},
  con(v){S.conI=+v;S.contract=S.con.list[v].n;paint()},
  put(){const t=$('note').value.trim();if(!t){$('puth').textContent='Сначала напишите подпись.';return}S.put=t;Z.sheet=z0();zapply('sheet');$('sheet').classList.add('put');A.classList.remove('ph');$('puth').textContent='Теперь нажмите на листе место для подписи.';$('sheet').scrollIntoView({block:'center'})},
