@@ -2,7 +2,7 @@
    Звук идёт через наш сервер, ключа здесь нет. Сервер не ответил или голос выключен: кнопки нет. Свой файл, app.js и корзину не меняет. */
 (()=>{
 if(window.__gs)return;window.__gs=1;
-const TEL='+7 (495) 565-32-70',TL='tel:+74955653270',H='vm2612045462.vds.ru',ROOT=new URL(/^\/tovar\//.test(location.pathname)?'../':'./',location.href).href;
+const H='vm2612045462.vds.ru',ROOT=new URL(/^\/tovar\//.test(location.pathname)?'../':'./',location.href).href;
 let HOST=null;try{if(parent!==window&&parent.__gsHost)HOST=parent.__gsHost}catch(e){}   // эта страница открыта под плашкой идущего разговора
 const AC=window.AudioContext||window.webkitAudioContext,UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA),APP=/FBAN|FBAV|Instagram|Telegram|VKAndroid|VKClient|OKApp|; wv\)/.test(UA);
 let X='',R=null,D=null,S=null,VV='';
@@ -16,7 +16,7 @@ const CSS=`
 .gsb{display:flex;align-items:center;gap:11px;width:100%;max-width:350px;margin:13px 0 0;padding:9px 15px 9px 10px;border:0;border-radius:16px;background:#fff;color:#15243c;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 12px rgba(17,41,146,.07);-webkit-tap-highlight-color:transparent}
 .gsb i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(140deg,#2f78dd,#1852aa);color:#fff}.gsb svg{width:21px;height:21px}
 .gsb b{display:block;font-size:16px;font-weight:750;line-height:1.25}.gsb span{display:block;margin-top:1px;font-size:13px;font-weight:500;line-height:1.3;color:#4a5872}
-.pcard .gsb{margin:0 0 10px;max-width:none;background:#eaf2fd}
+.pcard .gsb{margin:0 0 10px;max-width:none;background:#eaf2fd}@media(min-width:760px){.pcard .buy+.gsb{margin-top:10px}}
 .gs{box-sizing:border-box;width:min(390px,100vw);max-width:none;max-height:min(600px,100dvh);height:fit-content;margin:auto;padding:0;border:0;border-radius:26px;background:#f2f6fc;color:#15243c;font-family:inherit;box-shadow:0 0 40px rgba(17,41,146,.12);overflow:hidden}
 .gs::backdrop{background:rgba(21,36,60,.45)}
 .gs *{box-sizing:border-box}.gs .gw{display:flex;flex-direction:column;max-height:inherit;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))}
@@ -73,7 +73,11 @@ function dlg(){if(D)return;D=el('dialog','gs ym-hide-content');D.setAttribute('a
  document.body.append(D);F.m=D.querySelector('.gm');F.f=D.querySelector('.gf');F.x=D.querySelector('.gx');F.x.onclick=away;D.addEventListener('cancel',e=>{e.preventDefault();away()});D.addEventListener('click',e=>{if(e.target===D&&!S)shut()})}
 function shut(){hang();if(D&&D.open)D.close()}
 const away=()=>S&&S.go?mini():shut(),head=()=>{if(F.x){F.x.textContent=S&&S.go?'Свернуть':'Закрыть';F.x.disabled=false}};
-const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b},call=(t)=>{const a=el('a','g2',t||'Позвонить '+TEL);a.href=TL;return a};
+const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
+/* телефона в окне нет: он только в шапке сайта (Артём 26.12: «Я не хочу, чтобы нам звонили»). Запасной путь один: чат, он живёт в корзине */
+const txt=()=>cart().length?btn('g2','Написать вопрос',ask):null,
+ bez=t=>{let x=String(t||'').replace(/[\s,]*(?:или\s+)?позвони(?:те|ть)(?:\s+нам)?:\s*\+7.*$/i,'').replace(/\s*(?:А пока )?напишите вопрос в чат/i,'').trim();return x&&!/[.!?]$/.test(x)?x+'.':x},
+ chat=()=>el('p','',cart().length?'А пока напишите вопрос в чат, он в корзине.':'А пока положите товар в корзину: там есть чат, где можно спросить текстом.');
 const show=(m,f)=>{F.m.replaceChildren(...m.filter(Boolean));F.f.replaceChildren(...f.filter(Boolean));F.m.classList.remove('has');F.m.scrollTop=0;head();opn()},opn=()=>{if(D.open)return;D.showModal();D.focus({preventScroll:true})};
 const steps=L=>{const o=el('ol');L.forEach(h=>{const l=el('li'),s=el('span');s.innerHTML=h;l.append(s);o.append(l)});return o};
 const pol=t=>'<a href="'+ROOT+'politika-konfidencialnosti.html" target="_blank" rel="noopener">'+(t||'Политика')+'</a>',warn=()=>{const n=el('p','sm wn');/* про срок хранения на экране не пишем, он в политике (Артём 26.12: «люди будут бояться»), но о записи предупреждаем */n.innerHTML='Отвечает ИИ, может ошибиться. '+(R.keep?pol('Разговор записывается')+' для качества обслуживания':pol());return n};
@@ -85,13 +89,13 @@ function choose(){let v=null;if(R.v){VV=VV||R.now;v=el('div','vv');v.append(el('
 function fail(t,L,f){hang();show([el('h3','',t)].concat(L),f)}
 const again=(t)=>btn('go',t||'Попробовать ещё раз',start);
 function noMic(e){const n=e&&e.name;
- if(APP&&!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||n==='gsapp')return fail('Здесь микрофон не работает',[el('p','','Сайт открыт внутри другого приложения, оно не даёт микрофон. Откройте franmer-shop.ru в '+(IOS?'Safari':'Chrome')+' и нажмите «Поговорить» ещё раз.')],[call()]);
- if(n==='NotFoundError'||n==='OverconstrainedError')return fail('Микрофон не найден',[el('p','','Подключите микрофон или наушники с микрофоном и попробуйте ещё раз. Или откройте сайт на телефоне.')],[again(),call()]);
- if(n==='NotReadableError'||n==='AbortError')return fail('Микрофон занят',[el('p','','Его сейчас держит звонок или другая программа. Закончите звонок и попробуйте ещё раз.')],[again(),call()]);
+ if(APP&&!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||n==='gsapp')return fail('Здесь микрофон не работает',[el('p','','Сайт открыт внутри другого приложения, оно не даёт микрофон. Откройте franmer-shop.ru в '+(IOS?'Safari':'Chrome')+' и нажмите «Поговорить» ещё раз.')],[txt()]);
+ if(n==='NotFoundError'||n==='OverconstrainedError')return fail('Микрофон не найден',[el('p','','Подключите микрофон или наушники с микрофоном и попробуйте ещё раз. Или откройте сайт на телефоне.')],[again(),txt()]);
+ if(n==='NotReadableError'||n==='AbortError')return fail('Микрофон занят',[el('p','','Его сейчас держит звонок или другая программа. Закончите звонок и попробуйте ещё раз.')],[again(),txt()]);
  const L=IOS?['Нажмите ниже <b>«Попробовать ещё раз»</b>, страница обновится','На вопрос про микрофон ответьте <b>«Разрешить»</b>','Вопроса нет? Откройте <b>Настройки</b> телефона, найдите <b>Safari</b>, затем <b>Микрофон</b>, выберите <b>«Разрешить»</b>']
   :AND?['Нажмите на значок <b>слева от адреса сайта</b>, вверху экрана','Откройте <b>«Разрешения»</b> и включите <b>«Микрофон»</b>','Вернитесь сюда и нажмите <b>«Попробовать ещё раз»</b>']
   :['Нажмите на значок <b>слева от адреса сайта</b>, вверху окна','Включите <b>«Микрофон»</b>','Нажмите <b>«Попробовать ещё раз»</b>'];
- fail('Микрофон выключен',[el('p','','Включить просто:'),steps(L)],[btn('go','Попробовать ещё раз',()=>{try{sessionStorage.setItem('gs-open','1')}catch(e){}location.reload()}),cart().length?btn('g2','Написать вопрос',ask):null,call('Или позвоните: '+TEL)])}
+ fail('Микрофон выключен',[el('p','','Включить просто:'),steps(L)],[btn('go','Попробовать ещё раз',()=>{try{sessionStorage.setItem('gs-open','1')}catch(e){}location.reload()}),txt()])}
 
 /* ---------- экран разговора */
 function live(){const w=el('canvas','wv'),l=el('div','gl');w.setAttribute('aria-hidden','true');F.wv=w;F.st=el('p','st');F.ss=el('p','ss');F.w=el('p','warn');F.w.hidden=true;F.you=el('p','sr');F.say=el('p','sr');F.g=el('div');F.g.style.cssText='display:grid;gap:10px';l.append(F.st,F.ss,F.w,F.say,F.you);
@@ -163,7 +167,7 @@ async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),n
   s.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
  catch(e){if(S!==s)return;return noMic(e)}
  if(S!==s){s.mic.getTracks().forEach(t=>t.stop());return}
- s.mic.getAudioTracks()[0].onended=()=>{if(S===s)fail('Микрофон отключился',[el('p','','Так бывает, если пришёл звонок. Нажмите кнопку, и продолжим.')],[again(),call()])};
+ s.mic.getAudioTracks()[0].onended=()=>{if(S===s)fail('Микрофон отключился',[el('p','','Так бывает, если пришёл звонок. Нажмите кнопку, и продолжим.')],[again(),txt()])};
  st('net');if(s.ctx.state!=='running')s.ctx.resume().catch(()=>{});
  wake(s);s.tick=setInterval(()=>tick(s),500);s.t0=Date.now();
  const h={t:'hi',c:cart()},pg=document.getElementById('live');if(pg&&pg.dataset.id)h.p=pg.dataset.id;if(X){h.x=X;if(VV)h.v=VV}
@@ -176,10 +180,10 @@ async function start(){if(S)return;const s=S={k:'',goods:new Map(),q:new Set(),n
  w.onmessage=e=>{if(S!==s)return;if(typeof e.data!=='string')return play(s,e.data);let j;try{j=JSON.parse(e.data)}catch(x){return}on(s,j)};
  if(!w.tube)w.send(J)}
 function noway(){if(navigator.onLine===false)return fail('Нет интернета',[el('p','','Телефон или компьютер сейчас не в сети. Включите интернет и попробуйте ещё раз.')],[again(),call()]);
- way=null;fail('Не получилось соединиться',[el('p','','Похоже, ваша сеть не пропускает разговор. Попробуйте так:'),steps([...(IOS||AND?['Выключите <b>Wi‑Fi</b>, пусть работает мобильный интернет']:['Откройте этот сайт <b>на телефоне</b> с мобильным интернетом']),'Включён <b>VPN</b>? Выключите его','Нажмите <b>«Попробовать ещё раз»</b>'])],[again(),call('Или позвоните: '+TEL)])}
+ way=null;fail('Не получилось соединиться',[el('p','','Похоже, ваша сеть не пропускает разговор. Попробуйте так:'),steps([...(IOS||AND?['Выключите <b>Wi‑Fi</b>, пусть работает мобильный интернет']:['Откройте этот сайт <b>на телефоне</b> с мобильным интернетом']),'Включён <b>VPN</b>? Выключите его','Нажмите <b>«Попробовать ещё раз»</b>'])],[again(),txt()])}
 /* письменный вопрос живёт в корзине, блок «Есть вопросы?» */
 function ask(){openCart();let n=0;const t=setInterval(()=>{const b=view().document.getElementById('cask');if(b||++n>20)clearInterval(t);if(b)b.scrollIntoView({block:'start'})},150)}
-const lost=()=>S&&S.hid?fail('Разговор прервался',[el('p','','Так бывает, если погас экран или открыта другая вкладка. Нажмите кнопку, и продолжим.')],[again('Продолжить разговор'),call()]):fail('Нет связи',[el('p','','Проверьте интернет и попробуйте ещё раз. Или позвоните нам, '+R.open+'.')],[again(),call()]);
+const lost=()=>S&&S.hid?fail('Разговор прервался',[el('p','','Так бывает, если погас экран или открыта другая вкладка. Нажмите кнопку, и продолжим.')],[again('Продолжить разговор'),txt()]):fail('Нет связи',[el('p','','Проверьте интернет и попробуйте ещё раз.')],[again(),txt()]);
 function on(s,j){switch(j.t){
  case'go':s.go=1;head();hold(1);s.out=j.out;s.max=j.max||600;s.lastSnd=Date.now();ear(s,j.in).catch(()=>{if(S===s)noMic({name:'NotReadableError'})});break;
  case'hear':hushNow(s);st('hear');F.ss.textContent='Слышу вас…';break;
@@ -192,7 +196,7 @@ function on(s,j){switch(j.t){
  case'cart':(j.L||[]).forEach(([i,n])=>{if(/^[0-9a-z]{4,40}$/.test(i)){put(i,n);s.put+=n>0?1:0}});draw();break;
  case'sent':s.sent=j;break;
  case'left':s.lf=1;pill();note('Осталась одна минута. Потом можно начать новый разговор.');s.left=1;break;
- case'no':s.over=1;fail(j.h||{many:'Нужен небольшой перерыв',full:'Помощница занята',off:'Помощница выключена'}[j.why]||'Не получилось соединить',[el('p','',j.a)],[j.why==='net'||j.why==='full'?again():null,j.why!=='net'&&cart().length?btn('g2','Написать вопрос',ask):null,call()]);break;
+ case'no':s.over=1;fail(j.h||{many:'Нужен небольшой перерыв',full:'Помощница занята',off:'Помощница выключена'}[j.why]||'Не получилось соединить',[el('p','',bez(j.a)),chat()],[j.why==='net'||j.why==='full'?again():null,txt()]);break;
  case'bye':s.over=1;s.last=j;const wait=Math.max(0,s.next-s.ctx.currentTime)*1000;setTimeout(()=>{if(S===s)bye(j.why)},Math.min(wait+300,20000))}}
 function tick(s){if(S!==s)return;const now=Date.now();if(s.go){const c=JSON.stringify(cart());if(s.ct!==undefined&&c!==s.ct)tell({t:'cart',c:cart()});s.ct=c}if(s.ctx.state!=='running'&&!document.hidden)s.ctx.resume().catch(()=>{});
  if(!s.go){if(now-s.t0>40000)return lost();if(s.k==='net'&&now-s.t0>2500)F.ss.textContent=s.ws?'Помощница сейчас ответит':'Ищу, как соединиться в вашей сети. Подождите ещё несколько секунд';return}
@@ -204,9 +208,9 @@ function tick(s){if(S!==s)return;const now=Date.now();if(s.go){const c=JSON.stri
  else if(s.k==='hear'&&now-s.kt>14000)note('Спросите, например: «Какой насос нужен на бассейн тридцать кубов?» Плохо слышно? Прибавьте громкость кнопкой сбоку телефона.');
  else if(F.w.textContent)note('')}
 function bye(why){const s=S;if(!s)return;const small=s.min;hang();const L=[...s.goods.values()].reverse().slice(0,6).map(card),n=cart().length;
- const T=why==='end'||why==='user'?'Разговор закончен':why==='quiet'?'Стало тихо':why==='long'?'Время вышло':'Разговор закончен',a=s.last&&s.last.a;
+ const T=why==='end'||why==='user'?'Разговор закончен':why==='quiet'?'Стало тихо':why==='long'?'Время вышло':'Разговор закончен',a=bez(s.last&&s.last.a);
  const scr=()=>show([el('h3','',T),a?el('p','',a):null,s.sent?el('p','','Заявка передана'+(s.sent.n?', номер '+s.sent.n:'')+'. Сотрудник свяжется с вами, '+R.open+'.'):null,L.length?el('p','','О чём мы говорили:'):a||s.sent?null:el('p','','Спасибо, что заглянули. Можно спросить ещё в любой момент.'),...L],
-  [n?btn('go','Открыть корзину',openCart):null,btn(n?'g2':'go','Поговорить ещё раз',start),call()]);
+  [n?btn('go','Открыть корзину',openCart):null,btn(n?'g2':'go','Поговорить ещё раз',start)]);
  if(small)over(T,scr);else scr()}
 function hang(){const s=S;if(!s)return;S=null;unpill();if(!fr)hold(0);head();clearInterval(s.tick);try{hushNow(s)}catch(e){}if(s.ws){s.ws.onclose=s.ws.onmessage=null;try{if(s.ws.readyState===1)s.ws.send('{"t":"end"}');s.ws.close()}catch(e){}}
  if(s.mic)s.mic.getTracks().forEach(t=>{t.onended=null;t.stop()});if(s.node)try{s.node.disconnect();s.src.disconnect()}catch(e){}if(s.ctx)s.ctx.close().catch(()=>{});if(s.lock)s.lock.release().catch(()=>{});clearTimeout(s.away);try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
