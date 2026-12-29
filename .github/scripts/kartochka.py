@@ -49,18 +49,22 @@ def dokupit(d, items):
 def blok(d, items):
     h = '<div class="kt">'
     h += ''.join('<p class="kt-k">%s</p>' % E(t) for t in d['korotko'])
-    h += '<ul class="kt-g">%s</ul>' % ''.join('<li><b>%s</b><span>%s</span></li>' % (E(r[0]), E(r[1])) for r in d['glavnoe'])
-    h += ist(d, [src(r, 2) for r in d['glavnoe']])
+    if d.get('glavnoe'):
+        h += '<ul class="kt-g">%s</ul>' % ''.join('<li><b>%s</b><span>%s</span></li>' % (E(r[0]), E(r[1])) for r in d['glavnoe'])
+        h += ist(d, [src(r, 2) for r in d['glavnoe']])
     h += dokupit(d, items)   # списка «что в коробке» нет: наши коробки не вскрывали, покупатель ждал бы всё перечисленное (Артём 29.12.2026)
     if d.get('shagi'):
         h += '<div class="kt-p"><h2>Как применять</h2><ol class="kt-s">%s</ol>%s</div>' % (
             ''.join('<li>%s</li>' % E(r[0]) for r in d['shagi']), ist(d, [src(r, 1) for r in d['shagi']]))
-    h += '<div class="kt-p"><h2>Характеристики</h2>%s</div>' % ''.join(
+    if d.get('harakteristiki'):
+        h += '<div class="kt-p"><h2>Характеристики</h2>%s</div>' % ''.join(
         '<details open class="kt-x"><summary>%s</summary><dl>%s</dl>%s</details>' % (
             E(g['g']), ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (E(r[0]), E(r[1])) for r in g['s']), ist(d, [src(r, 2) for r in g['s']]))
         for g in d['harakteristiki'])
-    h += '<div class="kt-p"><h2>Важно до покупки</h2>%s%s</div>' % (spisok(d['vazhno'], 'kt-v'), ist(d, [src(r, 1) for r in d['vazhno']]))
-    h += '<div class="kt-p"><h2>Частые вопросы</h2>%s%s</div>' % (''.join(
+    if d.get('vazhno'):
+        h += '<div class="kt-p"><h2>Важно до покупки</h2>%s%s</div>' % (spisok(d['vazhno'], 'kt-v'), ist(d, [src(r, 1) for r in d['vazhno']]))
+    if d.get('voprosy'):
+        h += '<div class="kt-p"><h2>Частые вопросы</h2>%s%s</div>' % (''.join(
         '<details class="kt-q"><summary>%s</summary><p>%s</p></details>' % (E(r[0]), E(r[1])) for r in d['voprosy']), ist(d, [src(r, 2) for r in d['voprosy']]))
     # на телефоне длинные характеристики сложены, открыта первая группа
     return h + '</div><script>if(innerWidth<760)document.querySelectorAll(".kt-x:not(:first-of-type)").forEach(function(e){e.open=false})</script>'
