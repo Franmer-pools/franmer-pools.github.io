@@ -29,6 +29,8 @@ const fmt=t=>{const L=esc(t).split('\n'),o=[];let tb=null,ul=null;
     fu();o.push(x?fmt0(x)+'<br>':'<br>')}
   ft();fu();return o.join('').replace(/(<br>){3,}/g,'<br><br>')};
 const db=()=>{try{return localStorage.getItem('fr_db')==='t'}catch(e){return false}};
+/* 29.12 Артём: «имитация менеджера, чтобы не стояла прибыль, остатки на счетах, вот такие параметры». В /officeR и /officeSh окно спрашивает как менеджер этого офиса: права понижают Google-скрипт и сервер */
+const IM=window.frIsoOffice===1||window.frIsoOffice===2?window.frIsoOffice:0;
 // Bind local history, unsent questions and delayed replies to this personal session.
 function asUser(){
   const u=M.PU;
@@ -44,14 +46,14 @@ function asUser(){
 }
 const AIUser=M.PU,aiDB=db();
 const aiScope=asUser()&&/^[0-9a-f]{64}$/i.test(AIUser.h||'')?
-  ':'+AIUser.h+':'+(Number.isSafeInteger(AIUser.e)?AIUser.e:'')+':'+(AIUser.r||'')+':'+(AIUser.o?'o':'u')+':'+(aiDB?'t':'p'):'';
+  ':'+AIUser.h+':'+(Number.isSafeInteger(AIUser.e)?AIUser.e:'')+':'+(AIUser.r||'')+':'+(AIUser.o?'o':'u')+':'+(aiDB?'t':'p')+(IM?':im'+IM:''):'';
 const yesAI=value=>value===true||value===1;
 const readyAI=state=>yesAI(state?.ok)&&yesAI(state?.has);
 let GD=null;   /* v2273 09.12 Артём «Да, делай»: что ответил наш сервер на проверку страны — для точной причины отказа */
 const ai=(b,ms)=>{
   if(b.a!=='inb'&&!asUser())return Promise.resolve({ok:false,ro:1});
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||200000);   // 08.12: не ждать вечно — через 200 с показать ошибку
-  return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},b))})
+  return fetch(GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'ai',k:(M.PU&&M.PU.c)||''},IM?{im:IM}:{},b))})
   .then(r=>b.a==='state'&&!r.ok?{ok:false,http:r.status}:r.json()).then(r=>{
     if(b.a!=='inb'&&!asUser())return {ok:false,ro:1};
     if(b.a==='state'&&!yesAI(r?.ok))return {ok:false,message:'Доступ к вопросам не подтверждён.',http:r?.http};
@@ -61,7 +63,7 @@ const ai=(b,ms)=>{
 window.frAskCalls=async text=>{const r=await ai({a:'ask',m:[{role:'user',content:text}],db:db()?'t':'',fin:1,g:await geo()},120000);if(!r||!r.ok)return {ok:false,message:r?.message||'Не получилось.'};return {ok:true,text:String(r.msg?.content||'').trim()}};
 const stt=async b=>{const g=await geo();return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'stt',k:(M.PU&&M.PU.c)||'',g},b))}).then(r=>r.json()).catch(()=>({ok:false,message:'Нет связи. Проверьте интернет.'}))};   /* v2168 08.12 21:40Z «Включи ей голос»: голос и генеральному директору, с меткой страны */
 const oq=p=>{const c=new AbortController();setTimeout(()=>c.abort(),90000);
-  return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal})
+  return window.__FRF('/oq?'+new URLSearchParams(db()?{p,db:'t'}:{p}),{headers:{'X-Code':((M.PU&&M.PU.c)||'')+(IM?'~im'+IM:'')},cache:'no-store',signal:c.signal})
   .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером 1С.'}))};
 const SK='fr_ai_v2'+aiScope;let MSG=[],SHOW=[],busy=false,ST=null,NQ=[];   // v2274: NQ — вопросы, заданные, пока окно думает (уходят следом)
 if(aiScope)try{const s=JSON.parse(sessionStorage.getItem(SK)||'null');if(s){MSG=s.m||[];SHOW=s.s||[]}}catch(e){}
@@ -138,8 +140,8 @@ const WAND='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 document.body.insertAdjacentHTML('beforeend','<dialog id="aidlg"><div class="ah"><div><b>Спросить 1С</b><small id="aisub"></small></div><div><button class="nw" id="ainew">Новый разговор</button><button id="aix" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="ab" id="aib" tabindex="-1" autofocus></div><div class="af" id="aif"></div></dialog>');
-const own=()=>{const P=asUser();return !!(P&&P.o&&!P.cl)},gd=()=>{const P=asUser();return !!(P&&P.c&&!P.o&&!P.cl)};let GOK=false,GT=null,GW=null;const may=()=>own()||(gd()&&GOK);   /* v2166 08.12 21:08Z, слово Артёма «Нет, за границей»: окно и генеральному директору (Ксения), после проверки страны сервером; v2167: кого пускать, решает Google (state), не флаг на телефоне */
-const geo=async()=>{if(own()||!gd()){GD={s:'skip'};return ''}if(GT&&GT.e>Date.now()+60000)return GT.t;const c=new AbortController();setTimeout(()=>c.abort(),20000);let hs=0;const r=window.__FRF?await window.__FRF('/geo',{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal}).then(r=>{hs=r.status;return r.json().catch(()=>null)}).catch(()=>null):null;GD=!r?{s:'net',hs}:!r.ok?{s:'bad',hs,m:String(r.message||'')}:{s:'ok',cc:String(r.cc||''),allow:!!r.allow,db:r.db,t:!!r.t};if(r&&r.ok&&r.t){GT={t:r.t,e:+String(r.t).split('.')[1]*1000||0};return r.t}return ''};
+const own=()=>{const P=asUser();return !!(P&&P.o&&!P.cl&&!IM)},gd=()=>{const P=asUser();return !!(P&&P.c&&(!P.o||IM)&&!P.cl)};let GOK=false,GT=null,GW=null;const may=()=>own()||(gd()&&GOK);   /* v2166 08.12 21:08Z, слово Артёма «Нет, за границей»: окно и генеральному директору (Ксения), после проверки страны сервером; v2167: кого пускать, решает Google (state), не флаг на телефоне */
+const geo=async()=>{if(IM||own()||!gd()){GD={s:'skip'};return ''}if(GT&&GT.e>Date.now()+60000)return GT.t;const c=new AbortController();setTimeout(()=>c.abort(),20000);let hs=0;const r=window.__FRF?await window.__FRF('/geo',{headers:{'X-Code':(M.PU&&M.PU.c)||''},cache:'no-store',signal:c.signal}).then(r=>{hs=r.status;return r.json().catch(()=>null)}).catch(()=>null):null;GD=!r?{s:'net',hs}:!r.ok?{s:'bad',hs,m:String(r.message||'')}:{s:'ok',cc:String(r.cc||''),allow:!!r.allow,db:r.db,t:!!r.t};if(r&&r.ok&&r.t){GT={t:r.t,e:+String(r.t).split('.')[1]*1000||0};return r.t}return ''};
 const gwhy=()=>{const d=GD||{};if(d.s==='net')return 'Наш сервер не ответил на проверку страны'+(d.hs?' (ошибка '+d.hs+')':'')+'.';if(d.s==='bad')return 'Наш сервер не подтвердил проверку страны'+(d.m?': '+d.m:d.hs?' (ошибка '+d.hs+')':'')+'.';if(d.s==='ok'&&!d.cc)return 'Наш сервер не определил страну по адресу'+(d.db===false?' (база стран не загружена)':'')+'.';if(d.s==='ok'&&!d.allow)return 'Сервер определил страну: '+d.cc+' (не разрешена).';if(d.s==='ok')return 'Сервер определил страну: '+d.cc+', но Google метку не принял.';if(d.s==='skip')return 'Проверка страны для этого кода не запускалась.';return 'Проверка страны ещё не запускалась.'};   /* v2273: одна понятная строка вместо «Окно доступно только из поддерживаемых стран.» */
 const gchk=()=>{if(GW||!gd())return;GW=1;try{sessionStorage.removeItem('fr_aig')}catch(e){}/* v2270.4 09.12, Артём «не запоминай отказ»: проверка Google + /geo заново при каждом открытии */ai({a:'state'},30000).then(async s=>{if(!asUser())return;
     GOK=yesAI(s?.ok);const retry=$('frAiRetry');retry?.remove();
@@ -308,7 +310,7 @@ function wd(){if(!ST||!ST.ok||!ST.has)return '';const allq=+ST.allq||0,myq=+ST.m
     if(ST.br){const mu=+ST.my||0;return wch('','Списано сегодня',n1(myq)+(qm?' <s>из '+n0(qm)+'</s>':''),'',qm?wtn(qm-myq,qm):'n',qm?100*myq/qm:null)+(dm?wch('','Ты потратил',usd(mu)+' $ <s>из '+n0(dm)+' $ в день</s>','',wtn(dm-mu,dm),100*mu/dm):'')}   /* 21.12 Артём: «напиши… какое общее количество вопросов на день выделяется и сколько вопросов я потратил… Сотрудников… убирай. Меня контролируй» — у владельца только его счёт против нормы, без блокировки */
     return wch('','Списано сегодня',n1(myq),'','n')+(qm?wch('','Вопросов осталось',n1(ql)+' <s>из '+n0(qm)+'</s>','',wtn(ql,qm),100*allq/qm):'')+(dm?wch('','Денег осталось',usd(dl)+' $ <s>из '+n0(dm)+' $ в день</s>','',wtn(dl,dm),100*du/dm):'')}
   function wdu(){const h=wd();document.querySelectorAll('.aiwd').forEach(e=>{e.innerHTML=h})}
-function use(){if(!ST)return '';const u=ST.today||{},all=ST.all!=null?ST.all:u.usd;return (own()?(ST.cl?esc(ST.brain||'Claude'):'Ключ …'+esc(ST.tail||''))+' · ':'')+'Сегодня: ты '+usd(ST.my)+' $'+(ST.br?(ST.maxusd?' из '+ST.maxusd+' $':''):' · всего '+usd(all)+(ST.maxusd?' из '+ST.maxusd:'')+' $')+(own()&&(ST.byd||ST.bym)?' <button id="aibyb">по людям</button>':'')}
+function use(){if(!ST||IM)return '';const u=ST.today||{},all=ST.all!=null?ST.all:u.usd;return (own()?(ST.cl?esc(ST.brain||'Claude'):'Ключ …'+esc(ST.tail||''))+' · ':'')+'Сегодня: ты '+usd(ST.my)+' $'+(ST.br?(ST.maxusd?' из '+ST.maxusd+' $':''):' · всего '+usd(all)+(ST.maxusd?' из '+ST.maxusd:'')+' $')+(own()&&(ST.byd||ST.bym)?' <button id="aibyb">по людям</button>':'')}
 function byl(){if(!ST||!own())return '';const r=L=>(L||[]).length?(L||[]).map(x=>'<div>'+esc(x.n)+' — '+usd(x.usd)+' $</div>').join(''):'<div>пока ничего</div>';return '<b>За сегодня</b>'+r(ST.byd)+'<b>За месяц'+(ST.mon!=null?' (всего '+usd(ST.mon)+' $)':'')+'</b>'+r(ST.bym)}
 function byw(){const b=$('aibyb');if(b)b.onclick=()=>{const d=$('aiby');if(!d)return;d.hidden=!d.hidden;if(!d.hidden)d.innerHTML=byl()}}
 function cnt(r){if(!ST||!r)return;['my','all','byd','bym','mon','myq','allq','qmax','monmax'].forEach(k=>{if(r[k]!==undefined)ST[k]=r[k]});wdu();const e=$('aiu');if(e){e.innerHTML=use();byw()}const b=$('aiby');if(b&&!b.hidden)b.innerHTML=byl()}
