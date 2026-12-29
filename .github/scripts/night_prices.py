@@ -79,6 +79,8 @@ def run(start):
             if v.get('e'):
                 keep = {f: retail[k][f] for f in KEEP if f in retail.get(k, {})}
                 new[k] = strazh.entry(dict(keep, **v['e']))   # закупка в открытый файл не попадает
+                if v['row'].get('st') == 'floor' and not new[k].get('shops'):   # Google-скрипт поднял цену до закупки, а магазинов нет: её число сюда не пишем
+                    new[k]['r'] = (retail.get(k) or {}).get('r') or new[k].get('rs')
                 if v['e'].get('shops'):
                     new[k]['md'] = start[:10]
         frm = d['next']
