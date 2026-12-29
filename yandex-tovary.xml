@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-29T11:15+03:00">
+<yml_catalog date="2026-12-29T13:24+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -556,47 +556,6 @@
 <description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Производитель Calpeda, страна производства Италия, артикул G8620022. Характеристики: мощность — 1,5 кВт; напряжение — 220 В. Новый товар со склада в Москве.</description>
 <country_of_origin>Италия</country_of_origin>
 </offer>
-<offer id="ee87b7028531ab" available="true">
-<name>Гидромассажная установка Standart 4, пневмовыключатель PN для потребителей до 3,4 кВт, 380 В, (Герма</name>
-<vendorCode>B732206000</vendorCode>
-<url>https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-pnevmovyklyuchatel-pn-dlya-potre-ee87b7.html</url>
-<price>40792</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/ee87b7028531ab.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул B732206000. Характеристики: мощность — 3,4 кВт; напряжение — 380 В. Новый товар со склада в Москве.</description>
-</offer>
-<offer id="e67bfb5ec776e0" available="true">
-<name>Гидромассажная установка Standart 4, пневмокнопка для пленочных бассейнов, с закладным корпусом и фл</name>
-<vendorCode>B701022000</vendorCode>
-<url>https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-pnevmoknopka-dlya-plenochnyh-bas-e67bfb.html</url>
-<price>26458</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/e67bfb5ec776e0.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул B701022000. Новый товар со склада в Москве. Полное наименование: Гидромассажная установка Standart 4, пневмокнопка для пленочных бассейнов, с закладным корпусом и фланцем.</description>
-</offer>
-<offer id="397c3f98522bb0" available="true">
-<name>Гидромассажная установка Standart 4/6, комплект фланца и уплотнений для пневмокнопки и сенсорной кно</name>
-<vendorCode>B871255000</vendorCode>
-<url>https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-6-komplekt-flanca-i-uplotneniy-d-397c3f.html</url>
-<price>4550</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/397c3f98522bb0.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул B871255000. Новый товар со склада в Москве. Полное наименование: Гидромассажная установка Standart 4/6, комплект фланца и уплотнений для пневмокнопки и сенсорной кнопки.</description>
-</offer>
-<offer id="22a9acbbbda916" available="true">
-<name>Гидромассажная установка Standart 4/6, фланец напорный GSB40 c коленом 90° и НР 2"</name>
-<vendorCode>B715005000</vendorCode>
-<url>https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-6-flanec-napornyy-gsb40-c-koleno-22a9ac.html</url>
-<price>9380</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/22a9acbbbda916.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Германия, артикул B715005000. Новый товар со склада в Москве.</description>
-<country_of_origin>Германия</country_of_origin>
-</offer>
 <offer id="0d185db5695c1d" available="true">
 <name>Датчик давления для клапана OmniTronic (Speck), Eurotronik, EUROMATIK (OSF), настройка 0,5-1,5 бар,</name>
 <vendorCode>2606402087</vendorCode>
@@ -745,6 +704,17 @@
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/915aedf44dc3e4.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул 8731550000. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="10d904530ae1f7" available="true">
+<name>Закладной короб для противотока Taifun Duo</name>
+<vendorCode>B761305000</vendorCode>
+<url>https://franmer-shop.ru/tovar/zakladnoy-korob-dlya-protivotoka-taifun-duo-10d904.html</url>
+<price>90658</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/10d904530ae1f7.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Германия, артикул B761305000. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="ec36b31b0ec792" available="true">
 <name>Закладной короб фонаря SSL для пленочного бассейна</name>
@@ -971,6 +941,28 @@
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/8c67745d98a1b7.jpg</picture>
 <description>Подводное освещение бассейна. Это запасная часть. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="25173bb1f45939" available="true">
+<name>Комплект обвязки для противотока Jet Swim 2000</name>
+<vendorCode>1302010</vendorCode>
+<url>https://franmer-shop.ru/tovar/komplekt-obvyazki-dlya-protivotoka-jet-swim-2000-25173b.html</url>
+<price>24031</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/25173bb1f45939.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Швеция, артикул 1302010. Новый товар со склада в Москве.</description>
+<country_of_origin>Швеция</country_of_origin>
+</offer>
+<offer id="caa5960525713a" available="true">
+<name>Комплект обвязки для противотока Jet Swim 2000, для пленки</name>
+<vendorCode>1302020</vendorCode>
+<url>https://franmer-shop.ru/tovar/komplekt-obvyazki-dlya-protivotoka-jet-swim-2000-dlya-plenki-caa596.html</url>
+<price>35915</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/caa5960525713a.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Швеция, артикул 1302020. Новый товар со склада в Москве.</description>
+<country_of_origin>Швеция</country_of_origin>
 </offer>
 <offer id="a452dc2b3e1894" available="true">
 <name>Комплект фланца и уплотнений для донного стока (201 50 20)</name>
@@ -1208,6 +1200,17 @@
 <picture>https://franmer-shop.ru/img/06ff070c5432cb.jpg</picture>
 <description>Лестница, поручень или аксессуар для бассейна. Артикул 0809200000. Новый товар со склада в Москве.</description>
 </offer>
+<offer id="06dbb69e4a39c0" available="true">
+<name>Лицевая панель противотока Jet Swim 1200</name>
+<vendorCode>1301200</vendorCode>
+<url>https://franmer-shop.ru/tovar/licevaya-panel-protivotoka-jet-swim-1200-06dbb6.html</url>
+<price>79890</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/06dbb69e4a39c0.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Швеция, артикул 1301200. Новый товар со склада в Москве.</description>
+<country_of_origin>Швеция</country_of_origin>
+</offer>
 <offer id="6e606e17e90dc0" available="true">
 <name>Магнитный клапан 1/2", 220В, с розеткой</name>
 <vendorCode>9502453000</vendorCode>
@@ -1261,17 +1264,6 @@
 <picture>https://franmer-shop.ru/img/9fd673da5566e8.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Страна производства Россия, артикул 8801000000. Характеристики: напряжение — 220 В; материал — нержавеющая сталь AISI 304. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
-</offer>
-<offer id="b480c94cb45ed5" available="true">
-<name>Массажный душ, насос серии Victoria Plus 26/400, 1,5 кВт, 26 м.куб/час, D63/63, 380 В</name>
-<vendorCode>3877800000</vendorCode>
-<url>https://franmer-shop.ru/tovar/massazhnyy-dush-nasos-serii-victoria-plus-26-400-1-5-kvt-26-m-kub-chas-b480c9.html</url>
-<price>55731</price>
-<currencyId>RUR</currencyId>
-<categoryId>10</categoryId>
-<picture>https://franmer-shop.ru/img/b480c94cb45ed5.jpg</picture>
-<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Страна производства Испания, артикул 3877800000. Характеристики: производительность — 26 м³/ч; мощность — 1,5 кВт; напряжение — 380 В. Новый товар со склада в Москве.</description>
-<country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="4451f733a5956d" available="true">
 <name>Механический регулятор уровня Euro</name>
@@ -1487,6 +1479,28 @@
 <description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Производитель Swimmey, страна производства Бельгия, артикул 7242180000. Характеристики: производительность — 13 м³/ч; напряжение — 220 В. Новый товар со склада в Москве.</description>
 <country_of_origin>Бельгия</country_of_origin>
 </offer>
+<offer id="b480c94cb45ed5" available="true">
+<name>Насос для массажного душа, серия Victoria Plus 26/400, 1,5 кВт, 26 м.куб/час, D63/63, 380 В</name>
+<vendorCode>3877800000</vendorCode>
+<url>https://franmer-shop.ru/tovar/nasos-dlya-massazhnogo-dusha-seriya-victoria-plus-26-400-1-5-kvt-26-m-b480c9.html</url>
+<price>55731</price>
+<currencyId>RUR</currencyId>
+<categoryId>10</categoryId>
+<picture>https://franmer-shop.ru/img/b480c94cb45ed5.jpg</picture>
+<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Страна производства Испания, артикул 3877800000. Характеристики: производительность — 26 м³/ч; мощность — 1,5 кВт; напряжение — 380 В. Новый товар со склада в Москве.</description>
+<country_of_origin>Испания</country_of_origin>
+</offer>
+<offer id="994ded8614bc81" available="true">
+<name>Насос для противотока Jet Swim 1200, бронзовый, 2,2 кВт</name>
+<vendorCode>1301280</vendorCode>
+<url>https://franmer-shop.ru/tovar/nasos-dlya-protivotoka-jet-swim-1200-bronzovyy-2-2-kvt-994ded.html</url>
+<price>135172</price>
+<currencyId>RUR</currencyId>
+<categoryId>10</categoryId>
+<picture>https://franmer-shop.ru/img/994ded8614bc81.jpg</picture>
+<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Страна производства Швеция, артикул 1301280. Характеристики: мощность — 2,2 кВт; материал — бронза. Новый товар со склада в Москве.</description>
+<country_of_origin>Швеция</country_of_origin>
+</offer>
 <offer id="f9996dfb3740c9" available="true">
 <name>Настенная 2-канальная кнопка RFWB-20/G , LED индикация</name>
 <vendorCode>00000004387</vendorCode>
@@ -1520,6 +1534,17 @@
 <description>Автоматика и электрика для оборудования бассейна. Производитель Behncke, страна производства Германия, артикул 39019030. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
+<offer id="7bd46d76eef1f0" available="true">
+<name>Панель управления насосом 4 кВт для противотока Jet Swim 2000</name>
+<vendorCode>1302090</vendorCode>
+<url>https://franmer-shop.ru/tovar/panel-upravleniya-nasosom-4-kvt-dlya-protivotoka-jet-swim-2000-7bd46d.html</url>
+<price>40952</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/7bd46d76eef1f0.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Страна производства Швеция, артикул 1302090. Характеристики: мощность — 4 кВт. Новый товар со склада в Москве.</description>
+<country_of_origin>Швеция</country_of_origin>
+</offer>
 <offer id="33625585ee7536" available="true">
 <name>Плоское уплотнение 5000-D</name>
 <vendorCode>P-5000-D</vendorCode>
@@ -1530,6 +1555,16 @@
 <picture>https://franmer-shop.ru/img/33625585ee7536.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Австрия, артикул P-5000-D. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
+</offer>
+<offer id="ee87b7028531ab" available="true">
+<name>Пневмовыключатель PN для гидромассажной установки Standart 4, до 3,4 кВт, 380 В</name>
+<vendorCode>B732206000</vendorCode>
+<url>https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-dlya-gidromassazhnoy-ustanovki-standart-4-do-3-4-ee87b7.html</url>
+<price>40792</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/ee87b7028531ab.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул B732206000. Характеристики: мощность — 3,4 кВт; напряжение — 380 В. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="34f24438dcd3e5" available="true">
 <name>Пневмовыключатель PN-220-3KW, для потребителей до 3,0 кВт, 220 В (встроенный предохранитель), (Герма</name>
@@ -1572,6 +1607,16 @@
 <picture>https://franmer-shop.ru/img/8734aa6566964e.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Германия, артикул 7307320. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="e67bfb5ec776e0" available="true">
+<name>Пневмокнопка для гидромассажной установки Standart 4, для пленочных бассейнов, с корпусом и фланцем</name>
+<vendorCode>B701022000</vendorCode>
+<url>https://franmer-shop.ru/tovar/pnevmoknopka-dlya-gidromassazhnoy-ustanovki-standart-4-dlya-plenochnyh-e67bfb.html</url>
+<price>26458</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/e67bfb5ec776e0.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул B701022000. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="2f28df04113477" available="true">
 <name>Пневмокнопка из бронзы с накладкой из нерж. стали V4A, пневмошлангом 5 м</name>
@@ -1713,61 +1758,6 @@
 <picture>https://franmer-shop.ru/img/40c142fe34f46f.jpg</picture>
 <description>Подводное освещение бассейна. Производитель Solmar, артикул 9040711. Характеристики: мощность — 16 Вт; напряжение — 12 В; материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
-<offer id="06dbb69e4a39c0" available="true">
-<name>Противоток 1-но струйный встраиваемый Jet Swim 1200, лицевая панель</name>
-<vendorCode>1301200</vendorCode>
-<url>https://franmer-shop.ru/tovar/protivotok-1-no-struynyy-vstraivaemyy-jet-swim-1200-licevaya-panel-06dbb6.html</url>
-<price>79890</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/06dbb69e4a39c0.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Швеция, артикул 1301200. Новый товар со склада в Москве.</description>
-<country_of_origin>Швеция</country_of_origin>
-</offer>
-<offer id="994ded8614bc81" available="true">
-<name>Противоток 1-но струйный встраиваемый Jet Swim 1200, насос бронзовый 2,2 кВт</name>
-<vendorCode>1301280</vendorCode>
-<url>https://franmer-shop.ru/tovar/protivotok-1-no-struynyy-vstraivaemyy-jet-swim-1200-nasos-bronzovyy-2-994ded.html</url>
-<price>135172</price>
-<currencyId>RUR</currencyId>
-<categoryId>10</categoryId>
-<picture>https://franmer-shop.ru/img/994ded8614bc81.jpg</picture>
-<description>Насос гонит воду из бассейна через фильтр и обратно в чашу. Страна производства Швеция, артикул 1301280. Характеристики: мощность — 2,2 кВт; материал — бронза. Новый товар со склада в Москве.</description>
-<country_of_origin>Швеция</country_of_origin>
-</offer>
-<offer id="25173bb1f45939" available="true">
-<name>Противоток 2-х струйный встраиваемый Jet Swim 2000, комплект обвязки</name>
-<vendorCode>1302010</vendorCode>
-<url>https://franmer-shop.ru/tovar/protivotok-2-h-struynyy-vstraivaemyy-jet-swim-2000-komplekt-obvyazki-25173b.html</url>
-<price>24031</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/25173bb1f45939.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Швеция, артикул 1302010. Новый товар со склада в Москве.</description>
-<country_of_origin>Швеция</country_of_origin>
-</offer>
-<offer id="caa5960525713a" available="true">
-<name>Противоток 2-х струйный встраиваемый Jet Swim 2000, комплект обвязки для пленки</name>
-<vendorCode>1302020</vendorCode>
-<url>https://franmer-shop.ru/tovar/protivotok-2-h-struynyy-vstraivaemyy-jet-swim-2000-komplekt-obvyazki-d-caa596.html</url>
-<price>35915</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/caa5960525713a.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Швеция, артикул 1302020. Новый товар со склада в Москве.</description>
-<country_of_origin>Швеция</country_of_origin>
-</offer>
-<offer id="7bd46d76eef1f0" available="true">
-<name>Противоток 2-х струйный встраиваемый Jet Swim 2000, панель управления насосом 4 кВт</name>
-<vendorCode>1302090</vendorCode>
-<url>https://franmer-shop.ru/tovar/protivotok-2-h-struynyy-vstraivaemyy-jet-swim-2000-panel-upravleniya-n-7bd46d.html</url>
-<price>40952</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/7bd46d76eef1f0.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Страна производства Швеция, артикул 1302090. Характеристики: мощность — 4 кВт. Новый товар со склада в Москве.</description>
-<country_of_origin>Швеция</country_of_origin>
-</offer>
 <offer id="76192f00fd5cc1" available="true">
 <name>Противоток Espa KIT NCCH, насос NADORSELF 300M, 3 кВт, 230 В, 53 м.куб/час</name>
 <vendor>Espa</vendor>
@@ -1779,29 +1769,6 @@
 <picture>https://franmer-shop.ru/img/76192f00fd5cc1.jpg</picture>
 <description>Противоток, гидромассаж или аттракцион для бассейна. Производитель Espa, страна производства Испания, артикул 203166. Характеристики: производительность — 53 м³/ч; мощность — 3 кВт; напряжение — 230 В. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
-</offer>
-<offer id="8f00e7b8590c38" available="true">
-<name>Противоток Espa KIT RACOR, разъемное соединение, D 21/2 x 75 мм для NADORSELF</name>
-<vendor>Espa</vendor>
-<vendorCode>11000596</vendorCode>
-<url>https://franmer-shop.ru/tovar/protivotok-espa-kit-racor-razemnoe-soedinenie-d-21-2-x-75-mm-dlya-nado-8f00e7.html</url>
-<price>6174</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/8f00e7b8590c38.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Производитель Espa, страна производства Испания, артикул 11000596. Новый товар со склада в Москве.</description>
-<country_of_origin>Испания</country_of_origin>
-</offer>
-<offer id="10d904530ae1f7" available="true">
-<name>Противоток встраиваемый Taifun Duo, закладной короб</name>
-<vendorCode>B761305000</vendorCode>
-<url>https://franmer-shop.ru/tovar/protivotok-vstraivaemyy-taifun-duo-zakladnoy-korob-10d904.html</url>
-<price>90658</price>
-<currencyId>RUR</currencyId>
-<categoryId>7</categoryId>
-<picture>https://franmer-shop.ru/img/10d904530ae1f7.jpg</picture>
-<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Германия, артикул B761305000. Новый товар со склада в Москве.</description>
-<country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="c36e90ab0bb912" available="true">
 <name>Противоток встраиваемый Taifun Duo, пьезоуправление, пусковая мощность 3,4 кВт, рабочая мощность (б/у)</name>
@@ -1867,6 +1834,18 @@
 <picture>https://franmer-shop.ru/img/ef47c9fc366439.jpg</picture>
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Страна производства Турция, артикул 04134TN-IST. Новый товар со склада в Москве.</description>
 <country_of_origin>Турция</country_of_origin>
+</offer>
+<offer id="8f00e7b8590c38" available="true">
+<name>Разъемное соединение Espa KIT RACOR для насоса противотока NADORSELF, D 21/2 x 75 мм</name>
+<vendor>Espa</vendor>
+<vendorCode>11000596</vendorCode>
+<url>https://franmer-shop.ru/tovar/razemnoe-soedinenie-espa-kit-racor-dlya-nasosa-protivotoka-nadorself-d-8f00e7.html</url>
+<price>6174</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/8f00e7b8590c38.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Производитель Espa, страна производства Испания, артикул 11000596. Новый товар со склада в Москве.</description>
+<country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="4bc18de73d1f84" available="true">
 <name>Рамка для прожектора SM Basic,цвет рамки белый, без винтов</name>
@@ -2960,6 +2939,27 @@
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/062e856129b45c.jpg</picture>
 <description>Подводное освещение бассейна. Это запасная часть. Страна производства Германия, артикул A406005000. Характеристики: мощность — 300 Вт; материал — бронза. Новый товар со склада в Москве.</description>
+<country_of_origin>Германия</country_of_origin>
+</offer>
+<offer id="397c3f98522bb0" available="true">
+<name>Фланец и уплотнения для кнопки гидромассажной установки Standart 4/6</name>
+<vendorCode>B871255000</vendorCode>
+<url>https://franmer-shop.ru/tovar/flanec-i-uplotneniya-dlya-knopki-gidromassazhnoy-ustanovki-standart-4-397c3f.html</url>
+<price>4550</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/397c3f98522bb0.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул B871255000. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="22a9acbbbda916" available="true">
+<name>Фланец напорный GSB40 с коленом 90° и НР 2" для гидромассажной установки Standart 4/6</name>
+<vendorCode>B715005000</vendorCode>
+<url>https://franmer-shop.ru/tovar/flanec-napornyy-gsb40-s-kolenom-90-i-nr-2-dlya-gidromassazhnoy-ustanov-22a9ac.html</url>
+<price>9380</price>
+<currencyId>RUR</currencyId>
+<categoryId>7</categoryId>
+<picture>https://franmer-shop.ru/img/22a9acbbbda916.jpg</picture>
+<description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Страна производства Германия, артикул B715005000. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="6aa28ec9322cb3" available="true">
