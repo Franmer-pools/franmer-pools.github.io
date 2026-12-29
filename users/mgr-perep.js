@@ -24,7 +24,7 @@ const CSS=`:host{all:initial;display:block;font:500 14px/1.4 Manrope,system-ui,-
 .s{display:flex;gap:8px;margin-bottom:10px}.s input{flex:1;min-width:0;height:42px;border:0;outline:0;border-radius:100px;background:#fff;box-shadow:var(--fs-sh,0 3px 10px rgba(17,41,146,.08));padding:0 16px;font-size:16px;-webkit-appearance:none;appearance:none}.s input:focus{box-shadow:0 6px 20px rgba(17,41,146,.14)}.s input::placeholder{color:#8a8a8a}.s .go{height:42px}
 .f{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}.f button{height:32px;padding:0 13px;border-radius:100px;background:#fff;color:var(--fs-blue,#1852aa);font-size:13px;font-weight:650;box-shadow:var(--fs-sh2,0 0 10px rgba(17,41,146,.05))}.f button[aria-pressed=true]{background:var(--fs-go,linear-gradient(100deg,#1852aa,#2670d6));color:#fff}
 .r{display:block;width:100%;text-align:left;background:#fff;border-radius:18px;box-shadow:var(--fs-sh2,0 0 10px rgba(17,41,146,.05));padding:11px 14px 12px;margin-bottom:8px}@media(hover:hover){.r:hover{box-shadow:var(--fs-sh,0 3px 10px rgba(17,41,146,.08));background:#fbfdff}}
-.r .a{display:flex;gap:10px;align-items:baseline}.r .a b{flex:1;min-width:0;font-size:15px;line-height:20px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r .a span{font-size:12.5px;color:var(--fs-mut,#6b6b6b);white-space:nowrap}.r p{margin:2px 0 6px;font-size:13.5px;line-height:19px;color:#4b4b4b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g{display:inline-block;font-size:11.5px;line-height:17px;font-weight:650;border-radius:8px;padding:1px 8px;background:var(--fs-soft,#eaf1fd);color:var(--fs-blue,#1852aa);margin-right:7px}.r small{font-size:12.5px;color:var(--fs-mut,#6b6b6b)}.r.no{cursor:default;box-shadow:none;background:#fbfbfb}
+.r .a{display:flex;gap:10px;align-items:baseline}.r .a b{flex:1;min-width:0;font-size:15px;line-height:20px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r .a span{font-size:12.5px;color:var(--fs-mut,#6b6b6b);white-space:nowrap}.r p{margin:2px 0 6px;font-size:13.5px;line-height:19px;color:#4b4b4b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g{display:inline-block;font-size:11.5px;line-height:17px;font-weight:650;border-radius:8px;padding:1px 8px;background:var(--fs-soft,#eaf1fd);color:var(--fs-blue,#1852aa);margin-right:7px}.r small{font-size:12.5px;color:var(--fs-mut,#6b6b6b)}.g.rd{background:#e3f3e6;color:var(--fs-gain,#1f7a30);font-weight:700}.r.no{cursor:default;box-shadow:none;background:#fbfbfb}
 .e{background:#fff;border-radius:18px;box-shadow:var(--fs-sh2,0 0 10px rgba(17,41,146,.05));padding:16px;text-align:center;color:var(--fs-mut,#6b6b6b);display:grid;gap:10px;justify-items:center}.e.er{background:var(--fs-errbg,#fdecec);color:var(--fs-err,#c8161f);font-weight:600}
 .sp{width:22px;height:22px;border-radius:50%;border:3px solid #d5e4f8;border-top-color:#1852aa;animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.sp{animation-duration:3s}}
 .c{display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr);height:min(700px,calc(100vh - 20px));height:min(700px,calc(100dvh - 20px));min-height:400px}.c>*{min-width:0}
@@ -54,13 +54,15 @@ function head(t,sub,back,...more){const h=el('div','h'),b=el('button','bk'),x=el
 const shut=()=>{seq++;cur=null;sec.querySelector('.ofSecHead')?.click()};
 function neu(){const b=el('button','go','+ Новая');b.onclick=()=>fresh();return b}
 /* ---- список ---- */
-async function openList(force){
- const id=++seq;cur={v:'list'};
- if(!list||force){show(head('Переписка','',shut,neu()),wait('Загружаю переписку…','Сверяю клиентов с 1С. Первый раз бывает до полминуты…'));
+/* first: раздел открыли заново. Есть чат с готовым ответом, открываем сразу его, весь список в одном нажатии */
+async function openList(force,first){
+ const id=++seq;cur={v:'list'};let had=!!list&&!force;
+ if(!list||force||first&&Date.now()-list.at>60000){had=false;show(head('Переписка','',shut,neu()),wait('Загружаю переписку…','Сверяю клиентов с 1С. Первый раз бывает до полминуты…'));
   const r=await ask('pr=list');if(id!==seq)return;
   if(!r.ok||!Array.isArray(r.chats)){show(head('Переписка','',shut,neu()),oops(r.message||'Переписка не загрузилась.',()=>openList(true)));return}
   if(r.of!==window.frIsoOffice){show(head('Переписка','',shut),oops('Сервер прислал чаты другого офиса, не показываю их.'));return}
-  list=r}
+  list=r;list.at=Date.now()}
+ if(first){const c=list.chats.find(c=>c.rd);if(c){openChat({id:c.id,name:c.name,num:c.num},false,true);return}}
  const s=el('div','s'),i=el('input'),f=el('div','f'),o=el('div');i.type='search';i.placeholder='Фамилия или номер КП';i.setAttribute('aria-label',i.placeholder);i.value=q;i.autocomplete='off';s.append(i);
  const cnt=k=>k==='all'?list.chats.length:list.chats.filter(c=>c.src===k).length;
  for(const [k,t] of [['all','Все'],['max','MAX'],['wa','WhatsApp'],['tg','Telegram']]){const b=el('button',null,t);b.setAttribute('aria-pressed',filt===k);b.onclick=()=>{filt=k;shown=20;for(const x of f.children)x.setAttribute('aria-pressed',x===b);draw()};f.append(b)}
@@ -69,10 +71,12 @@ async function openList(force){
   o.replaceChildren();if(!cnt(filt)){const e=el('div','e');e.append(el('span',null,filt==='all'?'В этом офисе переписки пока нет.':SRC[filt]+': пока нет. Здесь появятся чаты, когда подключим.'));o.append(e);return}
   const w=low(q).replace(/№/g,' ').split(/\s+/).filter(Boolean),L=list.chats.filter(c=>(filt==='all'||c.src===filt)&&w.every(x=>low(c.name+' '+c.max+' '+c.n.join(' ')).includes(x)));
   if(!L.length){const e=el('div','e'),b=el('button','so','Начать новую переписку');e.append(el('span',null,'«'+q.trim()+'»: такой переписки нет.'),b);b.onclick=()=>fresh(q.trim());o.append(e);return}
-  for(const c of L.slice(0,shown)){const b=el('button','r'),a=el('div','a'),t=el('div');a.append(el('b',null,c.name),el('span',null,dshort(c.d)));t.append(el('span','g',SRC[c.src]||c.src),el('small',null,'КП № '+c.num+(low(c.max)&&!low(c.name).includes(low(c.max))?' · '+c.max:'')));b.append(a,el('p',null,c.last||'…'),t);b.onclick=()=>openChat({id:c.id,name:c.name,num:c.num});o.append(b)}
+  for(const c of L.slice(0,shown)){const b=el('button','r'),a=el('div','a'),t=el('div');a.append(el('b',null,c.name),el('span',null,dshort(c.d)));if(c.rd)t.append(el('span','g rd','Ответ готов'));t.append(el('span','g',SRC[c.src]||c.src),el('small',null,'КП № '+c.num+(low(c.max)&&!low(c.name).includes(low(c.max))?' · '+c.max:'')));b.append(a,el('p',null,c.last||'…'),t);b.onclick=()=>openChat({id:c.id,name:c.name,num:c.num});o.append(b)}
   if(L.length>shown){const b=el('button','so','Показать ещё');b.style.cssText='display:block;margin:4px auto 0';b.onclick=()=>{shown+=30;draw()};o.append(b)}
   o.append(el('div','y','Показано '+Math.min(shown,L.length)+' из '+L.length+'. Сохранено по '+day(list.snap)+'.'))}
- show(head('Переписка','',shut,neu()),s,f,o);draw()}
+ show(head('Переписка','',shut,neu()),s,f,o);draw();
+ /* метки «Ответ готов» прибавляются, пока сервер считает: список тихо обновляем */
+ for(let i=had?0:1;i<30;i++){if(i)await new Promise(z=>setTimeout(z,20000));if(id!==seq)return;if(D.hidden)continue;const r=await ask('pr=list');if(id!==seq)return;if(r.ok&&r.of===window.frIsoOffice&&Array.isArray(r.chats)){const k=x=>x.chats.map(c=>c.id+(c.rd||'')+c.last).join(),n=k(r)!==k(list);list=r;list.at=Date.now();if(n)draw()}}}
 /* ---- новая ---- */
 function fresh(t){
  const id=++seq;cur={v:'new'};const s=el('form','s'),i=el('input'),b=el('button','go','Найти'),o=el('div');let ac=null;b.type='submit';i.type='search';i.placeholder='Фамилия, телефон или номер КП';i.setAttribute('aria-label',i.placeholder);i.autocomplete='off';i.enterKeyHint='search';i.value=t||'';s.append(i,b);
@@ -121,8 +125,8 @@ function field(key,sug){
  a.onclick=()=>{if(free())take();else t.focus({preventScroll:true})};
  s.onclick=()=>{if(!t.value.trim()){t.focus({preventScroll:true});return}t.was=t.value;n.hidden=false};
  t.value=drafts[key]||'';t.oninput();P.set=g=>{fill(g);t.oninput()};P.go=()=>{if(!TOUCH())t.focus({preventScroll:true})};return P}
-async function openChat(c,isNew){
- const id=++seq,back=()=>openList(),w=el('div','c'),nm=c.name||'КП № '+c.num;cur={v:'chat',num:String(c.num)};
+async function openChat(c,isNew,first){
+ const id=++seq,back=()=>openList(),all=()=>{if(!first)return [];const b=el('button','so','Все клиенты');b.onclick=back;return [b]},w=el('div','c'),nm=c.name||'КП № '+c.num;cur={v:'chat',num:String(c.num)};
  show(head(nm,'КП № '+c.num,back),wait('Открываю переписку…','1С проверяет офис клиента, ещё немного…'));top();
  const r=await ask('pr=chat&'+(c.id?'id='+c.id:'n='+c.num));if(id!==seq)return;
  if(!r.ok){show(head(nm,'КП № '+c.num,back),oops(r.message||'Переписка не открылась.',()=>openChat(c,isNew)));return}
@@ -135,7 +139,7 @@ async function openChat(c,isNew){
  /* лента стояла внизу: остаётся внизу и когда меняется высота (варианты ответа, клавиатура телефона) */
  let dn=true;if(window.ResizeObserver)new ResizeObserver(()=>{if(dn)m.scrollTop=m.scrollHeight}).observe(m);
  m.onscroll=async()=>{dn=m.scrollHeight-m.scrollTop-m.clientHeight<30;if(!from||load||m.scrollTop>300)return;load=true;const x=await ask('pr=chat&id='+r.id+'&to='+from);if(id!==seq)return;if(x.ok&&x.msgs?.length){const f0=m.firstElementChild,h0=m.scrollHeight,s0=m.scrollTop;if(f0?.dataset.d===x.msgs.at(-1).d)f0.remove();m.prepend(feed(x.msgs));m.scrollTop=s0+m.scrollHeight-h0;from=x.from}load=false};
- w.append(head(r.card?.name||nm,'КП № '+(r.card?.num||c.num)+(r.none?'':' · '+(SRC[r.src]||'')),back),cardBox(r),m,y,fl);show(w);m.scrollTop=m.scrollHeight;top();fl.go();
+ w.append(head(r.card?.name||nm,'КП № '+(r.card?.num||c.num)+(r.none?'':' · '+(SRC[r.src]||'')),back,...all()),cardBox(r),m,y,fl);show(w);m.scrollTop=m.scrollHeight;top();fl.go();
  if(r.sug?.wait)(async()=>{for(let i=0;i<40;i++){await new Promise(z=>setTimeout(z,i<8?2500:5000));if(id!==seq)return;const x=await ask('pr=um&id='+r.id,20000);if(id!==seq)return;if(x.ok&&x.wait)continue;if(!x.ok&&i<39&&x.why!=='no')continue;const down=m.scrollHeight-m.scrollTop-m.clientHeight<60;fl.set({...r.sug,wait:0,...(x.ok?x.sug:{})});if(down)m.scrollTop=m.scrollHeight;return}fl.set({...r.sug,wait:0,note:'Ответ сейчас не посчитался. Открой переписку ещё раз минут через десять'})})();
  document.fonts?.ready.then(()=>{if(id===seq&&!load&&m.scrollHeight-m.scrollTop-m.clientHeight<200)m.scrollTop=m.scrollHeight})}
 /* чат целиком в окне: на узком экране подвигаем страницу один раз, чтобы поле ответа было видно */
@@ -148,7 +152,7 @@ function mount(refresh){
  api('chats',refresh);sec=D.querySelector('.ofSec');if(!sec)return;
  if(!host){host=el('div');host.id='frPerep';sh=host.attachShadow({mode:'open'});const st=el('style',null,CSS);box=el('div','w');sh.append(st,box);for(const t of ['keydown','keyup','keypress'])host.addEventListener(t,e=>e.stopPropagation())}
  const h=sec.querySelector('.ofSecHead');sec.replaceChildren(...(h?[h]:[]),host);if(h)h.style.setProperty('display','none','important');
- mount.num=num;if(num)openChat({num});else openList()}
+ mount.num=num;if(num)openChat({num});else openList(false,true)}
 function ready(){
  if(!(window.frIsoOffice>0)||window.frOv||typeof window.frOfficeSection!=='function')return false;const b=D.querySelector('#frManagerLaunch>button[data-tab=chats]');if(!b)return false;
  api=window.frOfficeSection;window.frOfficeSection=(k,refresh)=>k==='chats'?mount(refresh):api(k,refresh);
