@@ -137,7 +137,7 @@ function match(x){
   return true;
 }
 function card(x,i){
-  return '<div class="card store-card"><a class="open" href="'+esc(x.href||'#t='+x.id)+'" data-i="'+i+'"><div class="card-head"><div class="nm">'+esc(x.n)+'</div><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+(x.u?'<span class="card-condition">Б/у</span>':'')+'</div>'+artLine(x,'ca')+'</div><div class="ph">'+pic(x)+'</div><div class="body card-value">'+prHtml(x,'pr')+stk(x,'stk')+'</div></a><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
+  return '<div class="card store-card"><a class="open" href="'+esc(x.href+tq())+'" data-i="'+i+'"><div class="card-head"><div class="nm">'+esc(x.n)+'</div><div class="meta"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>· '+esc(x.c)+'</span>':'')+(x.u?'<span class="card-condition">Б/у</span>':'')+'</div>'+artLine(x,'ca')+'</div><div class="ph">'+pic(x)+'</div><div class="body card-value">'+prHtml(x,'pr')+stk(x,'stk')+'</div></a><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>';
 }
 /* Адрес страницы товара: то же правило, что slug() в .github/scripts/seo_build.py. Карточка в каталоге — настоящая ссылка, её видят поисковики */
 const TRL=Object.fromEntries([...'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'].map((c,i)=>[c,'a b v g d e e zh z i y k l m n o p r s t u f h c ch sh sch  y  e yu ya'.split(' ')[i]]));
@@ -163,8 +163,17 @@ function tiles(){
    +D.groups.filter(g=>has[g.id]).map(g=>'<a class="tile" href="'+(SL[g.id]||'./')+'"'+cur(SL[g.id])+'><span class="ti">'+(rep[g.id]?'<img loading="lazy" src="'+esc(rep[g.id].img)+'" alt="">':'')+'</span>'+(g.id==='spare'?'Запчасти'+cn(D.items.filter(FT.p).length):esc(g.name)+cn(has[g.id]))+'</a>').join('')
    +'<a class="tile sale" href="'+SL.u+'"'+cur(SL.u)+'><span class="ti">Б/у</span>Б/у оборудование'+cn(D.items.filter(FT.u).length)+'</a>';
 }
+/* Адрес открытого товара (Артём 30.12: «везде franmer-shop.ru… Я просил тебя сделать на все свои ссылки»). Товар поверх корзины и запасное окно тоже ставят в строку адрес своей страницы tovar/…
+   HM — адрес страницы под товаром, он же лежит в history.state.hm; закрыли товар или нажали «Назад» — возвращается. Пока адрес чужой, <base> держит пути к картинкам и данным прежними,
+   а canonical и заголовок показывают товар: их берёт «Поделиться» самого браузера. ROOT — папка сайта, от адресной строки больше не зависит */
+const ROOT=new URL('./',location.href).href,CAN=document.querySelector('link[rel="canonical"]'),CAN0=CAN&&CAN.href,TT0=document.title,tq=()=>TEST&&!COPY?'?test=1':'';
+let HM=null;
+function based(h,x){HM=h||null;let b=document.getElementById('tbase');if(h){if(!b){b=document.createElement('base');b.id='tbase';document.head.prepend(b)}b.href=h}else if(b)b.remove();
+  if(CAN)CAN.href=h&&x?'https://franmer-shop.ru/'+x.href:CAN0;document.title=h&&x?x.n+(x.u?' (б/у)':'')+' | FRANMER':TT0}
+function adr(x,s,push){const h=HM||location.href;s={...s};if(x&&x.href)s.hm=h;else delete s.hm;history[push?'pushState':'replaceState'](Object.keys(s).length?s:null,'',s.hm?ROOT+x.href+tq():h);based(s.hm,x)}
+addEventListener('popstate',()=>{const s=history.state||{},l=Array.isArray(s.lay)&&s.lay[s.lay.length-1];based(s.hm,s.hm&&byId[l&&l.p||s.win])});
 /* «Поделиться» у товара (Артём 26.12): в кнопке полный адрес страницы товара, само нажатие обрабатывает shapka.js */
-const shrBtn=x=>'<button type="button" class="shb" data-share="'+esc(new URL(x.href,location.href).href)+'" data-name="'+esc(x.n+(x.u?' (б/у)':''))+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 2.5l4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>Поделиться</span></button>';
+const shrBtn=x=>'<button type="button" class="shb" data-share="'+esc(ROOT+x.href)+'" data-name="'+esc(x.n+(x.u?' (б/у)':''))+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 2.5l4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>Поделиться</span></button>';
 /* Товар открывается своей страницей tovar/… (Артём 26.12: «на каждый товар страница», «это просто всплывает»). Это окно только запасное:
    товар уже продаётся, а страницу ещё не собрали (собирает утренняя проверка), сюда ведёт 404.html */
 function open(x){
@@ -172,13 +181,15 @@ function open(x){
   let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
   $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2>'+artLine(x,'ca')+'<div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div><div class="detail-value">'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+'</div>'+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div>';
   $('dpos').innerHTML=shrBtn(x);const d=$('dlg');if(!d.open)d.showModal();fitD();ecm('detail',[{x,n:1}]);
+  adr(x,{...history.state,win:x.id});
 }
 /* 12.12: карточка товара целиком в экране — фото занимает место, которое осталось от текста (Артём 11.12) */
 function fitD(){const d=$('dlg');if(!d.open)return;d.style.setProperty('--dr',(d.querySelector('.dtop').offsetHeight+$('dbody').offsetHeight)+'px')}
 window.addEventListener('resize',fitD);
 /* #t=код — прежние ссылки: ведём на страницу товара. #p=адрес — страницы нет (404.html): показываем окно или говорим, что товар закончился */
-function goHash(){if(!D)return;const m=/^#t=([0-9a-f]{6,40})$/.exec(location.hash);if(m){const x=D.items.find(x=>x.id===m[1]);if(x)location.replace(x.href);return}
-  const p=/^#p=([a-z0-9-]+)$/.exec(location.hash);if(!p)return;const k=D.items.filter(x=>x.id.slice(0,6)===p[1].slice(-6)),x=k.find(x=>x.href==='tovar/'+p[1]+'.html')||(k.length===1?k[0]:null);
+function goHash(){if(!D)return;const m=/^#t=([0-9a-f]{6,40})$/.exec(location.hash);if(m){const x=D.items.find(x=>x.id===m[1]);if(x)location.replace(ROOT+x.href+tq());return}
+  const p=/^#p=([a-z0-9-]+)$/.exec(location.hash);if(!p)return;const k=D.items.filter(x=>x.id.slice(0,6)===p[1].slice(-6)),x=k.find(x=>x.href==='tovar/'+p[1]+'.html');
+  if(!x&&k.length===1)return location.replace(ROOT+k[0].href+tq());   // товар переименовали: у него новый адрес
   history.replaceState(history.state,'',location.pathname+location.search);if(x)return open(x);
   if(!$('pgone'))$('grid').insertAdjacentHTML('beforebegin','<p class="empty" id="pgone">Этот товар закончился. Посмотрите, что есть на складе сейчас.</p>');$('catalog').scrollIntoView({block:'start',behavior:'auto'})}
 window.addEventListener('hashchange',goHash);
@@ -210,7 +221,7 @@ $('sort').onchange=e=>{st.sort=e.target.value;shown=PAGE;render()};
    box.innerHTML=v.length?v.map((x,i)=>{const p=price(x);return '<button type="button" role="option" data-si="'+i+'"><span class="si">'+pic(x)+'</span><span class="st"><span class="sn">'+esc(x.n)+'</span>'+artLine(x,'sa')+'<span class="sp'+(p==null?' none':'')+'">'+(p==null?'Цена по запросу':rub(p)+sdMini(x,p))+'</span></span></button>'}).join('')+(list.length>SN?'<button type="button" class="sall" data-sall>Показать все '+list.length+' →</button>':''):'<div class="s0">Ничего не нашлось. Попробуйте другое слово.</div>';
    box.hidden=false;on=true;place()};
  let down=false;box.addEventListener('pointerdown',()=>{down=true;setTimeout(()=>down=false,1500)});
- box.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b){const i=+b.dataset.si;hide();down=false;spotSave(list[i].id);location.href=list[i].href;return}
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b){const i=+b.dataset.si;hide();down=false;spotSave(list[i].id);location.href=ROOT+list[i].href+tq();return}
    if(e.target.closest('[data-sall]')){hide();down=false;const c=$('catalog');if(c)c.scrollIntoView({block:'start',behavior:'auto'})}});
  qi.addEventListener('focus',()=>sugDraw());
  qi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==qi&&!down)hide()},150));
@@ -218,6 +229,7 @@ $('sort').onchange=e=>{st.sort=e.target.value;shown=PAGE;render()};
  addEventListener('resize',place);addEventListener('scroll',place,{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}}
 $('more').onclick=()=>{shown+=PAGE;render()};
 $('close').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{const s=history.state;if(s&&s.win){const n={...s};delete n.win;adr(null,n)}});
 $('dbody').onclick=e=>{cartClick(e)};
 /* 21.12: стрелок нет — у товара одно фото, окно не листает соседние товары (Артём 21.12) */
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
@@ -325,7 +337,7 @@ const cartShow=()=>{drawCart();$('odone').hidden=true;$('odone').className='done
 /* слои поверх корзины: карточка товара, каталог, другой товар (Артём 24.12, 10:39Z, образец Яндекс Еда). Каждый слой — шаг в истории браузера:
    «Назад» на экране, жест айфона и смахивание вниз возвращают ровно на один шаг. Корзина под слоем открыта, поэтому имя, адрес и машина на месте.
    history.state.lay: нет — корзина закрыта, [] — корзина, [{p:товар} или {g:раздел,q:поиск,n:сколько показать}, …] — слои */
-const lay=()=>{const L=history.state&&history.state.lay;return Array.isArray(L)?L:null},layPut=(L,push)=>history[push?'pushState':'replaceState']({...history.state,lay:L},'');
+const lay=()=>{const L=history.state&&history.state.lay;return Array.isArray(L)?L:null},layPut=(L,push)=>{const t=L[L.length-1],s={...history.state,lay:L};delete s.win;adr(t&&t.p&&byId[t.p],s,push)};
 const openCart=from=>{if(!D)return;cartShow();if(!lay())layPut([],from!==1)};
 {document.body.insertAdjacentHTML('beforeend','<dialog id="ldlg" aria-label="Товары"><div class="dtop" tabindex="-1" autofocus><button type="button" class="lb" id="lback"><i aria-hidden="true">‹</i>Назад</button><button type="button" class="lb lc" id="lcart">Корзина<b id="lcn"></b></button></div><div class="lbody" id="lbody"></div></dialog>');
  const W=$('ldlg'),B=$('lbody'),PER=24,POS=[];let going=0,INF=null,infQ=null,leave=0;
@@ -375,7 +387,7 @@ const openCart=from=>{if(!D)return;cartShow();if(!lay())layPut([],from!==1)};
   W.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0],dy=t.clientY-y0;if(!d&&(dy<8||Math.abs(t.clientX-x0)>dy)){if(dy<-4||Math.abs(t.clientX-x0)>8)y0=null;return}d=Math.max(0,dy);if(e.cancelable)e.preventDefault();W.style.transform='translateY('+d+'px)'},{passive:false});
   W.addEventListener('touchend',end);W.addEventListener('touchcancel',()=>{d=0;end()})}
  /* страницу обновили или вернулись на неё: открываем то же место */
- addEventListener('franmer:ready',()=>{if(lay()&&!/[?&]pay=/.test(location.search)){cartShow();draw(0)}},{once:true})}
+ addEventListener('franmer:ready',()=>{if(lay()&&!/[?&]pay=/.test(location.search)){cartShow();layPut(lay());draw(0)}},{once:true})}
 $('cartb').onclick=openCart;$('cartgo').onclick=openCart;
 /* нажали корзину на странице товара (shapka.js): открываем её здесь. Своего шага в истории не ставим: закрыли корзину — вернулись на страницу товара */
 addEventListener('franmer:ready',()=>{let k;try{k=sessionStorage.getItem('fr-korzina');sessionStorage.removeItem('fr-korzina')}catch(e){}if(k&&!$('cdlg').open)openCart(1)},{once:true});
@@ -800,7 +812,7 @@ function liveNums(){ /* число позиций и «от … ₽» в тек�
   const cat=$('catalog'), tabs=$('tiles');
   if(!cat||!tabs)return;
   const initial=B.f||B.g||'all';
-  const key=()=>new URLSearchParams(location.search).get('section')||initial;
+  const key=()=>new URL(HM||location.href).searchParams.get('section')||initial;
   const valid=k=>k==='all'||Object.hasOwn(SL,k);
   let current=initial;
   const nav=performance.getEntriesByType('navigation')[0];

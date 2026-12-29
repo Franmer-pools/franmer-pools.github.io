@@ -2,7 +2,9 @@
    Главная хранит своё меню в разметке, здесь оно не повторяется. На страницах товаров и документов самой корзины нет: кнопка ведёт на главную и открывает корзину там. */
 (()=>{
 const w=document.querySelector('.mast .wrap');if(!w)return;
-const R=/\/tovar\//.test(location.pathname)?'../':'./',full=!!document.querySelector('script[src*="app.js"]');
+const R=/\/tovar\//.test(location.pathname)?'../':'./',full=!!document.querySelector('script[src*="app.js"]'),P=location.pathname,TQ=/[?&]test=1(&|$)/.test(location.search)?'?test=1':'';   // пробу ?test=1 не теряем
+/* товар открыли поверх корзины, обновили страницу и нажали «Назад»: браузер меняет только адрес, страницу загружаем сами */
+if(!full)addEventListener('popstate',()=>{if(location.pathname!==P&&!document.querySelector('.gs-fr'))location.reload()});
 if(!document.getElementById('cartb'))w.insertAdjacentHTML('beforeend','<button type="button" class="cartb" id="cartb" aria-label="Корзина"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><b id="cartn" hidden></b></button>');
 if(!document.querySelector('.store-menu')){
  w.insertAdjacentHTML('beforeend','<details class="store-menu smenu"><summary aria-label="Меню"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label="Разделы магазина"><a href="'+R+'#cats">Каталог по разделам</a><a href="'+(document.getElementById('contacts')?'':R)+'#contacts">Контакты, оплата и доставка</a><a href="tel:+74955653270">+7 (495) 565-32-70</a><a href="'+R+'bu-oborudovanie-dlya-basseyna.html">Б/у оборудование</a></nav></details>');
@@ -12,7 +14,7 @@ if(!document.querySelector('.store-menu')){
 if(!full){   // где есть app.js, корзиной занимается он
 const n=document.getElementById('cartn'),draw=()=>{let q=0;try{for(const v of Object.values(JSON.parse(localStorage.getItem('franmer-cart')||'{}')||{}))if(v>0)q+=+v}catch(e){}n.hidden=!q;n.textContent=q||''};
 draw();addEventListener('pageshow',draw);addEventListener('storage',draw);
-document.getElementById('cartb').onclick=()=>{try{sessionStorage.setItem('fr-korzina','1')}catch(e){}location.href=R};
+document.getElementById('cartb').onclick=()=>{try{sessionStorage.setItem('fr-korzina','1')}catch(e){}location.href=R+TQ};
 }
 })();
 
@@ -43,6 +45,7 @@ const V=/(?:src|href)="((?:\.\.\/)?[\w.-]+\.(?:js|css)\?v=[\w.]+)"/g,num=l=>+(/a
  mine=[...document.querySelectorAll('script[src*="?v="],link[href*="?v="]')].map(e=>e.getAttribute('src')||e.getAttribute('href'));
 let at=0,run=false,tag='',wait='',act=0;const born=Date.now();
 for(const t of['pointerdown','touchmove','wheel','keydown','scroll'])addEventListener(t,()=>act=Date.now(),{passive:true,capture:true});
+const P=location.pathname;   // свой адрес: у открытого поверх корзины товара в строке другой
 const F='textarea,input:not([type=radio]):not([type=checkbox]):not([type=hidden])';
 const busy=()=>!!(window.__frBusy&&window.__frBusy())||!!document.querySelector('dialog[open],details[open],.rbox,.gs-fr,.gsm')||!!(document.activeElement&&document.activeElement.matches(F+',select'))
  ||[...document.querySelectorAll(F)].some(e=>e.value!==e.defaultValue)||Date.now()-act<(Date.now()-born<1e4?1200:4000);
@@ -51,7 +54,7 @@ const go=()=>{if(!wait||busy())return;let n={};try{n=JSON.parse(ss(KEY)||'{}')||
  n[wait]=[h[0]+1,Date.now()];const j=JSON.stringify(n);if(!ss(KEY,j)||ss(KEY)!==j){wait='';return}
  let k=null;try{k=window.__frKeep&&window.__frKeep()}catch(e){}ss(PL,JSON.stringify({u:location.href,y:Math.round(scrollY),t:Date.now(),k}));location.reload()};
 const look=async()=>{if(run||document.hidden||Date.now()-at<15e3)return;run=true;at=Date.now();const c=new AbortController(),tm=setTimeout(()=>c.abort(),12e3);
- try{const r=await fetch(location.pathname,{cache:'no-cache',signal:c.signal});if(!r.ok)return;const g=r.headers.get('etag')||'';if(g&&g===tag){c.abort();return}
+ try{const r=await fetch(P,{cache:'no-cache',signal:c.signal});if(!r.ok)return;const g=r.headers.get('etag')||'';if(g&&g===tag){c.abort();return}
   const now=[...(await r.text()).matchAll(V)].map(m=>m[1]);tag=g;wait=!now.length||num(now)<num(mine)||now.every(x=>mine.includes(x))?'':now.join(' ');go()}catch(e){}finally{clearTimeout(tm);run=false}};
 if(document.readyState==='complete')look();else addEventListener('load',look,{once:true});
 document.addEventListener('visibilitychange',()=>{look();go()});addEventListener('pageshow',e=>{if(e.persisted)look()});

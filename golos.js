@@ -241,9 +241,12 @@ function inside(f){const w=f.contentWindow,d=w.document;if(!S)return;pad(1);cons
  d.addEventListener('pointerdown',()=>{if(S&&S.ctx&&S.ctx.state!=='running')S.ctx.resume().catch(()=>{})},{passive:true})}
 /* разговор закончен: первый же переход открывает уже настоящую страницу, без рамки */
 function out(e){if(S)return;const a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||a.target||e.ctrlKey||e.metaKey)return;const u=new URL(a.href),n=fr.contentWindow.location;if(u.origin!==location.origin||(u.pathname===n.pathname&&u.hash))return;e.preventDefault();location.href=u.href}
+/* адрес в строке, заголовок и canonical — той страницы, что открыта в рамке (Артём 30.12: в строке стояло просто franmer-shop.ru). <base> держит пути этого документа прежними */
+function mir(f,d){try{const h=f.contentWindow.location.href;if(h!==location.href&&h.indexOf(location.origin+'/')===0){if(!document.getElementById('gs-base')){const b=el('base');b.id='gs-base';b.href=document.baseURI;document.head.prepend(b)}history.replaceState(history.state,'',h)}
+ if(document.title!==d.title)document.title=d.title;const c='link[rel="canonical"]',a=document.querySelector(c),b=d.querySelector(c);if(a&&b&&a.href!==b.href)a.href=b.href}catch(e){}}
 function frame(url){return new Promise(res=>{const f=el('iframe','gs-fr');f.title='Сайт магазина';f.allow='microphone; autoplay; clipboard-write; web-share';f.src=url;fr=f;let seen=null,t0=Date.now(),ok=0;
- const t=setInterval(()=>{let d;try{d=f.contentDocument}catch(e){return}if(!d||d===seen||d.URL==='about:blank'||d.readyState==='loading'){if(!ok&&Date.now()-t0>9000){ok=1;res()}return}
-  seen=d;if(ok&&!S){clearInterval(t);location.replace(f.contentWindow.location.href);return}d.addEventListener('click',out);inside(f);if(!ok){ok=1;res()}},70);
+ const t=setInterval(()=>{let d;try{d=f.contentDocument}catch(e){return}if(d&&d===seen&&f.on)mir(f,d);if(!d||d===seen||d.URL==='about:blank'||d.readyState==='loading'){if(!ok&&Date.now()-t0>9000){ok=1;res()}return}
+  seen=d;if(ok&&!S){clearInterval(t);const h=f.contentWindow.location.href;if(h.split('#')[0]===location.href.split('#')[0]){history.replaceState(null,'',h);location.reload()}else location.replace(h);return}d.addEventListener('click',out);inside(f);if(!ok){ok=1;res()}},70);
  document.body.append(f)})}
 async function mini(url){const s=S;if(!s||!s.go||s.mv)return;s.nw=0;
  if(!fr){s.mv=1;F.x.textContent='Сейчас…';F.x.disabled=true;const C=document.getElementById('cdlg'),co=!url&&C&&C.open,sp=!url&&!co&&history.state&&history.state.shopProduct,y=scrollY,
