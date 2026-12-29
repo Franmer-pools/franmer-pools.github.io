@@ -1,4 +1,4 @@
-/* FRANMER 29.12, версия 3: «Важно по клиенту». Только имитация офиса Румянцево (/officeR).
+/* FRANMER 29.12, версия 4: «Важно по клиенту», список на сервере обновляется сам, раз в час. Только имитации кабинетов: /officeR и /officeSh, каждая видит клиентов своего офиса.
    Артём 29.12: «заваливать этими подсказками тоже не нужно… нужно, чтобы он перешел в этого клиента в виджете, и тогда у него уже там что-то покажется важное».
    Место одно: внутри карточки открытого клиента (нашли поиском или КП открыто в 1С). Сказать нечего: блока нет.
    В «Сообщениях помощника» без перехода только очень важное, признаки задаёт Podskazki.gs (PK_VAZHNO). Нет такого: так и написано.
@@ -7,10 +7,10 @@
    Отметка «Сделано» лежит только в этом браузере. Сеть нужна один раз, на чтение; клиентам, в 1С и в «Сводку» отсюда ничего не уходит. */
 (function(){
 'use strict';
-if(window.frIsoOffice!==1||window.frOffice!==1||window.frOv||document.getElementById('pkS'))return;
+const OF=window.frIsoOffice;if((OF!==1&&OF!==2)||window.frOffice!==OF||window.frOv||document.getElementById('pkS'))return;
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;if(t==='button')e.type='button';return e};
 const KEY='fr-podsk-vazhno',load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch{}};
-let marks=load(),data=null,busy=false,err='';const texts=new Set();
+let marks=load(),data=null,busy=false,err='',got=0,ver=0;const texts=new Set();
 const at=d=>Date.parse(d+'T12:00:00+03:00'),fmt=(t,o)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',...o}).format(new Date(t)),today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
 const short=d=>fmt(at(d),{day:'2-digit',month:'2-digit',...(Date.now()-at(d)>330*864e5?{year:'numeric'}:{})});
 const st=el('style');st.id='pkS';st.textContent=`
@@ -48,7 +48,8 @@ async function copy(t,b){let ok=false;try{await navigator.clipboard.writeText(t)
 function lines(c){
  const i=el('div',null,'kI');for(const x of c.imp){const p=el('p');p.append(el('b',x.who+', '+short(x.day)+': '),x.txt);i.append(p)}
  if(c.first){const p=el('p',null,'kF');p.append(el('b','Сначала '),c.first);i.append(p)}
- if(c.note)i.append(el('p',c.note,'kZ'));return i}
+ if(c.note)i.append(el('p',c.note,'kZ'));
+ const o=c.old||data?.old;if(o)i.append(el('p','Данные на '+o+'. Новое из 1С ещё не пришло.','kZ'));return i}
 /* ---- внутри карточки клиента ---- */
 function inside(c){
  const d=el('section',null,'pk kIn'),h=el('h4','Важно по клиенту');d.dataset.pk=c.num;d.setAttribute('aria-label','Важно по клиенту');if(due(c))h.append(el('span',tag(c)));d.append(h);const i=lines(c);d.append(i);
@@ -60,7 +61,7 @@ function cards(){
  let any=false;
  for(const n of document.querySelectorAll('.officeBody .ofCard,#frOpen1c .o1Card')){
   const num=numOf(n.querySelector(':scope>small')||n.querySelector('.o1Sub')||n.querySelector('.o1Top b')),was=n.querySelector(':scope>.kIn');if(!num){was?.remove();continue}any=true;
-  const c=byNum(num),bad=!data&&err&&!busy;if(!c&&!bad){was?.remove();continue}if(!c){if(was?.dataset.pk==='err'&&was.textContent.startsWith(err))continue;was?.remove();const d=el('section',null,'pk kIn'),p=el('p',err+' ','kZ'),r=el('button','Повторить','kL');d.dataset.pk='err';r.onclick=()=>{err='';get()};p.append(r);d.append(p);n.append(d);continue}if(was?.dataset.pk===c.num)continue;was?.remove();n.append(inside(c))}
+  const c=byNum(num),bad=!data&&err&&!busy;if(!c&&!bad){was?.remove();continue}if(!c){if(was?.dataset.pk==='err'&&was.textContent.startsWith(err))continue;was?.remove();const d=el('section',null,'pk kIn'),p=el('p',err+' ','kZ'),r=el('button','Повторить','kL');d.dataset.pk='err';r.onclick=()=>{err='';get()};p.append(r);d.append(p);n.append(d);continue}if(was?.dataset.pk===c.num&&was.pkV===ver)continue;was?.remove();const d=inside(c);d.pkV=ver;n.append(d)}
  return any}
 /* ---- только очень важное ---- */
 const box=el('section',null,'pk');box.id='pkBox';box.setAttribute('aria-label','Очень важно');
@@ -82,12 +83,13 @@ function lenta(W,b){
  if(ob.textContent!==t)ob.textContent=t;ob.setAttribute('aria-expanded',oldOn);old.classList.toggle('on',!!b.firstChild);W.classList.toggle('pkW',true);W.classList.toggle('pkO',oldOn)}
 ob.onclick=()=>{oldOn=!oldOn;place()};
 async function get(){
- if(busy||data)return;if(typeof anFetch!=='function'||typeof anSession!=='function'||!anSession()){err='Войдите заново, чтобы увидеть подсказки.';paint();return}
- busy=true;err='';let r=null;try{r=await anFetch('/rectr?pk=list',20000,new AbortController().signal,{headers:{'X-Code':anActor.c}})}catch{}
- busy=false;if(r?.ok&&r.v===3&&Array.isArray(r.mgr))data=r;else err=r?.message||(r?.ok?'Подсказки на сервере прежнего вида.':'Подсказки не загрузились: нет связи.');paint();cards()}
+ if(busy||data&&(document.hidden||Date.now()-got<18e5))return;if(typeof anFetch!=='function'||typeof anSession!=='function'||!anSession()){err='Войдите заново, чтобы увидеть подсказки.';paint();return}
+ busy=true;err='';if(data)got=Date.now();let r=null;try{r=await anFetch('/rectr?pk=list&of='+OF,20000,new AbortController().signal,{headers:{'X-Code':anActor.c}})}catch{}
+ busy=false;if(OF===2&&r?.ok&&r.of!==2)r={ok:true,v:3,mgr:[]};/* сервер ещё прежний: чужой офис не показываем */if(r?.ok&&r.v===3&&Array.isArray(r.mgr)){data=r;got=Date.now()}else if(data){if(data.sam)data.old=data.checked}else err=r?.message||(r?.ok?'Подсказки на сервере прежнего вида.':'Подсказки не загрузились: нет связи.');ver++;paint();cards()}
 /* Плашку помощника и карточку клиента рисуют другие файлы, и не один раз: своего места держимся. Спрашиваем сервер, только когда есть где показать */
 function place(){
  const b=document.getElementById('pmasb'),W=document.getElementById('pmasw');if(b&&W){if(b.previousElementSibling!==old||old.previousElementSibling!==box){b.before(box,old);paint()}lenta(W,b)}
  const any=cards();if((any||W?.classList.contains('opn'))&&!err)get()}
 new MutationObserver(place).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});place();
+setInterval(()=>{if(data)get()},3e5);/* страница открыта весь день: раз в полчаса берём свежий список; не вышло, остаётся прежний */
 })();
