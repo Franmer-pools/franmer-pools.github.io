@@ -57,6 +57,12 @@ html.wp15 body .frDesk #frManagerLaunch>button[data-tab=quote].zvOn::after{conte
 .zv .zB{min-height:44px;border-radius:14px;background:#eef3fa;padding:0 15px;font-size:15px;font-weight:600;color:#23436d;white-space:nowrap}.zv .zR.q .zB{background:#ffe7bd;color:#6b4200}
 .zv .zTx{background:none;min-height:44px;padding:0 6px;font-size:15px;font-weight:600;color:#3a5a86}
 .zv .zSum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px;font-weight:800;padding:2px 4px}.zv .zSum small{font-size:13.5px}
+/* №123. Ячейка решает, что искать: в «чаше» только чаши и купели, в «Бордюрном камне» только камень и плитка. Найденное видно списком */
+.zv .zPk{display:grid;gap:7px}.zv .zPk>p{font-weight:700;font-size:15.5px}.zv .zPk>p small{margin-top:1px}.zv .zPk>p.h{font-size:14px;font-weight:500;color:#56667f;margin-top:3px}
+.zv .zPk button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border-radius:12px;background:#f3f6fa;padding:7px 13px;text-align:left;font-size:15px;line-height:19px;font-weight:600;overflow-wrap:anywhere}.zv .zR.q .zPk button{background:#fff}
+.zv .zPk button>span{flex:1;min-width:0}.zv .zPk button>b{flex:none;font-weight:700}.zv .zPk button>b.zNo{font-weight:400;font-size:13.5px;color:#56667f}
+.zv .zPk button[aria-pressed=true],.zv .zR.q .zPk button[aria-pressed=true]{background:#bfe8d1;color:#0f5230;font-weight:700}.zv .zPk button[aria-pressed=true] small{color:#2b6a48}.zv .zPk button.m,.zv .zR.q .zPk button.m{min-height:44px;justify-content:center;background:none;color:#3a5a86}
+.frDesk #frQuote .zv .zPk button:hover{background:#f3f6fa;box-shadow:none}.frDesk #frQuote .zv .zR.q .zPk button:hover{background:#fff}.frDesk #frQuote .zv .zR .zPk button[aria-pressed=true]:hover{background:#bfe8d1}.frDesk #frQuote .zv .zR .zPk button.m:hover{background:none}
 .zv textarea{display:block;min-height:96px;padding:12px 14px;line-height:22px;resize:none;overflow:hidden}
 .zv .zGo{min-height:54px;border-radius:16px;background:linear-gradient(145deg,#d9ecff,#bcdcff);color:#123f78;font-size:18px;font-weight:800;margin-top:4px;box-shadow:0 2px 10px #123b7014}
 .zv .zAsk{display:grid;gap:10px;background:#fff5e2;border-radius:14px;padding:13px 14px;font-weight:600}.zv .zAsk>div{display:flex;flex-wrap:wrap;gap:8px}.zv .zAsk .zB{background:#ffe7bd;color:#6b4200}
@@ -203,7 +209,7 @@ function drawIn(){
  box.append(el('p','Предлагаю посчитать','zC'));
  if(!cur.rows.length)box.append(el('p','Товаров в разговоре не назвали. Добавьте их сами.','zM'));
  const sum=el('div',null,'zSum');cur.sumEl=sum;
- window.frNabor?.ensure(cur);cur.rows.forEach(r=>{if(!r.nb&&!r.cov)box.append(drawRow(r))});
+ window.frNabor?.ensure(cur);stone();cur.rows.forEach(r=>{if(!r.nb&&!r.cov)box.append(drawRow(r))});
  box.append(drawAdd(),sum);paintSum();
  box.append(el('p','Комментарий','zC'));
  const n=el('textarea');n.maxLength=900;n.value=cur.note;n.placeholder='Что важно в этом КП';n.setAttribute('aria-label','Комментарий');
@@ -279,7 +285,35 @@ async function find(){ /* имя поправили руками: ищем ег�
 }
 const short=n=>String(n).replace(/[\s,]*\((?:[А-ЯЁ][а-яё-]+(?:\s[А-ЯЁа-яё-]+)?)?\)?\s*$/,''); /* страна в скобках и обрезанный хвост названия на плашке не нужны */
 const up=t=>t[0].toUpperCase()+t.slice(1);
+const kind=r=>{ /* №123: чаша, камень или обычный товар. Выбранный товар важнее слов из разговора */
+ const t=norm(r.alt.length?pos(r).n:r.what).replace(/^(?:композитн|бетонн|готов|нов)\S*\s+/,'');
+ return r.st||/^(?:бордюр|плитк\S*\s+бордю)/.test(t)?'stone':/^(?:чаш|бассейн|купел)/.test(t)?'bowl':''};
+function stone(){ /* камень предлагаем, когда в КП есть чаша. Пустая ячейка в КП не попадает и создать не мешает */
+ if(cur.stOff||cur.rows.some(r=>kind(r)==='stone'))return;
+ let i=-1;cur.rows.forEach((r,k)=>{if(!r.nb&&kind(r)==='bowl')i=k});
+ if(i>=0)cur.rows.splice(i+1,0,{what:'Бордюрный камень',st:1,say:'',ask:'',q:1,noq:0,sure:1,alt:[],i:0,own:0,open:0,ok:1})
+}
+const cut=n=>{ /* «Плитка бордюрная для "Корсика", Гранит Белла …»: крупно камень, мелко для какой чаши */
+ const m=short(n).match(/^Плитка бордю\S+\s*(.*?)\s*((?:для|на)\s+(?:модел\S+\s+|чаш\S+\s+)?["«][^"»]+["»])\s*[:,]?\s*(.*)$/);if(!m)return [short(n),''];
+ const a=[m[1].replace(/^"(.*)"$/,'$1'),m[3].replace(/^материал\s*-?\s*/,'').replace(/цвет\s*-\s*"?([^",]+)"?/,'цвет «$1»')].map(x=>x.replace(/^"([^"]*)"/,'$1').replace(/^\(([^()]*)\)$/,'$1').trim()).filter(Boolean).join(', ');return a?[up(a),'Плитка бордюрная '+m[2]]:[short(n),'']};
+function picks(r,done,more){ /* что нашли, по чему и что выбрать */
+ const w=el('div',null,'zPk'),g=r.got;if(!g&&!r.models&&!r.list)return null;const K=kind(r);
+ if(g?.t){const p=el('p',g.t);if(g.by)p.append(el('small',g.by));w.append(p)}
+ if(r.models){w.append(el('p',K==='stone'?'Выберите, для какой чаши камень':'Выберите чашу','h'));const nm=r.allm||r.models.length<11?r.models.length:8;for(const m of r.models.slice(0,nm)){const b=el('button'),s=el('span',m.n);s.append(el('small',m.s));b.append(s);b.onclick=()=>done(m);w.append(b)}if(nm<r.models.length){const b=el('button','Показать все '+r.models.length,'m');b.onclick=()=>{r.allm=1;done()};w.append(b)}return w}
+ if(!r.list)return w;
+ w.append(el('p',K==='stone'?'Выберите камень':K==='bowl'?'Выберите покрытие':'Выберите товар','h'));
+ const put=a=>{const on=r.alt.length&&pos(r).k===a.k,b=el('button'),c=K==='stone'?cut(a.n):[short(a.n),''],s=el('span',c[0]);if(c[1])s.append(el('small',c[1]));b.setAttribute('aria-pressed',String(!!on));b.append(s,el('b',a.p?rub(a.p):'цены нет',a.p?'':'zNo'));
+  b.onclick=()=>{if(on)return;r.alt=[a];r.i=0;r.own=0;r.ok=1;r.mark='';touch();done()};w.append(b)};
+ if(r.alt.length&&!r.list.some(a=>a.k===pos(r).k))put(pos(r));
+ const A=r.list.filter(a=>!a.z),Z=r.list.filter(a=>a.z),n=r.all?A.length:A.length>8?6:A.length,hid=(a,i)=>r.alt.length&&pos(r).k===a.k;
+ A.forEach((a,i)=>{if(i<n||hid(a))put(a)});
+ const N=Math.max(r.total||0,A.length),far=!K&&(r.total?r.total>r.list.length:r.list.length>4&&!r.total); /* больше на экране ничего молча не прячется */
+ if(A.length>n||far){const b=el('button',far&&!r.total?'Показать все похожие':'Показать все '+N,'m');b.onclick=()=>far?more():(r.all=1,done());w.append(b)}
+ if(Z.length){if(r.allz||!A.length){w.append(el('p','Делали под заказ, с особыми размерами','h'));Z.forEach(put)}else{const b=el('button','Ещё '+Z.length+': делали под заказ','m');b.onclick=()=>{r.allz=1;done()};w.append(b)}}
+ return w
+}
 const sub=r=>{
+ if(r.st&&!r.alt.length)return 'Не выбран. Нажмите, чтобы подобрать'; /* №123 */
  const k=r.mark&&!r.ok?up(r.mark)+'. ':''; /* №105: чего в разговоре не было, помечено «из заявки» */
  if(!r.alt.length)return k+'Уточните: '+(r.ask||'марку или модель'); /* уверенного совпадения нет: чужой товар не предлагаем */
  const v=price(r),a=nf.format(r.q||0)+' шт'+(v?' × '+rub(v):', цены в 1С нет');
@@ -293,39 +327,46 @@ function drawRow(r){
  if(window.frNabor?.is(r))return window.frNabor.row(r,{el,api,rub,nf,num,price,plural,short,CH,draw,paintSum,touch,cur}); /* №115 */
  const w=el('div',null,'zR'),b=el('button'),p=el('p'),e=el('div',null,'zE');
  const paint=()=>{w.classList.toggle('q',!r.ok||(r.alt.length>0&&!price(r)));p.replaceChildren(document.createTextNode(r.ok&&r.alt.length?short(pos(r).n):r.what),el('small',sub(r)));b.setAttribute('aria-expanded',String(!!r.open));e.hidden=!r.open;paintSum()};
- b.append(p);b.insertAdjacentHTML('beforeend',CH);b.onclick=()=>{r.open=r.open?0:1;if(r.open&&!e.firstChild)edit();paint()};
+ b.append(p);b.insertAdjacentHTML('beforeend',CH);b.onclick=()=>{r.open=r.open?0:1;if(r.open&&(!e.firstChild||kind(r)==='stone'))edit();paint()};
+ const K=kind(r),b1=()=>cur.rows.slice(0,Math.max(0,cur.rows.indexOf(r))).filter(z=>!z.nb&&z.alt.length&&kind(z)==='bowl').pop(),take=(g,a)=>{r.got=a.got||null;r.models=a.models||null;r.all=r.allz=r.allm=0;r.total=g?.total||0;r.list=g&&(K||g.alt.length>1)?g.alt:null;if(g&&(K!=='stone'||g.alt.length===1)){r.alt=[g.alt[0]];r.i=0;r.own=0;r.ok=1;r.mark=''}edit();paint()},
+  more=async()=>{if(busy)return;lock(true);const p=cur,a=await api('zv=seek',{q:r.asked||r.src||r.what,all:1},75000);lock(false);if(p!==cur)return;const g=a?.ok&&(a.rows||[]).find(x=>x.alt?.length);if(!g){msg(a?.message||'1С не ответила. Повторите.',1);return}msg('');r.list=g.alt;r.total=g.alt.length;r.all=1;edit();paint()};
  const edit=()=>{
   e.replaceChildren();
   if(r.say)e.append(el('small','В разговоре: «'+r.say+'»'));
   if(r.lead)e.append(el('small','В заявке: '+r.lead));
-  if(r.alt.length>1){const s=el('select');s.setAttribute('aria-label','Товар: '+r.what);r.alt.forEach((a,i)=>{const o=el('option',a.n+(a.p?' · '+rub(a.p):''));o.value=i;s.append(o)});s.value=r.i;s.onchange=()=>{r.i=+s.value;r.own=0;r.ok=1;touch();edit();paint()};e.append(s)}
+  const bw=K==='stone'&&!r.alt.length&&!r.asked?b1():0; /* чаша уже выбрана: сразу камень под неё. Сменили чашу — список обновится */
+  if(bw&&r.for!==pos(bw).k){const key=r.for=pos(bw).k;r.got=r.list=r.models=null;r.find=1;api('zv=seek',{q:'',cell:'stone',bowl:key},75000).then(a=>{if(r.for!==key)return;r.find=0;if(!r.alt.length&&!r.asked&&a?.ok&&a.got&&a.rows?.[0]?.alt?.length)take(a.rows[0],a);else if(r.open){edit();paint()}})}
+  if(r.find)e.append(el('p','Ищу камень для этой чаши…','zM'));
+  if(!r.list&&r.alt.length>1)r.list=r.alt; /* вместо выпадающего списка: в нём длинные названия обрезаны */
+  const pk=picks(r,m=>{if(m)seek(i,take,K,m.k);else{edit();paint()}},more);if(pk)e.append(pk);
+  if(0){const s=el('select');s.setAttribute('aria-label','Товар: '+r.what);r.alt.forEach((a,i)=>{const o=el('option',a.n+(a.p?' · '+rub(a.p):''));o.value=i;s.append(o)});s.value=r.i;s.onchange=()=>{r.i=+s.value;r.own=0;r.ok=1;touch();edit();paint()};e.append(s)}
   if(r.alt.length){
    const l=el('div',null,'zL'),q=el('input',null,'n'),x=el('span');q.type='text';q.inputMode='decimal';q.value=String(r.q).replace('.',',');q.setAttribute('aria-label','Количество');
    const say=()=>{const v=price(r);x.textContent=v?'× '+rub(v)+' = '+rub(v*(r.q||0))+(pos(r).pk==='k'?', цена из последнего КП':''):'цены в 1С нет'};say();
    q.oninput=()=>{r.q=num(q.value);r.ok=r.q>0?1:0;touch();say();paint()};l.append(q,x);e.append(l);
    if(!pos(r).p){const o=el('input');o.type='text';o.inputMode='decimal';o.placeholder='Впишите цену, ₽';o.setAttribute('aria-label','Цена, ₽: '+r.what);if(r.own)o.value=String(r.own).replace('.',',');o.oninput=()=>{r.own=num(o.value);touch();say();paint()};e.append(o)}
   }
-  const l=el('div',null,'zL'),i=el('input'),f=el('button','Найти','zB');i.type='text';i.maxLength=120;i.placeholder=r.alt.length?'Другой товар':'Товар, марка, размер';i.setAttribute('aria-label','Найти товар вместо: '+r.what);if(!r.alt.length)i.value=r.what;
-  f.onclick=()=>seek(i,g=>{r.alt=g.alt;r.i=0;r.own=0;r.ok=1;r.mark='';edit();paint()});i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();f.click()}};l.append(i,f);
-  const bar=el('div',null,'zL'),ok=el('button','Верно','zB'),off=el('button','Убрать','zB');ok.hidden=!r.alt.length;ok.onclick=()=>{if(!(r.q>0)){msg('Впишите количество.',1);return}r.ok=1;r.open=0;touch();paint()};off.onclick=()=>{cur.rows=cur.rows.filter(z=>z!==r);touch();draw()};bar.append(ok,off);
-  e.append(l,bar)
+  const l=el('div',null,'zL'),i=el('input'),f=el('button','Найти','zB');i.type='text';i.maxLength=120;i.placeholder=K==='bowl'?'Чаша или часть имени':K==='stone'?'Чаша или камень':r.alt.length?'Другой товар':'Товар, марка, размер';i.setAttribute('aria-label',(r.st?'Найти: ':'Найти товар вместо: ')+r.what);if(r.asked)i.value=r.asked;else if(!r.alt.length&&!r.st)i.value=r.what;
+  f.onclick=()=>{r.asked=i.value.trim();r.find=0;if(K){r.got=r.models=null;r.list=null}seek(i,take,K)};i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();f.click()}};l.append(i,f);
+  const bar=el('div',null,'zL'),ok=el('button','Верно','zB'),off=el('button','Убрать','zB');ok.hidden=!r.alt.length;ok.onclick=()=>{if(!(r.q>0)){msg('Впишите количество.',1);return}r.ok=1;r.open=0;touch();paint()};off.onclick=()=>{if(K==='stone')cur.stOff=1;cur.rows=cur.rows.filter(z=>z!==r);touch();draw()};bar.append(ok,off);
+  if(pk)pk.before(l);else e.append(l);e.append(bar)
  };
  if(r.open)edit();w.append(b,e);
  paint();return w
 }
-async function seek(i,use){
- const t=i.value.trim();if(!t||busy){i.focus();return}
- lock(true);const p=cur,r=await api('zv=seek',{q:t},75000);lock(false);if(p!==cur)return;
- const g=r?.ok&&(r.rows||[]).find(x=>x.alt?.length);
+async function seek(i,use,cell,m){ /* №123: cell — в какой ячейке ищут, m — выбранная из списка чаша */
+ const t=i.value.trim();if(!t&&!m||busy){i.focus();return}
+ lock(true);const p=cur,r=await api('zv=seek',{q:t,...(cell?{cell}:{}),...(m?{m}:{})},75000);lock(false);if(p!==cur)return;
+ const old=cell==='stone'&&r?.ok&&!r.got&&!r.say,g=!old&&r?.ok&&(r.rows||[]).find(x=>x.alt?.length); /* прежний сервер ячеек не знает: чужое в камень не кладём */
  i.parentElement.parentElement.querySelector('.zN')?.remove();
- if(!g){const e=el('p',r?.ok?r.say||'В 1С не нашла: '+t+'. Напишите иначе.':r?.message||'1С не ответила. Повторите.','zM bad zN');e.setAttribute('role','status');i.parentElement.after(e);i.focus();i.select();return} /* ответ рядом с полем, а не внизу у «Создать» */
- msg('');touch();use(g)
+ if(!g&&!r?.models?.length){if(cell)i.closest('.zE')?.querySelectorAll('.zPk').forEach(x=>x.remove());const e=el('p',old?'Подбор камня ещё не включён.':r?.ok?r.say||'В 1С не нашла: '+t+'. Напишите иначе.':r?.message||'1С не ответила. Повторите.','zM bad zN');e.setAttribute('role','status');i.parentElement.after(e);i.focus();i.select();return} /* ответ рядом с полем, а не внизу у «Создать» */
+ msg('');touch();use(g,r)
 }
 function drawAdd(){
  const w=el('div'),b=el('button','+ Добавить товар','zTx'),l=el('div',null,'zL'),i=el('input'),f=el('button','Найти','zB');w.append(b,l);l.hidden=true;
  i.type='text';i.maxLength=120;i.placeholder='Насос Magic 6, 1 шт';i.setAttribute('aria-label','Добавить товар');l.append(i,f);
  b.onclick=()=>{b.hidden=true;l.hidden=false;i.focus()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f.click()}};
- f.onclick=()=>seek(i,g=>{cur.rows.push({what:g.src||i.value.trim(),say:'',ask:'',q:g.q||1,noq:0,sure:1,alt:g.alt,i:0,own:0,open:g.sure?0:1,ok:g.sure?1:0});draw()});return w
+ f.onclick=()=>seek(i,g=>{cur.rows.push({what:g.src||i.value.trim(),say:'',ask:'',q:g.q||1,noq:0,sure:1,alt:[g.alt[0]],list:g.alt.length>1?g.alt:null,total:g.total||0,asked:i.value.trim(),i:0,own:0,open:g.sure?0:1,ok:g.sure?1:0});draw()});return w
 }
 function question(t,sm,btns){
  const a=box.querySelector('.zAsk');a.replaceChildren(el('p',t));if(sm)a.append(el('small',sm));const d=el('div');
@@ -336,7 +377,7 @@ function question(t,sm,btns){
 async function write(){
  const p=cur;if(!p||busy||p.wait||p.err)return;msg('');
  if(!p.name.trim()){msg('Впишите имя клиента.',1);box.querySelector('.zF')?.focus();return} /* стёртое крестиком само не возвращается */
- const L=p.rows.filter(r=>r.alt.length),lost=p.rows.filter(r=>!r.alt.length&&!r.set&&!r.cov);
+ const L=p.rows.filter(r=>r.alt.length),lost=p.rows.filter(r=>!r.alt.length&&!r.set&&!r.cov&&!r.st);
  if(!L.length){msg('В КП нет ни одного товара. Добавьте хотя бы один.',1);return}
  if(L.some(r=>!(r.q>0))){msg('Проверьте количество.',1);return}
  if(!p.test&&!p.ck){
