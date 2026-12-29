@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-29T10:44+03:00">
+<yml_catalog date="2026-12-29T10:50+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -79,7 +79,7 @@
 <name>FW-R2D, Приемник, 2 канала,на DIN-рейку</name>
 <vendorCode>00000006444</vendorCode>
 <url>https://franmer-shop.ru/tovar/fw-r2d-priemnik-2-kanala-na-din-reyku-04837b.html</url>
-<price>6336</price>
+<price>6339</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/04837b08273be6.jpg</picture>
@@ -90,7 +90,7 @@
 <name>Kартридж для PXC 95, (США)</name>
 <vendorCode>2523000955</vendorCode>
 <url>https://franmer-shop.ru/tovar/kartridzh-dlya-pxc-95-ssha-b6c36e.html</url>
-<price>10662</price>
+<price>10671</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/b6c36e1ae685c3.jpg</picture>
@@ -209,7 +209,7 @@
 <name>V 10 Рамка (пласт.)</name>
 <vendorCode>1013200000</vendorCode>
 <url>https://franmer-shop.ru/tovar/v-10-ramka-plast-4987e5.html</url>
-<price>2585</price>
+<price>2586</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/4987e575e3b61a.jpg</picture>
@@ -220,7 +220,7 @@
 <name>V 20 Верхнее удлинение скиммера, (серый пласт.)</name>
 <vendorCode>E102400350</vendorCode>
 <url>https://franmer-shop.ru/tovar/v-20-verhnee-udlinenie-skimmera-seryy-plast-275ae9.html</url>
-<price>3755</price>
+<price>3756</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/275ae9cd61ae0d.jpg</picture>
@@ -231,7 +231,7 @@
 <name>V 20 Мех. регулятор уровня</name>
 <vendorCode>2021000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/v-20-meh-regulyator-urovnya-dafc78.html</url>
-<price>4308</price>
+<price>4310</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/dafc78e176c8e9.jpg</picture>
@@ -242,7 +242,7 @@
 <name>V 20 Плавающая заслонка (пласт.) для скиммеров</name>
 <vendorCode>E103006000</vendorCode>
 <url>https://franmer-shop.ru/tovar/v-20-plavayuschaya-zaslonka-plast-dlya-skimmerov-b96aba.html</url>
-<price>4094</price>
+<price>4096</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/b96abacfd6fe3f.jpg</picture>
@@ -476,7 +476,7 @@
 <name>Антивихревая крышка/сетка 130 мм из нерж. стали V4A</name>
 <vendorCode>8697520000</vendorCode>
 <url>https://franmer-shop.ru/tovar/antivihrevaya-kryshka-setka-130-mm-iz-nerzh-stali-v4a-7c3f37.html</url>
-<price>11690</price>
+<price>11699</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/7c3f37824fc98d.jpg</picture>
@@ -507,7 +507,7 @@
 <name>Вентиль для выпуска воздуха R 1/4 для фильтров Behncke (без манометра)</name>
 <vendorCode>2001000400</vendorCode>
 <url>https://franmer-shop.ru/tovar/ventil-dlya-vypuska-vozduha-r-1-4-dlya-filtrov-behncke-bez-manometra-62ee23.html</url>
-<price>771</price>
+<price>772</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/62ee237b7924c3.jpg</picture>
@@ -527,7 +527,7 @@
 <name>Вставка-переходник на 50 мм для подключения EWT 80-70</name>
 <vendorCode>3042000200</vendorCode>
 <url>https://franmer-shop.ru/tovar/vstavka-perehodnik-na-50-mm-dlya-podklyucheniya-ewt-80-70-9ac142.html</url>
-<price>1302</price>
+<price>1303</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/9ac1427c71d7e2.jpg</picture>
@@ -538,7 +538,7 @@
 <name>Гайка накидная из PVC-U/латуни, с переходом на наружнюю резьбу, d 50×1 1/2" (арт. 6004500000), (Герм</name>
 <vendorCode>7006150</vendorCode>
 <url>https://franmer-shop.ru/tovar/gayka-nakidnaya-iz-pvc-u-latuni-s-perehodom-na-naruzhnyuyu-rezbu-d-50-0aa348.html</url>
-<price>5069</price>
+<price>5073</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/0aa3484898b065.jpg</picture>
@@ -549,7 +549,7 @@
 <vendor>Calpeda</vendor>
 <vendorCode>G8620022</vendorCode>
 <url>https://franmer-shop.ru/tovar/gidro-aero-massazh-nasos-calpeda-spam-41-1-5-kvt-220-v-0e3a2d.html</url>
-<price>40786</price>
+<price>40813</price>
 <currencyId>RUR</currencyId>
 <categoryId>10</categoryId>
 <picture>https://franmer-shop.ru/img/0e3a2dafbefe79.jpg</picture>
@@ -570,7 +570,7 @@
 <name>Гидромассажная установка Standart 4, пневмокнопка для пленочных бассейнов, с закладным корпусом и фл</name>
 <vendorCode>B701022000</vendorCode>
 <url>https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-pnevmoknopka-dlya-plenochnyh-bas-e67bfb.html</url>
-<price>26206</price>
+<price>26458</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/e67bfb5ec776e0.jpg</picture>
@@ -590,7 +590,7 @@
 <name>Гидромассажная установка Standart 4/6, фланец напорный GSB40 c коленом 90° и НР 2"</name>
 <vendorCode>B715005000</vendorCode>
 <url>https://franmer-shop.ru/tovar/gidromassazhnaya-ustanovka-standart-4-6-flanec-napornyy-gsb40-c-koleno-22a9ac.html</url>
-<price>9377</price>
+<price>9380</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/22a9acbbbda916.jpg</picture>
@@ -611,7 +611,7 @@
 <name>Датчик уровня (минипоплавок) для OmniTronic, длина кабеля 10 м (без шины для крепления)</name>
 <vendorCode>2716090005</vendorCode>
 <url>https://franmer-shop.ru/tovar/datchik-urovnya-minipoplavok-dlya-omnitronic-dlina-kabelya-10-m-bez-sh-69b809.html</url>
-<price>9499</price>
+<price>9502</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/69b8097456adb0.jpg</picture>
@@ -729,7 +729,7 @@
 <name>Закладная деталь фонаря Standart для пленочных бассейнов (пластик)</name>
 <vendorCode>2367100000</vendorCode>
 <url>https://franmer-shop.ru/tovar/zakladnaya-detal-fonarya-standart-dlya-plenochnyh-basseynov-plastik-03983e.html</url>
-<price>8891</price>
+<price>8898</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/03983eca5b56e6.jpg</picture>
@@ -740,7 +740,7 @@
 <name>Закладная для водной пушки MINI /Sylt</name>
 <vendorCode>8731550000</vendorCode>
 <url>https://franmer-shop.ru/tovar/zakladnaya-dlya-vodnoy-pushki-mini-sylt-915aed.html</url>
-<price>12122</price>
+<price>12132</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/915aedf44dc3e4.jpg</picture>
@@ -772,7 +772,7 @@
 <name>Запасная лампа LED GAS PAR56-360 LED SMD White, белая (1450 лм), 25 Вт</name>
 <vendorCode>20391</vendorCode>
 <url>https://franmer-shop.ru/tovar/zapasnaya-lampa-led-gas-par56-360-led-smd-white-belaya-1450-lm-25-vt-1d9389.html</url>
-<price>5620</price>
+<price>5624</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/1d938975b9e8f2.jpg</picture>
@@ -794,7 +794,7 @@
 <name>Запасная лампа для Терминатора Т 36 N (модель UV-C Tech 2009 г.)</name>
 <vendorCode>F980002000</vendorCode>
 <url>https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-terminatora-t-36-n-model-uv-c-tech-2009-g-17200c.html</url>
-<price>4350</price>
+<price>4354</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/17200c93d3fe64.jpg</picture>
@@ -925,7 +925,7 @@
 <name>Кольцо для лампы SSL, прозрачный пластик (фонарь арт. 8033, 8533)</name>
 <vendorCode>E803001200</vendorCode>
 <url>https://franmer-shop.ru/tovar/kolco-dlya-lampy-ssl-prozrachnyy-plastik-fonar-art-8033-8533-99267c.html</url>
-<price>2557</price>
+<price>2558</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/99267cec0aeb04.jpg</picture>
@@ -998,7 +998,7 @@
 <name>Контра-гайка 2" с уплотнениями для сливных фиттингов</name>
 <vendorCode>3950050</vendorCode>
 <url>https://franmer-shop.ru/tovar/kontra-gayka-2-s-uplotneniyami-dlya-slivnyh-fittingov-2b4118.html</url>
-<price>2398</price>
+<price>2400</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/2b411878ab8a0b.jpg</picture>
@@ -1053,7 +1053,7 @@
 <name>Кран шаровый с электроприводом 1"</name>
 <vendorCode>9008321000</vendorCode>
 <url>https://franmer-shop.ru/tovar/kran-sharovyy-s-elektroprivodom-1-6caba0.html</url>
-<price>17395</price>
+<price>17402</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/6caba09efffb8e.jpg</picture>
@@ -1095,7 +1095,7 @@
 <name>Крышка для механического регулятора уровня Е24 (нерж. сталь)</name>
 <vendorCode>1620100000</vendorCode>
 <url>https://franmer-shop.ru/tovar/kryshka-dlya-mehanicheskogo-regulyatora-urovnya-e24-nerzh-stal-98c55e.html</url>
-<price>9602</price>
+<price>9610</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/98c55e3013f227.jpg</picture>
@@ -1139,7 +1139,7 @@
 <name>Лампа LED RGB, PAR 56, 17 Вт/12 В, 315 LEDs, 1250 лм, 120 град., V4A/стекло (работает с контроллером</name>
 <vendorCode>E811204500</vendorCode>
 <url>https://franmer-shop.ru/tovar/lampa-led-rgb-par-56-17-vt-12-v-315-leds-1250-lm-120-grad-v4a-steklo-r-ceec3b.html</url>
-<price>23191</price>
+<price>23198</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/ceec3b18143e0f.jpg</picture>
@@ -1300,7 +1300,7 @@
 <vendor>Fairland</vendor>
 <vendorCode>20682</vendorCode>
 <url>https://franmer-shop.ru/tovar/modul-wifi-fairland-dlya-nasosov-serii-bpnr-502cdf.html</url>
-<price>8316</price>
+<price>8321</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/502cdfc40f642a.jpg</picture>
@@ -1372,7 +1372,7 @@
 <vendor>Espa</vendor>
 <vendorCode>199399</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-espa-silenplus-2m-30-kub-ch-230-vt-2244ff.html</url>
-<price>171564</price>
+<price>171608</price>
 <currencyId>RUR</currencyId>
 <categoryId>10</categoryId>
 <picture>https://franmer-shop.ru/img/2244ff4c63a1b2.jpg</picture>
@@ -1407,7 +1407,7 @@
 <vendor>Solmar</vendor>
 <vendorCode>88022106</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-solmar-sd-120-1-20nr-14-m3-chas-0-97-kvt-220-v-klass-zaschity-ip-223a05.html</url>
-<price>33667</price>
+<price>33696</price>
 <currencyId>RUR</currencyId>
 <categoryId>10</categoryId>
 <picture>https://franmer-shop.ru/img/223a05cceef61a.jpg</picture>
@@ -1480,7 +1480,7 @@
 <vendor>Swimmey</vendor>
 <vendorCode>7242180000</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-swimmey-19-m-220-b-13-kub-m-ch-6627a5.html</url>
-<price>22379</price>
+<price>22386</price>
 <currencyId>RUR</currencyId>
 <categoryId>10</categoryId>
 <picture>https://franmer-shop.ru/img/6627a59300831d.jpg</picture>
@@ -1535,7 +1535,7 @@
 <name>Пневмовыключатель PN-220-3KW, для потребителей до 3,0 кВт, 220 В (встроенный предохранитель), (Герма</name>
 <vendorCode>3020900000</vendorCode>
 <url>https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-220-3kw-dlya-potrebiteley-do-3-0-kvt-220-v-vstro-34f244.html</url>
-<price>44750</price>
+<price>44760</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/34f24438dcd3e5.jpg</picture>
@@ -1599,7 +1599,7 @@
 <name>Подключение (всас.) для насосов В7754050, прямое, 21/2"</name>
 <vendorCode>7164050</vendorCode>
 <url>https://franmer-shop.ru/tovar/podklyuchenie-vsas-dlya-nasosov-v7754050-pryamoe-21-2-41dc2a.html</url>
-<price>6930</price>
+<price>6936</price>
 <currencyId>RUR</currencyId>
 <categoryId>10</categoryId>
 <picture>https://franmer-shop.ru/img/41dc2ae88eb85a.jpg</picture>
@@ -1610,7 +1610,7 @@
 <vendor>Hugo Lahme</vendor>
 <vendorCode>A392000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/podklyuchenie-pylesosa-hugo-lahme-nerzh-stal-bronza-58a7dc.html</url>
-<price>4196</price>
+<price>4197</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/58a7dc8a2d7bcf.jpg</picture>
@@ -1654,7 +1654,7 @@
 <name>Пробка с уплотнительным кольцом для подключения пылесоса Hugo Lahme (нерж. сталь/бронза), арт. 39300</name>
 <vendorCode>A393020000</vendorCode>
 <url>https://franmer-shop.ru/tovar/probka-s-uplotnitelnym-kolcom-dlya-podklyucheniya-pylesosa-hugo-lahme-da694d.html</url>
-<price>5649</price>
+<price>5650</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/da694d177374ea.jpg</picture>
@@ -1739,7 +1739,7 @@
 <name>Противоток 2-х струйный встраиваемый Jet Swim 2000, комплект обвязки</name>
 <vendorCode>1302010</vendorCode>
 <url>https://franmer-shop.ru/tovar/protivotok-2-h-struynyy-vstraivaemyy-jet-swim-2000-komplekt-obvyazki-25173b.html</url>
-<price>22114</price>
+<price>24031</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/25173bb1f45939.jpg</picture>
@@ -1750,7 +1750,7 @@
 <name>Противоток 2-х струйный встраиваемый Jet Swim 2000, комплект обвязки для пленки</name>
 <vendorCode>1302020</vendorCode>
 <url>https://franmer-shop.ru/tovar/protivotok-2-h-struynyy-vstraivaemyy-jet-swim-2000-komplekt-obvyazki-d-caa596.html</url>
-<price>35895</price>
+<price>35915</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/caa5960525713a.jpg</picture>
@@ -1796,7 +1796,7 @@
 <name>Противоток встраиваемый Taifun Duo, закладной короб</name>
 <vendorCode>B761305000</vendorCode>
 <url>https://franmer-shop.ru/tovar/protivotok-vstraivaemyy-taifun-duo-zakladnoy-korob-10d904.html</url>
-<price>90582</price>
+<price>90658</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/10d904530ae1f7.jpg</picture>
@@ -1807,7 +1807,7 @@
 <name>Противоток встраиваемый Taifun Duo, пьезоуправление, пусковая мощность 3,4 кВт, рабочая мощность (б/у)</name>
 <vendorCode>7640020000</vendorCode>
 <url>https://franmer-shop.ru/tovar/protivotok-vstraivaemyy-taifun-duo-pezoupravlenie-puskovaya-moschnost-c36e90.html</url>
-<price>190976</price>
+<price>191035</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/c36e90ab0bb912.jpg</picture>
@@ -2003,7 +2003,7 @@
 <name>Решетка заборная из н/ж стали 200 mm</name>
 <vendorCode>8671520000</vendorCode>
 <url>https://franmer-shop.ru/tovar/reshetka-zabornaya-iz-n-zh-stali-200-mm-a755e7.html</url>
-<price>8018</price>
+<price>8023</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/a755e732734166.jpg</picture>
@@ -2067,7 +2067,7 @@
 <name>Скиммер EВРО 17,5 L</name>
 <vendorCode>11310</vendorCode>
 <url>https://franmer-shop.ru/tovar/skimmer-evro-17-5-l-f80c71.html</url>
-<price>22641</price>
+<price>22659</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/f80c7188f9e957.jpg</picture>
@@ -2175,7 +2175,7 @@
 <name>Соединительная коробка для пола (бронза/нерж. сталь)</name>
 <vendorCode>4010020000</vendorCode>
 <url>https://franmer-shop.ru/tovar/soedinitelnaya-korobka-dlya-pola-bronza-nerzh-stal-81286c.html</url>
-<price>11981</price>
+<price>11986</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/81286c4820309e.jpg</picture>
@@ -2428,7 +2428,7 @@
 <vendor>Elecro</vendor>
 <vendorCode>17463</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploobmennik-elecro-sst-36-kw-titanium-spiralnyy-31308b.html</url>
-<price>47894</price>
+<price>47920</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/31308bd52f153b.jpg</picture>
@@ -2439,7 +2439,7 @@
 <name>Теплообменник Q-WT 20, 20 кВт</name>
 <vendorCode>3050180000</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploobmennik-q-wt-20-20-kvt-a10273.html</url>
-<price>30082</price>
+<price>30107</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/a1027399e87862.jpg</picture>
@@ -2472,7 +2472,7 @@
 <vendor>Behncke</vendor>
 <vendorCode>39006100</vendorCode>
 <url>https://franmer-shop.ru/tovar/transformator-300-vt-behncke-302200.html</url>
-<price>25838</price>
+<price>25854</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/302200a184b942.jpg</picture>
@@ -2514,7 +2514,7 @@
 <name>Удлинитель для скиммера Ocean De Luxe "М5", (прямоугольный)</name>
 <vendorCode>170613</vendorCode>
 <url>https://franmer-shop.ru/tovar/udlinitel-dlya-skimmera-ocean-de-luxe-m5-pryamougolnyy-638c2e.html</url>
-<price>14107</price>
+<price>14110</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/638c2e3f7254d0.jpg</picture>
@@ -2535,7 +2535,7 @@
 <vendor>Elecro</vendor>
 <vendorCode>17156</vendorCode>
 <url>https://franmer-shop.ru/tovar/ultrafioletovaya-ustanovka-elecro-steriliser-uv-c-e-pp-55-podkl-50-63-237ff4.html</url>
-<price>52117</price>
+<price>52161</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/237ff49708663b.jpg</picture>
@@ -2567,7 +2567,7 @@
 <name>Уплотнения (2 шт.) фланца для фонаря Standard (2785600000/ 2785500000)</name>
 <vendorCode>4403011010</vendorCode>
 <url>https://franmer-shop.ru/tovar/uplotneniya-2-sht-flanca-dlya-fonarya-standard-2785600000-2785500000-44a581.html</url>
-<price>4752</price>
+<price>4754</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/44a58138c70eee.jpg</picture>
@@ -2639,7 +2639,7 @@
 <name>Фильтр Iris с прозрачным люком, диам 45 см, с клапаном и манометром</name>
 <vendorCode>03030452</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtr-iris-s-prozrachnym-lyukom-diam-45-sm-s-klapanom-i-manometrom-3ae188.html</url>
-<price>155566</price>
+<price>155697</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/3ae18835b398ea.jpg</picture>
@@ -2650,7 +2650,7 @@
 <name>Фильтр Iris с прозрачным люком, диам 66 см, с клапаном и манометром</name>
 <vendorCode>03030662</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtr-iris-s-prozrachnym-lyukom-diam-66-sm-s-klapanom-i-manometrom-1711fd.html</url>
-<price>167489</price>
+<price>167630</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/1711fd97aecc3d.jpg</picture>
@@ -2741,7 +2741,7 @@
 <vendor>Solmar</vendor>
 <vendorCode>88011703</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtr-solmar-sp-diam-45-sm-s-klapanom-i-manometrom-9f8ff7.html</url>
-<price>18421</price>
+<price>18430</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/9f8ff7f9fe027f.jpg</picture>
@@ -2789,7 +2789,7 @@
 <vendor>Behncke</vendor>
 <vendorCode>39350003</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-emkost-behncke-cristall-diam-500-mm-17c91b.html</url>
-<price>40488</price>
+<price>40502</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/17c91bb6846bc6.jpg</picture>
@@ -2834,7 +2834,7 @@
 <name>Фильтровальная емкость Koln, диам. 400 мм (б/у)</name>
 <vendorCode>7034000200</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-emkost-koln-diam-400-mm-420d15.html</url>
-<price>26906</price>
+<price>26919</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/420d151a19c21d.jpg</picture>
@@ -2846,7 +2846,7 @@
 <name>Фильтровальная емкость Koln, диам. 400 мм</name>
 <vendorCode>7034000200</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-emkost-koln-diam-400-mm-3fcdbc.html</url>
-<price>56979</price>
+<price>57001</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/3fcdbc91849772.jpg</picture>
@@ -2857,7 +2857,7 @@
 <name>Фильтровальная емкость Koln, диам. 500 мм (б/у)</name>
 <vendorCode>7035000200</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-emkost-koln-diam-500-mm-808dea.html</url>
-<price>25380</price>
+<price>25387</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/808dea3c55e323.jpg</picture>
@@ -2870,7 +2870,7 @@
 <vendor>Hayward</vendor>
 <vendorCode>81070</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-ustanovka-hayward-pwl-401-81070-6m3-ch-a126bf.html</url>
-<price>39919</price>
+<price>39936</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/a126bf34304ebd.jpg</picture>
@@ -2902,7 +2902,7 @@
 <name>Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (пла</name>
 <vendorCode>3652000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-boltami-m5-i-uplotneniem-dlya-stenovogo-prohoda-22cd7d.html</url>
-<price>1728</price>
+<price>1729</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/22cd7dddd63f15.jpg</picture>
@@ -2922,7 +2922,7 @@
 <name>Фланец в комплекте с 6 саморезами и уплотнением для дюз серии Novum и фонаряей SPL</name>
 <vendorCode>3653000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-samorezami-i-uplotneniem-dlya-dyuz-serii-novum-9836fa.html</url>
-<price>1245</price>
+<price>1246</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/9836fa298091f1.jpg</picture>
@@ -2988,7 +2988,7 @@
 <name>Фонарь SPL III LU 5 Вт х 12 B LED, рамка из нерж. стали V4A</name>
 <vendorCode>8682185100</vendorCode>
 <url>https://franmer-shop.ru/tovar/fonar-spl-iii-lu-5-vt-h-12-b-led-ramka-iz-nerzh-stali-v4a-f86aee.html</url>
-<price>23394</price>
+<price>23409</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/f86aee7dab5886.jpg</picture>
@@ -3031,7 +3031,7 @@
 <name>Фонарь ЕВРО Standard 300 Вт (нерж. сталь), кругл. рамка, пластм. корпус, каб. 3 м</name>
 <vendorCode>2785500000</vendorCode>
 <url>https://franmer-shop.ru/tovar/fonar-evro-standard-300-vt-nerzh-stal-krugl-ramka-plastm-korpus-kab-3-af0c2d.html</url>
-<price>19458</price>
+<price>19474</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/af0c2d54501f62.jpg</picture>
@@ -3042,7 +3042,7 @@
 <name>Фонарь ЕВРО Standard 300 Вт (пластик), кругл. рамка, с фланцами, уплотн. и кабелем 3 м</name>
 <vendorCode>2785600000</vendorCode>
 <url>https://franmer-shop.ru/tovar/fonar-evro-standard-300-vt-plastik-krugl-ramka-s-flancami-uplotn-i-kab-97be38.html</url>
-<price>18576</price>
+<price>18592</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/97be38e8d639c5.jpg</picture>
@@ -3108,7 +3108,7 @@
 <name>Шестипозиционный клапан KOLN, 2"</name>
 <vendorCode>3925000900</vendorCode>
 <url>https://franmer-shop.ru/tovar/shestipozicionnyy-klapan-koln-2-247ab5.html</url>
-<price>28957</price>
+<price>28981</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/247ab507d5940f.jpg</picture>
@@ -3130,7 +3130,7 @@
 <name>Шланг для подмеса воздуха для противотока для арт. 7309150</name>
 <vendorCode>510514</vendorCode>
 <url>https://franmer-shop.ru/tovar/shlang-dlya-podmesa-vozduha-dlya-protivotoka-dlya-art-7309150-c4cc7c.html</url>
-<price>634</price>
+<price>635</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/c4cc7c82c63325.jpg</picture>
@@ -3213,7 +3213,7 @@
 <vendor>Behncke</vendor>
 <vendorCode>3045030700</vendorCode>
 <url>https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-3-0-kvt-220-380-v-stal-v4a-teny-iz-incoloy-8-5eb772.html</url>
-<price>19337</price>
+<price>19349</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/5eb772994f2580.jpg</picture>
@@ -3236,7 +3236,7 @@
 <vendor>Elecro</vendor>
 <vendorCode>806B-017833</vendorCode>
 <url>https://franmer-shop.ru/tovar/el-vodonagrevatel-elecro-flow-line-incoloy-6-0-kvt-230-v-e686fb.html</url>
-<price>14385</price>
+<price>14389</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/e686fbb2069ca5.jpg</picture>
@@ -3247,7 +3247,7 @@
 <name>Электронный регулятор уровня воды</name>
 <vendorCode>1701050000</vendorCode>
 <url>https://franmer-shop.ru/tovar/elektronnyy-regulyator-urovnya-vody-4376b5.html</url>
-<price>58785</price>
+<price>58816</price>
 <currencyId>RUR</currencyId>
 <categoryId>13</categoryId>
 <picture>https://franmer-shop.ru/img/4376b5d89900b1.jpg</picture>
