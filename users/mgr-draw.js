@@ -1,4 +1,4 @@
-/* FRANMER 23.12: связь «Редактора чертежей» (mgr-sheet.html, закрытый фрейм) с кабинетом.
+/* FRANMER 23.12, пределы ожидания 29.12: связь «Редактора чертежей» (mgr-sheet.html, закрытый фрейм) с кабинетом.
    Фрейм кода сотрудника не видит: он просит, эта страница спрашивает Google (чтение чертежа) и 1С (договор открытого КП, только чтение). */
 (function(){
 'use strict';
@@ -8,12 +8,12 @@ const frame=e=>{const f=document.querySelector('#frDrawings iframe');return f&&f
 let GT=null;
 async function geo(){
  if(M?.PU?.o)return '';if(GT&&GT.e>Date.now()+60000)return GT.t;
- const r=await window.__FRF('/geo',{headers:{'X-Code':code()},cache:'no-store',signal:AbortSignal.timeout?.(20000)}).then(r=>r.json()).catch(()=>null);
- if(r?.ok&&r.t){GT={t:r.t,e:+String(r.t).split('.')[1]*1000||0};return r.t}return ''}
+ let net=0;const r=await window.__FRF('/geo',{headers:{'X-Code':code()},cache:'no-store',signal:AbortSignal.timeout?.(20000)}).then(r=>r.json()).catch(()=>{net=1;return null});
+ if(r?.ok&&r.t){GT={t:r.t,e:+String(r.t).split('.')[1]*1000||0};return r.t}if(net)throw{geo:1};return ''}
 async function gas(b){
- const c=new AbortController(),t=setTimeout(()=>c.abort(),150000);
- try{const r=await fetch(M.GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'drw',k:code(),g:await geo()},b))});return await r.json()}
- catch{return{ok:false,net:1,message:c.signal.aborted?'Google не ответил за две с половиной минуты.':'Нет связи. Проверьте интернет.'}}finally{clearTimeout(t)}}
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);
+ try{const g=await geo();const r=await fetch(M.GAS,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'drw',k:code(),g},b))});return await r.json()}
+ catch(x){return{ok:false,net:1,message:x?.geo?'Наш сервер сейчас не ответил, поэтому чтение не началось.':c.signal.aborted?'Чтение не ответило за две минуты.':'Нет связи. Проверьте интернет.'}}finally{clearTimeout(t)}}
 async function oq(p){
  const r=await window.__FRF('/oq?p='+encodeURIComponent(p),{headers:{'X-Code':code()},cache:'no-store',signal:AbortSignal.timeout?.(45000)});
  const j=await r.json();if(!j.ok)throw Error(j.message||'');return j.rows||[]}
