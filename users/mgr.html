@@ -486,11 +486,11 @@ async function processSpec(s,run,known){
     const v=cl.v, lower=Math.max(...av.map(x=>x.c.v).filter(z=>z<v),-Infinity), upper=Math.min(...av.map(x=>x.c.v).filter(z=>z>v),Infinity);
     const seen=new Set();
     av.filter(x=>cl.t==='cover'||x.c.v===v||x.c.v===lower||x.c.v===upper).forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);
-      const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], R=x.pz.R, tm=trialM(x.pz.r1,x.pz.net), pr=rt.pr>0?Math.round(rt.pr):null;
-      let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr; /* закупка в приоритете над интернетом (Артём 08.12) */
+      const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], lm=rt.lm||null, R=lm?Math.max(x.pz.R,lm[1]):x.pz.R, tm=lm?null:trialM(x.pz.r1,x.pz.net), pr=rt.pr>0?Math.round(rt.pr):null;
+      let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr;if(lm)M=lm[1]; /* закупка в приоритете над интернетом (Артём 08.12) */
       fresh.push({id,spec:s.num,num:s.num,mgr:ME,off:s.off,at:Date.now(),
         sec:secName(l.sec),sn:l.n,sa:l.a,sq:l.q,sp:l.p,sd:l.d,sk:l.k,
-        stockId:x.id,an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
+        stockId:x.id,an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,lm,lr:R>x.pz.R,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
     });
   });
   cards=dedupe(keepP(fresh)); shown.clear();
@@ -557,6 +557,7 @@ const d=numIn(t,/^Розница из 1С\s*(на\s*[\d.]+)/);
   return t?t+'.':'Источник цены не записан.'};
 const rub=v=>{const n=Math.round(v);return fmt(n)+' '+plural(n,'рубль','рубля','рублей')};
 const has3=x=>x.M!=null&&!x.mt&&!x.r1&&!/^Розница из 1С/.test(plain(x.src||'')); // закупка в 1С есть, розницы в 1С нет — три тезиса (Артём 20:02)
+const limN=x=>x.lm[3]==='sayt'?'Минимальная цена, как на сайте':x.M<x.R?'Минимальная цена, скидка до '+pct((x.R-x.M)/x.R*100).replace(/,0$/,'')+' %':'Минимальная цена, без скидки';
 const tip3=x=>{ // ОДИН шаблон для всех сумм: 1 — закупка, 2 — откуда минимальная, 3 — откуда розничная; меняются только цифры и источники (Артём 20:03)
   const t=plain(x.src||''), s=SHOP.find(z=>z.k===x.ak), N=((s&&RT[s.id]&&RT[s.id].shops)||[]).length, from=N===1?'одного сайта':N===2?'двух сайтов':'трёх сайтов';
   const zero=!!x.mt||x.M==null, sl=shopsTxt(x), ss=sl?': '+sl:''; // список сайтов — в пункте про интернет, под суммой его больше нет (Артём 20:39)
@@ -565,6 +566,7 @@ const tip3=x=>{ // ОДИН шаблон для всех сумм: 1 — зак�
       +(x.mt==='r'?'2. Минимальная цена компании установлена по розничной цене в 1С ('+fmt(x.M)+' рублей), потому что в интернете дороже ('+fmt(net)+' рублей).\n'
                   :'2. Минимальная цена компании установлена из '+from+' из интернета ('+fmt(x.M)+' рублей)'+ss+'.\n')
       +(r1?'3. Розничная цена в 1С исторически установлена в размере '+fmt(r1)+' рублей (по курсу 1С).':'3. Розничной цены в 1С нет.')}
+  if(x.lm)return '1. '+(x.lm[3]==='sayt'?'Самая низкая цена '+rub(x.M)+': столько товар стоит у нас на сайте.':x.M<x.R?'Самая низкая цена '+rub(x.M)+': это наибольшая разрешённая скидка.':'Скидка на этот товар не назначена, самая низкая цена '+rub(x.M)+'.')+'\n2. '+(x.lr?'Цена '+rub(x.R)+' поднята до самой низкой разрешённой.':/^Розница из 1С/.test(t)?'Розничная цена взята из 1С ('+rub(x.R)+').':/^Цена поставщика/.test(t)?'Розничная цена взята с сайта поставщика ('+rub(x.R)+').':'Розничная цена взята из интернета, '+from+' ('+rub(x.R)+')'+ss+'.');
   const p1=zero?'1. В 1С закупочная цена установлена 1 или 0 рублей.':'1. В 1С закупочная цена установлена '+rub(x.M)+' (определена как минимальная цена компании).';
   const p2=x.M==null?'2. Минимальная цена компании не установлена.':'2. Минимальная цена компании установлена '+(zero?'из '+from+' из интернета':'из закупки 1С')+' ('+rub(x.M)+')'+(zero?ss:'')+'.';
   const p3=/^Розница из 1С/.test(t)?'3. Розничная цена установлена по розничной цене в 1С ('+rub(x.R)+').'
@@ -690,7 +692,7 @@ function plateHTML(g,i){
     const ro=x.M==null?' readonly':'', mk=k.D<0; // цена выше расчётной — наценка: «+», алым (Артём 19:32)
     return `<div class="blk">${an}<div class="cw" data-cw="${esc(x.id)}"><div class="cl c" data-id="${esc(x.id)}">${OFC()?'<button class="ofBack" data-a="acalc">‹ Назад</button>':''}
       <div class="cr"><span>Цена аналога для клиента</span><span class="v"><span class="pw"><input class="fld" data-f="P" value="${fmt(x.P)}" inputmode="numeric"><button class="rf" data-a="reset" title="Розничная цена">↻</button></span><span class="u">₽</span></span></div>
-      <div class="cr"><span>Минимальная цена компании</span>${isBU(x.an)?'<button class="rq" data-a="rq" title="Пока не работает">Запросить скидку</button>':''}<span class="v"><span class="pw"><input class="fld" value="${fmt(x.M)}" readonly tabindex="-1"></span><span class="u">₽</span></span></div>
+      <div class="cr"><span>${x.lm?limN(x):'Минимальная цена компании'}</span>${isBU(x.an)?'<button class="rq" data-a="rq" title="Пока не работает">Запросить скидку</button>':''}<span class="v"><span class="pw"><input class="fld" value="${fmt(x.M)}" readonly tabindex="-1"></span><span class="u">₽</span></span></div>
       <div class="cr"><span>Скидка клиенту</span><span class="v"><input class="fld p${mk?' mk':''}${(mk?'+':'').concat(pct(Math.abs(k.Dp))).length>4?' wd':''}" data-f="Dp" value="${k.Dp==null?'—':(mk?'+':'')+pct(Math.abs(k.Dp))}" inputmode="decimal"><span class="u">%</span><input class="fld${mk?' mk':''}" data-f="D" value="${(mk?'+':'')+fmt(Math.abs(k.D))}" inputmode="numeric"><span class="u">₽</span></span></div>
       <div class="cr"><span>Бонус менеджера <span class="pu1">(за 1 ед.)</span></span><span class="v"><input class="fld p${pct(k.Bp).length>4?' wd':''}" data-f="Bp"${ro} value="${pct(k.Bp)}" inputmode="decimal"><span class="u">%</span><input class="fld" data-f="B"${ro} value="${fmt(k.B)}" inputmode="numeric"><span class="u">₽</span></span></div>
       ${OFC()?ofEco(x):`<div class="cr"><span>${anComparisonPending(x)}</span></div>`}
@@ -900,9 +902,10 @@ function anBusy(value){
 }
 // Запросы завершаются по тайм-ауту и при выходе, без повторного использования предыдущего ответа.
 async function anZak(p,signal){ /* 24.12: закупка — с сервера по коду; не пришла — подбор ждёт, как и без остатков */
-  const [rt,z]=await Promise.all([p,anFetch('/stock?zak=1',18000,signal,{headers:{'X-Code':anActor.c}})]);
+  const [rt,z]=await Promise.all([p,anFetch('/stock?zak=1&an=2',18000,signal,{headers:{'X-Code':anActor.c}})]);
   if(!rt||typeof rt!=='object'||!z||!z.z)return null;
   for(const i in z.z)if(rt[i])rt[i].pr=z.z[i];
+  if(z.l)for(const i in rt){delete rt[i].lm;if(z.l[i])rt[i].lm=[z.l[i][0],z.l[i][1],z.l[i][2],z.lm]} /* 29.12 Артём: «поставил на ликвид 10%, значит это максимальная скидка». Закупка приходит только для неликвида и возвратов, у остальных готовый предел */
   return rt
 }
 async function anFetch(url,ms,signal,options={}){
@@ -1072,7 +1075,7 @@ if(officeNo){
  help.textContent='Выбор офиса фильтрует КП. Для вопроса по конкретному КП укажите его номер. Сообщения общие для вашей учётной записи.';
  slot.append(help);
 }
-if(!window.frOv)document.write(officeNo?'<script src="ai.js?v=2320-drw"><\/script>':'<script src="mgr-only-ai.js?v=drw1"><\/script>');
+if(!window.frOv)document.write(officeNo?'<script src="ai.js?v=2321-drw"><\/script>':'<script src="mgr-only-ai.js?v=drw1"><\/script>');
 </script>
 <script>
 (()=>{
