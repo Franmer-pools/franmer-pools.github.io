@@ -77,7 +77,8 @@ def slug(name, iid):
     return (s + '-' if s else '') + iid[:6]
 
 
-def load():
+def load(zero=None):
+    """zero — список, куда сложить товары с ценой, но без свободного остатка: их нет в каталоге и в карте сайта, а страница есть (см. main)."""
     d = rd('catalog.json')
     pt = rd('patch.json') or {}
     rt = rd('montazh/retail.json', {}) or {}
@@ -99,17 +100,18 @@ def load():
     for x in d['items']:
         p = price(x)
         q = x.get('q')
-        if p is None or (isinstance(q, (int, float)) and q <= 0):
+        if p is None:
             continue   # на сайте только то, что продаётся: есть цена и свободный остаток
         if x.get('ed') in ED and isinstance(q, (int, float)):   # только целые метры и целые палки
             x['q'] = q = int((q + 1e-6) // 1 // shag(x) * shag(x))
-            if q <= 0:
-                continue
+        out = isinstance(q, (int, float)) and q <= 0
+        if out and zero is None:
+            continue
         x['price'] = p
         x['url'] = 'tovar/' + slug(x['n'], x['id']) + '.html'
         x['n'] = x.get('imya') or x['n']   # целое имя (imena.py); адрес страницы считается по прежнему
         x['_r'] = rt.get(x['id']) or {}
-        items.append(x)
+        (zero if out else items).append(x)
     items.sort(key=lambda x: x['n'].lower())
     G = {g['id']: g['name'] for g in d['groups']}
     return items, G
@@ -330,7 +332,7 @@ function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!
 /* сервер отдаёт прежний список и только потом берёт новый из 1С: спрашиваем ещё раз */
 var T='';function again(){var t=T;setTimeout(function(){live().then(function(q){if(T!==t)left(q[id])})},4000)}
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
- var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:s.q,p=null;
+ var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:'z' in el.dataset?0:s.q,p=null;
  if(r&&!r.off&&r.r)p=r.rs||r.r;
  var pe=document.getElementById('ppr');
 __USED_NOTE__ if(p!=null&&pe){pe.textContent=rub(p);if(el.dataset.ed)pe.insertAdjacentHTML('beforeend','<small class="per"> за '+(el.dataset.ed==='м'?'м':'упаковку')+'</small>')}
@@ -580,7 +582,8 @@ DOCS = ['politika-konfidencialnosti.html', 'oferta.html', 'pravila-oplaty-i-vozv
 def main():
     artikuly.run(ROOT)   # артикулы: поле a в patch.json для всего сайта
     imena.run(ROOT)   # целые имена: поле imya в patch.json для всего сайта
-    items, G = load()
+    zero = []
+    items, G = load(zero)
     today = datetime.date.today().isoformat()
     # дата в карте сайта — день, когда страница на самом деле поменялась (иначе поисковики перестают ей верить)
     try:
@@ -600,6 +603,12 @@ def main():
             open(p, 'w', encoding='utf-8').write(h)
             if strip(old or '') != strip(h):   # у соседа в «Похожих» поменялась цена: сама страница прежняя
                 changed.add(x['url'])
+    # Закончился, но цена есть: страница остаётся и не в поиске. По ссылке видно «Этот товар закончился», а вернулся остаток в 1С — сразу продаётся (Артём 30.12: своя страница у каждого)
+    for x in zero:
+        keep.add(x['url'])
+        h = kartochka.vstavit(page(x, G, items), x, items).replace('<head>', '<head><meta name="robots" content="noindex"><style>#live[data-z]:not([data-q]) .add{display:none}</style>', 1).replace(' id="live"', ' id="live" data-z="1"', 1)
+        assert 'noindex' in h and 'data-z' in h
+        open(os.path.join(ROOT, x['url']), 'w', encoding='utf-8').write(h)
     for f in glob.glob(os.path.join(ROOT, 'tovar', '*.html')):   # товар ушёл из продажи — его страницы больше нет
         if 'tovar/' + os.path.basename(f) not in keep:
             os.remove(f)

@@ -2,7 +2,7 @@
 <title>Страница не найдена | FRANMER</title><meta name="robots" content="noindex">
 <script>
 /* ссылка на товар, страницы которого нет: каталог покажет товар, если он ещё продаётся, или скажет, что закончился (goHash в app.js) */
-(function(){var m=/^\/tovar\/([a-z0-9-]+)\.html$/.exec(location.pathname);if(m)location.replace('/#p='+m[1])})();
+(function(){var m=/^\/tovar\/([a-z0-9-]+)\.html$/.exec(location.pathname);if(m)location.replace('/'+(/[?&]test=1(&|$)/.test(location.search)?'?test=1':'')+'#p='+m[1])})();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/app.css?v=101"><link rel="stylesheet" href="/oblik.css?v=yad42">
 <!-- Yandex.Metrika counter -->

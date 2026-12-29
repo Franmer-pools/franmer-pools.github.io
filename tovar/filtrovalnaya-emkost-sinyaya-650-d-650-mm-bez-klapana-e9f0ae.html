@@ -57,7 +57,7 @@ function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!
 /* сервер отдаёт прежний список и только потом берёт новый из 1С: спрашиваем ещё раз */
 var T='';function again(){var t=T;setTimeout(function(){live().then(function(q){if(T!==t)left(q[id])})},4000)}
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
- var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:s.q,p=null;
+ var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:'z' in el.dataset?0:s.q,p=null;
  if(r&&!r.off&&r.r)p=r.rs||r.r;
  var pe=document.getElementById('ppr');
  var note=document.getElementById('used-base');
@@ -73,4 +73,4 @@ Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patc
  left(q);if(!(q<=0))again()
 });})();
 </script>
-<script src="../shapka.js?v=27bfc0d" defer></script><script src="../tovar.js?v=de68b8f" defer></script><script src="../golos.js?v=d0549b6" defer></script></body></html>
+<script src="../shapka.js?v=c2dfb07" defer></script><script src="../tovar.js?v=de68b8f" defer></script><script src="../golos.js?v=b25870b" defer></script></body></html>
