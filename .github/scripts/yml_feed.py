@@ -3,6 +3,8 @@
 Те же товары и те же цены, что на сайте: список и цена берутся из seo_build.load()
 (цена = поле rs реестра, по Своду правил, см. nacenka.py). Пересобирается вместе со страницами товаров.
 В файл идут только товары с фото: без картинки Яндекс товар не показывает.
+yandex-tovary-moskva.xml: товары, доставку которых в регионы корзина не считает (химия, тяжёлые, без веса), регион продажи Москва и область.
+Артём 29.12.2026, «Показать и заполнить»: остальные товары показываем и в регионах, куда возит Яндекс.
 Товар без остатка из 1С в файл не идёт: в файле все товары «в наличии», а на странице было бы «Наличие уточняется».
 """
 import datetime, os, sys
@@ -11,10 +13,17 @@ sys.path.insert(0, os.path.dirname(__file__))
 import seo_build as S
 
 OUT = os.path.join(S.ROOT, 'yandex-tovary.xml')
+OUT_MSK = os.path.join(S.ROOT, 'yandex-tovary-moskva.xml')
+SPLIT = False   # True, когда файл «Москва» подключён в кабинете: тогда его товары уходят из общего файла
 
 
 def main():
     items, G = S.load()
+    build(OUT, [x for x in items if S.v_region(x)] if SPLIT else items, G)
+    build(OUT_MSK, [x for x in items if not S.v_region(x)], G)
+
+
+def build(out, items, G):
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).strftime('%Y-%m-%dT%H:%M+03:00')
     used_groups = sorted({x['g'] for x in items if x.get('img')})
     o = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -57,8 +66,8 @@ def main():
         o.append('</offer>')
         n += 1
     o += ['</offers>', '</shop>', '</yml_catalog>', '']
-    open(OUT, 'w', encoding='utf-8').write('\n'.join(o))
-    print('yandex-tovary.xml: товаров %d, без фото не включено %d, без остатка %d' % (n, skipped, nostock))
+    open(out, 'w', encoding='utf-8').write('\n'.join(o))
+    print('%s: товаров %d, без фото не включено %d, без остатка %d' % (os.path.basename(out), n, skipped, nostock))
 
 
 if __name__ == '__main__':
