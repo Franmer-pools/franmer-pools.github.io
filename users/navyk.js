@@ -33,8 +33,8 @@ const CSS=`:host{all:initial;display:block;font:500 14px/1.42 Manrope,system-ui,
 .er2{color:var(--fs-err,#c8161f);font-weight:600;margin:8px 4px 0}
 .sp{width:22px;height:22px;border-radius:50%;border:3px solid #d5e4f8;border-top-color:#1852aa;animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.sp{animation-duration:3s}}
 @container(min-width:700px){.g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}`;
-const TILE=`#frManagerLaunch>button[data-tab=navyk].nvOn{background:linear-gradient(155deg,#f3fbf3,#dff3e3)!important}#frManagerLaunch>button[data-tab=navyk].nvOn svg{background:#2f9e4f!important;stroke:#fff!important}
-#frManagerLaunch>button[data-tab=navyk].nvOn .ofSub{color:#1f7a30!important;font-weight:700!important}#frManagerLaunch>button[data-tab=navyk].nvOn .ofSub::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f9e4f;margin-right:6px}`;
+const TILE=`html:not(#s):not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button[data-tab=navyk].nvOn:not([aria-pressed=true]){background:linear-gradient(155deg,#f3fbf3,#dff3e3)!important}html:not(#s):not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button[data-tab=navyk].nvOn:not([aria-pressed=true]) svg{background:#2f9e4f!important;stroke:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button[data-tab=navyk].nvOn:not([aria-pressed=true]) .ofSub{color:#1f7a30!important;font-weight:700!important}html:not(#s):not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button[data-tab=navyk].nvOn:not([aria-pressed=true]) .ofSub::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f9e4f;margin-right:6px}`;
 let host,sh,box,sec,tile,base,mgr='',seq=0,said='',se='';
 const of=()=>window.frIsoOffice>0?String(window.frIsoOffice):'';
 async function ask(p,body){
