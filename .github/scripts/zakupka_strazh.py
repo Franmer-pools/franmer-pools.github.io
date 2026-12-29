@@ -34,7 +34,7 @@ def entry(e):
     if e.get('plan') in ('1С', 'интернет') and e.get('r1c') and e.get('r'):
         e['r'] = min(e['r'], max(e['r1c'], e.get('net') or 0))
     if 'why' in e:
-        e['why'] = text(e['why'])
+        e['why'] = text(e['why']).replace(', стоит по закупке', '')
     return e
 
 
