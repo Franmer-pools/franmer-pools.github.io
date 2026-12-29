@@ -580,7 +580,7 @@ function note(){
 /* ---------- каталог: заменить или добавить ---------- */
 function card(r,t,go,ok,cur){
  const c=el('div',null,'cd'+(r.nop?' np':'')),p=el('div',null,'pb'),k=cur&&r.p?Math.round((r.p-cur)*100)/100:0,b=bt(ok?'Уже в КП':t,go,ok?'bt ok':'bt ice');b.setAttribute('aria-label',(ok?'Уже в КП, добавить ещё: ':t+': ')+r.n);
- add(c,el('div',r.bowl?nice(r.n):r.n.trim(),'cn'));for(const m of (r.me||[r.a?'Артикул '+r.a:'']).filter(Boolean))c.append(el('div',m,'me'));if(r.far)c.append(el('div','Раздел: '+r.far,'me'));if(!r.nop||pic(r))add(c,zoomable(ph(r,'cp',34),r),pcol(r));
+ add(c,el('div',r.bowl?nice(r.n):r.n.trim(),'cn'));for(const m of (r.me||[r.a?'Артикул '+r.a:'']).filter(Boolean))c.append(el('div',m,'me'));if(r.far)c.append(el('div','Раздел: '+r.far,'me'));if(!r.nop||FT)add(c,zoomable(ph(r,'cp',34),r),pcol(r));
  add(p,el('b',r.p?rub(r.p):'цены нет'),k?el('i',(k<0?'дешевле на ':'дороже на ')+rub(Math.abs(k)),'bd '+(k<0?'dn':'up')):null);const s=el('div');s.pt=()=>{if(!r.bowl){const q=stq(r.k,r.sec,r.u);s.replaceChildren(...(q?[q]:[]))}};s.pt();s.className='sk';add(p,s);add(c,p,b);return c
 }
 function finder(m){
