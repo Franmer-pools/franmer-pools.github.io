@@ -55,7 +55,7 @@ const CSS=`
 
 .gs .warn{background:#fff3d6;border-radius:16px;padding:12px 15px;font-size:17px}
 .gs .it{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 0 12px rgba(17,41,146,.05)}.gs .it img{flex:none;width:60px;height:60px;object-fit:contain;border-radius:12px;background:#fff}.gs .it div{flex:1;min-width:0;display:grid;gap:5px}
-.gs .it span{font-size:15px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gs .it em{font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}.gs .it p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.gs .it span{font-size:15px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.gs .it em{font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}.gs .it p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
 .gs .it button{border:0;border-radius:100px;background:#1852aa;color:#fff;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 15px;cursor:pointer}.gs .it button.in{background:#dff2e6;color:#1d6b40}
 .gs .vv{display:grid;gap:8px;background:#fff;border-radius:18px;padding:12px 14px}.gs .vv button{border:0;border-radius:14px;background:#eef3fa;color:#15243c;font:inherit;font-size:16px;font-weight:600;min-height:46px;padding:6px 12px;cursor:pointer}.gs .vv button.on{background:#1852aa;color:#fff}
 .gsb:focus-visible,.gs :is(button,a):focus-visible{outline:2px solid #2f78dd;outline-offset:2px}.gs:focus{outline:none}`;
