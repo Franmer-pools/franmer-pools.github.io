@@ -24,6 +24,8 @@ const say=(b,t)=>{const s=b.querySelector('span');if(!b._t)b._t=s.textContent;s.
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;const url=b.dataset.share;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:b.dataset.name,url});return}catch(x){if(x&&x.name==='AbortError')return}}   // закрыл окно — ничего не делаем
  say(b,await copy(url,b)?'Скопировано':'Не скопировалось')});
+/* артикул на странице товара: нажал — скопировал (Артём 26.12) */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-copy]');if(b)say(b,await copy(b.dataset.copy,b)?'Скопировано':'Не скопировалось')});
 })();
 
 /* Сайт обновляется сам (Артём 24.12: «ни черта не вижу», потом раз в минуту). Пока страница открыта и видна, раз в минуту спрашиваем сервер, не вышла ли новая версия

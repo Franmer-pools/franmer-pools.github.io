@@ -690,3 +690,15 @@ main>.ptext{padding-bottom:84px}
 #pgone{margin:0 0 14px;padding:22px 18px;border:0;border-radius:22px;box-shadow:var(--sh)}
 /* цена на странице товара как в прежнем окне: текстом. В голубой плашке она выглядела кнопкой рядом с «В корзину» */
 body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-weight:700}
+
+/* артикул везде (Артём 26.12): мелко и бледнее названия */
+.art{display:block;font-size:12px;font-weight:500;line-height:1.3;color:var(--mut);overflow-wrap:anywhere;text-align:left}
+.store-card .card-head .art{margin-top:3px}
+#sug .art{margin-top:2px}
+#ldlg .art{margin:3px 0 2px}
+#cdlg .cl .art{margin:2px 0 0;font-size:11.5px}
+@media(max-width:759px){.store-card .card-head .art{font-size:11px}}
+.artc{display:inline-flex;align-items:center;gap:5px;margin:-6px 0;padding:6px 6px 6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+.artc svg{flex:none;opacity:.6}
+.artc:hover{color:var(--ink)}
+.artc:focus-visible{outline:2px solid #20519b;outline-offset:2px;border-radius:6px}

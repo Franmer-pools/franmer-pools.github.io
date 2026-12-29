@@ -5,6 +5,7 @@
 Цена — та же формула, что price() в app.js: розница из реестра, не ниже закупки. Запуск: python3 .github/scripts/seo_build.py"""
 import json, re, os, html, datetime, glob, math, hashlib
 import podbor
+import artikuly
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://franmer-shop.ru/'
@@ -120,7 +121,7 @@ def home(x):
 
 def plist(L, pre=''):
     return '<ul class="plist">' + ''.join(
-        '<li><a href="%s%s">%s%s</a> — <b>%s</b></li>' % (pre, E(x['url']), E(disp(x)), ' (б/у)' if used(x) else '', rub(x['price'])) for x in L) + '</ul>'
+        '<li><a href="%s%s">%s%s</a>%s — <b>%s</b></li>' % (pre, E(x['url']), E(disp(x)), ' (б/у)' if used(x) else '', ', артикул ' + E(x['a']) if x.get('a') else '', rub(x['price'])) for x in L) + '</ul>'
 
 
 # ---- характеристики из наименования 1С (другого источника характеристик в 1С нет: поле описания пустое) ----
@@ -217,9 +218,8 @@ def specs(x):
     b = brand(nm)
     if b:
         out.append(('Бренд', b))
-    art = [a for a in ((x.get('_r') or {}).get('art') or []) if a]
-    if art:
-        out.append(('Артикул', ', '.join(art)))
+    if x.get('a'):
+        out.append(('Артикул', x['a']))
     m = re.search(NUM + r'\s*(?:м3|м³|м\.\s?куб|куб\.?\s?м|куб\.?)\s*/?\s*(?:ч|час)\b', nm, re.I)
     if m:
         out.append(('Производительность', nfmt(m.group(1)) + ' м³/ч'))
@@ -334,6 +334,14 @@ __USED_NOTE__ if(p!=null&&pe)pe.textContent=rub(p);
 </script>"""
 
 SHARE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 2.5l4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>'
+
+COPY_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>'
+
+
+def art_html(a):
+    """Артикул под названием: нажатие копирует его (shapka.js, data-copy)."""
+    return '<p class="part">Артикул: %s</p>' % ' '.join('<button type="button" class="artc" data-copy="%s" aria-label="Скопировать артикул %s"><span>%s</span>%s</button>' % (E(v), E(v), E(v), COPY_SVG) for v in a.split(', ')) if a else ''
+
 
 PAGE_CSS = """<style>
 .pcard{display:grid;gap:18px;background:#fff;padding:16px;box-shadow:0 0 10px rgba(20,30,40,.06);margin-top:18px}
@@ -478,21 +486,21 @@ def page(x, G, items=()):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=100"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad37">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad38">\n' + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><div class="phead"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s<span class="pcn"> › %s</span></nav><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div>\n'
             '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
             '<div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
             '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div>'
             '<dl>%s</dl>%s</div></article>\n'
-            '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку.<span id="askp" hidden> Есть вопрос по товару? Спросите помощницу на этой странице.</span></p>'
+            '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку.<span id="askp" hidden> Есть вопрос по товару? Спросите помощницу на этой странице.</span> Работаем пн–пт 10:00–18:00, сб и вс выходные.</p>'
             '<p><a class="mapa" href="%s" target="_blank" rel="noopener">Склад в Москве: %s.<b>Открыть в Яндекс Картах</b></a></p><p>Оплата картой VISA, MasterCard или МИР. Доставка Яндексом, цена считается в корзине по вашему адресу.</p></section>\n' + near_html(x, items, hname, href).replace('%', '%%') + '</main>\n'
             '<footer class="foot"><div class="wrap"><p><b>ООО «Франмэр-Пулс»</b> · ИНН 7709870617 · КПП 771501001 · ОГРН 1117746064260</p><p><a href="../politika-konfidencialnosti.html">Политика конфиденциальности</a> · <a href="../oferta.html">Публичная оферта</a> · <a href="../pravila-oplaty-i-vozvrata.html">Правила оплаты и возврата</a> · <a href="../rekvizity.html">Реквизиты</a></p><p>Цены указаны в рублях.</p></div></footer>\n%s\n' + SHAPKA + TOVAR + GOLOS + '</body></html>\n') % (
         E(title), E(desc), url, E(ogt), E(ogd), url, SITE + photo(x) if x.get('img') else img, x['price'],
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n), url, E(n),
-        E(x['id']), E(gname), pic, E(n), '<p class="part">Артикул: %s</p>' % E(d['Артикул']) if d.get('Артикул') else '', used_comparison(x), rub(x['price']), stock, E(x['id']), rows,
+        E(x['id']), E(gname), pic, E(n), art_html(d.get('Артикул')), used_comparison(x), rub(x['price']), stock, E(x['id']), rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 
@@ -543,6 +551,7 @@ DOCS = ['politika-konfidencialnosti.html', 'oferta.html', 'pravila-oplaty-i-vozv
 
 
 def main():
+    artikuly.run(ROOT)   # артикулы: поле a в patch.json для всего сайта
     items, G = load()
     today = datetime.date.today().isoformat()
     # дата в карте сайта — день, когда страница на самом деле поменялась (иначе поисковики перестают ей верить)
