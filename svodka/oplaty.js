@@ -5,7 +5,7 @@
 (function(){'use strict';
 if(window.OZSV||typeof draw!=='function'||typeof SD!=='object'||typeof api!=='function'||!(ART||GD))return;
 var RO=GD,QS='oz&p='+(RO?'gd':'art');   /* RO: /gendir, только просмотр (29.12, Артём: «просто пусть, чтобы она видела суммы») */
-var R=null,WHY='',LB=false,LT=0,T=0,OP='',FM=null,MSG=null,AL={},NALL=false,OFF=false,HA='',TW='',GO=false,ME='',PH='',NB='\u00a0';
+var R=null,WHY='',LB=false,LT=0,T=0,OP='',FM=null,MSG=null,AL={},NALL=false,OFF=false,HA='',TW='',PM=0,PO={},PQ=0,GO=false,ME='',PH='',NB='\u00a0';
 SD.oz=[RO?'nt':'oz'];   /* 'nt' открыт всегда: раздела оплат в списке Ксении нет нарочно, доступ проверяет сервер */
 var SY={RUB:'₽',USD:'$',EUR:'€'},RN_={USD:'доллар',EUR:'евро',SGD:'сингапурский доллар'},CN={RUB:'₽ рубли',USD:'$ доллары',EUR:'€ евро',SGD:'SGD сингапурские доллары'};
 var num=function(n){var a=Math.abs(n).toFixed(2).split('.');return(n<0?'−':'')+a[0].replace(/\B(?=(\d{3})+$)/g,NB)+(a[1]==='00'?'':','+a[1])};
@@ -26,6 +26,9 @@ var s=document.createElement('style');s.textContent='#t-oz{width:91px}#pg:has(#t
 /* две плашки: иностранные и российские */
 '.oz .two{display:flex;gap:9px}.oz .two .c{flex:1;min-width:0;margin-top:0;padding:12px 13px 10px;text-align:left;display:flex;flex-direction:column;color:var(--ink)}.oz .two .c>span{font-size:14px;font-weight:600;line-height:1.3}.oz .two .c>b{font-size:21px;font-weight:780;line-height:1.25;margin-top:5px}.oz .two .c>b em{display:block;font-size:13px;line-height:1.3}.oz .two .c>small{margin-top:3px}.oz .two .c>i{margin-top:auto;padding-top:7px;font-style:normal;font-weight:600;font-size:13.5px;color:var(--blue);display:flex;align-items:center;gap:6px}.oz .two .cv{width:12px;transition:transform .18s}.oz .two .on .cv{transform:rotate(180deg)}'+
 '.oz .li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:8px 0;text-align:left;font-weight:400;font-size:15px;line-height:1.3;color:var(--ink)}.oz .li+.li{box-shadow:0 -1px 0 #edf1f8}.oz .li>span{flex:1;min-width:0;overflow-wrap:anywhere}.oz .li>b{flex:none;max-width:56%;text-align:right;font-weight:700}.oz .li.z>b{font-weight:400;font-size:14px;color:var(--mut)}'+
+/* привлечение клиентов */
+'.oz .ak-pv{padding:13px 14px 8px}.oz .ak-pv .ak-ph{display:flex;align-items:center;gap:10px}.oz .ak-pv h3{flex:1;min-width:0;margin:0}.oz .ak-pn{flex:none;display:flex;align-items:center;margin:-5px -9px -5px 0}.oz .ak-pn b{min-width:62px;text-align:center;font-size:14px;font-weight:600;line-height:1.2}.oz .ak-pn button{width:34px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:11px}.oz .ak-pn .cv{stroke:var(--blue);width:13px}.oz .ak-pn button:first-child .cv{transform:rotate(90deg)}.oz .ak-pn button:last-child .cv{transform:rotate(-90deg)}.oz .ak-pn button:disabled{opacity:.3}'+
+'.oz .ak-pt{display:block;font-size:29px;font-weight:800;line-height:1.2;margin:7px 0 2px;letter-spacing:-.01em}.oz .ak-pl{margin-top:9px}.oz .ak-pl .li{padding:10px 0;align-items:center;font-size:15.5px}.oz .ak-pl .li,.oz .ak-pl .ak-pd{box-shadow:0 -1px 0 #edf1f8}.oz .ak-pl .li>span{font-weight:500}.oz .ak-pl .li>b{font-weight:750}.oz .ak-pl .li .cv{flex:none;width:12px;margin-left:-3px;transition:transform .18s}.oz .ak-pl .on .cv{transform:rotate(180deg)}.oz .ak-pl .on>span{font-weight:700}.oz .ak-pd{margin:0 -7px 8px;padding:2px 10px;border-radius:12px;background:#f2f6fc}.oz .ak-pl .ak-pd{box-shadow:none}.oz .ak-pd .hr{padding:8px 0}.oz .ak-pd .hr b{font-size:14.5px}'+
 '.oz .bl_+.two{margin-top:9px}.oz .bl_ .g{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:11px;padding:9px 12px;border-radius:13px;background:var(--blue);color:#fff;font-weight:650;font-size:15.5px;line-height:1.2}.oz .bl_ .g:disabled{opacity:.6}'+
 '.oz .sw{display:flex;align-items:center;gap:12px}.oz .sw>span{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}.oz .sw .tx{flex:none}'+
 /* сервис */
@@ -45,7 +48,7 @@ document.head.appendChild(s);
 /* ---- сервер ---- */
 function take(r){R=r;WHY='';LT=Date.now()}
 function load1(){if(LB)return;LB=true;clearTimeout(T);show();
-  api(QS,{ms:20000}).then(function(r){LB=false;if(r.ok&&r.S){take(r);try{phone()}catch(e){}if(r.busy&&r.nod)T=setTimeout(load1,2500)}else WHY=r.http===404?'off':r.message||'Сервер ответил непонятно.';show()})}
+  api(QS,{ms:20000}).then(function(r){LB=false;if(r.ok&&r.S){take(r);try{phone()}catch(e){}if(r.busy&&r.nod||r.prv&&r.prv.busy&&PQ++<20)T=setTimeout(load1,2500);else PQ=0}else WHY=r.http===404?'off':r.message||'Сервер ответил непонятно.';show()})}
 var rid=function(){var a=new Uint8Array(9);crypto.getRandomValues(a);return Array.from(a,function(x){return(x%36).toString(36)}).join('')+Date.now().toString(36).slice(-6)};
 /* одно нажатие = один номер: если связь оборвалась и телефон повторил, сервер второй раз не запишет */
 function send(b,done){if(FM&&FM.busy)return;var f=FM;b.q=f?f.q:rid();if(f){f.busy=1;f.er=''}show();
@@ -73,7 +76,7 @@ function view(){
   var h='';if(WHY)h+='<div class="c bad"><b>Обновить не получилось</b><p>'+esc(WHY==='off'?'Сервер сейчас не отвечает.':WHY)+' Показываю то, что было.</p><button class="lk" type="button" data-oz="re">Попробовать ещё раз</button></div>';
   if(R.nod)h+='<div class="c"><b style="font-weight:600">'+(R.busy?'Забираю список сервисов…':'Список сервисов ещё не пришёл на сервер')+'</b><p class="f">'+(R.busy?'Это несколько секунд, появится сам.':'Он появится здесь сам.'+(RO?'':' Свой сервис можно добавить уже сейчас.'))+'</p></div>';
   var G=[0,1,2,3].map(function(g){return R.S.filter(function(x){return(x.g==null?x.off?3:1:x.g)===g})}),ON=G[0].concat(G[1],G[2]),OF=G[3];
-  var top=!RO&&R.uv&&(PH!=='on'||!R.uv.on);if(top)h+=bell_();if(ON.length)h+=two()+near(ON);if(!top)h+=bell_();
+  var top=!RO&&R.uv&&(PH!=='on'||!R.uv.on);if(top)h+=bell_();if(ON.length)h+=two();h+=prv();if(ON.length)h+=near(ON);if(!top)h+=bell_();
   h+=part_(0,'Скоро платить',G[0],99)+part_(1,G[0].length?'Остальные, сначала крупные':'Сначала крупные',G[1],6)+part_(2,'Сумму не знаю',G[2],4);
   if(MSG&&!MSG.i)h+='<div class="c">'+said()+'</div>';
   if(!RO)h+=FM&&FM.a==='add'?'<div class="c" id="oz-add">'+form()+'</div>':'<button class="b2" type="button" data-oz="add">Добавить сервис</button>';
@@ -90,7 +93,17 @@ var KU=function(c){return R.k&&R.k.K[c]};
 /* расход за месяц: иностранные в долларах, российские в рублях. Чего не нашли, не ноль, а отдельная строка */
 function two(){var W=R.two;if(!W)return'';var m=+W.ym.slice(5)-1;
   var one=function(g,t,c){var z=W[g],p=W.p&&W.p[g],u=z.U.length;return'<button class="c'+(TW===g?' on':'')+'" type="button" data-oz="two" data-g="'+g+'" aria-expanded="'+(TW===g)+'"><span>'+t+'</span><b>'+(z.q?'<em>примерно</em>':'')+mon(Math.round(z.t),c)+'</b><small>расход за '+MN[m]+'</small>'+(p?'<small>за '+MN[(m+11)%12]+' '+(p[1]?'примерно ':'')+mon(Math.round(p[0]),c)+'</small>':'')+(u?'<small>ещё у '+u+' '+pl(u,'сервиса','сервисов','сервисов')+' сумма не найдена</small>':'')+'<i>'+(TW===g?'Скрыть':'Из чего сложилось')+CV+'</i></button>'};
-  return'<div class="two">'+one('in','Иностранные сервисы','USD')+one('ru','Российские сервисы','RUB')+'</div>'+(TW?comp(W[TW],TW==='ru'?'RUB':'USD',MP[m]):'')+(TW==='ru'?'':ads(W.ru.N,1))}
+  return'<div class="two">'+one('in','Иностранные сервисы','USD')+one('ru','Российские сервисы','RUB')+'</div>'+(TW?comp(W[TW],TW==='ru'?'RUB':'USD',MP[m]):'')+(TW==='ru'?'':ads(W.ru.N.filter(own),1))}
+var own=function(x){var P=R.prv;return!(P&&P.M.length&&P.x.indexOf(x.i)>=0)};
+/* привлечение клиентов (29.12 20:05, Артём: «Пиши все расходы на привлечение клиентов с первого числа каждого месяца в месяц отчета»). Приходит только на /svodkaart: на других адресах сервер этого не отдаёт */
+function prv(){var P=R.prv;if(!P||RO)return'';var H='<h3>Привлечение клиентов</h3>';
+  if(!P.M.length)return'<div class="c ak-pv">'+H+'<p class="mut" style="margin:4px 0 5px">'+(P.busy||!P.er?'Читаю платежи банка из 1С, это несколько секунд.':'1С сейчас не отвечает. Попробую ещё раз сама, делать ничего не нужно.')+'</p></div>';
+  if(PM>=P.M.length)PM=0;var M=P.M[PM],y=M.m.slice(0,4),m=+M.m.slice(5)-1,V=P.M[PM+1],now=M.m===R.t.slice(0,7),d=+R.t.slice(8),
+    ar=function(n,t,x){return'<button type="button" data-oz="pm" data-n="'+n+'" aria-label="'+t+'"'+(x?' disabled':'')+'>'+CV+'</button>'},r0=function(n){return mon(Math.round(n),'RUB')},
+    old=P.at.slice(0,10)!==R.t;
+  return'<div class="c ak-pv" id="oz-prv"><div class="ak-ph">'+H+'<span class="ak-pn">'+ar(1,'Месяц раньше',!V)+'<b>'+MN[m]+(y===R.t.slice(0,4)?'':'<br>'+y)+'</b>'+ar(-1,'Месяц позже',!PM)+'</span></div><b class="ak-pt">'+r0(M.s)+'</b><small>'+(now?d>1?'с 1 по '+d+NB+MON[m]:'за 1'+NB+MON[m]:'за весь месяц')+(V&&now?', за весь '+MN[+V.m.slice(5)-1]+' было '+r0(V.s):'')+'</small>'+
+    '<div class="ak-pl">'+(M.L.length?M.L.map(function(x,i){var o=!!PO[x.n];return'<button class="li'+(o?' on':'')+'" type="button" data-oz="po" data-n="'+esc(x.n)+'" aria-expanded="'+o+'"><span>'+esc(x.n)+'</span><b>'+mon(x.s,'RUB')+'</b>'+CV+'</button>'+(o?'<div class="ak-pd">'+x.R.map(function(p){return'<div class="hr"><span>'+esc(p.t)+'<small>'+dmy(p.d)+(p.w?', '+esc(p.w):'')+'</small></span><b>'+mon(p.s,'RUB')+'</b></div>'}).join('')+'</div>':'')}).join(''):'<p class="mut" style="padding:4px 0 7px">'+(now?'Платежей в этом месяце пока нет.':'Платежей в этом месяце не было.')+'</p>')+'</div>'+
+    (P.er&&!P.busy?'<small class="wt" style="padding:3px 0 6px;color:#a3480a">1С сейчас не отвечает. Это прочитано '+(old?dmy(P.at.slice(0,10))+' ':'')+'в '+hm(P.at)+', попробую ещё раз сама.</small>':'<small style="padding:3px 0 6px">Из банка и кассы в 1С, прочитано '+(old?dmy(P.at.slice(0,10))+' ':'')+'в '+hm(P.at)+'. Лиды, реклама и Calltouch в плашку «Российские сервисы» не входят.</small>')+'</div>'}
 function ads(L,c){if(!L.length)return'';var u=L.every(function(x){return x.cur===L[0].cur&&x.a===L[0].a&&x.b===L[0].b}),n=0;L.forEach(function(x){n+=x.s});
   var one=function(x){return'<button class="li" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+(u&&c?'':'<small>'+ab(x)+'</small>')+'</span><b>'+mon(x.s,x.cur)+'</b></button>'};
   return c?'<div class="c"><h3>Реклама, отдельно</h3><small>Потрачено '+(u?ab(L[0]):'за разные сроки')+'. По месяцам не разбито, поэтому в '+(u?'итог':'итоги')+' выше не вошло.</small>'+L.map(one).join('')+(u&&L.length>1?'<div class="li"><span>Вместе</span><b>'+mon(n,L[0].cur)+'</b></div>':'')+'</div>':L.map(one).join('')}
@@ -98,7 +111,7 @@ function comp(z,c,m){var C={};
   var h=z.L.map(function(x){var same=x.a.length===1&&x.a[0][0]===c;x.a.forEach(function(y){if(y[0]!==c)C[y[0]]=1});
     return'<button class="li" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+(x.w||x.u?'<small>'+[x.w,x.u?'есть платёж без суммы':''].filter(Boolean).join(', ')+'</small>':'')+'</span><b>'+(same?mon(x.t,c):x.t==null?plus(x.a)+'<small>курса нет, в итог не вошло</small>':'<em>примерно</em> '+mon(x.t,c)+'<small>'+plus(x.a)+'</small>')+'</b></button>'}).join('');
   var K=Object.keys(C).filter(function(k){return KU(k)&&KU('USD')||k==='RUB'&&KU('USD')}).map(function(k){return k==='RUB'?'':(RN_[k]||k)+' '+num(+(KU(k)/(c==='RUB'?1:KU('USD'))).toFixed(2))+NB+SY[c]}).filter(Boolean);
-  return'<div class="c"><h3>'+(c==='RUB'?'Российские':'Иностранные')+', расход в '+m+'</h3>'+(h||'<p class="mut">Платежей в этом месяце пока нет.</p>')+(z.N.length?'<h3 style="margin-top:12px">По месяцам не разбито, в итог не вошло</h3>'+ads(z.N,0):'')+
+  return'<div class="c"><h3>'+(c==='RUB'?'Российские':'Иностранные')+', расход в '+m+'</h3>'+(h||'<p class="mut">Платежей в этом месяце пока нет.</p>')+(z.N.filter(own).length?'<h3 style="margin-top:12px">По месяцам не разбито, в итог не вошло</h3>'+ads(z.N.filter(own),0):'')+
     (z.U.length?'<h3 style="margin-top:12px">Сумма не найдена, в итог не вошли</h3>'+z.U.map(function(x){return'<button class="li z" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+'</span><b>'+(RO?'не найдена':'вписать')+'</b></button>'}).join(''):'')+
     (K.length?'<p class="f">Перевела по курсу ЦБ на '+dmy(R.k.at)+': '+K.join(', ')+'. Банк мог списать немного больше.</p>':'')+'</div>'}
 /* напоминание накануне (29.12, Артём с айфона: «Что-то я не увидел там кнопки «Включить уведомления» в разделе, где оплаты за сервисы»): пока на этом телефоне не включено, стоит первым в разделе.
@@ -163,7 +176,7 @@ function save(){var v=FM.v,a=FM.a,i=FM.i,m=money(a==='paid'?v.s:v.ns);
 
 function to(i){var e=$('oz-'+i);if(e)e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz]');if(!b)return;var a=b.dataset.oz,i=b.dataset.i,x=R&&i?by(i):null;if(RO&&!/^(re|all|near|two|off|hist|op|go)$/.test(a))return;
-  if(a==='re')return load1();if(a==='all')AL[b.dataset.g]=1;else if(a==='near')NALL=true;else if(a==='two')TW=TW===b.dataset.g?'':b.dataset.g;else if(a==='uv'){var on=R.uv.on?0:1;return bellsend({a:'uv',v:on},'')}else if(a==='sub')return subs();else if(a==='off')OFF=!OFF;else if(a==='hist')HA=i;
+  if(a==='re')return load1();if(a==='all')AL[b.dataset.g]=1;else if(a==='near')NALL=true;else if(a==='pm'){PM=Math.max(0,PM+ +b.dataset.n);PO={}}else if(a==='po')PO[b.dataset.n]=!PO[b.dataset.n];else if(a==='two')TW=TW===b.dataset.g?'':b.dataset.g;else if(a==='uv'){var on=R.uv.on?0:1;return bellsend({a:'uv',v:on},'')}else if(a==='sub')return subs();else if(a==='off')OFF=!OFF;else if(a==='hist')HA=i;
   else if(a==='op'){OP=OP===i?'':i;HA='';if(!FM||!FM.busy)FM=null;if(OP)MSG=MSG&&MSG.i===i?MSG:null}
   else if(a==='go'){if(R.S.some(function(x){return x.i===i&&x.g===3}))OFF=true;OP=i;FM=null;MSG=null;show();return to(i)}
   else if(a==='add'){open_('add');show();var f=$('oz-add');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});return}
