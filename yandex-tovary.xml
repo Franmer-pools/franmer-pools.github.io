@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-29T22:47+03:00">
+<yml_catalog date="2026-12-29T23:50+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -291,7 +291,7 @@
 <country_of_origin>Италия</country_of_origin>
 </offer>
 <offer id="0dab6e92712bd1" available="true">
-<name>Авт. установка дезинфекции воды WDPHRH (СН) 00002 peristaltic 230VAC для redox и рН, в комплекте, (И</name>
+<name>Авт. установка дезинфекции воды WDPHRH (СН) 00002 peristaltic 230VAC для redox и рН, в комплекте</name>
 <vendorCode>WDR10002F0000BR5A000</vendorCode>
 <url>https://franmer-shop.ru/tovar/avt-ustanovka-dezinfekcii-vody-wdphrh-sn-00002-peristaltic-230vac-dlya-0dab6e.html</url>
 <price>205166</price>
@@ -514,7 +514,7 @@
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="0aa3484898b065" available="true">
-<name>Гайка накидная из PVC-U/латуни, с переходом на наружнюю резьбу, d 50×1 1/2" (арт. 6004500000), (Герм</name>
+<name>Гайка накидная из PVC-U/латуни, с переходом на наружнюю резьбу, d 50×1 1/2" (арт. 6004500000)</name>
 <vendorCode>7006150</vendorCode>
 <url>https://franmer-shop.ru/tovar/gayka-nakidnaya-iz-pvc-u-latuni-s-perehodom-na-naruzhnyuyu-rezbu-d-50-0aa348.html</url>
 <price>5073</price>
@@ -524,14 +524,14 @@
 <description>Арматура для трубной обвязки бассейна. Это запасная часть. Артикул 7006150. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="0d185db5695c1d" available="true">
-<name>Датчик давления для клапана OmniTronic (Speck), Eurotronik, EUROMATIK (OSF), настройка 0,5-1,5 бар,</name>
+<name>Датчик давления для клапана OmniTronic (Speck), Eurotronik, EUROMATIK (OSF), настройка 0,5-1,5 бар, 1/4 НР</name>
 <vendorCode>2606402087</vendorCode>
 <url>https://franmer-shop.ru/tovar/datchik-davleniya-dlya-klapana-omnitronic-speck-eurotronik-euromatik-o-0d185d.html</url>
 <price>11700</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/0d185db5695c1d.jpg</picture>
-<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Артикул 2606402087. Новый товар со склада в Москве. Полное наименование: Датчик давления для клапана OmniTronic (Speck), Eurotronik, EUROMATIK (OSF), настройка 0,5-1,5 бар, 1/4 НР.</description>
+<description>Фильтр задерживает взвесь и мусор, вода в чаше остаётся прозрачной. Артикул 2606402087. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="69b8097456adb0" available="true">
 <name>Датчик уровня (минипоплавок) для OmniTronic, длина кабеля 10 м (без шины для крепления)</name>
@@ -545,14 +545,14 @@
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="05bb34d57dc37f" available="true">
-<name>Дозатор IN-LINE для встроения в трубопровод, для медленно растворимых таблеток хлора.(вместимость 3,</name>
+<name>Дозатор IN-LINE для встроения в трубопровод, для медленно растворимых таблеток хлора.(вместимость 3,5 кг реагента) 24429</name>
 <vendorCode>1112900000</vendorCode>
 <url>https://franmer-shop.ru/tovar/dozator-in-line-dlya-vstroeniya-v-truboprovod-dlya-medlenno-rastvorimy-05bb34.html</url>
 <price>16858</price>
 <currencyId>RUR</currencyId>
 <categoryId>11</categoryId>
 <picture>https://franmer-shop.ru/img/05bb34d57dc37f.jpg</picture>
-<description>Оборудование для обеззараживания воды бассейна. Артикул 1112900000. Новый товар со склада в Москве. Полное наименование: Дозатор IN-LINE для встроения в трубопровод, для медленно растворимых таблеток хлора.(вместимость 3,5 кг реагента) 24429.</description>
+<description>Оборудование для обеззараживания воды бассейна. Артикул 1112900000. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="40019e1ae13f16" available="true">
 <name>Донный сток (водозабор), 155 мм х 2", (нерж.сталь AISI 304)</name>
@@ -588,7 +588,7 @@
 <country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="953685d63c8810" available="true">
-<name>Дюза для подключения пылесоса с фланцем Hugo Lahme (нерж. сталь/бронза) (диам. резьбы 2"), (Германия</name>
+<name>Дюза для подключения пылесоса с фланцем Hugo Lahme (нерж. сталь/бронза) (диам. резьбы 2")</name>
 <vendorCode>3941000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/dyuza-dlya-podklyucheniya-pylesosa-s-flancem-hugo-lahme-nerzh-stal-bro-953685.html</url>
 <price>9850</price>
@@ -598,7 +598,7 @@
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул 3941000000. Характеристики: материал — нержавеющая сталь, бронза. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="75a12d9ed5bc43" available="true">
-<name>Дюза решетка из никелированной бронзы для бетоного бассейна, 1 1/2 х 40 мм (отверстия круглые), (Гер</name>
+<name>Дюза решетка из никелированной бронзы для бетонного бассейна, 1 1/2 х 40 мм (отверстия круглые)</name>
 <vendorCode>382000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/dyuza-reshetka-iz-nikelirovannoy-bronzy-dlya-betonogo-basseyna-1-1-2-h-75a12d.html</url>
 <price>7850</price>
@@ -1062,17 +1062,17 @@
 <country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="ceec3b18143e0f" available="true">
-<name>Лампа LED RGB, PAR 56, 17 Вт/12 В, 315 LEDs, 1250 лм, 120 град., V4A/стекло (работает с контроллером</name>
+<name>Лампа LED RGB, PAR 56, 17 Вт/12 В, 315 LEDs, 1250 лм, 120 град., V4A/стекло (работает с контроллером)</name>
 <vendorCode>E811204500</vendorCode>
 <url>https://franmer-shop.ru/tovar/lampa-led-rgb-par-56-17-vt-12-v-315-leds-1250-lm-120-grad-v4a-steklo-r-ceec3b.html</url>
 <price>23198</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/ceec3b18143e0f.jpg</picture>
-<description>Подводное освещение бассейна. Артикул E811204500. Характеристики: мощность — 17 Вт; напряжение — 12 В; световой поток — 1250 лм; материал — нержавеющая сталь V4A. Новый товар со склада в Москве. Полное наименование: Лампа LED RGB, PAR 56, 17 Вт/12 В, 315 LEDs, 1250 лм, 120 град., V4A/стекло (работает с контроллером).</description>
+<description>Подводное освещение бассейна. Артикул E811204500. Характеристики: мощность — 17 Вт; напряжение — 12 В; световой поток — 1250 лм; материал — нержавеющая сталь V4A. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="77b573e3c9d647" available="true">
-<name>Лампа LED белая, PAR 56, 20 Вт/ 12 В, 270 LEDs, 1000 лм, 3500 К, 120 град., стекло/стекло, (Германия</name>
+<name>Лампа LED белая, PAR 56, 20 Вт/ 12 В, 270 LEDs, 1000 лм, 3500 К, 120 град., стекло/стекло</name>
 <vendorCode>E811307000</vendorCode>
 <url>https://franmer-shop.ru/tovar/lampa-led-belaya-par-56-20-vt-12-v-270-leds-1000-lm-3500-k-120-grad-st-77b573.html</url>
 <price>13900</price>
@@ -1082,17 +1082,17 @@
 <description>Подводное освещение бассейна. Артикул E811307000. Характеристики: мощность — 20 Вт; напряжение — 12 В; световой поток — 1000 лм. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="7c6bef46a2a7a5" available="true">
-<name>Лампа бактерицидная KingRate T8 55W G14 для ультрафиолетовой установки UV-Scenic (для моделей до 201</name>
+<name>Лампа бактерицидная KingRate T8 55W G14 для ультрафиолетовой установки UV-Scenic (для моделей до 2016 года)</name>
 <vendorCode>NEW-2025</vendorCode>
 <url>https://franmer-shop.ru/tovar/lampa-baktericidnaya-kingrate-t8-55w-g14-dlya-ultrafioletovoy-ustanovk-7c6bef.html</url>
 <price>1530</price>
 <currencyId>RUR</currencyId>
 <categoryId>11</categoryId>
 <picture>https://franmer-shop.ru/img/7c6bef46a2a7a5.jpg</picture>
-<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Артикул NEW-2025. Новый товар со склада в Москве. Полное наименование: Лампа бактерицидная KingRate T8 55W G14 для ультрафиолетовой установки UV-Scenic (для моделей до 2016 года).</description>
+<description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Артикул NEW-2025. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="d21277792d9f4d" available="true">
-<name>Лампа бактерицидная Philips для ультрафиолетовой установки UV-Scenic (для моделей до 2016 года), (Ге</name>
+<name>Лампа бактерицидная Philips для ультрафиолетовой установки UV-Scenic (для моделей до 2016 года)</name>
 <vendor>Philips</vendor>
 <vendorCode>2024-TUV-55W/HO86VG13, TUVPLL-L55W/4PHF</vendorCode>
 <url>https://franmer-shop.ru/tovar/lampa-baktericidnaya-philips-dlya-ultrafioletovoy-ustanovki-uv-scenic-d21277.html</url>
@@ -1404,7 +1404,7 @@
 <country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="f9996dfb3740c9" available="true">
-<name>Настенная 2-канальная кнопка RFWB-20/G , LED индикация</name>
+<name>Настенная 2-канальная кнопка RFWB-20/G, LED индикация</name>
 <vendorCode>00000004387</vendorCode>
 <url>https://franmer-shop.ru/tovar/nastennaya-2-kanalnaya-knopka-rfwb-20-g-led-indikaciya-f9996d.html</url>
 <price>5200</price>
@@ -1457,7 +1457,7 @@
 <description>Противоток, гидромассаж или аттракцион для бассейна. Это запасная часть. Артикул B732206000. Характеристики: мощность — 3,4 кВт; напряжение — 380 В. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="34f24438dcd3e5" available="true">
-<name>Пневмовыключатель PN-220-3KW, для потребителей до 3,0 кВт, 220 В (встроенный предохранитель), (Герма</name>
+<name>Пневмовыключатель PN-220-3KW, для потребителей до 3,0 кВт, 220 В (встроенный предохранитель)</name>
 <vendorCode>3020900000</vendorCode>
 <url>https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-220-3kw-dlya-potrebiteley-do-3-0-kvt-220-v-vstro-34f244.html</url>
 <price>44760</price>
@@ -1586,17 +1586,17 @@
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="da694d177374ea" available="true">
-<name>Пробка с уплотнительным кольцом для подключения пылесоса Hugo Lahme (нерж. сталь/бронза), арт. 39300</name>
+<name>Пробка с уплотнительным кольцом для подключения пылесоса Hugo Lahme (нерж. сталь/бронза), арт. 3930020,3930200</name>
 <vendorCode>A393020000</vendorCode>
 <url>https://franmer-shop.ru/tovar/probka-s-uplotnitelnym-kolcom-dlya-podklyucheniya-pylesosa-hugo-lahme-da694d.html</url>
 <price>5650</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/da694d177374ea.jpg</picture>
-<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул A393020000. Характеристики: материал — нержавеющая сталь, бронза. Новый товар со склада в Москве. Полное наименование: Пробка с уплотнительным кольцом для подключения пылесоса Hugo Lahme (нерж. сталь/бронза), арт. 3930020,3930200.</description>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул A393020000. Характеристики: материал — нержавеющая сталь, бронза. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="ec81ba5192df13" available="true">
-<name>Прожектор SM NEWFORM LED White Lights (пластик), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл.</name>
+<name>Прожектор SM NEWFORM LED White Lights (пластик), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем</name>
 <vendor>Newform</vendor>
 <vendorCode>052130-FM</vendorCode>
 <url>https://franmer-shop.ru/tovar/prozhektor-sm-newform-led-white-lights-plastik-35-vt-12-v-3000-lm-m2-1-ec81ba.html</url>
@@ -1604,10 +1604,10 @@
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/ec81ba5192df13.jpg</picture>
-<description>Подводное освещение бассейна. Производитель Newform, артикул 052130-FM. Характеристики: мощность — 35 Вт; напряжение — 12 В; световой поток — 3000 лм; материал — пластик. Новый товар со склада в Москве. Полное наименование: Прожектор SM NEWFORM LED White Lights (пластик), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем.</description>
+<description>Подводное освещение бассейна. Производитель Newform, артикул 052130-FM. Характеристики: мощность — 35 Вт; напряжение — 12 В; световой поток — 3000 лм; материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="8197e7441bf376" available="true">
-<name>Прожектор SM NEWFORM LED White Lights (серый), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. р</name>
+<name>Прожектор SM NEWFORM LED White Lights (серый), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем</name>
 <vendor>Newform</vendor>
 <vendorCode>052130-FM</vendorCode>
 <url>https://franmer-shop.ru/tovar/prozhektor-sm-newform-led-white-lights-seryy-35-vt-12-v-3000-lm-m2-140-8197e7.html</url>
@@ -1615,10 +1615,10 @@
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/8197e7441bf376.jpg</picture>
-<description>Подводное освещение бассейна. Производитель Newform, артикул 052130-FM. Характеристики: мощность — 35 Вт; напряжение — 12 В; световой поток — 3000 лм. Новый товар со склада в Москве. Полное наименование: Прожектор SM NEWFORM LED White Lights (серый), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем.</description>
+<description>Подводное освещение бассейна. Производитель Newform, артикул 052130-FM. Характеристики: мощность — 35 Вт; напряжение — 12 В; световой поток — 3000 лм. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="b12d2c21589b53" available="true">
-<name>Прожектор SM Базовый LED White Lights (пластик), 20 Вт/12 В, с нишей, кругл. рамка, с фланцами, упл</name>
+<name>Прожектор SM Базовый LED White Lights (пластик), 20 Вт/12 В, с нишей, кругл. рамка, с фланцами, уплотн. и кабелем</name>
 <vendorCode>052115BLS</vendorCode>
 <url>https://franmer-shop.ru/tovar/prozhektor-sm-bazovyy-led-white-lights-plastik-20-vt-12-v-s-nishey-kru-b12d2c.html</url>
 <price>18960</price>
@@ -1628,7 +1628,7 @@
 <description>Подводное освещение бассейна. Артикул 052115BLS. Характеристики: мощность — 20 Вт; напряжение — 12 В; материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="92ef9cdb10b79d" available="true">
-<name>Прожектор SM Базовый LED White Lights (серый пластик), 20 Вт/12 В, с нишей, кругл. рамка, с фланцами</name>
+<name>Прожектор SM Базовый LED White Lights (серый пластик), 20 Вт/12 В, с нишей, кругл. рамка, с фланцами, уплотн. и кабелем</name>
 <vendorCode>052115BLS-FM</vendorCode>
 <url>https://franmer-shop.ru/tovar/prozhektor-sm-bazovyy-led-white-lights-seryy-plastik-20-vt-12-v-s-nish-92ef9c.html</url>
 <price>24498</price>
@@ -1638,7 +1638,7 @@
 <description>Подводное освещение бассейна. Артикул 052115BLS-FM. Характеристики: мощность — 20 Вт; напряжение — 12 В; материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="40c142fe34f46f" available="true">
-<name>Прожектор Solmar PAR 56 252 LEDs (пластик), холодный белый, 16 Вт/12 В (без пульта управления), (Кит</name>
+<name>Прожектор Solmar PAR 56 252 LEDs (пластик), холодный белый, 16 Вт/12 В (без пульта управления)</name>
 <vendor>Solmar</vendor>
 <vendorCode>9040711</vendorCode>
 <url>https://franmer-shop.ru/tovar/prozhektor-solmar-par-56-252-leds-plastik-holodnyy-belyy-16-vt-12-v-be-40c142.html</url>
@@ -1672,7 +1672,7 @@
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="08ee6614df1caf" available="true">
-<name>Пульт управления RC-01 к фонарям арт.AV-23247 (LED до 5-ти ламп) и арт. AV-23827 (RGB до 2-х ламп),</name>
+<name>Пульт управления RC-01 к фонарям арт.AV-23247 (LED до 5-ти ламп) и арт. AV-23827 (RGB до 2-х ламп)</name>
 <vendorCode>7380</vendorCode>
 <url>https://franmer-shop.ru/tovar/pult-upravleniya-rc-01-k-fonaryam-art-av-23247-led-do-5-ti-lamp-i-art-08ee66.html</url>
 <price>6909</price>
@@ -1881,17 +1881,17 @@
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="5c0bd37c3943ba" available="true">
-<name>Скиммер EUROStandard, рамка из пластика 152 х142 мм, с скиммваком, фланцем и уплотн., подкл. 11/2",</name>
+<name>Скиммер EUROStandard, рамка из пластика 152 х142 мм, с скиммваком, фланцем и уплотн., подкл. 11/2", 06824</name>
 <vendorCode>2710000001</vendorCode>
 <url>https://franmer-shop.ru/tovar/skimmer-eurostandard-ramka-iz-plastika-152-h142-mm-s-skimmvakom-flance-5c0bd3.html</url>
 <price>4000</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/5c0bd37c3943ba.jpg</picture>
-<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул 2710000001. Характеристики: материал — пластик. Новый товар со склада в Москве. Полное наименование: Скиммер EUROStandard, рамка из пластика 152 х142 мм, с скиммваком, фланцем и уплотн., подкл. 11/2", 06824.</description>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул 2710000001. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="a1969623cce765" available="true">
-<name>Скиммер EВРО (пластик), с квадратной крышкой, скиммваком, фланецем и уплотн., подкл. 11/2", (Испания</name>
+<name>Скиммер EВРО (пластик), с квадратной крышкой, скиммваком, фланецем и уплотн., подкл. 11/2"</name>
 <vendorCode>0421190000</vendorCode>
 <url>https://franmer-shop.ru/tovar/skimmer-evro-plastik-s-kvadratnoy-kryshkoy-skimmvakom-flanecem-i-uplot-a19696.html</url>
 <price>9425</price>
@@ -1968,7 +1968,7 @@
 <country_of_origin>Китай</country_of_origin>
 </offer>
 <offer id="5280fa0ed30f21" available="true">
-<name>Скиммер ЕВРО, рамка из пластика 445 х 230 мм, со скиммваком, фланцем и уплотн., подкл. 11/2"#</name>
+<name>Скиммер ЕВРО, рамка из пластика 445 х 230 мм, со скиммваком, фланцем и уплотн., подкл. 11/2"</name>
 <vendorCode>E01464</vendorCode>
 <url>https://franmer-shop.ru/tovar/skimmer-evro-ramka-iz-plastika-445-h-230-mm-so-skimmvakom-flancem-i-up-5280fa.html</url>
 <price>14435</price>
@@ -2021,14 +2021,14 @@
 <country_of_origin>Германия</country_of_origin>
 </offer>
 <offer id="37236fd1797fb3" available="true">
-<name>Стеновой проход 15 см, подкл. 50/63 мм, для дюз 2, для пленочных бассейнов (с резьбовыми буксами М5</name>
+<name>Стеновой проход 15 см, подкл. 50/63 мм, для дюз 2, для пленочных бассейнов (с резьбовыми буксами М5 из латуни)</name>
 <vendorCode>3612500000</vendorCode>
 <url>https://franmer-shop.ru/tovar/stenovoy-prohod-15-sm-podkl-50-63-mm-dlya-dyuz-2-dlya-plenochnyh-basse-37236f.html</url>
 <price>3394</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/37236fd1797fb3.jpg</picture>
-<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул 3612500000. Новый товар со склада в Москве. Полное наименование: Стеновой проход 15 см, подкл. 50/63 мм, для дюз 2, для пленочных бассейнов (с резьбовыми буксами М5 из латуни).</description>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Артикул 3612500000. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="22c320de89d11f" available="true">
 <name>Сток донный (нерж. сталь/бронза), с боковым патрубком</name>
@@ -2062,13 +2062,13 @@
 <description>Автоматика и электрика для оборудования бассейна. Артикул mdt-15. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="3161a84bb91eb4" available="true">
-<name>Теплоизол. покрытие IZOSOLAR Geo Bubble Energy Guard с воздушными пузырьками на чашу "Драммен", разм</name>
+<name>Теплоизол. покрытие IZOSOLAR Geo Bubble Energy Guard с воздушными пузырьками на чашу "Драммен", размер: 7,5м на 3,5м</name>
 <url>https://franmer-shop.ru/tovar/teploizol-pokrytie-izosolar-geo-bubble-energy-guard-s-vozdushnymi-puzy-3161a8.html</url>
 <price>41400</price>
 <currencyId>RUR</currencyId>
 <categoryId>2</categoryId>
 <picture>https://franmer-shop.ru/img/3161a84bb91eb4.jpg</picture>
-<description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Новый товар со склада в Москве. Полное наименование: Теплоизол. покрытие IZOSOLAR Geo Bubble Energy Guard с воздушными пузырьками на чашу "Драммен", размер: 7,5м на 3,5м.</description>
+<description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="1893fa559479b3" available="true">
 <name>Теплоизол. покрытие с воздушными пузырьками на чашу "Барселона", размер: 4,3м на 2,7м</name>
@@ -2159,7 +2159,7 @@
 <country_of_origin>Франция</country_of_origin>
 </offer>
 <offer id="8a43529bb44cc7" available="true">
-<name>Теплоизолирующее покрытие Bubble с воздушными пузырьками на чашу "Барселонет", размер: 4,0м на 2,5м,</name>
+<name>Теплоизолирующее покрытие Bubble с воздушными пузырьками на чашу "Барселонет", размер: 4,0м на 2,5м</name>
 <vendorCode>00562-001</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-bubble-s-vozdushnymi-puzyrkami-na-chashu-8a4352.html</url>
 <price>29930</price>
@@ -2169,7 +2169,7 @@
 <description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Артикул 00562-001. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="9a5c41e93e5b59" available="true">
-<name>Теплоизолирующее покрытие Bubble с воздушными пузырьками на чашу "Биориц", размер: 6,2м на 3,0м, (Че</name>
+<name>Теплоизолирующее покрытие Bubble с воздушными пузырьками на чашу "Биориц", размер: 6,2м на 3,0м</name>
 <vendorCode>00565-001</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-bubble-s-vozdushnymi-puzyrkami-na-chashu-9a5c41.html</url>
 <price>13500</price>
@@ -2179,7 +2179,7 @@
 <description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Артикул 00565-001. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="1f286920c172ab" available="true">
-<name>Теплоизолирующее покрытие Bubble с воздушными пузырьками на чашу "Лион", размер: 4,5м на 3,0м, (Чехи</name>
+<name>Теплоизолирующее покрытие Bubble с воздушными пузырьками на чашу "Лион", размер: 4,5м на 3,0м</name>
 <vendorCode>00590-001</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-bubble-s-vozdushnymi-puzyrkami-na-chashu-1f2869.html</url>
 <price>20698</price>
@@ -2209,24 +2209,24 @@
 <description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Артикул 00582-002. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="ae759468d50b1f" available="true">
-<name>Теплоизолирующее покрытие Geo Bubble с воздушными пузырьками на чашу "Корсика", размер: 6,12м на (б/у)</name>
+<name>Теплоизолирующее покрытие Geo Bubble с воздушными пузырьками на чашу "Корсика", размер: 6,12м на 3.0м (б/у)</name>
 <vendorCode>00587-002</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-geo-bubble-s-vozdushnymi-puzyrkami-na-cha-ae7594.html</url>
 <price>22331</price>
 <currencyId>RUR</currencyId>
 <categoryId>2</categoryId>
 <picture>https://franmer-shop.ru/img/ae759468d50b1f.jpg</picture>
-<description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Артикул 00587-002. Б/у товар со склада в Москве. Полное наименование: Б/у Теплоизолирующее покрытие Geo Bubble с воздушными пузырьками на чашу "Корсика", размер: 6,12м на 3.0м.</description>
+<description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Артикул 00587-002. Б/у товар со склада в Москве.</description>
 <condition type="preowned"><quality>good</quality><reason>Б/у оборудование со склада</reason></condition>
 </offer>
 <offer id="9e1fef8423b767" available="true">
-<name>Теплоизолирующее покрытие Triangle Bubble Silver/Blue с воздушными пузырьками на чашу "Драммен",</name>
+<name>Теплоизолирующее покрытие Triangle Bubble Silver/Blue с воздушными пузырьками на чашу "Драммен", размер: 7,5м на 3,5м</name>
 <url>https://franmer-shop.ru/tovar/teploizoliruyuschee-pokrytie-triangle-bubble-silver-blue-s-vozdushnymi-9e1fef.html</url>
 <price>41400</price>
 <currencyId>RUR</currencyId>
 <categoryId>2</categoryId>
 <picture>https://franmer-shop.ru/img/9e1fef8423b767.jpg</picture>
-<description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Новый товар со склада в Москве. Полное наименование: Теплоизолирующее покрытие Triangle Bubble Silver/Blue с воздушными пузырьками на чашу "Драммен", размер: 7,5м на 3,5м.</description>
+<description>Покрытие для бассейна: держит тепло и защищает воду от мусора. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="31308bd52f153b" available="true">
 <name>Теплообменник Elecro SST 36 kw Titanium (спиральный)</name>
@@ -2336,7 +2336,7 @@
 <description>Оборудование для обеззараживания воды бассейна. Характеристики: производительность — 13 м³/ч; материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="237ff49708663b" available="true">
-<name>Ультрафиолетовая установка Elecro Steriliser UV-C E-PP-55 , подкл. 50/63 мм, для потока до 16 м3/час</name>
+<name>Ультрафиолетовая установка Elecro Steriliser UV-C E-PP-55, подкл. 50/63 мм, для потока до 16 м3/час, без датчика протока</name>
 <vendor>Elecro</vendor>
 <vendorCode>17156</vendorCode>
 <url>https://franmer-shop.ru/tovar/ultrafioletovaya-ustanovka-elecro-steriliser-uv-c-e-pp-55-podkl-50-63-237ff4.html</url>
@@ -2344,7 +2344,7 @@
 <currencyId>RUR</currencyId>
 <categoryId>11</categoryId>
 <picture>https://franmer-shop.ru/img/237ff49708663b.jpg</picture>
-<description>Оборудование для обеззараживания воды бассейна. Производитель Elecro, артикул 17156. Характеристики: производительность — 16 м³/ч. Новый товар со склада в Москве. Полное наименование: Ультрафиолетовая установка Elecro Steriliser UV-C E-PP-55 , подкл. 50/63 мм, для потока до 16 м3/час, без датчика протока.</description>
+<description>Оборудование для обеззараживания воды бассейна. Производитель Elecro, артикул 17156. Характеристики: производительность — 16 м³/ч. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="44a58138c70eee" available="true">
 <name>Уплотнения (2 шт.) фланца для фонаря Standard (2785600000/ 2785500000)</name>
@@ -2626,7 +2626,7 @@
 <condition type="preowned"><quality>good</quality><reason>Б/у оборудование со склада</reason></condition>
 </offer>
 <offer id="69e1991e868179" available="true">
-<name>Фланец БЕЗ винтов для фонаря SWIMTEC и Standard (2785600000/2785500000+Astral 07847, 07850, 07851, (</name>
+<name>Фланец БЕЗ винтов для фонаря SWIMTEC и Standard (2785600000/2785500000+Astral 07847, 07850, 07851)</name>
 <vendorCode>4403012411SW</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-bez-vintov-dlya-fonarya-swimtec-i-standard-2785600000-278550000-69e199.html</url>
 <price>3290</price>
@@ -2636,24 +2636,24 @@
 <description>Подводное освещение бассейна. Это запасная часть. Артикул 4403012411SW. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="22cd7dddd63f15" available="true">
-<name>Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (пла</name>
+<name>Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (пласт.)</name>
 <vendorCode>3652000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-boltami-m5-i-uplotneniem-dlya-stenovogo-prohoda-22cd7d.html</url>
 <price>1729</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/22cd7dddd63f15.jpg</picture>
-<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Артикул 3652000000. Характеристики: материал — пластик. Новый товар со склада в Москве. Полное наименование: Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (пласт.).</description>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Артикул 3652000000. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="eb7795e99f67ae" available="true">
-<name>Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (сер</name>
+<name>Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (серый пласт.)</name>
 <vendorCode>3652500000</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-boltami-m5-i-uplotneniem-dlya-stenovogo-prohoda-eb7795.html</url>
 <price>1729</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/eb7795e99f67ae.jpg</picture>
-<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Артикул 3652500000. Характеристики: материал — пластик. Новый товар со склада в Москве. Полное наименование: Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (серый пласт.).</description>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Артикул 3652500000. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="9836fa298091f1" available="true">
 <name>Фланец в комплекте с 6 саморезами и уплотнением для дюз серии Novum и фонаряей SPL</name>
@@ -2967,7 +2967,7 @@
 <description>Автоматика и электрика для оборудования бассейна. Артикул MKP73-N-08-66. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="5eb772994f2580" available="true">
-<name>Эл. водонагреватель Behncke 3,0 кВт, 220/380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с (б/у)</name>
+<name>Эл. водонагреватель Behncke 3,0 кВт, 220/380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками, термостатом и датчиком давления (б/у)</name>
 <vendor>Behncke</vendor>
 <vendorCode>3045030700</vendorCode>
 <url>https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-3-0-kvt-220-380-v-stal-v4a-teny-iz-incoloy-8-5eb772.html</url>
@@ -2975,11 +2975,11 @@
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/5eb772994f2580.jpg</picture>
-<description>Нагрев воды бассейна. Производитель Behncke, артикул 3045030700. Характеристики: мощность — 3,0 кВт; напряжение — 380 В; материал — нержавеющая сталь V4A. Б/у товар со склада в Москве. Полное наименование: Б/у Эл. водонагреватель Behncke 3,0 кВт, 220/380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками, термостатом и датчиком давления.</description>
+<description>Нагрев воды бассейна. Производитель Behncke, артикул 3045030700. Характеристики: мощность — 3,0 кВт; напряжение — 380 В; материал — нержавеющая сталь V4A. Б/у товар со склада в Москве.</description>
 <condition type="preowned"><quality>good</quality><reason>Б/у оборудование со склада</reason></condition>
 </offer>
 <offer id="95203834bf193d" available="true">
-<name>Эл. водонагреватель Behncke 6,0 кВт, 380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками,</name>
+<name>Эл. водонагреватель Behncke 6,0 кВт, 380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками, термостатом и датчиком давления</name>
 <vendor>Behncke</vendor>
 <vendorCode>3045060700</vendorCode>
 <url>https://franmer-shop.ru/tovar/el-vodonagrevatel-behncke-6-0-kvt-380-v-stal-v4a-teny-iz-incoloy-825-p-952038.html</url>
@@ -2987,7 +2987,7 @@
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/95203834bf193d.jpg</picture>
-<description>Нагрев воды бассейна. Производитель Behncke, артикул 3045060700. Характеристики: мощность — 6,0 кВт; напряжение — 380 В; материал — нержавеющая сталь V4A. Новый товар со склада в Москве. Полное наименование: Эл. водонагреватель Behncke 6,0 кВт, 380 В, сталь V4A, тэны из Incoloy 825, подкл. 11/2", с гайками, термостатом и датчиком давления.</description>
+<description>Нагрев воды бассейна. Производитель Behncke, артикул 3045060700. Характеристики: мощность — 6,0 кВт; напряжение — 380 В; материал — нержавеющая сталь V4A. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="e686fbb2069ca5" available="true">
 <name>Эл. водонагреватель Elecro Flow Line Incoloy 6,0 кВт, 230 В</name>

@@ -24,6 +24,15 @@ const srv=(p,o)=>window.__FRF(p,Object.assign({cache:'no-store'},o||{},{headers:
   .then(r=>r.json().catch(()=>({ok:false,message:'Сервер ответил ошибкой '+r.status}))).catch(()=>({ok:false,message:'Нет связи с сервером.'}));
 const oq=p=>srv('/oq?'+new URLSearchParams({p}));
 const bowls=()=>BW?Promise.resolve(BW):fetch(BOWLS_URL).then(r=>r.json()).then(j=>(BW=j.bowls||[])).catch(()=>(BW=[]));
+/* 29.12: фото чаш из одной таблицы с «Создать КП» (mgr-foto.json): по товару 1С, иначе по модели. Прежние картинки franmer.ru/img/sxema больше не открываются */
+let FT=null,FTL=0;
+const KUP={'алта':'b1161786-1097-11df-9806-005056ae635f','берген':'b1161788-1097-11df-9806-005056ae635f','брюне':'af0f00fa-b821-11e0-95f7-005056ae635f','ванг':'e1eb9a02-4097-11ee-854a-4ea14262873a','восс':'b116178a-1097-11df-9806-005056ae635f','йовик':'c3949654-cda3-11df-a2ef-005056ae635f','кили':'413abb0c-4db3-11dc-a5e1-00151718189d','молей':'b116178e-1097-11df-9806-005056ae635f','мольде':'b1161790-1097-11df-9806-005056ae635f','рисер':'c394964e-cda3-11df-a2ef-005056ae635f','тенсберг':'c394963c-cda3-11df-a2ef-005056ae635f','ульвик':'b1161792-1097-11df-9806-005056ae635f','утта':'c3949642-cda3-11df-a2ef-005056ae635f','ферде':'c3949648-cda3-11df-a2ef-005056ae635f','фурако':'8731868c-3dd8-11ef-b2bc-005056015ec6','фурако с кожухом':'0d10b430-b5af-11f1-92dc-005056024eef'};
+const fnorm=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/o/g,'о').replace(/\s*\+/g,'+').replace(/[-\s]+/g,' ').trim();
+const foto=()=>{if(FT||FTL)return;FTL=1;fetch('/users/mgr-foto.json?v=f4').then(r=>r.ok?r.json():0).then(j=>{if(j&&j.k){const m={};Object.keys(j.m||{}).forEach(k=>m[fnorm(k)]=j.m[k]);FT={k:j.k,m};draw()}}).catch(()=>{}).finally(()=>{FTL=0})};
+const bpic=(b,ref)=>{if(!FT){foto();return ''}if(ref&&FT.k[ref])return FT.k[ref];if(!b||!b.n)return '';const n=fnorm(b.n);
+  return b.kind==='купель'?FT.k[KUP[n]]||'':FT.m[n]||(n==='спа переливного типа'?FT.m['спа переливного типа, с переливным трапом']:'')||''};
+const bimg=(id,c,a)=>'<img'+(c?' class="'+c+'"':'')+(a||'')+' src="/img/'+id+'.jpg" alt="" onerror="this.remove()">';
+const FCAP='<div class="s2" style="margin:4px 0">Цвет на фото показан для примера</div>';
 const KPT={cf:/противоток|jet swim|taifun|x-stream|poolstream/i,sk:/^(v 20 )?скиммер/i,jet:/^форсунка (возвратная|подачи)|^дюза: корпус|^дюза \[/i,lt:/^(прожектор|фонарь|светильник)/i,p63:/^труба.*\b63/i,p50:/^труба.*\b50/i};
 async function kpLoad(no){
   no=String(no||'').replace(/\D/g,'');if(!no)return {ok:false,message:'Впиши номер КП.'};
@@ -86,7 +95,7 @@ async function specNames(specs){   /* название чаши для кажд�
   const keys=[...new Set(specs.map(x=>x.bk).filter(k=>k&&!/^0{8}-/.test(k)))],nm={};
   for(let i=0;i<keys.length;i+=25){const q=await oq('Catalog_Номенклатура?$filter='+keys.slice(i,i+25).map(k=>"Ref_Key eq guid'"+k+"'").join(' or ')+'&$select=Ref_Key,Description&$top=25');
     if(!q||q.ok===false)return {err:(q&&q.message)||'1С не ответила.'};(q.rows||[]).forEach(x=>nm[x.Ref_Key]=x.Description)}
-  return specs.map(x=>({no:x.no,date:x.date,bowl:nm[x.bk]||''}))}
+  return specs.map(x=>({no:x.no,date:x.date,bk:x.bk,bowl:nm[x.bk]||''}))}
 /* 21.12: в 1С «Порто+», в каталоге «Порто +» — сравниваем без пробела перед «+», иначе «Порто+» становится «Порто» */
 const bnorm=t=>String(t).toLowerCase().replace(/ё/g,'е').replace(/\s*\+/g,'+');
 function bowlByName(n){if(!BW||!n)return null;const s=bnorm(n.replace(/^Чаша\s+/i,''));
@@ -121,6 +130,7 @@ const CSS='#pv-pp{padding-bottom:110px}#pv-pp .pph{margin:6px 0 2px;font-weight:
 '#pv-pp a.bt{text-align:center;text-decoration:none;box-sizing:border-box}'+
 '#pv-pp label.bt{box-sizing:border-box;text-align:center}#pv-pp .sl{padding:10px 0;border-top:1px solid #f0f3f6}#pv-pp .sl:first-of-type{border-top:0;padding-top:4px}#pv-pp .sl b{font-size:14px;font-weight:700;color:#0f1e2e}#pv-pp .sl .ph{margin:8px 0 0!important}'+
 '#pv-pp .mdl.cad{background:#fff;min-height:120px}#pv-pp .mdl{display:block;width:100%;height:auto;margin:8px 0;border-radius:12px;background:#f5f8fb}'+
+'#pv-pp .mdl.ft{max-height:240px;object-fit:contain;background:#fff}'+
 '#pv-pp .c{background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 0 2px rgba(15,31,46,.03),0 2px 10px rgba(15,31,46,.06)}'+
 '#pv-pp .l{font-size:12px;color:#5b6b7c;font-weight:500}#pv-pp .v{font-size:16px;font-weight:700;color:#0f1e2e}#pv-pp .s2{font-size:12px;color:#5b6b7c;font-weight:500}'+
 '#pv-pp .row{display:flex;align-items:center;justify-content:space-between;gap:10px}#pv-pp .ln{padding:8px 0;border-top:1px solid #f0f3f6}#pv-pp .ln:first-of-type{border-top:0}'+
@@ -141,7 +151,7 @@ const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function steps(){return '<div class="st">'+['1 Клиент и КП','2 Фото','3 Анкета','4 Проект'].map((t,i)=>'<b class="'+(i<S.step?'on':'')+'">'+t+'</b>').join('')+'</div>'}
 function bowlCard(){const b=S.bowl;
   return '<div class="c"><div class="row"><span class="l">Чаша</span><button class="a" data-a="bw">'+(b?'Сменить':'Выбрать')+'</button></div>'+
-  (b?'<div class="bw" style="margin-top:6px">'+(b.img?'<img src="'+esc(b.img)+'" alt="">':'')+'<div><div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div>'+
+  (b?'<div class="bw" style="margin-top:6px">'+(bpic(b)?bimg(bpic(b)):'')+'<div><div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div>'+
     (b.gen?'<span class="tg s">с сайта</span>':'<span class="tg r">чертежи этой чаши ещё не размечены</span>')+'</div></div>':'<div class="s2" style="margin-top:4px">Модели с franmer.ru</div>')+
   (S.pick?'<input id="ppbq" placeholder="Название чаши" autocomplete="off"><div id="ppbl"></div>':'')+'</div>'}
 function cliCard(){const c=S.cli;
@@ -160,12 +170,12 @@ function csCard(){const L=S.cs,c=S.cli,k=S.kp;
   if(!L)return '<div class="c">'+h+'<div class="s2" style="margin-top:6px">загружаю из 1С…</div></div>';
   if(L.err)return '<div class="c">'+h+'<div class="er" style="margin-top:6px">'+esc(L.err)+'</div><button class="a" data-a="csr">Повторить</button></div>';
   return '<div class="c">'+h+'<div class="cs">'+
-   L.map((x,i)=>{const b=bowlByName(x.bowl),on=k&&k.no===x.no;
-    return '<button class="cst'+(on?' on':'')+'" data-a="csp" data-i="'+i+'">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="">':'<span class="cse">нет картинки</span>')+
+   L.map((x,i)=>{const b=bowlByName(x.bowl),on=k&&k.no===x.no,f=bpic(b,x.bk);
+    return '<button class="cst'+(on?' on':'')+'" data-a="csp" data-i="'+i+'">'+(f?bimg(f):'<span class="cse">нет картинки</span>')+
      '<b>'+esc(b?b.n:(x.bowl||'Чаша не указана'))+'</b><small>КП № '+esc(x.no)+(x.date?' · '+esc(dmy(x.date)):'')+'</small></button>'}).join('')+'</div>'+
    (busy==='kp'?'<div class="s2" style="margin-top:8px">беру чашу из спецификации…</div>':k?'':'<div class="s2" style="margin-top:8px">Нажми спецификацию — ниже появится её чаша и чертёж.</div>')+'</div>'}
 function modelCard(){const b=S.bowl;
-  return '<div class="c"><div class="row"><span class="l">3 · Бассейн из спецификации</span><button class="a" data-a="mv">Открыть</button></div>'+(b.img?'<img class="mdl" data-a="mv" src="'+esc(b.img)+'" alt="">':'')+
+  return '<div class="c"><div class="row"><span class="l">3 · Бассейн из спецификации</span><button class="a" data-a="mv">Открыть</button></div>'+(bpic(b)?bimg(bpic(b),'mdl ft',' data-a="mv"')+FCAP:'')+
   '<div class="v">'+esc(b.n)+'</div><div class="s2">'+(b.L?b.L+' × '+b.W+' мм':'')+(b.H1?' · '+b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+'</div></div>'}
 let CAD=null;
 function cad(){if(CAD)return;CAD={};fetch('pp-cad/index.json?v=1').then(r=>r.json()).then(j=>{CAD=j||{};draw()}).catch(()=>{})}
@@ -291,8 +301,8 @@ async function act(a,el,ev){err='';
     VIEW={t:'Спецификация № '+x.no+(x.date?' от '+x.date.split('-').reverse().join('.'):''),h:'<div class="s2">'+esc(x.bowl||'')+'</div><iframe class="vwf" src="'+esc(u)+'" title="Спецификация"></iframe>',full:u,
       extra:'<button class="bt s" data-a="csp" data-i="'+i+'">Выбрать эту спецификацию</button>'};draw();return}
   if(a==='mv'){const b=S.bowl;if(!b)return;const r=(l,v)=>v?'<div class="ln row"><span class="l">'+l+'</span><b>'+esc(v)+'</b></div>':'';
-    VIEW={t:b.n,h:(b.img?'<img class="vwi" src="'+esc(b.img)+'" alt="">':'')+r('Длина × ширина',b.L?b.L+' × '+b.W+' мм':'')+r('Глубина',b.H1?b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+r('Объём',b.V?b.V+' м³':'')+r('Масса',b.M?b.M+' кг':''),
-      full:b.img||'',fl:'Открыть картинку целиком'};draw();return}
+    const f=bpic(b);VIEW={t:b.n,h:(f?bimg(f,'vwi')+FCAP:'')+r('Длина × ширина',b.L?b.L+' × '+b.W+' мм':'')+r('Глубина',b.H1?b.H1+(b.H2&&b.H2!==b.H1?'–'+b.H2:'')+' мм':'')+r('Объём',b.V?b.V+' м³':'')+r('Масса',b.M?b.M+' кг':''),
+      full:f?'/img/'+f+'-b.jpg':'',fl:'Открыть картинку целиком'};draw();return}
   if(a==='dv'){const b=S.bowl;if(!b)return;VIEW={t:'Чертёж: '+b.n,h:'<img class="vwi" src="pp-cad/'+b.id+'.png?v=1" alt=""><div class="s2">По разметке схемы с franmer.ru, ступени ±30–50 мм. DWG-файла нет.</div>',full:'pp-cad/'+b.id+'.pdf?v=1',fl:'Открыть на весь лист (PDF)'};draw();return}
   if(a==='phv'){const i=+el.dataset.i,x=S.imgs[i];if(!x)return;const src='data:'+x.mt+';base64,'+x.b64;
     VIEW={t:(SLOT.find(s=>s[0]===x.v)||SLOT[2])[1],h:'<img class="vwi" src="'+src+'" alt="">',full:ORIG[x.v]||'',fl:'Открыть исходную картинку'};draw();return}
