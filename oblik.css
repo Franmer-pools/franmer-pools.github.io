@@ -721,3 +721,12 @@ body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0
 .ostr{display:grid;gap:inherit}.ostr[hidden],.yd label:has(#ocom)[hidden],.rgh[hidden],.ors[hidden]{display:none}
 .ors{margin:0;font-size:13px;line-height:1.4;color:var(--ink)}.ors b{font-weight:750;color:#1c7c3c}
 #cdlg .of .shno.calm{background:#eef4fd}#cdlg .shno.calm b{color:var(--ink);font-size:15.5px}
+
+/* пропущенное поле: розовая окантовка с мягким размытием (Артём 29.12). Пока в поле пишут, оно обычное, синее */
+#cdlg .of .fw.miss:not(:focus-within) input,#cdlg .of .fw.miss:not(:focus-within) textarea{box-shadow:inset 0 0 0 1.5px #ff7f9f,0 0 0 4px rgba(255,127,159,.22),0 0 18px 5px rgba(255,110,148,.42);background:#fff7f9}
+#cdlg .of :is(.shs,#oreg,.agr).miss{border-radius:16px;box-shadow:0 0 0 1.5px #ff7f9f,0 0 0 5px rgba(255,127,159,.2),0 0 18px 6px rgba(255,110,148,.38)}
+#cdlg .of .mst{margin:6px 2px 0;font-size:13px;line-height:1.35;font-weight:700;color:#d6336c}
+#cdlg .of .paygo.dim{opacity:.62}
+#cdlg #owcars small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
+#cdlg .of .fw,#cdlg .of .agr{scroll-margin:70px 0}
+#cdlg .of:has(.agr.miss) #ostop{display:none}
