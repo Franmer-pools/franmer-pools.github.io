@@ -48,8 +48,6 @@
 @media(min-width:760px){
  .kt .kt-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
  .kt-g li{padding:18px}.kt-g b{font-size:22px}
- .kt-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
- .kt-2>.kt-p:only-child{grid-column:1/-1}
  .kt-p{padding:22px 24px}
  .kt-x dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
  .kt-x dl div:nth-child(odd){background:none}

@@ -43,7 +43,7 @@ def dokupit(d, items):
         pic = '<img src="../%s" alt="" width="72" height="72" loading="lazy">' % E(foto(x)) if x.get('img') else ''
         out += '<li><a href="%s">%s<span class="kt-t"><b>%s</b><span>%s</span><em>%s</em></span></a></li>' % (
             E(x['url'].split('/')[-1]), pic, E(r['t']), E(r['k']), rub(x['price']))
-    return ('<div class="kt-p"><h2>%s</h2><ul class="kt-d">%s</ul>%s</div>' % (E(d.get('d_h', 'Что докупить')), out, ist(d, keys))) if out else ''
+    return ('<div class="kt-p"><h2>%s</h2><ul class="kt-d">%s</ul>%s</div>' % (E(d.get('d_h', 'Покупается отдельно, в цену не входит')), out, ist(d, keys))) if out else ''
 
 
 def blok(d, items):
@@ -51,8 +51,7 @@ def blok(d, items):
     h += ''.join('<p class="kt-k">%s</p>' % E(t) for t in d['korotko'])
     h += '<ul class="kt-g">%s</ul>' % ''.join('<li><b>%s</b><span>%s</span></li>' % (E(r[0]), E(r[1])) for r in d['glavnoe'])
     h += ist(d, [src(r, 2) for r in d['glavnoe']])
-    h += '<div class="kt-2"><div class="kt-p"><h2>%s</h2>%s%s</div>%s</div>' % (
-        E(d.get('v_h', 'Комплект от завода')), spisok(d['v_komplekte']), ist(d, [src(r, 1) for r in d['v_komplekte']]), dokupit(d, items))
+    h += dokupit(d, items)   # списка «что в коробке» нет: наши коробки не вскрывали, покупатель ждал бы всё перечисленное (Артём 29.12.2026)
     if d.get('shagi'):
         h += '<div class="kt-p"><h2>Как применять</h2><ol class="kt-s">%s</ol>%s</div>' % (
             ''.join('<li>%s</li>' % E(r[0]) for r in d['shagi']), ist(d, [src(r, 1) for r in d['shagi']]))
@@ -67,22 +66,38 @@ def blok(d, items):
     return h + '</div><script>if(innerWidth<760)document.querySelectorAll(".kt-x:not(:first-of-type)").forEach(function(e){e.open=false})</script>'
 
 
+def plashka(page, v):
+    """Жёлтая плашка над ценой: товар только часть большого изделия."""
+    return page.replace('<div class="detail-value">', '<div class="kt-n"><b>%s</b><span>%s</span></div><div class="detail-value">' % (E(v['h']), E(v['t'])), 1)
+
+
+def stil(page):
+    return page.replace('</head>', '<link rel="stylesheet" href="../kartochka.css?v=%s">\n</head>' % ver('kartochka.css'), 1)
+
+
+def chasti():
+    p = os.path.join(ROOT, 'kartochki', 'chasti.json')
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+
+
+CHASTI = chasti()
+
+
 def vstavit(page, x, items):
     p = os.path.join(ROOT, 'kartochki', x['id'] + '.json')
-    if not os.path.exists(p):
-        return page
+    if not os.path.exists(p):   # подробной карточки нет: у части большого изделия всё равно ставим плашку
+        return stil(plashka(page, CHASTI[x['id']])) if x['id'] in CHASTI else page
     d = json.load(open(p, encoding='utf-8'))
     a, b = page.find('<section class="ptext"><h2>О товаре</h2>'), page.find('<h2>Как купить</h2>')
     if a < 0 or b < a or '</h1>' not in page or '</head>' not in page:
         print('подробная карточка не встала, на странице поменялись места вставки:', x['id'])
         return page
     page = page[:a] + '<section class="ptext pkt">' + blok(d, items) + page[b:]
-    v = d.get('vnimanie')
-    if v:
-        page = page.replace('<div class="detail-value">', '<div class="kt-n"><b>%s</b><span>%s</span></div><div class="detail-value">' % (E(v['h']), E(v['t'])), 1)
+    if d.get('vnimanie'):
+        page = plashka(page, d['vnimanie'])
     for old, new in d.get('zamena') or []:   # строка из имени 1С, которая расходится с документом завода
         if old not in page:
             print('подробная карточка, нечего заменить:', x['id'], old)
         page = page.replace(old, new)
-    page = page.replace('</head>', '<link rel="stylesheet" href="../kartochka.css?v=%s">\n</head>' % ver('kartochka.css'), 1)
+    page = stil(page)
     return page.replace('</body>', '<script src="../kartochka.js?v=%s" defer></script></body>' % ver('kartochka.js'), 1)
