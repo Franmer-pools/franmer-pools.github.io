@@ -85,12 +85,13 @@ async function api(q,body,ms){
 const isOpen=()=>root.open&&!root.closest('[hidden]')&&root.offsetParent!==null;
 /* Артём 23.12: один звонок за день — дата и время, несколько — только время. Дата у первого из них, иначе не видно, какой это день */
 const today=()=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit'}).format(new Date()),mark=(c,i)=>{const d=x=>x.day||today();return (i&&d(calls[i-1])===d(c)?'':d(c)+' ')+c.at};
+const old8=c=>{const [d,m,y]=(c.day||'').split('.').map(Number);if(!d)return 0;const n=new Date(),x=new Date(y||n.getFullYear(),m-1,d);if(!y&&x>n)x.setFullYear(x.getFullYear()-1);return n-x>8.5*864e5};
 const when=c=>(c.day?c.day+' в ':'')+c.at;
 function paintTile(){
  const b=tile();if(!b)return;
- const fresh=calls.filter(c=>!seen.has(c.id));
+ const fresh=calls.filter(c=>!seen.has(c.id)&&!(c.src==='max'&&old8(c)));
  b.classList.toggle('zvOn',!!calls.length);b.classList.toggle('zvNew',!!fresh.length);
- const s=b.querySelector('.ofSub');if(s){const t=calls.length?'по звонку '+((fresh[0]||calls[0]).day||(fresh[0]||calls[0]).at):'по заданию';if(s.textContent!==t)s.textContent=t}
+ const s=b.querySelector('.ofSub');if(s){const t=calls.length?((fresh[0]||calls[0]).src==='max'?'по переписке ':'по звонку ')+((fresh[0]||calls[0]).day||(fresh[0]||calls[0]).at):'по заданию';if(s.textContent!==t)s.textContent=t}
 }
 function look(){ /* раздел открыт: звонки увидены, плашка больше не пульсирует, точка остаётся */
  if(!isOpen()||document.hidden)return;
@@ -127,15 +128,15 @@ async function ring(ids){
 async function poll(){
  if(busy||(document.hidden&&++hid%2))return; /* вкладка в фоне: спрашиваем вдвое реже, но спрашиваем, иначе звука там не будет */
  const r=await api('zv=list',null,15000);if(!r?.ok||!Array.isArray(r.calls))return;
- const old=calls.map(c=>c.id).join();calls=r.calls;srv={z2:r.z2||0,usual:r.usual||0};
+ const old=calls.map(c=>c.id).join();calls=r.calls;srv={z2:r.z2||0,usual:r.usual||0};mxp=r.mx||null;got=1;
  if(cur&&!calls.some(c=>c.id===cur.id)&&!cur.touched)cur=null;
- const nw=known?calls.map(c=>c.id).filter(i=>!known.has(i)&&!seen.has(i)):[];known=new Set([...(known||[]),...calls.map(c=>c.id)]);if(nw.length&&Date.now()-born>4e4)ring(nw);
+ const nw=known?calls.map(c=>c.id).filter(i=>!known.has(i)&&!seen.has(i)&&calls.find(c=>c.id===i)?.src!=='max'):[];known=new Set([...(known||[]),...calls.map(c=>c.id)]);if(nw.length&&Date.now()-born>4e4)ring(nw);
  paintTile();mode();if(old!==calls.map(c=>c.id).join()&&!done)draw();look()
 }
 const drafts=new Map();
 /* №112. Артём 23.12: «непонятно, сколько это будет длиться… зависла сессия или нет». Сервер №112 отвечает не дольше двух секунд: готово или «ещё идёт» и что делается.
    Обрыв связи подбор не теряет: спрашиваем снова. 40 секунд без ответа — говорим причину и даём «Повторить». Со старым сервером один запрос, как раньше */
-let srv={z2:0,usual:0};const LIM=40000,nap=ms=>new Promise(r=>setTimeout(r,ms));
+let srv={z2:0,usual:0},mxp=null,got=0;const LIM=40000,nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function offer(id,my){
  if(!srv.z2)return await api('zv=one',{id},LIM)||{bad:navigator.onLine===false?'net':'none'};
  const w=uid();let t0=Date.now(),was=t0,miss=0,seen=0;
@@ -421,6 +422,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 const start=()=>{if(!tile()){setTimeout(start,400);return}poll();
  /* обычный таймер в фоновой вкладке браузер растягивает до минуты, в отдельном потоке — нет */
  const plain=()=>setInterval(poll,15000);try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),15000)'],{type:'text/javascript'})));w.onmessage=()=>poll();w.onerror=()=>{w.terminate();plain()}}catch{plain()}};
-const api_=window.frZv={poll,saw(){let n=0;for(const c of calls)if(!seen.has(c.id)){seen.add(c.id);n++}if(n){try{localStorage.setItem(SK,JSON.stringify([...seen].slice(-200)))}catch{}}paintTile()},state:()=>({calls,cur,done}),chime,rang:0};
+const api_=window.frZv={poll,saw(){let n=0;for(const c of calls)if(!seen.has(c.id)){seen.add(c.id);n++}if(n){try{localStorage.setItem(SK,JSON.stringify([...seen].slice(-200)))}catch{}}paintTile()},state:()=>({calls,cur,done,mx:mxp,got}),chime,rang:0};
 start();
 })();
