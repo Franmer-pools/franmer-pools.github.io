@@ -691,7 +691,7 @@ renderTop();
   const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   /* v153: спецификации живьём из 1С через наш сервер (маршрут /an, код в X-Code), без Google */
   const anGet=()=>{const ac=new AbortController();setTimeout(()=>ac.abort(),90000);return window.__FRF('/an',{headers:{'X-Code':PU.c},cache:'no-store',signal:ac.signal}).then(r=>r.json().catch(()=>null)).catch(()=>null)};
-  const [W,rt]=await Promise.all([anGet(),J('../montazh/retail.json',{cache:'no-store'}).catch(()=>null)]);
+  const [W,rt]=await Promise.all([anGet(),Promise.all([J('../montazh/retail.json',{cache:'no-store'}),window.__FRF('/stock?zak=1',{headers:{'X-Code':PU.c},cache:'no-store'}).then(r=>r.json())]).then(([t,z])=>{if(!z||!z.z)return null;for(const i in z.z)if(t[i])t[i].pr=z.z[i];return t}).catch(()=>null)]);
   if(!W||!W.ok){$('status').innerHTML='<span class="err">'+esc(W&&W.message?W.message:'Нет связи с сервером. Обновите страницу.')+'</span>';if(W&&!W.ok&&W.message==='Неверный код.')setTimeout(()=>{try{localStorage.removeItem('franmer-partner')}catch(e){}location.replace('./')},2500);return}
   if(!rt){$('status').innerHTML='<span class="err">Не загрузился реестр цен сайта. Обновите страницу.</span>';return}
   LIVE=W;SNAP=W.specs||[];{const ns=SNAP.map(x=>+x.num).filter(Boolean);SNAP_NUMS=ns.length?Math.min(...ns)+'–'+Math.max(...ns):'—';if(ns.length&&!ns.includes(+$('num').value)){$('num').value=Math.max(...ns);ls.set('num',$('num').value)}}RT=rt;

@@ -851,6 +851,12 @@ function anBusy(value){
   anStatus.setAttribute('aria-busy',String(value));document.dispatchEvent(new Event('officeBusy'))
 }
 // Запросы завершаются по тайм-ауту и при выходе, без повторного использования предыдущего ответа.
+async function anZak(p,signal){ /* 24.12: закупка — с сервера по коду; не пришла — подбор ждёт, как и без остатков */
+  const [rt,z]=await Promise.all([p,anFetch('/stock?zak=1',18000,signal,{headers:{'X-Code':anActor.c}})]);
+  if(!rt||typeof rt!=='object'||!z||!z.z)return null;
+  for(const i in z.z)if(rt[i])rt[i].pr=z.z[i];
+  return rt
+}
 async function anFetch(url,ms,signal,options={}){
   const ctl=new AbortController(),abort=()=>ctl.abort();
   if(signal.aborted)return null;
@@ -937,7 +943,7 @@ async function manual(first=false,onlyList=false){
     }else anClearQuote();
     renderStatus('Проверяю цены и остатки…');
     const [rt,q]=await Promise.all([
-      anFetch('../montazh/retail.json',18000,req.signal),
+      anZak(anFetch('../montazh/retail.json',18000,req.signal),req.signal),
       anFetch('/q.json',9000,req.signal)
     ]);
     if(!valid())return;

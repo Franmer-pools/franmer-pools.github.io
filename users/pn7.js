@@ -162,7 +162,7 @@ const rcnt=x=>{const r=R[x.id];return r&&r.r?r.n||0:0};
 function pmPr(x,cls,big){
   const p=price(x),r=retail(x);
   if(PM==='site'){return r==null?'<p class="'+cls+' none">Цена по запросу</p>':'<p class="'+cls+'">'+rub(Math.round(r))+'</p>'}
-  if(p==null)return '<p class="'+cls+' none">Цена по запросу</p>';
+  if(p==null){if(!x.pz||r==null)return '<p class="'+cls+' none">Цена по запросу</p>';const M=anM(x.id,Math.round(r));return '<div class="pmp'+(big?' big':'')+'"><div><span>Розница</span><span>'+rub(r)+'</span></div>'+(M!=null&&r>M?'<div><span>Ваш доход до</span><span><b class="earn">'+rub(Math.round(r)-M)+'</b></span></div>':'')+'</div>'}/* монтажнику закупка не приходит */
   const n=rcnt(x),few=r!=null&&n<3&&!(R[x.id]&&R[x.id].m)?' <i class="few">'+n+' из 3 сайтов</i>':'';
   const rows=[['Розница',r!=null?'<s>'+rub(r)+'</s>'+few:'<i>не назначена</i>'],['Закупка',rub(p)],['Скидка',r!=null&&r>p?Math.round((1-p/r)*100)+'%':'не назначена'],['Прибыль',r!=null&&r>p?'<b class="earn">'+rub(Math.round(r)-p)+'</b>':'—']];
   return '<div class="pmp'+(big?' big':'')+'">'+rows.map(([k,v])=>'<div><span>'+k+'</span><span>'+v+'</span></div>').join('')+'</div>';
@@ -302,7 +302,7 @@ function pmNav(){
   let v=null;try{v=sessionStorage.getItem(PVK)}catch(e){}{const hv=location.hash.match(/^#v=(task|pr)$/);if(hv){v=hv[1];history.replaceState(null,'',location.pathname+location.search)}}if(/^#ord(=|$)/.test(location.hash)){v='ord';const m=location.hash.match(/^#ord=([0-9a-zA-Z]{1,32})$/);if(m)FOC=m[1];history.replaceState(null,'',location.pathname+location.search)}
   if(PU&&v&&$('pv-'+v))pmGo(v);else pmNavBadge();
 }
-function pmLoaded(){const n=D.items.filter(x=>price(x)!=null&&retail(x)!=null).length;$('pmnote').textContent='Розница = средняя цена по 3 первым сайтам в интернете. Найдена для '+n+' из '+D.items.length+' позиций, остальные ищу.'}
+function pmLoaded(){const n=D.items.filter(x=>(price(x)!=null||x.pz)&&retail(x)!=null).length;$('pmnote').textContent='Розница = средняя цена по 3 первым сайтам в интернете. Найдена для '+n+' из '+D.items.length+' позиций, остальные ищу.'}
 
 const SL={"pump": "nasosy-dlya-basseyna.html", "filter": "filtry-dlya-basseyna.html", "treat": "dezinfekciya-vody-basseyna.html", "chem": "himiya-dlya-basseyna.html", "water": "skimmery-forsunki-dlya-basseyna.html", "light": "prozhektory-dlya-basseyna.html", "electrical": "avtomatika-dlya-basseyna.html", "heat": "teploobmenniki-i-nagrevateli-dlya-basseyna.html", "jets": "protivotoki-i-gidromassazh-dlya-basseyna.html", "cover": "pokryvala-dlya-basseyna.html", "access": "lestnicy-dlya-basseyna.html", "plumbing": "armatura-dlya-basseyna.html", "p": "zapchasti-dlya-basseyna.html", "u": "bu-oborudovanie-dlya-basseyna.html", "s": "rasprodazha-oborudovaniya-dlya-basseyna.html", "spare": "zapchasti-dlya-basseyna.html"},B=document.body.dataset;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -315,7 +315,7 @@ const st={q:'',flags:new Set(B.f?[B.f]:[]),g:B.g||'all',sort:'ph'};window.__PMsf
 const FL=[['u','Б/у −50%','sale'],['s','Спец цена','sale'],['p','Запчасти','']];
 const spec=x=>!!x.sa&&x.rp!=null;
 const hasPh=x=>!!x.img;
-const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
+const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null||!!x.pz,p:x=>!!x.p};
 const old=x=>!spec(x)&&x.pr==null&&x.np!=null?x.np:null;
 const price=x=>spec(x)?Math.round(x.rp*0.7):x.pr!=null?x.pr:old(x)!=null?Math.round(old(x)/2):null;
 function pic(x,big){
@@ -331,7 +331,7 @@ function prHtml(x,cls,big){return pmPr(x,cls,big);
 }
 function match(x){
   if(st.g!=='all'&&x.g!==st.g)return false;
-  for(const f of st.flags){if(f==='s'&&!spec(x))return false;if(f==='pr'&&price(x)==null)return false;if(f==='u'&&(!x.u||spec(x)))return false;if(f==='p'&&!x.p)return false}
+  for(const f of st.flags){if(f==='s'&&!spec(x))return false;if(f==='pr'&&price(x)==null&&!x.pz)return false;if(f==='u'&&(!x.u||spec(x)))return false;if(f==='p'&&!x.p)return false}
   if(st.q){const w=st.q.toLowerCase().split(/\s+/).filter(Boolean),h=(x.n+' '+(x.c||'')+' '+(x.u&&!spec(x)?'б/у бу скидка':'')+' '+(spec(x)?'спец цена спецакция акция скидка':'')+' '+G[x.g]).toLowerCase();if(!w.every(t=>h.includes(t))){const ht=TL(h);if(!w.every(t=>h.includes(t)||ht.includes(TL(t))))return false}if(typeof x.q==='number'&&x.q<=0)return false/* v2180: поиск только по наличию; «на заказ» потом из накладных */}
   return true;
 }
@@ -341,7 +341,7 @@ function card(x,i){if(VIT())return vCard(x,i);
 function render(){
   list=D.items.filter(match);
   const s=st.sort,by=(a,b)=>a.n.localeCompare(b.n,'ru');
-  list.sort(s==='ph'?(a,b)=>(!!b.u&&!spec(b))-(!!a.u&&!spec(a))||spec(b)-spec(a)||hasPh(b)-hasPh(a)||(price(b)!=null)-(price(a)!=null)||by(a,b):s==='az'?by:(a,b)=>{const pa=price(a),pb=price(b);if(pa==null)return pb==null?by(a,b):1;if(pb==null)return -1;return s==='lo'?pa-pb:pb-pa});
+  list.sort(s==='ph'?(a,b)=>(!!b.u&&!spec(b))-(!!a.u&&!spec(a))||spec(b)-spec(a)||hasPh(b)-hasPh(a)||(price(b)!=null||!!b.pz)-(price(a)!=null||!!a.pz)||by(a,b):s==='az'?by:(a,b)=>{const pa=retail(a)??price(a),pb=retail(b)??price(b);/* по цене, которую видит человек */if(pa==null)return pb==null?by(a,b):1;if(pb==null)return -1;return s==='lo'?pa-pb:pb-pa});
   if(VIT()){const cin=D.items.filter(x=>C[x.id]);list=cin.concat(list.filter(x=>!C[x.id]))}
   const v=list.slice(0,shown);
   $('grid').innerHTML=v.length?v.map(card).join(''):'<div class="empty">Ничего не нашлось. Попробуйте другое слово или снимите фильтры.</div>';
@@ -356,7 +356,7 @@ function ctrls(){
 let SRT={};
 function tiles(){
   /* картинки разделов — те же, что на витрине franmer-shop.ru */
-  const rep={},sf=x=>{const r=SRT[x.id];return r&&!r.off&&r.r&&!(typeof x.q==='number'&&x.q<=0)};D.items.forEach(x=>{if(x.img&&sf(x)&&(!rep[x.g]||(x.pr!=null&&rep[x.g].pr==null)))rep[x.g]=x});D.items.forEach(x=>{if(x.img&&!rep[x.g])rep[x.g]=x});Object.entries({"pump":"2244ff4c63a1b2","filter":"146b5d5a841186","treat":"0dab6e92712bd1","chem":"29641a57604c09","water":"2dfdf8f6f89485","light":"40c142fe34f46f","electrical":"ca79fdadf9c0ba","heat":"a1027399e87862","jets":"c36e90ab0bb912","cover":"ae759468d50b1f","access":"67ea0369024c27","plumbing":"0aa3484898b065","spare":"1ae3bc67dff89d"}).forEach(([g,i])=>{const y=D.items.find(z=>z.id===i&&z.img);if(y)rep[g]=y});
+  const rep={},sf=x=>{const r=SRT[x.id];return r&&!r.off&&r.r&&!(typeof x.q==='number'&&x.q<=0)};D.items.forEach(x=>{if(x.img&&sf(x)&&(!rep[x.g]||(x.pz&&!rep[x.g].pz)))rep[x.g]=x});D.items.forEach(x=>{if(x.img&&!rep[x.g])rep[x.g]=x});Object.entries({"pump":"2244ff4c63a1b2","filter":"146b5d5a841186","treat":"0dab6e92712bd1","chem":"29641a57604c09","water":"2dfdf8f6f89485","light":"40c142fe34f46f","electrical":"ca79fdadf9c0ba","heat":"a1027399e87862","jets":"c36e90ab0bb912","cover":"ae759468d50b1f","access":"67ea0369024c27","plumbing":"0aa3484898b065","spare":"1ae3bc67dff89d"}).forEach(([g,i])=>{const y=D.items.find(z=>z.id===i&&z.img);if(y)rep[g]=y});
   const has={};D.items.forEach(x=>has[x.g]=(has[x.g]||0)+1);const cn=n=>'<span class="cnt">('+n+')</span>',here=location.pathname.split('/').pop()||'./',cur=h=>h===here||(h==='./'&&here==='index.html')?' aria-current="page"':'';
   /* букет из трёх фото на плитках скидок (макет katalog-buket-2, «Выкладывай» 08.12) */
   const bq=(f,t)=>'<i class="bqb">'+t+'</i><span class="ti bq"><img data-tr="1" src="'+f+'.png?v=2173" alt=""></span>';
@@ -549,7 +549,7 @@ const QK='franmer-pcalc'+NS;let Q={a:{},b:{},o:{}};try{const o=JSON.parse(localS
 function qSave(){try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
 const vIn=t=>{const v=vNum(t);return v==null?0:Math.max(0,v)};
 function dpCap(R,M,bp){if(M==null)return 100;const b=Math.min(.99,(bp||0)/100);return Math.max(0,(R-M-R*b)/(1-b))/R*100}
-function anM(k,Rr){const o=R[k];if(!o)return null;const sh=o.shops||[],net=o.net>0?o.net:(sh.length?Math.round(sh.reduce((a,b)=>a+b.p,0)/sh.length):null),r1=o.r1c>0?o.r1c:null;
+function anM(k,Rr){const o=R[k];if(!o)return null;if(!ZKOK&&!/^n1c:/.test(k))return null;/* пока ответа сервера нет, доход не показываем */if(o.pm)return o.pm;const sh=o.shops||[],net=o.net>0?o.net:(sh.length?Math.round(sh.reduce((a,b)=>a+b.p,0)/sh.length):null),r1=o.r1c>0?o.r1c:null;
   const lo=sh.map(z=>z.p).filter(p=>p>0);/* v198: розницы 1С нет — минимум = самая дешёвая цена магазинов (решение Артёма 08.12) *//* v203: закупка в приоритете (правило Артёма 08.12): последняя ПН от поставщика → последний приход (оприходование) → только потом интернет; закупка 0/1 ₽ не считается */const pr=o.pr>1?Math.round(o.pr):null;if(pr!=null)return pr;let M=!r1&&lo.length?Math.min(...lo):r1&&net&&net>r1?r1:net||null;if(M!=null&&M>=Rr)M=null;return M==null?null:Math.round(M)}
 function anOf(x){if(ANC[x.id])return ANC[x.id];let out=[];const rx=R[x.id],cl=AC.classify((rx&&rx.name)||x.n);
   if(cl){const av=Object.keys(R).filter(k=>k!==x.id&&R[k]&&!R[k].off&&R[k].r>0&&R[k].q>0).map(k=>({k,c:AC.classify(R[k].name)})).filter(o=>o.c&&AC.compatible(cl,o.c));
@@ -740,12 +740,14 @@ $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 pmInit();
 /* новая версия кабинета: страница сама обновляется, даже если телефон держит старую в памяти */
 const PM_VER=2282;/* v2271: проверка версии не только при запуске, но и при каждом возврате в приложение со значка (iOS держит его в памяти и не перезагружает) — Артём 09.12 «хочу, чтобы они видели обновления» */(function(){let busy=0;function chk(){if(busy)return;busy=1;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=0;const v=parseInt(t,10);if(!(v>PM_VER))return;const k='franmer-ver'+v;try{const a=+sessionStorage.getItem(k)||0;if(Date.now()-a<120000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){return}location.replace(location.pathname+'?r='+v+location.hash)}).catch(()=>{busy=0})}chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});window.addEventListener('pageshow',e=>{if(e.persisted)chk()})})();
+/* 24.12: закупки в открытых файлах сайта больше нет. Сервер по личному коду отдаёт: кому закупка открыта — её саму (z), монтажнику — готовую минимальную цену компании (m) и цену клиенту там, где розница была ниже закупки (r) */
+var ZKOK=false;const zakup=()=>{if(!PU||!PU.c||!window.__FRF)return;window.__FRF('/stock?zak=1',{headers:{'X-Code':PU.c},cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!(j.z||j.m))return;for(const i in j.z||{}){if(R[i])R[i].pr=j.z[i];if(byId[i]&&byId[i].pz)byId[i].pr=j.z[i]}for(const i in j.m||{})if(R[i])R[i].pm=j.m[i];for(const i in j.r||{})if(R[i])R[i].r=j.r[i];ZKOK=true;for(const k in ANC)delete ANC[k];render();syncCart();pmLoaded()}).catch(()=>{})};
 const J=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([J(BASE+'catalog.json').catch(()=>J('catalog.json')),J(BASE+'patch.json',{cache:'no-store'}).catch(()=>J('patch.json',{cache:'no-store'})).catch(()=>null),J('retail.json',{cache:'no-store'}).catch(()=>({})),J(BASE+'montazh/retail.json',{cache:'no-store'}).catch(()=>({}))]).then(([d,pt,rt,srt])=>{SRT=srt||{};R=rt&&Object.keys(rt).length?rt:SRT;
   if(pt){const m={};d.items.forEach(x=>m[x.id]=x);Object.entries(pt.set||{}).forEach(([id,f])=>{if(m[id])Object.assign(m[id],f)});(pt.add||[]).forEach(x=>{if(!m[x.id])d.items.push(x)})}
-  d.items=d.items.filter(x=>price(x)!=null&&!(R[x.id]&&R[x.id].off));d.items.forEach(x=>{if(x.img&&!/^https?:/.test(x.img))x.img=BASE+x.img});
+  d.items=d.items.filter(x=>(price(x)!=null||x.pz)&&!(R[x.id]&&R[x.id].off));d.items.forEach(x=>{if(x.img&&!/^https?:/.test(x.img))x.img=BASE+x.img});
   D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
-  tiles();render();syncCart();pmLoaded();
+  tiles();render();syncCart();pmLoaded();zakup();
 }).catch(()=>{$('grid').innerHTML='<div class="empty">Каталог не загрузился. Обновите страницу.</div>'});
 }
 
