@@ -111,7 +111,7 @@ function stock(z){return z<1?'меньше месяца':z>60?'больше че
 function sells(x){return x.n12?num(x.n12)+NB+'шт. за год'+(x.ls?', последняя '+day(x.ls):''):x.ls?'за год не было, последняя '+day(x.ls):'за три года ни одной'}
 function fbody(k){var S=FS(k);return S.map(function(z){var A=z.F.reduce(function(a,f){return a.concat(IT(f))},[]);
     return'<h3>'+esc(z.n)+'<span>'+rub(sum(A))+', '+pl(A.length,'товар','товара','товаров')+'</span></h3><div class="c">'+z.F.map(function(f){return fold(f,k)}).join('')+'</div>'}).join('')+
-    (k==='lk'?conf():'')+'<p class="n">Суммы по ценам сайта, скидка уже вычтена. Папку товара меняешь только ты: программа сама ничего не перекладывает.</p>'}
+    (k==='lk'?conf():'')+'<p class="n">Суммы по ценам сайта, скидка уже вычтена. Папку товара меняют вручную: программа сама ничего не перекладывает.</p>'}
 function fold(f,k){var on=sec===k&&fo===f.id,I=IT(f),to=I.filter(function(x){return x.to&&!x.new}),nw=I.filter(function(x){return x.new}),T=to.filter(function(x,i){return to.every(function(y){return y.to===x.to})});
   return'<div class="g'+(on?' on':'')+'"><button class="gh" type="button" data-f="'+f.id+'" aria-expanded="'+on+'"><span class="nm">'+esc(f.n)+'<small>'+esc(f.hint)+'</small>'+
     (to.length?'<em>'+num(to.length)+' предлагаю переложить'+(T.length?' '+inn(FD(to[0].to)):'')+'</em>':'')+(nw.length?'<em>'+pl(nw.length,'новый на сайте, реши','новых на сайте, реши','новых на сайте, реши')+', где '+(nw.length>1?'им':'ему')+' место</em>':'')+
