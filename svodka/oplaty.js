@@ -1,6 +1,6 @@
 /* «Оплаты за сервисы» в «Сводке» владельца (29.12, Артём: «Сделай мне наверху в моей сводке Франмер еще одну верхнеуровневое меню, плашку… все оплаты, ссылки, сколько израсходовано, какие числа следующих платежей»).
    Отдельный файл: сам добавляет плитку и раздел после каждой перерисовки страницы. Подключён одной строкой в конце index.html. Убрать: стереть эту строку.
-   На /svodkaart всё, на /gendir только просмотр: без правок, карт и напоминаний, сервер ей в них тоже отказывает. На старом адресе плитки нет и сервер ничего не спрашиваем. Названий и сумм здесь нет, их отдаёт только сервер по коду владельца.
+   На /svodkaart всё, на /gendir только просмотр: без правок и карт, сервер ей в них тоже отказывает; напоминания накануне платежа приходят и ей (29.12 17:05, Артём: «на оплату напоминания ей сделай»). На старом адресе плитки нет и сервер ничего не спрашиваем. Названий и сумм здесь нет, их отдаёт только сервер по коду владельца.
    Программа сама ничего не платит: «Оплатить» открывает страницу сервиса, «Записать оплату» только записывает. */
 (function(){'use strict';
 if(window.OZSV||typeof draw!=='function'||typeof SD!=='object'||typeof api!=='function'||!(ART||GD))return;
@@ -73,7 +73,7 @@ function view(){
   var h='';if(WHY)h+='<div class="c bad"><b>Обновить не получилось</b><p>'+esc(WHY==='off'?'Сервер сейчас не отвечает.':WHY)+' Показываю то, что было.</p><button class="lk" type="button" data-oz="re">Попробовать ещё раз</button></div>';
   if(R.nod)h+='<div class="c"><b style="font-weight:600">'+(R.busy?'Забираю список сервисов…':'Список сервисов ещё не пришёл на сервер')+'</b><p class="f">'+(R.busy?'Это несколько секунд, появится сам.':'Он появится здесь сам.'+(RO?'':' Свой сервис можно добавить уже сейчас.'))+'</p></div>';
   var G=[0,1,2,3].map(function(g){return R.S.filter(function(x){return(x.g==null?x.off?3:1:x.g)===g})}),ON=G[0].concat(G[1],G[2]),OF=G[3];
-  var top=!RO&&R.uv&&(PH!=='on'||!R.uv.on);if(top)h+=bell_();if(ON.length)h+=two()+near(ON);if(!top)h+=bell_();
+  var top=R.uv&&(PH!=='on'||!R.uv.on);if(top)h+=bell_();if(ON.length)h+=two()+near(ON);if(!top)h+=bell_();
   h+=part_(0,'Скоро платить',G[0],99)+part_(1,G[0].length?'Остальные, сначала крупные':'Сначала крупные',G[1],6)+part_(2,'Сумму не знаю',G[2],4);
   if(MSG&&!MSG.i)h+='<div class="c">'+said()+'</div>';
   if(!RO)h+=FM&&FM.a==='add'?'<div class="c" id="oz-add">'+form()+'</div>':'<button class="b2" type="button" data-oz="add">Добавить сервис</button>';
@@ -104,14 +104,14 @@ function comp(z,c,m){var C={};
 /* напоминание накануне (29.12, Артём с айфона: «Что-то я не увидел там кнопки «Включить уведомления» в разделе, где оплаты за сервисы»): пока на этом телефоне не включено, стоит первым в разделе.
    16:48 он же: «Ты поставил галочку, что будут приходить уведомления, и все. Зачем мне там еще что-то нажимать?» Включены уведомления «Сводки»: записывается сам, здесь одна строка без кнопок, проверочное сервер шлёт сам.
    PH: '' ещё смотрим, on записан, off можно включить, saf айфон не со значка, no запрещены в телефоне, nil этот браузер не умеет */
-var ICO='«Сводка Арт»',DEV=IOS||/Android|Mobile/.test(UA)?'телефон':'компьютер',ETOM=DEV==='телефон'?'этом телефоне':'этом компьютере';
-function bell_(){var u=R.uv;if(!u||RO)return'';var w=MSG&&MSG.wait,h,t,b='';if(u.on&&PH==='on')return'<p class="n" id="oz-bell" role="status">Напоминания приходят на этот '+DEV+', накануне платежа в 10:00 по Москве.</p>';
+var ICO=RO?'«Сводка»':'«Сводка Арт»',DEV=IOS||/Android|Mobile/.test(UA)?'телефон':'компьютер',ETOM=DEV==='телефон'?'этом телефоне':'этом компьютере';
+function bell_(){var u=R.uv;if(!u||RO&&!u.on)return'';var w=MSG&&MSG.wait,h,t,b='';if(u.on&&PH==='on')return'<p class="n" id="oz-bell" role="status">Напоминания приходят на этот '+DEV+', накануне платежа в 10:00 по Москве.</p>';
   if(!u.on){h='Напоминания выключены';t='О платежах накануне не напишу.';b='<button class="g" type="button" data-oz="uv"'+(w?' disabled':'')+'>Включить напоминания</button>'}
-  else if(PH==='saf'){h='Здесь напоминания не включить';t='Сейчас «Сводка» открыта в браузере. Открой её значком '+ICO+' на экране «Домой»: айфон присылает уведомления только с него.'}
+  else if(PH==='saf'){h='Здесь напоминания не включить';t=RO?'Айфон присылает уведомления только со значка. Нажми в Safari «Поделиться», потом «На экран „Домой“» и «Добавить», и открой «Сводку» этим значком.':'Сейчас «Сводка» открыта в браузере. Открой её значком '+ICO+' на экране «Домой»: айфон присылает уведомления только с него.'}
   else if(PH==='no'){h='Уведомления запрещены в настройках';t=IOS?'Открой Настройки, Уведомления, '+ICO+' и включи «Допуск уведомлений». Потом вернись сюда.':'Нажми на значок слева от адреса страницы, разреши уведомления и обнови страницу.'}
   else if(PH==='nil'){h='Этот браузер уведомления не показывает';t='Открой «Сводку» на айфоне значком '+ICO+' и включи их там.'}
   else if(!PH){h='Напоминания о платежах';t='Смотрю, включены ли уведомления на '+ETOM+'…'}
-  else{h='Напоминания о платежах не включены';t='Включи, и накануне платежа напишу, сколько спишут и сколько должно быть на карте.';b='<button class="g" type="button" data-oz="sub"'+(w?' disabled':'')+'>'+(w?'Включаю…':'Включить уведомления')+'</button>'}
+  else{h='Напоминания о платежах не включены';t='Включи, и накануне платежа напишу, сколько спишут и сколько должно быть на карте.';b='<button class="g" type="button" data-oz="sub"'+(w?' disabled':'')+'>'+(w?'Включаю…':RO?'Включить напоминания об оплатах':'Включить уведомления')+'</button>'}
   return'<div class="c bl_" id="oz-bell"><div class="sw"><span>'+h+'<small>'+t+'</small></span>'+'</div>'+b+(MSG&&MSG.uv?'<p class="'+(MSG.bad?'er':'f')+'" role="status">'+esc(MSG.uv)+'</p>':'')+'</div>'}
 /* правый столбец свёрнутой строки: когда и сколько, словами */
 function rgt(x,w){var st=x.nx.st,use=x.per==='use',o=function(t){return'<b class="o">'+t+'</b>'},q=x.nx.qd?'<em>примерно</em> ':'';
@@ -162,7 +162,7 @@ function save(){var v=FM.v,a=FM.a,i=FM.i,m=money(a==='paid'?v.s:v.ns);
   send(a==='add'?{a:'add',f:f}:{a:'edit',i:i,f:f},function(r){FM=null;if(a==='add'){MSG={i:r.i,k:r.did,h:'Добавила.',t:''};OP=r.i;setTimeout(function(){to(r.i)},30)}else MSG={i:i,k:r.did,h:'Исправила.',t:''}})}
 
 function to(i){var e=$('oz-'+i);if(e)e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz]');if(!b)return;var a=b.dataset.oz,i=b.dataset.i,x=R&&i?by(i):null;if(RO&&!/^(re|all|near|two|off|hist|op|go)$/.test(a))return;
+function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz]');if(!b)return;var a=b.dataset.oz,i=b.dataset.i,x=R&&i?by(i):null;if(RO&&!/^(re|all|near|two|off|hist|op|go|sub)$/.test(a))return;
   if(a==='re')return load1();if(a==='all')AL[b.dataset.g]=1;else if(a==='near')NALL=true;else if(a==='two')TW=TW===b.dataset.g?'':b.dataset.g;else if(a==='uv'){var on=R.uv.on?0:1;return bellsend({a:'uv',v:on},'')}else if(a==='sub')return subs();else if(a==='off')OFF=!OFF;else if(a==='hist')HA=i;
   else if(a==='op'){OP=OP===i?'':i;HA='';if(!FM||!FM.busy)FM=null;if(OP)MSG=MSG&&MSG.i===i?MSG:null}
   else if(a==='go'){if(R.S.some(function(x){return x.i===i&&x.g===3}))OFF=true;OP=i;FM=null;MSG=null;show();return to(i)}
@@ -181,20 +181,23 @@ function subs(){if(MSG&&MSG.wait)return;var p;try{p=Notification.requestPermissi
   var no=function(t){MSG=t?{uv:t,bad:1}:null;show()};
   Promise.resolve(p).then(function(p){if(p==='denied'){PH='no';return no('')}if(p!=='granted')return no('Телефон спросил разрешение, но ответа не было. Нажми ещё раз и выбери «Разрешить».'.replace('Телефон',DEV==='телефон'?'Телефон':'Браузер'));
     return reg_().then(function(g){return g.pushManager.getSubscription().then(function(q){return q||g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k8(VAPID)})})}).then(function(q){
+      if(RO)return api(QS,{body:{q:rid(),a:'sub',sub:q.toJSON()},ms:60000}).then(function(r){   /* у Ксении включаются только оплаты: остальные виды сервер оставляет выключенными, их можно включить в «Ещё», «Уведомления» */
+        if(!(r.ok&&r.S))return no(r.net?'Нет связи, напоминания не включились. Нажми ещё раз.':r.http===404?'Сервер ещё не обновлён. Попробуй через несколько минут.':r.message||'Не получилось включить. Нажми ещё раз.');
+        take(r);LS.s(KS_+'-push',D.u||'1');D.push=1;if(r.nt)D.nt=r.nt;return phone().then(function(){MSG=null;show();try{draw()}catch(e){}})});
       return caches.open(KS_).then(function(c){return c.put('note',new Response('1'))}).then(function(){return api('sub',{body:{sub:q.toJSON()},ms:45000})}).then(function(r){
         if(!r.ok)return no(r.net?'Нет связи, уведомления не включились. Нажми ещё раз.':r.message||'Не получилось включить. Нажми ещё раз.');
         LS.s(KS_+'-push',D.u||'1');D.push=1;return phone().then(function(){if(PH!=='on')return no('Уведомления включены, но сервер не записал '+DEV+' для напоминаний. Нажми ещё раз.');MSG=null;show();try{bell()}catch(e){}})})})
   }).catch(function(){no('Не получилось включить. Закрой «Сводку», открой её снова и нажми ещё раз.')})}
-/* этот телефон: отдаём серверу отпечаток подписки (не сам адрес), чтобы напоминания шли только подпискам с /svodkaart; фоновой части страницы кладём пропуск за текстом. Уведомления «Сводки» уже включены: записывается сам, второй раз включать не надо */
-function phone(){if(RO||!R||!R.uv)return Promise.resolve();var u=R.uv,set=function(x){if(PH!==x){PH=x;show()}};
+/* этот телефон: отдаём серверу отпечаток подписки (не сам адрес), чтобы напоминания шли только подпискам с /svodkaart и /gendir; фоновой части страницы кладём пропуск за текстом. Уведомления «Сводки» уже включены: записывается сам, второй раз включать не надо */
+function phone(){if(!R||!R.uv)return Promise.resolve();var u=R.uv,set=function(x){if(PH!==x){PH=x;show()}};
   if(window.caches)Promise.resolve().then(function(){return caches.open(KS_)}).then(function(c){return c.put('/svodka/oz',new Response(JSON.stringify({d:u.dev,h:HOSTS})))}).catch(function(){});
   if(IOS&&!APP)return Promise.resolve(set('saf'));if(!able())return Promise.resolve(set('nil'));
   if(Notification.permission==='denied')return Promise.resolve(set('no'));if(Notification.permission!=='granted')return Promise.resolve(set('off'));
-  return reg_().then(function(g){if(!/\/svodkaart\/$/.test(g.scope))return null;if(!phone.u){phone.u=1;try{g.update().catch(function(){})}catch(e){}}return g.pushManager.getSubscription()}).then(function(s){if(!s||!s.endpoint)return set('off');
+  return reg_().then(function(g){if(!(RO?/\/gendir\/$/:/\/svodkaart\/$/).test(g.scope))return null;if(!phone.u){phone.u=1;try{g.update().catch(function(){})}catch(e){}}return g.pushManager.getSubscription()}).then(function(s){if(!s||!s.endpoint)return set('off');
     return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint.slice(0,800))).then(function(h){ME=Array.from(new Uint8Array(h),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
       if(R.uv.T.indexOf(ME.slice(0,16))>=0)return set('on');return api(QS,{body:{q:rid(),a:'tel',h:ME},ms:25000}).then(function(r){if(r.ok&&r.S)take(r);set(R.uv.T.indexOf(ME.slice(0,16))>=0?'on':'off')})})}).catch(function(){set('off')})}
 /* включил общей кнопкой «Сводки», разрешил в настройках или вернулся в приложение: смотрим заново */
-if(!RO)document.addEventListener('visibilitychange',function(){if(!document.hidden&&R&&!(MSG&&MSG.wait))phone()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&R&&!(MSG&&MSG.wait))phone()});
 /* пока пишут в поле, его не трогаем: иначе айфон прячет клавиатуру */
 function show(){var b=document.querySelector('#d-oz .oz'),t=document.querySelector('#t-oz b');
   if(t){var N=R?R.S.filter(function(x){return!x.off&&x.nx.d})[0]:null;t.className=N?'':'o';t.textContent=N?N.nx.dd<0?'проверь':N.nx.dd===0?'сегодня':N.nx.dd===1?'завтра':(N.nx.qd?'≈'+NB:'')+tile(N.nx.d):R?'дат нет':WHY==='off'?'скоро':WHY?'нет данных':'смотрю…';
@@ -215,10 +218,10 @@ function put(){var d=$('dirs');if(!d||!hasd('oz')||$('t-oz'))return;
 /* нажал на напоминание: открыть раздел на ближайших платежах */
 function go(){var x=$('spx');if(!$('t-oz'))return;GO=false;if(x&&$('sp')&&!$('sp').hidden&&!$('sp').querySelector('.rc'))x.click();
   if(OPD!=='oz'){papka('');dir('oz')}if(!LB)load1();var n=0,e=function(){var b=$('oz-near')||$('d-oz');if(b)b.scrollIntoView({block:'start'});if(++n<8&&(LB||n<3))setTimeout(e,250)};e()}
-if(!RO&&location.hash==='#k=oz'){GO=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
-if(!RO&&'serviceWorker'in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.k==='oz'&&CODE){GO=true;go()}});
+if(location.hash==='#k=oz'){GO=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+if('serviceWorker'in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.k==='oz'&&CODE){GO=true;go()}});
 var draw0=draw,dir0=dir,bell0=typeof bell==='function'?bell:null;
-if(!RO&&bell0)bell=function(){var x=bell0.apply(this,arguments);if(R&&PH!=='on'&&!(MSG&&MSG.wait))phone();return x};   /* включил общей кнопкой «Сводки»: здесь видно сразу */
+if(bell0)bell=function(){var x=bell0.apply(this,arguments);if(R&&PH!=='on'&&!(MSG&&MSG.wait))phone();return x};   /* включил общей кнопкой «Сводки»: здесь видно сразу */
 draw=function(){draw0.apply(this,arguments);try{put()}catch(e){}};
 dir=function(id){dir0(id);if(id==='oz'&&!LB){if(Date.now()-LT>(WHY?3000:600000))load1();else if(R&&PH!=='on')phone()}};
 window.OZSV={v:1};
