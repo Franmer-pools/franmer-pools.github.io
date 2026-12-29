@@ -214,13 +214,16 @@ function frSheet(src,W,H,opt){
  const A=gost?{x:24,y:9,w:386,h:226}:{x:14,y:36,w:392,h:222};
  if(gost){A.y=23;A.h=212}
  const ws=(d.lines||[]).filter(l=>l.type==='wavy').map(l=>l.w);
- let wy0=y0,wy1=y1;ws.forEach(w=>w.forEach(p=>{wy0=Math.min(wy0,p[1]);wy1=Math.max(wy1,p[1])}));
+ let wy0=y0,wy1=y1,wx0=x0,wx1=x1;ws.forEach(w=>w.forEach(p=>{wy0=Math.min(wy0,p[1]);wy1=Math.max(wy1,p[1])}));
+ /* тонкие линии (забор, край участка, дорожка) тоже должны поместиться на лист: 29.12 край участка уходил сквозь заголовок и низ листа */
+ for(const l of d.lines||[])if(l.type==='thin')for(const p of l.pts){const x=X.at(p[0]),y=Y.at(p[1]);wx0=Math.min(wx0,x);wx1=Math.max(wx1,x);wy0=Math.min(wy0,y);wy1=Math.max(wy1,y)}
  const LAB=(d.labels||[]).some(l=>l.leader)?46:0;
+ const side=s=>({l:Math.max(need['v-1'],(x0-wx0)/s),r:Math.max(need['v1']+LAB*.6,(wx1-x1)/s),t:Math.max(need['h-1'],(y0-wy0)/s),b:Math.max(need['h1'],(wy1-y1)/s)});
  const SC=[10,15,20,25,40,50,75,100,125,150,200,250,300,400,500];
  const nod=opt.nod=!(d.dims||[]).some(q=>q.mm&&q.ka!==q.kb);   // ни одного размера: масштаба нет, чертёж просто вписан в лист
- const sc=nod?Math.max((x1-x0)/(A.w*.9-8-LAB*.6),Math.max(y1-y0,wy1-wy0)/(A.h*.92-8)):SC.find(s=>(x1-x0)/s+need['v-1']+need['v1']+LAB*.6<=A.w&&Math.max((y1-y0)/s+need['h-1']+need['h1'],(wy1-wy0)/s+need['h1'])<=A.h)||SC[SC.length-1];
- const top=Math.max(need['h-1'],(y0-wy0)/sc),tw=(x1-x0)/sc+need['v-1']+need['v1']+LAB*.6,th=(y1-y0)/sc+top+need['h1'];
- const ox=A.x+(A.w-tw)/2+need['v-1']-x0/sc,oy=A.y+Math.max(0,(A.h-th)/2*(gost?.5:1))+top-y0/sc;
+ const sc=nod?Math.max((wx1-wx0)/(A.w*.9-8-LAB*.6),(wy1-wy0)/(A.h*.92-8)):SC.find(s=>{const m=side(s);return(x1-x0)/s+m.l+m.r<=A.w&&(y1-y0)/s+m.t+m.b<=A.h})||SC[SC.length-1];
+ const M4=side(sc),top=M4.t,tw=(x1-x0)/sc+M4.l+M4.r,th=(y1-y0)/sc+top+M4.b;
+ const ox=A.x+(A.w-tw)/2+M4.l-x0/sc,oy=A.y+Math.max(0,(A.h-th)/2*(gost?.5:1))+top-y0/sc;
  const U=x=>ox+x/sc,V=y=>oy+y/sc;
  const line=(a,b,c,e,w,col,dash)=>o.push(`<line x1="${f(a)}" y1="${f(b)}" x2="${f(c)}" y2="${f(e)}" stroke="${col||INK}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`);
  const text=(x,y,s,h,al,rot,col,wt,halo)=>o.push(`<text transform="translate(${f(x)} ${f(y)})${rot?` rotate(${rot})`:''} scale(${blue?1:.82} 1)" font-size="${f(h*(blue?1.25:1.38))}" text-anchor="${al==='c'?'middle':al==='r'?'end':'start'}" fill="${col||INK}" font-family="${esc(FONT)}"${blue?'':' font-style="oblique"'} font-weight="${wt||400}"${halo?' stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"':''}>${esc(s)}</text>`);
