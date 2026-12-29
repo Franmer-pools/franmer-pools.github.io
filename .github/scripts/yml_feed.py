@@ -14,7 +14,7 @@ import seo_build as S
 
 OUT = os.path.join(S.ROOT, 'yandex-tovary.xml')
 OUT_MSK = os.path.join(S.ROOT, 'yandex-tovary-moskva.xml')
-SPLIT = False   # True, когда файл «Москва» подключён в кабинете: тогда его товары уходят из общего файла
+SPLIT = True   # файл «Москва» подключён в кабинете 29.12.2026: его товары в общий файл не идут
 
 
 def main():
