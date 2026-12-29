@@ -47,7 +47,7 @@ const css2=`#sp{position:fixed;inset:0;z-index:2147483000;display:flex;flex-dire
 #sp .ph{width:60px;height:60px;align-self:start;display:grid;place-items:center;color:#345d89;border-radius:14px;overflow:hidden}#sp .ph:not(:has(img)){background:#f1f6fd}#sp .ph img{width:100%;height:100%;object-fit:contain}
 #sp .nm{display:block;width:100%;padding:7px 0;margin:-7px 0}#sp .nm span{font-weight:600;font-size:13.5px;line-height:17.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#sp .it.op .nm span{display:block}#sp .it.op>.ch{align-self:start;margin-top:12px}
 #sp .ar{font-size:12px;line-height:16px;color:#6b6b6b;overflow-wrap:anywhere}#sp .pr{display:flex;flex-wrap:wrap;gap:1px 7px;align-items:center;font-size:12.5px;line-height:19px;color:#46586c}#sp .pr s{color:#34465b;text-decoration:line-through #d13b49}#sp .sdt{background:#ffe7ec!important;color:#92243c!important;border-radius:8px;padding:1px 6px!important;font-weight:700!important;font-size:12.5px}#sp .ln{color:#1852aa;font-weight:700;font-size:12.5px;line-height:19px;min-height:26px}#sp .pr .ln{min-height:0;padding:3px 0;margin:-3px 0}
-#sp .stk{display:block;color:#1d7a3a;font-weight:600;font-size:12.5px;line-height:18px}#sp .stn{display:block;color:#6b6b6b;font-weight:600;font-size:12.5px;line-height:18px}
+#sp .nn{color:#5a6878;font-size:14px;line-height:20px}#sp .say{display:grid;gap:10px}#sp .say .sf{position:relative}#sp .pd textarea{height:auto;padding:11px 13px;line-height:20px}#sp .say textarea{padding-right:62px;height:92px;resize:none}#sp .say .ib{position:absolute;right:8px;top:8px;background:#eaf1fd;color:#1852aa}#sp .say .ib[aria-pressed=true]{background:#1852aa;color:#fff;animation:mc 1.4s ease-in-out infinite}@keyframes mc{50%{box-shadow:0 0 0 7px #1852aa22}}#sp .say p{color:#33445a}#sp .say .go{justify-self:start}#sp .stk{display:block;color:#1d7a3a;font-weight:600;font-size:12.5px;line-height:18px}#sp .stn{display:block;color:#6b6b6b;font-weight:600;font-size:12.5px;line-height:18px}
 #sp .ht{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;line-height:17px;color:#7a5200}#sp .ht:not(:empty){margin-top:3px}#sp .ht .ak{background:#fff3d6;color:#4a3300;font-weight:600;border-radius:9px;padding:3px 9px}#sp .ht .rd{color:#c8161f;font-weight:600}
 #sp .cr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}#sp .qty{display:grid;grid-template-columns:32px 54px 32px;align-items:center;height:34px;padding:0 1px;border-radius:17px;background:linear-gradient(150deg,#eef5fe,#e0ecfb);color:#173960}#sp .qty button{width:30px;height:30px;margin:0 1px;border-radius:50%;background:#fff;color:#225390;display:grid;place-items:center;box-shadow:0 1px 4px #11299214}#sp .qty input{height:30px;padding:0!important;border-radius:10px;background:none;text-align:center;font-weight:650;font-size:13px!important;color:#173960}#sp .qt1{font-weight:650;font-size:13px;color:#46586c}
 #sp .su{font-weight:800;font-size:15px;white-space:nowrap;margin-left:auto}#sp .ch{width:34px;height:34px;border-radius:50%;background:#eaf1fd;color:#1852aa;display:grid;place-items:center}
@@ -99,11 +99,14 @@ function place(){
  dot.style.left=(l?x:10)+'px';dot.style.top=l?Math.max(16,Math.min(innerHeight-70,w.top+64))+'px':'auto';dot.style.bottom=l?'auto':'calc(16px + env(safe-area-inset-bottom))';dot.classList.toggle('l',!!l&&x>190)
 }
 setInterval(place,700);
+let want=0;const go132=()=>{want=0;open(calls.length?undefined:BL);window.frZv?.saw?.()};
+addEventListener('click',e=>{if(!e.target.closest?.('#frManagerLaunch>button[data-tab=quote]'))return;if(may){e.preventDefault();e.stopImmediatePropagation();go132()}else want=Date.now()},true);
+setInterval(()=>{if(may&&want){const f=Date.now()-want<15000&&!root;want=0;if(f)go132()}},300);
 let pre=0;setInterval(()=>{ /* первый звонок готов до нажатия, остальные по одному, когда экран открыт */
  if(!may||document.hidden||pre>Date.now()||!calls.length||[...all.values()].some(x=>x.st==='wait'))return;const c=root?calls.find(c=>!all.has(c.id)):all.has(calls[0].id)?0:calls[0];if(c){pre=Date.now()+(root?1500:60000);load(c.id,0,1)}},1500);addEventListener('resize',place);addEventListener('scroll',place,{passive:true});
 /* ---------- без звонка: та же спецификация, строк нет. Кнопка стоит в «Создать КП» над прежним окном ---------- */
 const BL='0'.repeat(16),isB=x=>x?.id===BL;
-const lst=()=>isB(S)||all.has(BL)?[...calls,{id:BL,name:'Без звонка'}]:calls;
+const lst=()=>[...calls,{id:BL,name:'Без звонка'}];
 const callT=c=>isB(c)?'пустое КП':when(c)+', '+c.min+' '+pl(c.min,'минута','минуты','минут');
 const wipe=()=>isB(S)?['Очистить',()=>ask('Очистить это КП?','Черновик пропадёт, в 1С ничего не изменится.',[['Очистить',()=>{drop(BL);load(BL,1)},1],['Оставить']])]:['Убрать звонок',()=>ask('Убрать этот звонок из списка?','Черновик пропадёт, в 1С ничего не изменится.',[['Убрать',()=>gone(S.id,1),1],['Оставить']])];
 setInterval(()=>{const h=document.getElementById('frQuote');if(!may||!h||h.querySelector('.spNew'))return;const b=el('button',null,'spNew');b.type='button';add(b,el('b','Собрать КП по разделам'),el('small','Как увидит клиент. Звонок не нужен'));b.onclick=()=>open(BL);const m=h.querySelector('summary');m?m.after(b):h.prepend(b)},700);
@@ -163,7 +166,7 @@ async function load(id,again,quiet){ /* quiet: готовим заранее, п
 }
 const need=c=>[...S.wish.filter(w=>!w.no&&(w.sec||'Чаша')===c),...S.rows.filter(r=>r.sec===c&&live(r)&&(r.ask||!price(r)&&(!r.sv||r.sv==='b'))),...(c==='Чаша'&&S.by.length&&!theBowl()?S.by.slice(0,1):[])];
 /* ---------- вид: как КП по ссылке, в стиле Franmer Shop (Артём 29.12: «раздел, нажимаешь в раздел, открывается список товаров… нажимать справа на него стрелочку, и открывается каталог, и ты можешь его поменять») ---------- */
-const I={bowl:'<path d="M3 8c0-1.7 1.3-3 3-3h12c1.7 0 3 1.3 3 3v5c0 3.3-2.7 6-6 6H9c-3.3 0-6-2.7-6-6z"/><path d="M6.5 11.5c1.4-1.2 2.7-1.2 4 0s2.7 1.2 4 0 2.4-1.1 3.5-.3"/>',
+const I={mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',bowl:'<path d="M3 8c0-1.7 1.3-3 3-3h12c1.7 0 3 1.3 3 3v5c0 3.3-2.7 6-6 6H9c-3.3 0-6-2.7-6-6z"/><path d="M6.5 11.5c1.4-1.2 2.7-1.2 4 0s2.7 1.2 4 0 2.4-1.1 3.5-.3"/>',
 truck:'<path d="M3 6h11v10H3zM14 9.5h4l3 3.3V16h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
 tool:'<path d="M14.5 6.2a4 4 0 0 0-5.2 5.1L4 16.6 7.4 20l5.3-5.3a4 4 0 0 0 5.1-5.2l-2.5 2.5-2.7-.7-.7-2.7z"/>',
 stone:'<path d="M3 7h8v5H3zM13 7h8v5h-8zM3 14h5v4H3zM10 14h11v4H10z"/>',pipe:'<path d="M4 5v6a3 3 0 0 0 3 3h7a2 2 0 0 1 2 2v3M9 5v3a1 1 0 0 0 1 1h5a6 6 0 0 1 6 6v4M3 5h7M15 19h7"/>',
@@ -177,6 +180,7 @@ const rub=v=>(Number.isInteger(v)?n0:n2).format(v)+' ₽';
 const btn=(t,f,c)=>{const b=el('button',t,'b'+(c?' '+c:''));b.onclick=f;return b};
 const bt=(t,f,c,ic)=>{const b=el('button',null,c||'bt');add(b,ic?svg(ic,18,2):null,document.createTextNode(t));b.onclick=f;return b};
 const ib=(ic,l,f)=>{const b=el('button',null,'ib');b.append(svg(ic,22,ic==='dots'?3:2));b.setAttribute('aria-label',l);b.onclick=f;return b};
+const eld=c=>{const m=/^(\d\d)\.(\d\d)$/.exec(c?.day||'');if(!m)return 0;const n=new Date(),d=new Date(n.getFullYear(),m[2]-1,+m[1]);if(d>n)d.setFullYear(d.getFullYear()-1);return n-d>8.5*864e5};
 const when=c=>(c.day?c.day+' в ':'сегодня в ')+c.at;
 /* фото: только те, что уже есть в магазине. Нет фото: аккуратный значок */
 let FT=null,FL=0;const foto=()=>{if(FT||FL)return;FL=1;fetch('/users/mgr-foto.json?v=129').then(r=>r.ok?r.json():0).then(j=>{if(j?.k){FT=j;if(root&&S?.st==='ok')panel()}}).catch(()=>{}).finally(()=>FL=0)};
@@ -198,7 +202,7 @@ function open(id){
  if(!root){back=document.activeElement;host=el('div');host.id='spHost';host.style.cssText='all:initial;position:fixed;inset:0;z-index:2147483000';const sh=host.attachShadow({mode:'open'}),st=el('style');st.textContent=css2;root=el('section');root.id='sp';sh.append(st,root);root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Создать КП');document.body.append(host);document.documentElement.classList.add('spOn');history.pushState({sp:1},'')}
  place();load(id||S?.id&&calls.some(c=>c.id===S.id)&&S.id||calls[0].id)
 }
-function close(pop){if(!root||busy)return;keep();host.remove();root=host=null;V={};document.documentElement.classList.remove('spOn');if(!pop&&history.state?.sp)history.back();place();back?.focus?.()}
+function close(pop){if(!root||busy)return;micOff();keep();host.remove();root=host=null;V={};document.documentElement.classList.remove('spOn');if(!pop&&history.state?.sp)history.back();place();back?.focus?.()}
 const deep=()=>S?.st==='ok'&&(S.find||S.eye);
 addEventListener('popstate',()=>{if(root){if(busy||deep()){history.pushState({sp:1},'');if(!busy)mback();return}close(1)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&root){if(root.querySelector('.ask')){if(!busy)root.querySelector('.ask').remove();return}if(deep()){mback();return}close()}});
@@ -238,32 +242,74 @@ function home(m){
  if(e)add(V.tp,ib('back','Назад к правке',mback),el('span','Глазами клиента','t'));
  else{const v=bt('Глазами клиента',()=>{S.eye=1;S.eo=new Set();S.ex=0;panel()},'ey','eye');v.dataset.f='eye';add(V.tp,ib('x','Закрыть',()=>close()),logo(),w?null:v,ib('dots','Другие действия',menu))}
  const L=w?el('div'):m,b=theBowl(),wh=el('div',null,'who');add(m,e?null:chips());
- add(wh,el('h1',b?nice(b.n):isB(S)?'Новое КП':'КП по звонку'),el('small',e?'Эти товары и суммы увидит клиент':isB(S)?'Без звонка, пустое КП':(S.name.trim()||'Клиент не назван')+' · звонок '+when(S.c)));add(L,wh);
+ add(wh,el('h1',b?nice(b.n):isB(S)?'Новое КП':'КП по звонку'),el('small',e?'Эти товары и суммы увидит клиент':isB(S)?goods()?'Без звонка':'Начните с чаши или скажите, что нужно клиенту':(S.name.trim()||'Клиент не назван')+' · звонок '+when(S.c)+(eld(S.c)?', свежих звонков о КП у офиса нет':'')));add(L,wh);
  if(!e&&!S.test){const c=el('div',null,'cl');add(c,el('span','Клиент'),client());L.append(c)}
- const o=e?null:own();if(o&&!w)L.append(o);
+ const o=e?null:own();if(o&&!w)L.append(o);if(!e)L.append(sayBox());
  const E=[];for(const s of secs()){const A=s.c?secRows(s.c):[];if(e?A.length:s.c&&(A.length||need(s.c).length||S.rows.some(r=>r.sec===s.c&&(!r.sv||r.sv==='k'))||isB(S)&&(s.c==='Чаша'||EQ.has(s.c)&&s.c!=='Комплектующие'||s.c==='Отделка')))L.append(sect(s));else if(!e)E.push(s);if(!e&&s.c==='Чаша')L.append(levels())}
  if(E.length){const x=el('button',null,'oth');x.dataset.f='oth';add(x,document.createTextNode(S.oth?'Свернуть пустые разделы':'Ещё разделы, пока пустые: '+E.length));x.setAttribute('aria-expanded',String(!!S.oth));x.onclick=()=>{S.oth=!S.oth;panel()};L.append(x);if(S.oth)for(const s of E)L.append(sect(s))}
  if(!e)L.append(note());
  if(w){const g=el('div',null,'wd'),sd=el('div',null,'sd');add(sd,S.msg,totals(e),o);add(g,L,sd);m.append(g)}else L.append(totals(e));
- if(!w){const n=el('div',null,'bn'),t=el('span'),g=e?bt('Назад к правке',mback,'go'):bt('Создать КП в 1С',()=>write(),'go');if(!e)g.append(svg('go',16,2.4));add(n,t,g);add(V.ft,S.msg,n);V.sm.push(()=>{const q=warn();t.replaceChildren(el('small',e?'Стоимость КП':goods()+' '+pl(goods(),'товар','товара','товаров')+(q?' · '+q:'')),el('b',rub(total())))})}
+ if(!w){const n=el('div',null,'bn'),t=el('span'),g=e?bt('Назад к правке',mback,'go'):bt('Создать КП в 1С',()=>write(),'go');if(!e)g.append(svg('go',16,2.4));add(n,t,g);add(V.ft,S.msg,n);V.sm.push(()=>{const q=warn();t.replaceChildren(!e&&!goods()?el('small','Товаров пока нет'):el('small',e?'Стоимость КП':goods()+' '+pl(goods(),'товар','товара','товаров')+(q?' · '+q:'')),el('b',!e&&!goods()?'0 ₽':rub(total())))})}
  if(!e)ost(S.rows.filter(r=>own1(r)&&S.open.has(r.sec)).map(r=>r.k)).then(x=>{if(x)S.rows.forEach(r=>r.pt?.())})
 }
 const warn=()=>{const z=nop(),nb=S.by.length&&!theBowl(),A=S.rows.filter(r=>live(r)&&r.ask).length+S.wish.filter(w=>!w.no).length;return nb?'без чаши':z.length?'без цены: '+z.length:A?'уточнить: '+A:''};
 function totals(e){
- const w=el('aside'),L=el('div'),t=el('div',null,'tl'),d=el('p','','dc'),rd=el('p','Монтаж посчитан примерно, точная сумма будет в 1С','rd'),am=el('p','','am');add(w,el('h2','Итого'),L,t,d,e?null:am,e?null:rd);
+ const w=el('aside'),nn=el('p','Здесь появится сумма, когда добавите товар','nn'),L=el('div'),t=el('div',null,'tl'),d=el('p','','dc'),rd=el('p','Монтаж посчитан примерно, точная сумма будет в 1С','rd'),am=el('p','','am');add(w,el('h2','Итого'),e?null:nn,L,t,d,e?null:am,e?null:rd);
  V.sm.push(()=>{
   const T=[['Чаша',total(r=>r.sec==='Чаша')],['Оборудование',total(r=>EQ.has(r.sec))],['Монтаж и услуги',total(r=>r.sv&&r.sv!=='b')],['Остальное',total(r=>r.sec!=='Чаша'&&!EQ.has(r.sec)&&!r.sv)]].filter(x=>x[1]||x[0]!=='Остальное');
-  L.replaceChildren(...T.map(([a,b])=>add(el('div',null,'l'),el('span',a),el('b',rub(b)))));t.textContent=rub(total());
+  L.replaceChildren(...T.map(([a,b])=>add(el('div',null,'l'),el('span',a),el('b',rub(b)))));t.textContent=rub(total());nn.hidden=!!goods();L.hidden=t.hidden=!e&&!goods();
   const D=Math.round(S.rows.filter(r=>live(r)).reduce((q,r)=>q+disc(r)*100,0))/100;d.hidden=!D;d.textContent=(D>0?'Скидка уже учтена: ':'Наценка уже учтена: ')+rub(Math.abs(D));
   rd.hidden=!S.rows.some(r=>live(r)&&auto(r)&&price(r));const q=warn();am.hidden=!q;am.textContent=q==='без чаши'?'Чаша ещё не выбрана':q.startsWith('без')?'Сумма неполная, '+q:'Нужно '+q});
  if(!S.ph)add(w,e?bt('Назад к правке',mback,'go'):bt('Создать КП в 1С',()=>write(),'go'));
  if(!e)add(w,bt('Скидка на товары',()=>{S.sel='';discAll()},'bt','perc'));
- if(!S.ph&&!e)add(w,bt('Глазами клиента',()=>{S.eye=1;S.eo=new Set();S.ex=0;panel()},'bt','eye'),bt('Комментарий',()=>{S.nt=1;panel();root.querySelector('.sec[data-k="#"]')?.scrollIntoView({block:'center'});root.querySelector('textarea')?.focus()},'bt','pen'));
+ if(!S.ph&&!e)add(w,bt('Глазами клиента',()=>{S.eye=1;S.eo=new Set();S.ex=0;panel()},'bt','eye'),bt('Комментарий',()=>{S.nt=1;panel();root.querySelector('.sec[data-k="#"]')?.scrollIntoView({block:'center'});root.querySelector('.sec[data-k="#"] textarea')?.focus()},'bt','pen'));
  return w
 }
 function sums(){for(const f of V.sm)f()}
 const lk=t=>{const p=el('p',null,'lk');add(p,svg('lock',16,2),document.createTextNode(t||'Клиент этого не увидит'));return p};
 function wishes(c){return S.wish.filter(w=>!w.no&&(!c||(w.sec||'Чаша')===c)).map(w=>{const q=el('div',null,'wish'),t=el('span','Просит: '+w.what),b=el('span',null,'bs');if(c&&w.say)t.append(el('small','«'+w.say+'»'));add(b,bt('Подобрать',()=>{S.find={sec:w.sec||'Чаша',q:w.what,wish:w};panel()}),ib('x','Не нужно: '+w.what,()=>{w.no=1;touch();panel();toast('Убрала просьбу: '+w.what,'Вернуть',()=>{w.no=0;touch();panel()})}));add(q,t,b);return q})}
+/* ---------- №132: сказать или написать, что нужно клиенту. Разбор тот же, что в прежнем окне (/rectr?mk=plan, только чтение), строки ложатся в разделы ---------- */
+let dic=null;const micOff=()=>{const r=dic;dic=null;if(r)try{r.abort()}catch{}};
+const secOf=w=>/чаш|бассейн|купел/i.test(w)?'Чаша':(typ(w)?.s||[]).find(c=>secs().some(z=>z.c===c))||'Аксессуары';
+function sayBox(){
+ const e=!goods(),op=S.tk??(isB(S)&&e),{x,t}=shell('@',img(el('span',null,'ti'),'','mic',22),e?'Что нужно клиенту?':'Добавить голосом или текстом',null,op,()=>{S.tk=!op;micOff();panel()});t.append(el('small',e?'Скажите или впишите, товары найду сама':'Найду товары и положу в разделы'));if(!op)return x;
+ const w=el('div',null,'pd say'),f=el('div',null,'sf'),a=el('textarea'),m=ib('mic','Диктовать',()=>voice()),n=el('p',S.tn||''),g=bt('Подобрать товары',()=>go(),'go');
+ a.rows=3;a.maxLength=800;a.value=S.tt||'';a.dataset.f='say';a.placeholder='Чаша Корсика бланже, насос Мэджик 6, фильтр Солмар 50, песок 4 мешка';a.setAttribute('aria-label','Что нужно клиенту');n.setAttribute('role','status');n.hidden=!n.textContent;
+ a.oninput=()=>{S.tt=a.value};const tell=s=>{S.tn=s;n.textContent=s;n.hidden=!s};
+ m.setAttribute('aria-pressed',String(!!dic));
+ function voice(){
+  if(dic){try{dic.stop()}catch{micOff()}return}
+  const E=window.SpeechRecognition||window.webkitSpeechRecognition,no='Голос здесь не работает. Поставьте курсор в поле и нажмите микрофон на клавиатуре телефона.';if(!E){tell(no);a.focus();return}
+  try{let h=0,bad='',on=0;const r=dic=new E();r.lang='ru-RU';r.interimResults=false;r.continuous=!/Android/i.test(navigator.userAgent);
+   r.onresult=e=>{if(dic!==r)return;let s='';for(let i=e.resultIndex||0;i<e.results.length;i++)if(e.results[i].isFinal!==false)s+=' '+String(e.results[i][0].transcript||'').trim();s=s.trim();if(!s)return;h=1;const v=a.value+(a.value&&!/\s$/.test(a.value)?' ':'')+s;if(v.length>800){tell('Слишком длинно. Подберите эти товары, потом скажите остальные.');return}a.value=S.tt=v;tell('Слушаю…')};
+   r.onstart=r.onaudiostart=()=>{on=1};r.onerror=e=>{bad=e?.error||'error'};
+   r.onend=()=>{if(dic!==r)return;dic=null;m.setAttribute('aria-pressed','false');tell(h?'Проверьте текст и нажмите «Подобрать товары».':/not-allowed/.test(bad)?'Микрофон закрыт. Разрешите его в настройках браузера или диктуйте с клавиатуры телефона.':bad&&!/no-speech|aborted/.test(bad)?no:!on?'Микрофон не отвечает. Проверьте, что он включён в настройках, или впишите текстом.':'Ничего не услышала. Нажмите микрофон и повторите.')};
+   tell('Слушаю…');m.setAttribute('aria-pressed','true');r.start()
+  }catch{micOff();tell(no)}
+ }
+ async function go(){
+  if(busy)return;micOff();const text=a.value.trim();if(!text){tell('Сначала скажите или впишите, что нужно клиенту.');a.focus();return}
+  busy=1;g.disabled=a.disabled=m.disabled=true;const p=S,t0=Date.now(),tm=setInterval(()=>tell('Ищу товары и цены в 1С… '+Math.floor((Date.now()-t0)/1000)+' с'),500);tell('Ищу товары и цены в 1С…');
+  const end=s=>{clearInterval(tm);busy=0;g.disabled=a.disabled=m.disabled=false;if(p===S)tell(s);else p.tn=s};
+  const r=await api('mk=plan',{text},75000);if(!r?.ok){end(r?.message||'1С не ответила. Нажмите «Подобрать товары» ещё раз.');return}
+  const L=r.rows||[],full=new Map();let bowl=null;
+  await Promise.all([0,1,2,3].map(async j=>{for(let i=j;i<L.length;i+=4){const y=L[i].alt[0];if(y.sec==='Чаша'||p.rows.some(q=>q.k===y.k))continue;const f=await api('sp=seek',{sec:y.sec,q:y.n.trim().slice(0,120)},45000);const z=(f?.rows||[]).find(q=>q.k===y.k);if(z)full.set(y.k,z)}}));
+  if(p!==S){end('');return}
+  const z=snap(),w0=[...S.wish],nm=S.name;let n=0;const lost=[...(r.miss||[])];
+  for(const y of L){const b=y.alt[0],o=S.rows.find(q=>q.k===b.k);
+   if(o){o.x=0;if(o.sv)o.hand=1;else o.q=y.q||o.q;n++;continue}
+   if(b.sec==='Чаша'){if(/^\s*(чаша|купель)/i.test(b.n))bowl={k:b.k,s:y.sure,w:y.src};else if(!/доставк/i.test(b.n))lost.push(y.src);continue}
+   const d=full.get(b.k);if(!d){lost.push(y.src);continue}
+   const N=R({...d,q:y.q||1,p:d.p||b.p||null,ask:y.sure?'':'Проверьте товар. Вы сказали: '+y.src}),l=S.rows.filter(q=>q.sec===N.sec&&!q.sv).pop(),k=l?S.rows.indexOf(l)+1:S.rows.findIndex(q=>q.sv&&q.sv!=='b');S.rows.splice(k<0?S.rows.length:k,0,N);S.open.add(N.sec);n++}
+  for(const w of lost)S.wish.push({what:w,sec:secOf(w),say:''});
+  if(!S.test&&!S.name.trim()&&r.client){S.name=r.client;S.clients=r.clients||[];S.asked=norm(r.client);match()}
+  end('');S.tt='';S.tk=false;S.tn='';touch();service();
+  const back=()=>{S.wish=w0;S.name=nm;S.tt=text;S.tk=true;z()};
+  if(bowl){await setBowl(bowl.k);if(p!==S)return;const c=theBowl();if(c&&c.k===bowl.k){n++;if(!bowl.s)c.ask='Проверьте чашу. Вы сказали: '+bowl.w}else S.wish.push({what:bowl.w,sec:'Чаша',say:''});touch()}
+  panel();V.doc.scrollTop=0;toast(n?'Поставила в КП: '+n+' '+pl(n,'строка','строки','строк')+(lost.length?', не нашла: '+lost.length:''):'Не нашла товары. Уточните названия','Отменить',back)
+ }
+ add(f,a,m);add(w,f,n,g);x.append(w);return x
+}
 function own(){ /* всё, что видит только менеджер */
  const w=el('div',null,'own'),L=[];
  if(S.test)L.push(el('p',S.d.fix?.bad||'Проба: запишу в КП № '+S.d.fix?.num+' офиса Б'));
@@ -508,6 +554,6 @@ function done(r,p,W){
  if(r.head===0)add(d,el('p','Серия, цвет или место чаши записались не полностью. Проверьте их в КП.'));if(!r.checked)add(d,el('p','Проверьте состав и сумму в 1С: прочитать КП обратно не удалось.'));if(r.fixed)add(d,el('p','Если КП открыто в 1С, закройте его и откройте заново.'));
  const b=el('div',null,'tb');add(b,cp,calls.length?btn('Следующий звонок',()=>{w.remove();S=null;load(calls[0].id)},'y'):null,btn('Свернуть',()=>{S=null;close()},calls.length?'':'y'));add(d,b);w.append(d);root.append(w)
 }
-window.frSpec={open,close,state:()=>S,all};
+window.frSpec={open,close,BL,state:()=>S,all};
 place();
 })();

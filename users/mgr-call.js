@@ -421,6 +421,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 const start=()=>{if(!tile()){setTimeout(start,400);return}poll();
  /* обычный таймер в фоновой вкладке браузер растягивает до минуты, в отдельном потоке — нет */
  const plain=()=>setInterval(poll,15000);try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),15000)'],{type:'text/javascript'})));w.onmessage=()=>poll();w.onerror=()=>{w.terminate();plain()}}catch{plain()}};
-const api_=window.frZv={poll,state:()=>({calls,cur,done}),chime,rang:0};
+const api_=window.frZv={poll,saw(){let n=0;for(const c of calls)if(!seen.has(c.id)){seen.add(c.id);n++}if(n){try{localStorage.setItem(SK,JSON.stringify([...seen].slice(-200)))}catch{}}paintTile()},state:()=>({calls,cur,done}),chime,rang:0};
 start();
 })();
