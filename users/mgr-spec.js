@@ -38,6 +38,11 @@ const css2=`#sp .al{list-style:none;margin:0;padding:0 12px 10px 42px}#sp .al:em
 #sp .hd .al0{color:#1852aa;font-weight:600}
 #sp .av .nm0{flex-basis:100%;color:#8a4b00;font-size:12px;line-height:16px;font-weight:600}
 #sp .av:not(.op) .ap>span:not([class]){font-size:12px;line-height:16px;color:#46586c}#sp .av:not(.op) .ap>span:not([class]) b{font-size:12px;font-weight:700;color:#17324d}
+#sp .al .av.hot{background:linear-gradient(120deg,#ffe1e8,#fff1f3);box-shadow:0 0 0 2px #d13b49,0 6px 18px #d13b4926;padding:11px 12px 12px;margin-bottom:12px}#sp .al .av.hot:before{border-color:#eba3b0}
+#sp .al .hot .tag{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:5px;background:#d13b49;color:#fff;font-size:12.5px;line-height:17px;font-weight:800;border-radius:100px;padding:4px 11px 4px 8px;margin-bottom:3px}
+#sp .al .hot .an{color:#1c1c1c;font-weight:700}#sp .al .hot .ap b{color:#b3243a}#sp .al .hot.op .ap b{font-size:19px;line-height:24px}#sp .al .hot .sl{background:#d13b49;color:#fff}#sp .al .hot .ap>span:not([class]) b,#sp .al .hot .am b{color:#17324d;font-size:inherit}
+#sp .al .hot .ws{grid-column:1/-1;background:#fff;border-radius:11px;padding:7px 11px;font-size:14px;line-height:19px;color:#5b3a42;font-weight:500;margin-top:4px}#sp .al .hot .ws b{color:#b3243a;font-weight:800}#sp .al .hot .bt{background:#d13b49;min-height:40px}
+#sp .al .nbs{display:flex;flex-wrap:wrap;gap:8px;margin-left:16px}#sp .al .nbs .nb{margin-left:0}#sp .al .nb.hot{background:#ffe1e8;color:#92243c;box-shadow:0 0 0 1.5px #d13b49;padding:3px 12px 3px 8px}#sp .al .nb.hot svg{color:#d13b49}
 #sp{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:#f6f6f6;color:#1c1c1c;font:500 14px/19px Manrope,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow:hidden}
 #sp *{box-sizing:border-box}#sp [hidden]{display:none!important}#sp :is(p,h1,h2,ul){margin:0;padding:0;font:inherit;list-style:none}#sp i,#sp em{font-style:normal}#sp b{font-weight:700}#sp svg{display:block;flex:none}
 #sp button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;letter-spacing:normal}#sp button:active{filter:brightness(.95)}
@@ -470,13 +475,18 @@ const altD=x=>x.p>x.s?Math.floor((1-x.s/x.p)*1e4)/100:0,altM=x=>x.p?Math.max(0,M
 /* один предел на экране и на сервере: до цены сайта; ниже неё, только если такую скидку в разделе и так ставят, и никогда ниже минимальной цены */
 const altL=x=>{const D=S.d.dis?.[x.sec],s=altD(x),m=altM(x),l=D?Math.min(m,Math.max(s,D[1])):m;return [l,l<=s?'ниже цены сайта':l===m?'ниже минимальной цены':'в этом разделе больше не ставят']};
 const altCan=r=>own1(r)&&live(r)&&!r.an&&price(r)>0;
+/* ---------- особые строки в КП (HT 1). Артём 29.12: «сразу предлагать в аналогах именно вот это оборудование и обводить его как-то красным, подсвечивать розовым, добавлять скидка была, скидка стала».
+   x.hot присылает сервер: w прежняя цена сайта, o зачёркнутая цена сайта, a скидка была, b стала, c 1 — снизили розницу в 1С ---------- */
+const hotI=()=>{const t=document.createElement('template');t.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5 2c.6 3.6-1 5.4-2.7 7.3C8 11.2 6 13 6 16a6.2 6.2 0 0 0 12.4 0c0-2.6-1.2-4.7-2.7-6.500-.2 1.500-.8 2.500-1.900 3.200C14.500 8.800 14.300 5 12.500 2z"/></svg>';return t.content.firstChild};
+/* проценты считаем от той же зачёркнутой цены, что стоит в строке: розница 1С, а если её нет, цена сайта до скидки */
+const hotW=x=>{const h=x.hot,a=x.p?Math.max(0,Math.round((1-h.w/x.p)*100)):h.a,b=x.p?Math.round(altD(x)):h.b;return h.c||b<1||b<=a?['Цена была '+rub(h.w)+', ','стала '+rub(x.s)]:[a>0?'Скидка была '+a+'%, ':'Скидки не было, ','стала '+b+'%']};
 function alts(r){
  if(!AL||!altCan(r))return [];if(!ACL.has(r))ACL.set(r,classify(r.n)||null);const a=ACL.get(r);if(!a)return [];
  const used=k=>S.rows.reduce((s,z)=>s+(z.k===k&&live(z)?z.q||0:0),0),n=norm(r.n),A=AL.L.filter(y=>y.x.k!==r.k&&norm(y.x.n)!==n&&compatible(a,y.c)&&y.q-used(y.x.k)>=(r.q||1));if(!A.length)return [];
  const v=a.v,lo=Math.max(...A.map(y=>y.c.v).filter(z=>z<v),-Infinity),hi=Math.min(...A.map(y=>y.c.v).filter(z=>z>v),Infinity),seen=new Set();
- return A.filter(y=>a.t==='cover'||y.c.v===v||y.c.v===lo||y.c.v===hi).sort((p,q)=>Math.abs(p.c.v-v)-Math.abs(q.c.v-v)||p.x.s-q.x.s).filter(y=>!seen.has(y.x.id)&&seen.add(y.x.id)).slice(0,3)
+ return A.filter(y=>a.t==='cover'||y.c.v===v||y.c.v===lo||y.c.v===hi).sort((p,q)=>!!q.x.hot-!!p.x.hot||Math.abs(p.c.v-v)-Math.abs(q.c.v-v)||p.x.s-q.x.s).filter(y=>!seen.has(y.x.id)&&seen.add(y.x.id)).slice(0,3)
 }
-const altRow=(r,y,d)=>{const {id,s,m,eq,...x}=y.x;return {...x,q:r.q||1,d,own:x.p?0:s,x:0}};
+const altRow=(r,y,d)=>{const {id,s,m,eq,hot,...x}=y.x;return {...x,q:r.q||1,d,own:x.p?0:s,x:0}};
 /* сколько станет, если поставить: считаем тем же правилом, что и всё КП */
 function altTry(r,n){const i=S.rows.indexOf(r),W=()=>Math.round(S.rows.filter(z=>live(z)&&auto(z)).reduce((s,z)=>s+sum(z)*100,0))/100,a=total(),w=W();S.rows[i]=n;const b=total(),v=W();S.rows[i]=r;return {d:Math.round((sum(n)-sum(r))*100)/100,m:Math.round((v-w)*100)/100,t:b,mt:S.rows.some(z=>live(z)&&auto(z))}}
 const npc=r=>!(r.pc||[]).some(v=>v>0);
@@ -486,20 +496,21 @@ function altNode(r){
  if(r.an&&r.was){const w=el('div',null,'wz');add(w,el('span','Альтернатива вместо: '+r.was.n.trim()),bt('Вернуть',()=>{const z=snap();S.rows[S.rows.indexOf(r)]=R({...r.was,q:r.q});touch();service();panel();toast('Вернула: '+r.was.n.trim(),'Отменить',z)}));li.append(w);return li}
  if(!altCan(r))return null;let U=[],sig='';
  const fill=()=>{
-  const L=live(r)?alts(r):[],s=L.map(y=>y.x.k).join()+'|'+(r.ah||0)+'|'+(r.ao??0)+'|'+r.q;if(s===sig){U.forEach(f=>f());return}sig=s;U=[];li.replaceChildren();if(!L.length)return;
-  if(r.ah){const b=el('button',null,'nb');b.dataset.f='al'+r.i;add(b,el('i',L.length),document.createTextNode(pl(L.length,'альтернатива','альтернативы','альтернатив')));b.setAttribute('aria-expanded','false');b.onclick=()=>{r.ah=0;keep();fill();li.querySelector('.ah')?.focus()};li.append(b);return}
+  const L=live(r)?alts(r):[],s=L.map(y=>y.x.k+(y.x.hot?'!'+y.x.s:'')).join()+'|'+(r.ah||0)+'|'+(r.ao??0)+'|'+r.q;if(s===sig){U.forEach(f=>f());return}sig=s;U=[];li.replaceChildren();if(!L.length)return;
+  if(r.ah){const b=el('button',null,'nb');b.dataset.f='al'+r.i;add(b,el('i',L.length),document.createTextNode(pl(L.length,'альтернатива','альтернативы','альтернатив')));b.setAttribute('aria-expanded','false');b.onclick=()=>{r.ah=0;keep();fill();li.querySelector('.ah')?.focus()};const hn=L.filter(y=>y.x.hot).length;if(!hn){li.append(b);return}
+   const hb=el('button',null,'nb hot'),w=el('div',null,'nbs');add(hb,hotI(),document.createTextNode('Срочно в продажу: '+hn));hb.setAttribute('aria-expanded','false');hb.onclick=b.onclick;w.append(hb);if(L.length>hn){b.replaceChildren(el('i',L.length-hn),document.createTextNode('ещё'));b.setAttribute('aria-label','Ещё '+(L.length-hn)+' '+pl(L.length-hn,'альтернатива','альтернативы','альтернатив'));w.append(b)}else hb.dataset.f='al'+r.i;li.append(w);return}
   const h=el('button',null,'ah'),hi=el('i');hi.append(svg('minus',15,2.4));add(h,el('span','Альтернативы: '+L.length),hi);h.dataset.f='al'+r.i;h.setAttribute('aria-expanded','true');h.setAttribute('aria-label','Скрыть альтернативы: '+r.n);h.onclick=()=>{r.ah=1;keep();fill();li.querySelector('.nb')?.focus()};li.append(h);
   L.forEach((y,j)=>li.append(one(y,j,(r.ao??0)===j)))
  };
  const one=(y,j,op)=>{
-  const x=y.x,[mx,wh]=altL(x),a=el('div',null,'av'+(op?' op':'')),p=el('span',null,'ph'),t=el('div'),nm=add(el('button',null,'an'),el('span',x.n.trim())),pr=el('div',null,'ap'),df=el('div',null,'ap'),am=el('div',null,'am');let sm=null;y.d??=Math.min(altD(x),mx);
-  const src=pic(x)||x.id;img(p,src,icon(x),24);nm.setAttribute('aria-expanded',String(op));nm.onclick=e=>{e.stopPropagation();r.ao=op?-1:j;fill()};if(!op)a.onclick=()=>nm.click();add(t,nm,pr,df,op?el('div','В наличии: '+nq.format(y.q)+' '+(x.u||'шт'),'stk'):null);add(a,p,t);
-  const up=()=>{const n=R(altRow(r,y,y.d)),q=n.q,c=Math.round(sum(n)/q*100)/100,T=altTry(r,n);pr.replaceChildren(el('b',rub(c)));if(x.p&&y.d>0)pr.append(el('s',rub(x.p)),el('span','−'+(y.d<1?nq.format(y.d):Math.round(y.d))+'%','sl'));
+  const x=y.x,[mx,wh]=altL(x),h=x.hot,a=el('div',null,'av'+(h?' hot':'')+(op?' op':'')),p=el('span',null,'ph'),t=el('div'),nm=add(el('button',null,'an'),el('span',x.n.trim())),pr=el('div',null,'ap'),df=el('div',null,'ap'),am=el('div',null,'am');let sm=null;y.d??=Math.min(altD(x),mx);
+  const src=pic(x)||x.id;img(p,src,icon(x),24);nm.setAttribute('aria-expanded',String(op));nm.onclick=e=>{e.stopPropagation();r.ao=op?-1:j;fill()};if(!op)a.onclick=()=>nm.click();add(t,nm,pr,df,op?el('div','В наличии: '+nq.format(y.q)+' '+(x.u||'шт'),'stk'):null);if(h)a.append(add(el('span',null,'tag'),hotI(),document.createTextNode('Срочно в продажу')));add(a,p,t);if(h){const w=hotW(x);a.append(add(el('div',null,'ws'),document.createTextNode(w[0]),el('b',w[1])))}
+  const up=()=>{const n=R(altRow(r,y,y.d)),q=n.q,c=Math.round(sum(n)/q*100)/100,T=altTry(r,n);pr.replaceChildren(el('b',rub(c)));if(x.p&&y.d>0)pr.append(el('s',rub(x.p)),el('span','−'+(y.d<1?nq.format(y.d):Math.round(y.d))+'%','sl'));else if(h&&!x.p&&h.b>0&&h.o>c)pr.append(el('s',rub(h.o)),el('span','−'+h.b+'%','sl'));
    const v=Math.round(T.d);df.replaceChildren(el('span',v?(v<0?'дешевле на ':'дороже на ')+rub(Math.abs(v))+(q>1?' за '+nq.format(q)+' '+(x.u||'шт'):''):'столько же',v<=0?'dn':'up'));
    am.replaceChildren();if(T.mt)(op?am:df).append(add(el('span','Монтаж '),el('b',sg(T.m))));if(op)am.append(add(el('span','Всё КП '),el('b',rub(T.t))));if(op&&T.mt&&npc(x)&&!npc(r))am.append(el('small','В 1С у этого товара монтаж не задан, проверьте сумму','nm0'));
    if(sm){sm.textContent=y.lim?'Больше '+nq.format(mx)+' % нельзя: '+wh:y.d&&y.d===Math.min(altD(x),mx)?'Как на сайте Franmer Shop':'';sm.className=y.lim?'o':''}};
   if(op&&x.p&&mx>0){const f=el('label',null,'df'),i=el('input');i.type='text';i.inputMode='decimal';i.value=nq.format(y.d);i.dataset.f='ad'+r.i+'_'+j;i.setAttribute('aria-label','Скидка на альтернативу, %: '+x.n);i.oninput=()=>{const v=num(i.value);y.lim=v>mx?1:0;y.d=v>=0?Math.min(v,mx):0;up()};i.onblur=()=>{i.value=nq.format(y.d);y.lim=0;up()};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};sm=el('small');add(f,el('span','Скидка'),i,el('span','%'),sm);a.append(f)}
-  else if(op)a.append(add(el('div',null,'df'),el('small',x.p?'Скидки на этот товар нет':'Цена с сайта Franmer Shop, в 1С розничной нет')));
+  else if(op&&!(h&&!x.p))a.append(add(el('div',null,'df'),el('small',x.p?'Скидки на этот товар нет':'Цена с сайта Franmer Shop, в 1С розничной нет')));
   if(op){a.append(am);const b=bt('Поставить вместо',()=>set(y));b.setAttribute('aria-label','Поставить вместо товара: '+x.n);a.append(b)}U.push(up);up();return a
  };
  const set=y=>{const z=snap(),was={...r};delete was.was;const n=R({...altRow(r,y,y.d),an:1,am:altL(y.x)[0],lt:altL(y.x)[1],sd:altD(y.x),af:y.x.m,eq:y.x.eq,was,...(r.set?{set:r.set,sw:1}:{})});S.rows[S.rows.indexOf(r)]=n;(S.ost||={})[n.k]=y.q;touch();service();flash(n);panel();root.querySelector('.it.fl1')?.scrollIntoView({block:'nearest'});toast('Поставила: '+n.n.trim(),'Вернуть прежний',z)};
