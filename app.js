@@ -35,10 +35,10 @@ return of(H+p,o).then(function(r){if(BAD[r.status])throw 0;return r}).catch(func
     return api('/stock?ids=' + ids, 9000).then(function (r) { return r.json(); }).then(function (d) {
       var q = d.q || {}, bad = [];
       need.forEach(function (l) {
-        var v = q[l.x.id];
+        var v = whole(l.x, q[l.x.id]);
         if (typeof v !== 'number' || v >= l.n) return;
         l.x.q = v;
-        bad.push(v > 0 ? '«' + l.x.n + '»: осталось ' + v + ' шт' : '«' + l.x.n + '»: этого товара уже нет — его только что забрали');
+        bad.push(v > 0 ? '«' + l.x.n + '»: осталось ' + v + ' ' + ed(l.x) : '«' + l.x.n + '»: этого товара уже нет — его только что забрали');
         try { setQ(l.x.id, v); } catch (e) {}
       });
       return bad;
@@ -98,6 +98,15 @@ const hasPh=x=>!!x.img;
 const FT={u:x=>!!x.u&&!spec(x),s:x=>spec(x),pr:x=>price(x)!=null,p:x=>!!x.p};
 const old=x=>!spec(x)&&x.np!=null?x.np:null;
 let RT={};
+/* ЕДИНИЦЫ (Артём 29.12, 22:15: на сайт идут и товары в метрах и упаковках). ed: «м» или «упак», как в карточке 1С; нет поля — «шт», и у таких товаров ничего не меняется.
+   shag — сколько метров добавляет одно нажатие: 1 — кабель и гибкая труба, больше — жёсткая труба, это длина палки. ШАГ МЕНЯЕТСЯ ТОЛЬКО В ДАННЫХ ТОВАРА. Количество везде в единицах 1С: 5 палок по 3 м это 15 */
+const ed=x=>x.ed==='м'||x.ed==='упак'?x.ed:'шт',mt=x=>x.ed==='м',shg=x=>mt(x)&&Number.isInteger(x.shag)&&x.shag>1?x.shag:1,rod=x=>shg(x)>1,
+ /* остаток, который можно продать: целые метры и целые палки, вниз */
+ whole=(x,q)=>ed(x)==='шт'||typeof q!=='number'?q:Math.floor(Math.floor(q+1e-6)/shg(x))*shg(x),
+ /* набранное руками: до целой палки вверх, 10 м при палке 3 м станут 12 */
+ step=(x,n)=>Math.ceil(n/shg(x)-1e-9)*shg(x),
+ per=x=>ed(x)==='шт'?'':'<small class="per"> за '+(mt(x)?'м':'упаковку')+'</small>',perT=x=>ed(x)==='шт'?'':', цена за 1 '+(mt(x)?'м':'упаковку'),
+ rodT=x=>rod(x)?'<small class="rod">Палка '+shg(x)+' м</small>':'';
 // цена сайта: готовая, из montazh/retail.json
 const price=x=>{if(PRIMER&&x.id==='146b5d5a841186')return 10000;const r=RT[x.id];if(!r||r.off||!r.r)return null;/* rs — розница по Своду правил +10% (Артём 11.12), считает .github/scripts/nacenka.py *//* не ниже закупки: проверяет сервер, сюда приходит готовая rs */return Math.round(r.rs||r.r)};
 function pic(x,big){
@@ -114,12 +123,12 @@ function discount(x,p){
 const sdTag=d=>'<span class="sdt">−'+d.sd+'%</span>';
 function usedComparison(x,p,unit=false){
   const d=discount(x,p);if(!d)return '';
-  return '<span class="sdl">'+(d.t?d.t+(unit?' за шт.':'')+' ':'')+'<s class="used-reference">'+rub(d.base)+'</s> '+sdTag(d)+(unit?' <strong>'+rub(p)+'/шт.</strong>':'')+'</span>';
+  return '<span class="sdl">'+(d.t?d.t+(unit?' за '+ed(x)+(ed(x)==='шт'?'.':''):'')+' ':'')+'<s class="used-reference">'+rub(d.base)+'</s> '+sdTag(d)+(unit?' <strong>'+rub(p)+'/'+ed(x)+(ed(x)==='шт'?'.':'')+'</strong>':'')+'</span>';
 }
 function sdMini(x,p){const d=discount(x,p);return d?'<span class="sdm"><s>'+rub(d.base)+'</s> '+sdTag(d)+'</span>':''}
 function prHtml(x,cls,big){
   const p=price(x);
-  if(p!=null)return '<p class="'+cls+'">'+usedComparison(x,p)+rub(p)+'</p>';
+  if(p!=null)return '<p class="'+cls+'">'+usedComparison(x,p)+rub(p)+per(x)+'</p>';
   return '<p class="'+cls+' none">Цена по запросу</p>';
 }
 /* 21.12 поиск по первым буквам: «контроль» находит «Контроллер», «насосы» — «Насос» (Артём 21.12) */
@@ -207,7 +216,7 @@ $('sort').onchange=e=>{st.sort=e.target.value;shown=PAGE;render()};
  function hide(){box.hidden=true;on=false}
  window.sugDraw=function(){const q=qi.value.trim();if(document.activeElement!==qi||q.replace(/\s/g,'').length<3){hide();return}
    const v=list.slice(0,SN);
-   box.innerHTML=v.length?v.map((x,i)=>{const p=price(x);return '<button type="button" role="option" data-si="'+i+'"><span class="si">'+pic(x)+'</span><span class="st"><span class="sn">'+esc(x.n)+'</span>'+artLine(x,'sa')+'<span class="sp'+(p==null?' none':'')+'">'+(p==null?'Цена по запросу':rub(p)+sdMini(x,p))+'</span></span></button>'}).join('')+(list.length>SN?'<button type="button" class="sall" data-sall>Показать все '+list.length+' →</button>':''):'<div class="s0">Ничего не нашлось. Попробуйте другое слово.</div>';
+   box.innerHTML=v.length?v.map((x,i)=>{const p=price(x);return '<button type="button" role="option" data-si="'+i+'"><span class="si">'+pic(x)+'</span><span class="st"><span class="sn">'+esc(x.n)+'</span>'+artLine(x,'sa')+'<span class="sp'+(p==null?' none':'')+'">'+(p==null?'Цена по запросу':rub(p)+per(x)+sdMini(x,p))+'</span></span></button>'}).join('')+(list.length>SN?'<button type="button" class="sall" data-sall>Показать все '+list.length+' →</button>':''):'<div class="s0">Ничего не нашлось. Попробуйте другое слово.</div>';
    box.hidden=false;on=true;place()};
  let down=false;box.addEventListener('pointerdown',()=>{down=true;setTimeout(()=>down=false,1500)});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b){const i=+b.dataset.si;hide();down=false;spotSave(list[i].id);location.href=list[i].href;return}
@@ -231,39 +240,49 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(O
 const stk=(x,cls)=>{
   if(!Number.isFinite(x.q))return '<p class="'+cls+'" style="color:var(--muted)">Наличие уточняется</p>';
   if(x.q<=0)return '<p class="'+cls+'" style="color:var(--red)">Закончился</p>';
-  return '<p class="'+cls+'">В наличии: '+x.q+' шт</p>';
+  return '<p class="'+cls+'">В наличии: '+x.q+' '+ed(x)+rodT(x)+'</p>';
 };
-function buyHtml(x){const n=C[x.id]||0;if(!n&&x.q<=0)return '';return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В корзине: '+n+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В корзину</button>'}
+function buyHtml(x){const n=C[x.id]||0;if(!n&&x.q<=0)return '';return n?'<div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше">−</button><span>В корзине: '+n+(ed(x)==='шт'?'':' '+ed(x))+'</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>':'<button class="add" data-add="'+esc(x.id)+'">В корзину</button>'}
 /* 21.12 отметки для Метрики (электронная торговля): смотрел товар, положил в корзину, заказал — для вечерней сводки Артёму; имени и телефона здесь нет */
 function ecm(k,L,f){try{window.dataLayer=window.dataLayer||[];const o={products:L.map(({x,n})=>{const p=price(x),r={id:x.id,name:x.n,category:G[x.g]||'',quantity:n||1};if(p!=null)r.price=p;return r})};if(f)o.actionField=f;window.dataLayer.push({ecommerce:{currencyCode:'RUB',[k]:o}})}catch(e){}}
-function setQ(id,n){if(!byId[id])return;const was=C[id]||0;if(n>0)C[id]=Math.min(n,Number.isFinite(byId[id].q)?byId[id].q:99);else delete C[id];if(!C[id])delete C[id];const d=(C[id]||0)-was;if(d>0)ecm('add',[{x:byId[id],n:d}]);save();syncCart()}
+function setQ(id,n){if(!byId[id])return;const was=C[id]||0;if(n>0)C[id]=Math.min(step(byId[id],n),mt(byId[id])?whole(byId[id],999):Infinity,Number.isFinite(byId[id].q)?byId[id].q:99);else delete C[id];if(!C[id])delete C[id];const d=(C[id]||0)-was;if(d>0)ecm('add',[{x:byId[id],n:d}]);save();syncCart()}
 /* минус на одной штуке в корзине: товар стоит с нулём ZERO мс и сам пропадает, плюс возвращает его (Артём 23.12). Ноль не считается ни в сумме, ни в заказе, ни в оплате */
 const ZERO=4000,ZT={};
 function zeroQ(id){C[id]=0;save();syncCart();clearTimeout(ZT[id]);ZT[id]=setTimeout(()=>{if(C[id]!==0)return;delete C[id];if(!$('cbody').querySelector('.rbox'))syncCart()},ZERO)}
 function cartClick(e){const b=e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');if(!b)return false;
-  const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm;
-  if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+1);else if(b.dataset.dec){if(C[id]===1&&b.closest('.cl'))zeroQ(id);else setQ(id,(C[id]||0)-1)}else setQ(id,0);return true}
+  const id=b.dataset.add||b.dataset.inc||b.dataset.dec||b.dataset.rm,d=byId[id]?shg(byId[id]):1;
+  if(b.dataset.add||b.dataset.inc)setQ(id,(C[id]||0)+d);else if(b.dataset.dec){if(C[id]===d&&b.closest('.cl'))zeroQ(id);else setQ(id,(C[id]||0)-d)}else setQ(id,0);return true}
 function lines(z){return Object.keys(C).filter(id=>byId[id]&&(z||C[id]>0)).map(id=>({x:byId[id],n:C[id]}))}
-function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
+function totals(){let s=0,ask=0,q=0;lines().forEach(({x,n})=>{q+=mt(x)?1:n;const p=price(x);if(p==null)ask++;else s+=p*n});return{s,ask,q}}
 function syncCart(){
   document.querySelectorAll('.buy[data-id]').forEach(el=>{const x=byId[el.dataset.id];if(x)el.innerHTML=buyHtml(x)});
   const t=totals();$('cartn').hidden=!t.q;$('cartn').textContent=t.q;
   $('cartbar').hidden=!t.q;document.body.classList.toggle('hc',!!t.q);
-  $('cartbt').textContent='Корзина · '+t.q+' шт'+(t.s?' · '+rub(t.s):'');
+  /* метры на значке не складываем: такая строка — один товар. Список таких товаров нужен шапке и страницам товаров, у них каталога нет */
+  const M=lines().filter(l=>mt(l.x)).map(l=>l.x.id);try{if(M.length)localStorage.setItem('franmer-m',JSON.stringify(M));else localStorage.removeItem('franmer-m')}catch(e){}
+  $('cartbt').textContent='Корзина · '+t.q+' '+(M.length?(t.q%10===1&&t.q%100!==11?'товар':t.q%10>1&&t.q%10<5&&(t.q%100<12||t.q%100>14)?'товара':'товаров'):'шт')+(t.s?' · '+rub(t.s):'');
   if($('cdlg').open)drawCart();
 }
 /* «Поделиться» вместо «Скопировать заказ» (Артём 23.12, 19:20Z): системное окно телефона, в тексте только товары, количество и сумма */
 function shareText(){const t=totals();
-  return 'Заказ на сайте franmer-shop.ru\n\n'+lines().map(({x,n},i)=>{const p=price(x);return (i+1)+'. '+x.n+(x.u?' (б/у)':'')+(x.a?', арт. '+x.a:'')+', '+n+' шт, '+(p==null?'цена по запросу':rub(p*n))}).join('\n')
+  return 'Заказ на сайте franmer-shop.ru\n\n'+lines().map(({x,n},i)=>{const p=price(x);return (i+1)+'. '+x.n+(x.u?' (б/у)':'')+(x.a?', арт. '+x.a:'')+', '+n+' '+ed(x)+', '+(p==null?'цена по запросу':rub(p*n))}).join('\n')
    +'\n\nИтого: '+rub(t.s)+(t.ask?' и '+t.ask+' поз. с ценой по запросу':'')}
 const canShare=typeof navigator.share==='function';
+/* метры вписывают в поле: нажимать «+» пятьдесят раз никто не будет. Пока человек пишет, поле не перерисовываем */
+const qField=(x,n)=>mt(x)?'<label class="qm"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-qm="'+esc(x.id)+'" value="'+n+'" aria-label="Сколько метров"><i>м</i></label>':'<span>'+n+' '+ed(x)+'</span>';
+function qmSet(i){const id=i.dataset.qm,x=byId[id],n=+i.value.replace(/\D/g,'');if(!x)return;if(!n)i.value=C[id]||shg(x);else if(n!==C[id]){setQ(id,n);if(!$('cdlg').open)syncCart()}}
+$('cbody').addEventListener('change',e=>{if(e.target.dataset.qm&&!PAY.busy)qmSet(e.target)});
+$('cbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.qm){e.preventDefault();e.target.blur()}});
+$('cbody').addEventListener('focusin',e=>{if(e.target.dataset.qm)e.target.select()});
+$('cbody').addEventListener('input',e=>{if(e.target.dataset.qm){const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v}});
 function drawCart(){
-  const L=lines(),t=totals();
+  const L=lines(),t=totals(),fi=document.activeElement,fm=fi&&fi.dataset&&fi.dataset.qm&&$('cbody').contains(fi)?[fi.dataset.qm,fi.value,fi.selectionStart]:null;
   $('of').hidden=!L.length;$('cshare').hidden=!canShare||!L.length;
   payDraw(t);
   const V=lines(1);if(!V.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
-  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+artLine(x,'cn-a')+usedComparison(x,p,true)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button><span>'+n+' шт</span><button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>'+stkSum(x,n,p==null?'Цена по запросу':rub(p*n))+'<button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+artLine(x,'cn-a')+(usedComparison(x,p,true)||(ed(x)==='шт'||p==null?'':'<span class="sdl"><strong>'+rub(p)+'/'+ed(x)+'</strong></span>'))+rodT(x)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button>'+qField(x,n)+'<button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>'+stkSum(x,n,p==null?'Цена по запросу':rub(p*n))+'<button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
+  if(fm){const i=$('cbody').querySelector('[data-qm="'+fm[0]+'"]');if(i){i.value=fm[1];i.focus({preventScroll:true});try{i.setSelectionRange(fm[2],fm[2])}catch(e){}}}
 }
 /* ОСТАТКИ (Артём 24.12, 15:30 и 15:32Z). Главное: не продать того, чего нет. При входе остатки загружаются со списком товаров; в корзине проверяются незаметно, она никого не ждёт;
    на «Оплатить» проверка обязательна: /stock?ids=… спрашивает 1С в этот момент (свободный остаток Основного склада, юрлица сложены), одним запросом на всю корзину.
@@ -272,11 +291,11 @@ const STK={q:{},msg:null,sig:'',seq:0},stkSig=()=>JSON.stringify(lines().map(l=>
 const stkAsk=(ids,ms)=>{const P=[];for(let i=0;i<ids.length;i+=40)P.push(ids.slice(i,i+40));const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);
   return Promise.all(P.map(p=>window.__FRF('/stock?ids='+p.join(','),{cache:'no-store',signal:c.signal}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}))).finally(()=>clearTimeout(tm)).then(A=>{const q={};A.forEach(j=>{if(!j||typeof j.q!=='object'||!j.q)throw Error('q');Object.assign(q,j.q)});return q})};
 /* товара нет ни одной штуки — его нет и на сайте; в корзине строка остаётся с пометкой, пока покупатель сам не решит */
-function stkTake(q,cart){let gone=0;Object.entries(q).forEach(([id,v])=>{if(typeof v!=='number')return;const x=byId[id];if(!x)return;x.q=v;if(cart)STK.q[id]=v});
+function stkTake(q,cart){let gone=0;Object.entries(q).forEach(([id,v])=>{if(typeof v!=='number')return;const x=byId[id];if(!x)return;v=whole(x,v);x.q=v;if(cart)STK.q[id]=v});
   if(D){const n=D.items.length;D.items=D.items.filter(x=>!(typeof x.q==='number'&&x.q<=0));gone=n-D.items.length;if(gone){render();liveNums()}}}
-const stkLeft=q=>(q%10===1&&q%100!==11?'осталась ':q%10>=2&&q%10<=4&&(q%100<12||q%100>14)?'остались ':'осталось ')+q,
+const stkLeft=(q,x)=>x&&ed(x)!=='шт'?'осталось '+q+' '+ed(x):(q%10===1&&q%100!==11?'осталась ':q%10>=2&&q%10<=4&&(q%100<12||q%100>14)?'остались ':'осталось ')+q,
   stkShort=()=>lines().filter(l=>typeof STK.q[l.x.id]==='number'&&STK.q[l.x.id]<l.n).map(l=>({x:l.x,n:l.n,q:Math.max(0,STK.q[l.x.id])}));
-function stkSum(x,n,t){const q=STK.q[x.id];return typeof q!=='number'||q>=n||!n?'<span class="sum">'+t+'</span>':q<=0?'<span class="sum so">Закончился</span>':'<span class="sum so2">'+t+'<small>'+stkLeft(q)+' из '+n+'</small></span>'}
+function stkSum(x,n,t){const q=STK.q[x.id];return typeof q!=='number'||q>=n||!n?'<span class="sum">'+t+'</span>':q<=0?'<span class="sum so">Закончился</span>':'<span class="sum so2">'+t+'<small>'+stkLeft(q,x)+' из '+n+'</small></span>'}
 function stkQuiet(){const ids=lines().map(l=>l.x.id);if(!ids.length||PAY.busy)return;const my=++STK.seq;
   stkAsk(ids,12000).then(q=>{if(my!==STK.seq||PAY.busy)return;const was=JSON.stringify(stkShort().map(s=>[s.x.id,s.q]));stkTake(q,1);if($('cdlg').open&&!$('of').hidden&&!$('cbody').querySelector('.rbox')&&was!==JSON.stringify(stkShort().map(s=>[s.x.id,s.q])))drawCart()}).catch(()=>{})}
 function stkBox(){let e=$('ostk');if(!e){e=document.createElement('div');e.id='ostk';e.className='ostk';$('opay').before(e)}return e}
@@ -286,7 +305,7 @@ function stkDraw(){const e=stkBox(),S=stkShort();let m=STK.msg;if(m==='short'&&!
    fail:['Не получилось проверить остатки','Склад сейчас не ответил, поэтому оплату не открываем. Нажмите «Оплатить» ещё раз.'],
    unk:['Наличие пока не проверить','Склад не показал остаток: '+(STK.unk||'')+'. Уберите этот товар из корзины или попробуйте позже.'],
    short:[S.every(s=>!s.q)?(S.length>1?'Эти товары закончились':'Этот товар закончился'):'На складе столько нет','']}[m];
-  e.innerHTML='<b class="sh">'+(m==='go'?'<span class="spin"></span>':'')+T[0]+'</b>'+(T[1]?'<p>'+esc(T[1])+'</p>':'')+(m==='short'?'<ul>'+S.map(s=>'<li><span>'+esc(s.x.n)+(s.x.u?' (б/у)':'')+'</span><b>'+(s.q?stkLeft(s.q)+' из '+s.n:'закончился')+'</b></li>').join('')+'</ul><button type="button" class="sfix">'+(S.length===lines().length&&S.every(s=>!s.q)?'Убрать из корзины':'Исправить корзину')+'</button>':'');
+  e.innerHTML='<b class="sh">'+(m==='go'?'<span class="spin"></span>':'')+T[0]+'</b>'+(T[1]?'<p>'+esc(T[1])+'</p>':'')+(m==='short'?'<ul>'+S.map(s=>'<li><span>'+esc(s.x.n)+(s.x.u?' (б/у)':'')+'</span><b>'+(s.q?stkLeft(s.q,s.x)+' из '+s.n:'закончился')+'</b></li>').join('')+'</ul><button type="button" class="sfix">'+(S.length===lines().length&&S.every(s=>!s.q)?'Убрать из корзины':'Исправить корзину')+'</button>':'');
   const b=e.querySelector('.sfix');if(b)b.onclick=()=>{S.forEach(s=>setQ(s.x.id,s.q));STK.msg='fix';STK.sig=stkSig();drawCart()};
   return m==='short'}
 const stkSay=m=>{STK.msg=m;STK.sig=stkSig();payDraw(totals());if(m!=='go')try{$('ostk').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}};
@@ -313,7 +332,7 @@ $('of').addEventListener('submit',e=>{e.preventDefault();if($('oobtn').hidden||s
   const fail=why=>{const d=$('odone');d.hidden=false;d.className='rbox no';d.setAttribute('role','alert');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><h3>Заказ не отправлен</h3><p></p><p>Товары остались в корзине. Нажмите «Отправить заказ» ещё раз.</p>';d.querySelector('p').textContent=why;try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(err){}};
   let req;
   try{req=sendOrder({test:TEST,dost:SHIP.on?dostInfo():undefined,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:an?(an+($('ocom').value.trim()?'\nПишет покупатель: '+$('ocom').value.trim():'')).slice(0,1000):$('ocom').value.trim(),
-      items:lines().map(({x,n})=>({id:x.id,n:x.n+(x.u?' (б/у)':'')+(x.a?', арт. '+x.a:''),q:n,p:price(x),img:x.img||'',a:''/* артикул уже в названии: так он точно виден Тае в письме */}))},ctl)}catch(err){req=Promise.reject(err)}
+      items:lines().map(({x,n})=>({id:x.id,n:x.n+(x.u?' (б/у)':'')+(x.a?', арт. '+x.a:'')+perT(x),q:n,p:price(x),img:x.img||'',a:''/* артикул уже в названии: так он точно виден Тае в письме */}))},ctl)}catch(err){req=Promise.reject(err)}
   req.then(j=>{
     if(j&&(j.success===true||j.success==='true')){const ph=$('ophone').value.trim();if(!TEST)ecm('purchase',lines(),{id:'z'+Date.now()});C={};save();syncCart();
       const d=document.createElement('div');d.className='rbox ok';d.setAttribute('role','status');d.innerHTML='<svg class="ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Заказ отправлен</h3><p>'+(ng?'Проверим, сможем ли доставить, и сообщим цену по номеру <b></b>. Платить сейчас не нужно.':an?'Посчитаем доставку и сообщим вам по номеру <b></b>. Платить сейчас не нужно.':'Менеджер перезвонит по номеру <b></b> и подтвердит наличие и цену.')+'</p><button type="button" class="rb">Готово</button>';d.querySelector('b').textContent=ph;d.querySelector('.rb').onclick=()=>$('cdlg').close();$('cbody').replaceChildren(d);$('cdlg').querySelector('.dbody').scrollTop=0;$('cdlg').scrollTop=0}
@@ -335,7 +354,7 @@ const openCart=from=>{if(!D)return;cartShow();if(!lay())layPut([],from!==1)};
   toCart=()=>{const L=lay();if(L&&L.length)back(L.length)},
   go=s=>{const L=lay();if(!L)layPut([],1);const M=lay();POS[M.length]=M.length?W.scrollTop:0;layPut([...M,s],1);draw(0)},
   sec=()=>D.groups.filter(g=>D.items.some(x=>x.g===g.id)),
-  tile=x=>'<div class="lt"><button type="button" data-lp="'+esc(x.id)+'"><span class="li">'+pic(x)+'</span><span class="ln">'+esc(x.n)+(x.u?' <b class="lu">б/у</b>':'')+'</span>'+artLine(x,'la')+'<b class="lpr">'+sdMini(x,price(x))+rub(price(x))+'</b></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>',
+  tile=x=>'<div class="lt"><button type="button" data-lp="'+esc(x.id)+'"><span class="li">'+pic(x)+'</span><span class="ln">'+esc(x.n)+(x.u?' <b class="lu">б/у</b>':'')+'</span>'+artLine(x,'la')+'<b class="lpr">'+sdMini(x,price(x))+rub(price(x))+per(x)+'</b></button><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div>',
   same=x=>D.items.filter(y=>y.g===x.g&&y.id!==x.id&&!!y.p===!!x.p&&hasPh(y)).slice(0,8);
  /* описание с размерами — из базы знаний чата, там, где оно есть; веса у товаров в 1С нет */
  const info=x=>{const e=$('linf');if(!e)return;const t=INF&&INF[x.id]&&INF[x.id].t;e.hidden=!t;if(t)e.lastChild.textContent=t;
@@ -404,7 +423,9 @@ const SHIP={on:CARS,y:true,c:null,a:null,q:null,key:'',at:0,s:'',seq:0,busy:fals
    Цену даёт только сервер (/stock?ship=region). Он старый или молчит: спрашиваем машины, как раньше, а выдуманной цены не показываем */
 const isReg=v=>!!v&&!/^(россия,?\s*)?((г\.?|город)\s*)?(москва|зеленоград)(?![а-яё])|^(россия,?\s*)?московская обл/i.test(v.trim()),reg=()=>SHIP.rg,
  /* нужна ли улица: Москва и область всегда, регион только до двери (или если сервер без дома не считает) */
- far=()=>!COPY&&!!SHIP.c&&!SHIP.c.home&&isReg(SHIP.c.v),wantA=()=>!!SHIP.c&&(!far()||!!reg()&&!regWhy(reg())&&(SHIP.s==='door'||reg().why==='addr'||SHIP.srv!==2&&!!SHIP.a)),
+ /* жёсткая труба 3 м: к пункту Яндекса и в нашу «грузовую» (260 см) не помещается. Денег за её доставку не берём ни в Москве, ни в регионе: заказ уходит без оплаты, доставку посчитает менеджер (до решения Артёма, 29.12). Самовывоз с оплатой, как у всех */
+ rods=()=>lines().filter(l=>rod(l.x)),
+ far=()=>!COPY&&!!SHIP.c&&(rods().length>0||!SHIP.c.home&&isReg(SHIP.c.v)),wantA=()=>!!SHIP.c&&(!far()||!!reg()&&!regWhy(reg())&&(SHIP.s==='door'||reg().why==='addr'||SHIP.srv!==2&&!!SHIP.a)),
  dn=n=>'От '+n+(n%10===1&&n%100!==11?' дня':' дней'),nmz=L=>{const a=(L||[]).slice(0,3).map(n=>'«'+n+'»').join(', ');return a+((L||[]).length>3?' и ещё '+(L.length-3):'')};
 /* Отказов покупателю нет (Артём 29.12, 20:42: «Так не хочу я, чтобы такие ответы клиентам писал сайт»). Не посчитать цену (нет веса, большой товар, Яндекс не ответил) — заказ уходит без оплаты, доставку посчитает менеджер.
    askW — такой ли сейчас заказ и почему. regWhy — заказ из одной химии: в регионы её не отправляем, только со склада */
@@ -416,9 +437,9 @@ function askW(){const j=far()?reg():null;if(!j||!SHIP.on||!SHIP.y||j.why==='addr
 /* пометка для письма Тае: город, способ, почему не посчитано */
 function askNote(){const A=askW();if(!A)return '';const cut=L=>{const a=L.slice(0,5).map(n=>'«'+(n.length>60?n.slice(0,60)+'…':n)+'»').join(', ');return a+(L.length>5?' и ещё '+(L.length-5):'')},
   V=A.w==='ves'?A.names:SHIP.ru?lines().filter(l=>!SHIP.ru[l.x.id]&&l.x.g!=='chem').map(l=>l.x.n):[],
-  W={big:'Тяжелее или больше, чем Яндекс берёт: '+(A.names.length?cut(A.names):'весь заказ вместе')+'.',far:'В этот регион Яндекс берёт только до 15 кг: '+(A.names.length?cut(A.names):'весь заказ вместе')+'.',chem:'Химию в регионы не отправляем, покупателю сказано забрать её со склада: '+cut(A.names)+'.',nogo:'Яндекс по этому адресу не возит, проверить, сможем ли доставить.','':'Яндекс не ответил, цена не посчиталась.'}[A.w];
-  return 'Доставка в регион: '+SHIP.c.v+', '+(SHIP.s==='door'?'курьером до двери':'в пункт выдачи')+'. Доставку посчитать и сообщить покупателю. Заказ не оплачен.'+(W?' '+W:'')+(V.length?' Нет веса или размеров: '+cut(V)+'.':'')}
-function regDraw(){const on=far(),j=on?reg():null,A=askW(),W=j?regWhy(j)||(A&&[A.w==='nogo'?'Проверим, сможем ли доставить, и сообщим цену':'Стоимость доставки посчитаем и сообщим вам','Сейчас платить не нужно.'+(A.w==='chem'?' Химию в регионы не отправляем, её можно забрать со склада: '+nmz(A.names)+'. Остальное отправим.':'')]):null,no_=!!W&&!A,B=$('oreg');const nc=!SHIP.c&&!est();$('oshs').hidden=$('oshw').hidden=on||nc;$('owcars').innerHTML=on?'Куда привезти':'Выберите машину'+(SHIP.c&&!SHIP.a&&!est()?'<small>Введите улицу и дом, покажем цену</small>':'');$('owcars').hidden=nc||on&&(!j||!j.ok&&!A)||no_;B.hidden=!on||!j||!j.ok&&!A||no_;$('orgh').hidden=B.hidden;$('oshno').classList.toggle('calm',!!W);$('oself').hidden=!!A;
+  W={big:rods().length?'Жёсткая труба, длина палки '+Math.max(...rods().map(l=>shg(l.x)))+' м, нужна длинная машина: '+cut(A.names)+'.':'Тяжелее или больше, чем Яндекс берёт: '+(A.names.length?cut(A.names):'весь заказ вместе')+'.',far:'В этот регион Яндекс берёт только до 15 кг: '+(A.names.length?cut(A.names):'весь заказ вместе')+'.',chem:'Химию в регионы не отправляем, покупателю сказано забрать её со склада: '+cut(A.names)+'.',nogo:'Яндекс по этому адресу не возит, проверить, сможем ли доставить.','':'Яндекс не ответил, цена не посчиталась.'}[A.w];
+  return (isReg(SHIP.c.v)?'Доставка в регион: ':'Доставка: ')+SHIP.c.v+', '+(SHIP.s==='door'?'курьером до двери':'в пункт выдачи')+'. Доставку посчитать и сообщить покупателю. Заказ не оплачен.'+(W?' '+W:'')+(V.length?' Нет веса или размеров: '+cut(V)+'.':'')}
+function regDraw(){const on=far(),j=on?reg():null,A=askW(),W=j?regWhy(j)||(A&&[A.w==='nogo'?'Проверим, сможем ли доставить, и сообщим цену':'Стоимость доставки посчитаем и сообщим вам','Сейчас платить не нужно.'+(rods().length?' Труба длиной '+Math.max(...rods().map(l=>shg(l.x)))+' м в обычную посылку не помещается, её доставку считаем отдельно.':'')+(A.w==='chem'?' Химию в регионы не отправляем, её можно забрать со склада: '+nmz(A.names)+'. Остальное отправим.':'')]):null,no_=!!W&&!A,B=$('oreg');const nc=!SHIP.c&&!est();$('oshs').hidden=$('oshw').hidden=on||nc;$('owcars').innerHTML=on?'Куда привезти':'Выберите машину'+(SHIP.c&&!SHIP.a&&!est()?'<small>Введите улицу и дом, покажем цену</small>':'');$('owcars').hidden=nc||on&&(!j||!j.ok&&!A)||no_;B.hidden=!on||!j||!j.ok&&!A||no_;$('orgh').hidden=B.hidden;$('oshno').classList.toggle('calm',!!W);$('oself').hidden=!!A;
   const b=$('oshno');if(!b._h)b._h=b.querySelector('b').textContent,b._p=b.querySelector('p').textContent;b.querySelector('b').textContent=W?W[0]:b._h;b.querySelector('p').textContent=W?W[1]:b._p;
   $('osy').nextElementSibling.textContent=A&&A.w==='nogo'?'Доставка':'Привезёт Яндекс Доставка';if(!on)return;$('oshno').hidden=!W;if(!j){$('oshn').textContent=SHIP.busy?'Считаем доставку…':'';return}
   const n=$('oshn'),bad=!W&&!SHIP.busy&&(!j.ok||!j.pvz.ok&&!j.door.ok&&!j.door.need);n.textContent=A&&A.w===''&&!SHIP.busy?'Сейчас цену посчитать не получилось.':bad?(j.why==='addr'?'':'Не удалось посчитать доставку.'):A?'':!W&&j.ok&&!SHIP.busy&&(j.pvz.ok||j.door.ok)?(SHIP.a?'Стоимость посчитана по вашему адресу.':'Стоимость посчитана по вашему городу.')+' Срок считает Яндекс, он может измениться.':'';
@@ -460,7 +481,7 @@ const shipSrv=()=>SHIP.srvp||(SHIP.srvp=COPY?Promise.resolve(0):shipApi('/stock?
  /* сервер перезапускался или связь моргнула: ответ не запоминаем навсегда, спросим снова */
  again=()=>setTimeout(()=>{SHIP.srvp=null},15000);
 function shipDraw(){wayDraw();shipSrv();
-  $('ostr').hidden=!wantA();$('ors').hidden=!!SHIP.c;$('ors').firstElementChild.hidden=!SHIP.ru||!lines().every(l=>SHIP.ru[l.x.id]&&l.x.g!=='chem');regDraw();if(far())return;
+  $('ostr').hidden=!wantA();$('ors').hidden=!!SHIP.c;$('ors').firstElementChild.hidden=!SHIP.ru||!lines().every(l=>SHIP.ru[l.x.id]&&l.x.g!=='chem'&&!rod(l.x));regDraw();if(far())return;
   for(const k in SI){const c=$(SI[k]),b=c.parentNode,r=shipQ(k),no=!!(r&&!r.ok);c.checked=SHIP.s===k&&!no;c.disabled=no;b.classList.toggle('no',no);b.classList.toggle('far',!!(r&&r.no));
     b.querySelector('em').innerHTML=r?(r.ok?(est()?'<small>примерно</small>':'')+rub(r.sum):shipBad(r)):(SHIP.busy?'считаю…':'')}
   const both=SHIP.q&&!shipQ('car').ok&&!shipQ('truck').ok;
@@ -475,6 +496,8 @@ function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,su
   if(!SHIP.c||!far()&&!SHIP.a){SHIP.q=null;SHIP.key='';SHIP.rg=null;SHIP.busy=false;return}
   /* цена зависит только от адреса; старше десяти минут считаем заново. Сбой сами не повторяем, только по кнопке */
   const adr=SHIP.a?SHIP.a.q||SHIP.a.v:SHIP.c.v,rg=far(),I=rg?lines().map(({x,n})=>({id:x.id,q:n})):null,key=rg?adr+'|'+JSON.stringify(I)+'|'+(SHIP.pt||''):adr;if(key===SHIP.key&&(SHIP.busy||SHIP.q&&Date.now()-SHIP.at<6e5))return;
+  /* труба: Яндекс не спрашиваем, ответ известен */
+  if(rg&&rods().length){SHIP.seq++;SHIP.key=key;SHIP.at=Date.now();SHIP.busy=false;SHIP.pts=false;SHIP.pt='';SHIP.radr=adr;SHIP.rcity=SHIP.c.v;SHIP.rit=JSON.stringify(I);const no={ok:false,no:false,need:false};SHIP.rg={v:'rg2',ok:false,why:'big',names:rods().map(l=>l.x.n),pvz:no,door:no,pts:[]};SHIP.q={pvz:no,door:no};SHIP.s='door';return}
   const my=++SHIP.seq,kin=rg&&SHIP.rg&&SHIP.rcity===SHIP.c.v&&(SHIP.rg.ok||/^(ves|big|far|chem)$/.test(SHIP.rg.why)&&SHIP.rit===JSON.stringify(I)),same=kin&&SHIP.radr===adr;SHIP.key=key;SHIP.at=Date.now();SHIP.q=null;SHIP.busy=true;if(!same){if(!kin)SHIP.rg=null;SHIP.pts=false;if(SHIP.pt){SHIP.pt='';SHIP.key=rg?adr+'|'+JSON.stringify(I)+'|':key}}if(rg!==/^(pvz|door)$/.test(SHIP.s))SHIP.s='';
   /* сбой, «занято» или нет ответа: сами спрашиваем ещё дважды, покупатель видит «Считаем доставку…». Потом «Не удалось посчитать» и кнопка (Артём 29.12: регионы работают, «подключаем» больше не пишем) */
   const body=rg&&Object.assign({a:adr,items:I,pt:SHIP.pt||''},SHIP.a?{}:{c:1}),t0=Date.now(),good=j=>!!j&&/^rg[12]$/.test(j.v)&&(j.ok===true?[j.pvz,j.door].some(r=>r&&(r.ok||r.no||r.need)):/^(msk|chem|ves|far|big|addr)$/.test(j.why)),
@@ -708,10 +731,10 @@ const turn=()=>{try{return localStorage.getItem(FK)==='1'?1:0}catch(e){return 0}
 function seller(){const L=lines();if(!COPY||!L.length)return null;if(PRIMER)return 1;const a=fits(L,onA),b=fits(L,onB);return a&&b?turn():a?0:b?1:-1}
 /* деление выключено, а целиком нет ни у одной: говорим, сколько можно купить одним платежом */
 function lack(){if(SPLIT||seller()!==-1)return '';const L=lines(),w=f=>L.reduce((s,l)=>s+price(l.x)*Math.min(l.n,f(l.x)),0),f=w(onA)>=w(onB)?onA:onB;
-  return 'Такого количества сейчас нет. Можно купить: '+L.filter(l=>l.n>f(l.x)).map(l=>l.x.n+', '+f(l.x)+' шт').join('; ')+'. Уменьшите количество.'}
+  return 'Такого количества сейчас нет. Можно купить: '+L.filter(l=>l.n>f(l.x)).map(l=>l.x.n+', '+f(l.x)+' '+ed(l.x)).join('; ')+'. Уменьшите количество.'}
 function twoParts(){if(!SPLIT||seller()!==-1)return null;const L=lines(),A=L.map(l=>({x:l.x,n:Math.min(l.n,onA(l.x)),of:l.n})),B=L.map((l,i)=>({x:l.x,n:l.n-A[i].n,of:l.n})),d=SHIP.on?shipSum():0;
   return[A,B].map((K,i)=>{K=K.filter(l=>l.n>0);return{L:K,s:K.reduce((s,l)=>s+price(l.x)*l.n,0)+(i?0:d),d:i?0:d}})}
-function partsHtml(P,paid){return '<ol class="p2">'+P.map((p,i)=>'<li class="'+(i<paid?'ok':i===paid?'now':'')+'"><i>'+(i<paid?'✓':i+1)+'</i><div><b>Часть '+(i+1)+'</b><span>'+(lines().length===1?p.L[0].n+' шт из '+p.L[0].of:p.L.map(l=>esc(l.x.n)+', '+l.n+' шт').join('<br>'))+'</span>'+(p.d?'<em>с доставкой за '+rub(p.d)+'</em>':'')+'</div><div class="r"><b>'+rub(p.s)+'</b>'+(paid==null?'':'<span>'+(i<paid?'Оплачено':'Не оплачено')+'</span>')+'</div></li>').join('')+'</ol>'}
+function partsHtml(P,paid){return '<ol class="p2">'+P.map((p,i)=>'<li class="'+(i<paid?'ok':i===paid?'now':'')+'"><i>'+(i<paid?'✓':i+1)+'</i><div><b>Часть '+(i+1)+'</b><span>'+(lines().length===1?p.L[0].n+' '+ed(p.L[0].x)+' из '+p.L[0].of:p.L.map(l=>esc(l.x.n)+', '+l.n+' '+ed(l.x)).join('<br>'))+'</span>'+(p.d?'<em>с доставкой за '+rub(p.d)+'</em>':'')+'</div><div class="r"><b>'+rub(p.s)+'</b>'+(paid==null?'':'<span>'+(i<paid?'Оплачено':'Не оплачено')+'</span>')+'</div></li>').join('')+'</ol>'}
 function payTwo(P,paid,bad){const all=paid>=2,z=P[0].s+P[1].s;
   if(all){const h=partsHtml(P,2);C={};save();syncCart();const d=payBox('ok','Весь заказ оплачен',['Заказ № ТЕСТ на '+rub(z)+'.','Вопросы по заказу: +7 (495) 565-32-70.'],[['Готово',payClose]]);d.querySelector('h3').insertAdjacentHTML('afterend',h);return}
   const d=payBox(bad?'no':'wait',bad?'Часть '+(paid+1)+' не оплачена':'Осталось оплатить часть 2',[],[]);
@@ -787,7 +810,7 @@ window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),q=u.
  const no=!!rk&&!q.get('SignatureValue');for(const k of['pay','OutSum','InvId','SignatureValue','Culture','IsTest','Shp_t'])q.delete(k);history.replaceState(history.state,'',u.href);payCheck(t,0,no)},{once:true});
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
   const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;
-  const n=L.length,a=n%10,b=n%100,w=a===1&&b!==11?'позиция':a>=2&&a<=4&&(b<12||b>14)?'позиции':'позиций',lo=rub(Math.min(...L.map(price)));
+  const n=L.length,a=n%10,b=n%100,w=a===1&&b!==11?'позиция':a>=2&&a<=4&&(b<12||b>14)?'позиции':'позиций',P=L.filter(x=>ed(x)!=='м'),lo=rub(Math.min(...(P.length?P:L).map(price)));
   document.querySelectorAll('.hero p,.seo p').forEach(p=>p.childNodes.forEach(t=>{if(t.nodeType===3)t.nodeValue=t.nodeValue.replace(/\d+ (позиция|позиции|позиций)/g,n+' '+w).replace(/от [\d\s]+₽/g,'от '+lo)}));
 }
 // Выбор раздела без перезагрузки. Прямые ссылки остаются обычными страницами.
@@ -895,9 +918,9 @@ Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('patch.json',{cache:'
   d.items.forEach(x=>x.href=tovar(x));   // адрес считается по имени из каталога, до замены на полное, как в seo_build.py
   /* 12.12: 1С режет «Наименование» на 100 знаках («…6,12м на»); полное — из «Полного наименования» (retail.json), без страны в конце */
   d.items.forEach(x=>{const r=RT[x.id];if(!r||!r.name||!x.n||x.n.length<94)return;let f=r.name.replace(/^б\/у\s+/i,'').trim();if(!f.startsWith(x.n.trim()))return;f=f.replace(/,?\s*\([А-ЯЁ][а-яёА-ЯЁ -]*\)\s*$/,'').replace(/[,\s]+$/,'');if(f.length>x.n.trim().length)x.n=f});
-  d.items=d.items.filter(x=>price(x)!=null);d.items.forEach(x=>{if(x.q===0&&C[x.id]>0){byId[x.id]=x;STK.q[x.id]=0}}); // закончилось, пока лежало в корзине: строка остаётся с пометкой
+  d.items=d.items.filter(x=>price(x)!=null);d.items.forEach(x=>{x.q=whole(x,x.q)});d.items.forEach(x=>{if(x.q===0&&C[x.id]>0){byId[x.id]=x;STK.q[x.id]=0}}); // закончилось, пока лежало в корзине: строка остаётся с пометкой
   d.items=d.items.filter(x=>!(typeof x.q==='number'&&x.q<=0));   // на сайте только товар со свободным остатком из 1С
-  D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);
+  D=d;D.groups.forEach(g=>G[g.id]=g.name);D.items.forEach(x=>byId[x.id]=x);D.items.forEach(x=>{if(mt(x)&&C[x.id]>0)C[x.id]=Math.min(step(x,C[x.id]),x.q||Infinity,whole(x,999))});
   tiles();spotPut();render();syncCart();goHash();liveNums();spotGo();window.dispatchEvent(new Event('franmer:ready'));
   /* сервер отдаёт список остатков сразу, но прежний, и только тогда берёт из 1С новый. Поэтому при входе спрашиваем ещё раз: проданное исчезает. Дальше, пока человек ходит по странице, остатки не трогаем */
   const again=k=>setTimeout(()=>window.__FRF('/q.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.q)return;if(j.t!==window.__frT){window.__frT=j.t;Object.keys(STK.q).forEach(id=>delete j.q[id]);stkTake(j.q);return}if(k<2&&Date.now()-Date.parse(j.t+'+03:00')>15e4)again(k+1)}).catch(()=>{}),k?8000:4000);again(0);

@@ -26,6 +26,8 @@ def reason(x):
         return 'без остатка'
     if S.used(x):
         return 'б/у'
+    if x.get('ed') == 'м':   # цена за метр: в фиде её примут за цену товара целиком
+        return 'в метрах'
     if CHUZHOE.search(x.get('cap') or ''):
         return 'фото не этого товара'
     return None
