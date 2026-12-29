@@ -290,7 +290,7 @@ function stkDraw(){const e=stkBox(),S=stkShort();let m=STK.msg;if(m==='short'&&!
   const b=e.querySelector('.sfix');if(b)b.onclick=()=>{S.forEach(s=>setQ(s.x.id,s.q));STK.msg='fix';STK.sig=stkSig();drawCart()};
   return m==='short'}
 const stkSay=m=>{STK.msg=m;STK.sig=stkSig();payDraw(totals());if(m!=='go')try{$('ostk').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}};
-function check(){const err=!$('oname').value.trim()?'Укажите имя.':((v=>v.replace(/\D/g,'').length<(v.startsWith('+7')?11:10))($('ophone').value.trim())?'Укажите телефон, чтобы мы могли перезвонить.':'');$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
+function check(){const err=!$('oname').value.trim()?'Укажите имя.':((v=>v.replace(/\D/g,'').length<(v.startsWith('+7')?11:10))($('ophone').value.trim())?'Укажите телефон, чтобы мы могли перезвонить.':PAY.on&&!FOK.omail($('omail').value.trim())?'Укажите электронную почту, на неё придёт чек об оплате.':'');if(/почту/.test(err)){need('omail');$('omail').scrollIntoView({block:'center',behavior:'smooth'})}$('oerr').hidden=!err;$('oerr').textContent=err;return !err}
 /* 22.12 заказ принимает сервер FRANMER в России (имя, телефон, почта и комментарий остаются на нём). Не ответил за 18 секунд — заказ уходит как раньше, через Google, с пометкой srv: по ней Артёму приходит письмо о сбое. Вернуть прежнюю отправку: OWN=false */
 const OWN=true,ajax=(f,ms,ctl)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms),ab=()=>c.abort();ctl.signal.addEventListener('abort',ab);return f(c.signal).then(r=>r.json().catch(()=>({}))).finally(()=>{clearTimeout(tm);ctl.signal.removeEventListener('abort',ab)})},
   post=(b,sg)=>({method:'POST',signal:sg,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
@@ -743,7 +743,7 @@ function payGo(b,done){const t=totals();PAY.busy=true;$('opay').disabled=true;b.
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
     payErr('Не получилось открыть оплату. Попробуйте ещё раз через пару минут.');
   }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Попробуйте ещё раз через пару минут.')})};
-if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;SHIP.on=CARS&&!!j.ship;SHIP.q=null;SHIP.key='';if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
+if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;$('omail').required=true;SHIP.on=CARS&&!!j.ship;SHIP.q=null;SHIP.key='';if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
 window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),q=u.searchParams,rk=q.get('InvId')&&q.get('Shp_t'),t=q.get('pay')||rk;if(!t||!/^[\w-]{16,64}$/.test(t))return;
  /* возврат из Робокассы: подпись приходит только после оплаты; верим не ей, а серверу */
  const no=!!rk&&!q.get('SignatureValue');for(const k of['pay','OutSum','InvId','SignatureValue','Culture','IsTest','Shp_t'])q.delete(k);history.replaceState(history.state,'',u.href);payCheck(t,0,no)},{once:true});
