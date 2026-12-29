@@ -127,11 +127,13 @@ const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.t
 const APP=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 /* та же страница открывается и на /gendir (gendir/index.html подставляет SVK). Там своя память телефона, свой значок и свои уведомления, а вместо кода
    хранится пропуск от сервера: он сам помнит, чья это «Сводка» */
-const SVK=window.SVK||{},GD=!!SVK.gd,KS_='franmer-svodka'+(SVK.s||'');
+const SVK=window.SVK||{},GD=!!SVK.gd,ART=!!SVK.art,   /* ART: адрес владельца /svodkaart */
+  KS_='franmer-svodka'+(SVK.s||'');
 let CODE=LS.g(KS_)||'',D=null,HOST=0,TM=0,KAB='';
 if(!CODE){try{const p=JSON.parse(LS.g('franmer-partner')||'null');if(p&&p.o&&p.c&&!(GD&&(p.cl||p.vw)))CODE=String(p.c)}catch(e){}}
 if(GD){const f=$('inf');f.querySelector('b').textContent='Впиши код владельца';f.querySelector('p').textContent='Нужен один раз. На телефоне код не остаётся.'}
 if(GD&&CODE&&!/^sd\./.test(CODE)){KAB=CODE;CODE=''}
+if(ART)$('inf').querySelector('b').textContent='Впиши код владельца';
 const MON='января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' '),WD='воскресенье понедельник вторник среда четверг пятница суббота'.split(' ');
 const rub=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0₽';
 const mln=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',').replace(',0','')+'\u00a0млн\u00a0₽':rub(n);
@@ -165,6 +167,7 @@ async function load(q){clearTimeout(TM);const r=await api('get');
   if(r.http===401||r.http===403||r.http===429){if(!OLDC&&r.http!==429)LS.s(KS_,null);CODE='';login(r.message||'Код не подошёл.');return r}
   if(!r.ok){if(D){if(!q)note(r.message);return r}if(!$('in').hidden){$('inm').textContent=r.message||'Не получилось.';$('ingo').disabled=false;return}
     $('pg').hidden=false;$('pg').innerHTML='<h1>Сводка</h1><div class="c bad"><b>Не открылась</b><p>'+esc(r.message||'Не получилось.')+'</p></div><button class="b2" id="again">Попробовать ещё раз</button>';$('again').onclick=()=>load();return}
+  if(ART&&r.u==='d'){if(!OLDC)LS.s(KS_,null);CODE='';login('Это код генерального директора. Здесь нужен код владельца.');return{ok:false}}
   LS.s(KS_,CODE);if(OLDC){if(OLDC!==CODE){for(const k in HI)delete HI[k];for(const k in CARD)delete CARD[k];OPEN.clear();OPD=OPF=''}OLDC=''}D=r;if(HI.day!==r.today){for(const k in HI)delete HI[k];HI.day=r.today}pass();draw();goto1();if(r.busy)TM=setTimeout(load,8000);return r}
 /* нажал на уведомление: открываем именно эту карточку. В адресе случайная метка, не имя */
 let WANT=(/^#k=([0-9a-f]{12}|z[0-9a-f]{16}|new|pay|inv|vis|ks|tk|pm|vp|lk|nl|sb)$/.exec(location.hash)||[])[1]||'';if(WANT)try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -465,12 +468,14 @@ AU.onended=()=>{if(ST==='load'||ST==='prep')return;ST='off';paint()};AU.onpause=
 /* уведомления: на айфоне работают только со значка на экране «Домой» */
 const k8=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 async function bell(){const b=$('pu');if(!b)return;
-  if(IOS&&!APP){b.innerHTML='<h2>Значок и уведомление</h2><div class="c">Чтобы приходили уведомления, вынеси сводку на экран «Домой».<ol><li>Открой эту страницу в Safari.</li><li>Нажми «Поделиться», квадрат со стрелкой вверх.</li><li>Выбери «На экран „Домой“» и «Добавить».</li><li>Открой сводку новым значком.</li></ol></div>';return}
+  const up=()=>{const q=$('pg').querySelector('.dirs');if(ART&&IOS&&q)q.before(b)};   /* новый значок: пока уведомления не включены, просьба стоит сверху, а не в папке «Ещё» */
+  if(IOS&&!APP){up();b.innerHTML='<h2>Значок и уведомление</h2><div class="c">Чтобы приходили уведомления, вынеси сводку на экран «Домой».<ol><li>Открой эту страницу в Safari.</li><li>Нажми «Поделиться», квадрат со стрелкой вверх.</li><li>Выбери «На экран „Домой“» и «Добавить».</li><li>Открой сводку новым значком.</li></ol></div>';return}
   if(!('serviceWorker'in navigator)||!window.PushManager||!window.Notification){b.innerHTML='';return}
   let s=null;try{s=await (await navigator.serviceWorker.ready).pushManager.getSubscription()}catch(e){}
   if(s&&D.u&&Notification.permission==='granted'&&LS.g(KS_+'-push')&&LS.g(KS_+'-push')!==D.u){const u=D.u,r=await api('sub',{body:{sub:s.toJSON(),q:1},ms:45000});if(r.ok&&D.u===u){LS.s(KS_+'-push',u);D.push=1}}   /* сменился вход: телефон молча переходит к нему */
-  if(s&&Notification.permission==='granted'&&LS.g(KS_+'-push')&&D.push!==0){b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомления на этом телефоне включены. О чём писать, выбери выше, в строке «Уведомления».</p>';return}
-  b.innerHTML='<h2>Уведомления</h2><div class="c">Телефон напишет сразу, как что-то произойдёт: кто, сколько и за что. Каждый вид можно выключить выше, в строке «Уведомления». Имена и суммы будут видны на экране блокировки.<button class="go" id="pon" type="button">Включить уведомления</button><p class="msg" id="pom" role="status"></p></div>';
+  if(s&&Notification.permission==='granted'&&LS.g(KS_+'-push')&&D.push!==0){if(ART&&IOS&&LS.g(KS_+'-push')&&!LS.g(KS_+'-old')){up();b.innerHTML='<h2>Уведомления</h2><div class="c"><b style="font-weight:650">Здесь уведомления включены</b><p style="margin-top:4px">Теперь удали с экрана «Домой» прежний значок «Сводка». Пока он стоит, каждое уведомление приходит дважды.</p><button class="go" id="pold" type="button">Прежний значок удалён</button></div>';$('pold').onclick=()=>{LS.s(KS_+'-old','1');bell()};return}
+    b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомления на этом телефоне включены. О чём писать, выбери выше, в строке «Уведомления».</p>';return}
+  up();b.innerHTML='<h2>Уведомления</h2><div class="c">Телефон напишет сразу, как что-то произойдёт: кто, сколько и за что. Каждый вид можно выключить '+(ART&&IOS?'в папке «Ещё»':'выше')+', в строке «Уведомления». Имена и суммы будут видны на экране блокировки.<button class="go" id="pon" type="button">Включить уведомления</button><p class="msg" id="pom" role="status"></p></div>';
   $('pon').onclick=async()=>{const m=t=>{$('pom').textContent=t};let p;try{p=await Notification.requestPermission()}catch(e){p='default'}
     if(p!=='granted')return m('Телефон запретил уведомления. Разреши их так: Настройки, Уведомления, Сводка.');
     $('pon').disabled=true;m('Включаю…');
@@ -478,7 +483,7 @@ async function bell(){const b=$('pu');if(!b)return;
       await (await caches.open(KS_)).put('note',new Response('1'));
       const r=await api('sub',{body:{sub:q.toJSON()},ms:45000});
       if(!r.ok){$('pon').disabled=false;return m(r.message||'Не получилось. Попробуй ещё раз.')}
-      LS.s(KS_+'-push',D.u||'1');D.push=1;m('Включено. Сейчас придёт проверочное уведомление.')}
+      LS.s(KS_+'-push',D.u||'1');D.push=1;m('Включено. Сейчас придёт проверочное уведомление.');if(ART)setTimeout(bell,4000)}
     catch(e){$('pon').disabled=false;m('Не получилось включить. Попробуй ещё раз.')}}}
 
 /* сдёрнул вниз: сервер заново спрашивает 1С и Метрику, страница показывает ход и на какое время данные. Связь пропала: всё прежнее остаётся.
@@ -498,7 +503,7 @@ function fin(t,bad){RUN=0;pt(52,'fin'+(bad?' no':''),t,1);LT=setTimeout(()=>pt(0
 const SRCN={op:'1С',iv:'1С',sg:'1С',kl:'1С',vs:'Метрика',st:'Метрика',vp:'вопросы сотрудников'};
 const lost=s=>{const L=[...new Set((s.er||[]).map(k=>SRCN[k]).filter(Boolean))];return L.length?'Не ответили: '+L.join(', ')+'. Там прежние данные':''};
 /* вышла новая версия страницы: сравниваем метки файлов */
-const tags=()=>Promise.all([location.pathname,...(GD?['./']:[]),...[...document.querySelectorAll('script[src]')].map(x=>x.getAttribute('src'))].map(u=>fetch(u,{method:'HEAD',cache:'no-cache'}).then(r=>r.ok?r.headers.get('etag')||r.headers.get('last-modified')||'':'').catch(()=>''))).then(a=>a.every(Boolean)?a.join('|').replace(/W\//g,''):'').catch(()=>'');
+const tags=()=>Promise.all([location.pathname,...(SVK.home?['./']:[]),...[...document.querySelectorAll('script[src]')].map(x=>x.getAttribute('src'))].map(u=>fetch(u,{method:'HEAD',cache:'no-cache'}).then(r=>r.ok?r.headers.get('etag')||r.headers.get('last-modified')||'':'').catch(()=>''))).then(a=>a.every(Boolean)?a.join('|').replace(/W\//g,''):'').catch(()=>'');
 async function fresh(){if(RUN||!CODE||!D)return;RUN=1;clearTimeout(LT);const t0=Date.now(),was=D.fr&&D.fr.at||D.at||'',old='Показываю прежние данные'+(was?', на '+was:'');pt(52,'rn','Обновляю…',1);
   const tk=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);if(s>2)pt(52,'rn',(s<20?'Читаю 1С и Метрику… ':'1С отвечает долго, жду… ')+s+' сек',1)},1000),end=(t,b)=>{clearInterval(tk);fin(t,b)};
   const nt=tags();if(window.LKSV&&LKSV.refresh)LKSV.refresh();
