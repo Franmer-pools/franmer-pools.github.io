@@ -80,11 +80,11 @@ html:not(#s):not(#s):not(#s):not(#s) .aiwd>div{border-radius:14px!important;padd
 html:not(#s):not(#s):not(#s):not(#s) .aiwd .h{font-family:inherit!important;color:var(--fs-mut)!important;font-size:11px!important}
 html:not(#s):not(#s):not(#s):not(#s) .aiwd .v{font-family:inherit!important;font-weight:800!important;font-size:12px!important}
 html:not(#s):not(#s):not(#s):not(#s) .aiwd .v s{color:var(--fs-mut)!important}
-html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicb,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicb,html:not(#s):not(#s):not(#s):not(#s) .aicb{background:#fff!important;border-radius:18px!important;box-shadow:var(--fs-field)!important}
-html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicb:focus-within,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicb:focus-within{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicb,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicb,html:not(#s):not(#s):not(#s):not(#s) .aicb{border-radius:18px!important;background:var(--fs-soft)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicb:focus-within,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicb:focus-within{background:var(--fs-info)!important;box-shadow:none!important}
 html:not(#s):not(#s):not(#s):not(#s) .aicb textarea,html:not(#s):not(#s):not(#s):not(#s) #aidlg textarea,html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aii{font-family:inherit!important;color:var(--fs-ink)!important;caret-color:var(--fs-blue)!important}
 html:not(#s):not(#s):not(#s):not(#s) .aicb textarea::placeholder,html:not(#s):not(#s):not(#s):not(#s) #aidlg textarea::placeholder{color:var(--fs-mut)!important}
-html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicr button,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicr button{font-family:inherit!important;border-radius:100px!important;background:var(--fs-soft)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicr button,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicr button{font-family:inherit!important;border-radius:100px!important;background:#fff!important;color:var(--fs-blue)!important}
 html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicr .g,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicr .g{background:var(--fs-go)!important;color:#fff!important;box-shadow:var(--fs-gosh)!important}
 html:not(#s):not(#s):not(#s):not(#s) #pmaiw .aicr .s,html:not(#s):not(#s):not(#s):not(#s) #aidlg .aicr .s{background:var(--fs-err)!important;color:#fff!important}
 html:not(#s):not(#s):not(#s):not(#s) .aicr .d b{background:var(--fs-blue)!important}
@@ -112,7 +112,7 @@ html:not(#s):not(#s):not(#s):not(#s) #aidlg .fb button,html:not(#s):not(#s):not(
 html:not(#s):not(#s):not(#s):not(#s) #aidlg .rk button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;font-weight:700!important}
 html:not(#s):not(#s):not(#s):not(#s) #aidlg .xt{background:var(--fs-soft)!important;color:var(--fs-ink)!important;border-radius:14px!important}
 html:not(#s):not(#s):not(#s):not(#s) #aidlg .gk{background:var(--fs-go)!important;color:#fff!important;border-radius:100px!important;font-family:inherit!important;font-weight:700!important}
-html:not(#s):not(#s):not(#s):not(#s) #aidlg .ak input,html:not(#s):not(#s):not(#s):not(#s) #aidlg .wzf input{border-radius:13px!important;box-shadow:var(--fs-field)!important}
+html:not(#s):not(#s):not(#s):not(#s) #aidlg .ak input,html:not(#s):not(#s):not(#s):not(#s) #aidlg .wzf input{border-radius:13px!important;background:var(--fs-soft)!important;box-shadow:none!important}
 html:not(#s):not(#s):not(#s):not(#s) #aidlg .tgd input{accent-color:var(--fs-ok)!important}
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofSecHead{color:var(--fs-ink)!important;font-weight:700!important}
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofSecHead svg{stroke:var(--fs-blue)!important}
@@ -122,8 +122,8 @@ html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofCallCard:active{background:var(--
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofCallTop span,html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofCallWho,html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofFullLb{color:var(--fs-mut)!important}
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofFullTx hr{background:#e3edfb!important}
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofMore{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;box-shadow:none!important;font-weight:700!important}
-html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input{box-shadow:var(--fs-field)!important;border-radius:100px!important;color:var(--fs-ink)!important}
-html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input:focus{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input{background:var(--fs-soft)!important;box-shadow:none!important;border-radius:100px!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input:focus{background:var(--fs-info)!important;box-shadow:none!important}
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk input::placeholder{color:var(--fs-mut)!important}
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAsk form button{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
 html:not(#s):not(#s):not(#s):not(#s) .ofSec .ofAns{background:var(--fs-info)!important;border-radius:20px!important}
@@ -136,8 +136,8 @@ html:not(#s):not(#s):not(#s):not(#s) .fmItem{background:#fff!important;border-ra
 html:not(#s):not(#s):not(#s):not(#s) .fmItem .wpDesc b{color:var(--fs-ink)!important;font-weight:600!important}
 html:not(#s):not(#s):not(#s):not(#s) .fmItem small,html:not(#s):not(#s):not(#s):not(#s) .fmItem>div,html:not(#s):not(#s):not(#s):not(#s) #fmOffers .fmCount,html:not(#s):not(#s):not(#s):not(#s) .wpFilters p{color:var(--fs-mut)!important}
 html:not(#s):not(#s):not(#s):not(#s) .fmItem small strong{color:var(--fs-ink)!important;font-weight:800!important}
-html:not(#s):not(#s):not(#s):not(#s) #fmQuery{border:0!important;border-radius:100px!important;background:#fff!important;box-shadow:var(--fs-field)!important;color:var(--fs-ink)!important;padding-inline:18px!important}
-html:not(#s):not(#s):not(#s):not(#s) #fmQuery:focus{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) #fmQuery{border:0!important;border-radius:100px!important;background:var(--fs-soft)!important;box-shadow:none!important;color:var(--fs-ink)!important;padding-inline:18px!important}
+html:not(#s):not(#s):not(#s):not(#s) #fmQuery:focus{background:var(--fs-info)!important;box-shadow:none!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers .fmItem>div button{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers .wpCompare{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;box-shadow:none!important;font-weight:700!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers #go,html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers .wpFilters button,html:not(#s):not(#s):not(#s):not(#s) .frDesk #fmOffers>button{color:var(--fs-blue)!important}
@@ -156,9 +156,9 @@ html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl .nm{color:var(--fs-ink
 html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl :is(.sec,.art,.u){color:var(--fs-mut)!important}
 html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl :is(.pa,.pa b),html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c :is(.prof,.prof b){color:var(--fs-gain)!important;font-weight:800!important}
 html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .prof{border-top-color:#ccddf2!important}
-html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld{border:0!important;border-radius:8px!important;box-shadow:var(--fs-field)!important;color:var(--fs-ink)!important}
-html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld:focus{box-shadow:var(--fs-focus)!important}
-html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld[readonly]{box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld{border:0!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld:focus{background:#d7e9ff!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl.c .fld[readonly]{background:none!important;box-shadow:none!important}
 html:not(#s):not(#s):not(#s):not(#s) #stack .frReplace,html:not(#s):not(#s):not(#s):not(#s) .fq #fqVerify{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;border:1px solid var(--fs-iceline)!important;border-radius:100px!important;box-shadow:var(--fs-iceedge)!important;font-weight:650!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #frIn1c button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;font-weight:700!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #frIn1c .o1Tabs button[aria-pressed=true]{background:var(--fs-ice)!important;color:var(--fs-iceink)!important;box-shadow:inset 0 0 0 1px var(--fs-iceline)!important}
@@ -177,8 +177,8 @@ html:not(#s):not(#s):not(#s):not(#s) .frOrderDialog button{border:0!important;bo
 html:not(#s):not(#s):not(#s):not(#s) .frOrderDialog .frOrderFoot button:last-child{background:var(--fs-go)!important;color:#fff!important}
 html:not(#s):not(#s):not(#s):not(#s) #plog#plog{background:linear-gradient(180deg,#f3f6ff,#e4ecff)!important}
 html:not(#s):not(#s):not(#s):not(#s) #plog#plog .pbox{background:#fff!important;border:0!important;border-radius:30px!important;box-shadow:var(--fs-sh)!important;font-family:Manrope,system-ui,sans-serif!important;color:var(--fs-ink)!important}
-html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcode{background:#fff!important;border:0!important;border-radius:13px!important;box-shadow:var(--fs-field)!important;color:var(--fs-ink)!important;font-family:inherit!important}
-html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcode:focus{outline:0!important;box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcode{border:0!important;border-radius:13px!important;background:var(--fs-soft)!important;box-shadow:none!important;color:var(--fs-ink)!important;font-family:inherit!important}
+html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcode:focus{outline:0!important;background:var(--fs-info)!important;box-shadow:none!important}
 html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pf .go{background:var(--fs-go)!important;color:#fff!important;border:0!important;border-radius:100px!important;font-family:inherit!important;font-weight:700!important;box-shadow:var(--fs-gosh)!important}
 html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pown{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border:0!important;border-radius:100px!important;font-family:inherit!important;font-weight:700!important}
 html:not(#s):not(#s):not(#s):not(#s) #plog#plog #pcodeHelp a{color:var(--fs-blue)!important}
@@ -208,11 +208,11 @@ html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl .fw[data-sk]{backgroun
 html:not(#s):not(#s):not(#s):not(#s) #stack#stack .pf .cl .fw[data-sk] :is(.fd,.u){color:var(--fs-sale)!important;font-weight:700!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #frWork.frManagerTabs>#frQuote{background:#fff!important;border:0!important;border-radius:24px!important;box-shadow:var(--fs-sh)!important}
 html:not(#s):not(#s):not(#s):not(#s) #frQuote :is(.fr80-label,.fr80-hint,.mkCap,.wpAction span){color:var(--fs-mut)!important}
-html:not(#s):not(#s):not(#s):not(#s) #frQuote .wpComposer{background:#fff!important;border-radius:18px!important;box-shadow:var(--fs-field)!important}
-html:not(#s):not(#s):not(#s):not(#s) #frQuote .wpComposer:focus-within{box-shadow:var(--fs-focus)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .wpComposer{border-radius:18px!important;background:var(--fs-soft)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .wpComposer:focus-within{background:var(--fs-info)!important;box-shadow:none!important}
 html:not(#s):not(#s):not(#s):not(#s) #frQuote #wpTask{color:var(--fs-ink)!important}
 html:not(#s):not(#s):not(#s):not(#s) #frQuote #wpTask::placeholder{color:var(--fs-mut)!important}
-html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice{background:var(--fs-soft)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice{background:#fff!important;color:var(--fs-blue)!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice svg{stroke:var(--fs-blue)!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice.wpListening{background:var(--fs-err)!important;color:#fff!important}
 html:not(#s):not(#s):not(#s):not(#s) .frDesk #wpVoice.wpListening svg{stroke:#fff!important}
@@ -225,4 +225,73 @@ html:not(#s):not(#s):not(#s):not(#s).frOv .frDesk #frWork.frManagerTabs>#frStock
 html:not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button svg{width:32px!important;height:32px!important;padding:7px!important;border-radius:12px!important}
 }
 html:not(#s):not(#s):not(#s):not(#s) .officeBody #officeMatches button{padding:10px 14px!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zT,.zC,.zLn,.nbC,.nbN),html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv small,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbV p,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbE label,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk>p.h{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zT i{background:var(--fs-ok)!important;box-shadow:0 0 0 4px rgba(47,158,79,.12)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zCalls button,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zCalls button:hover{background:#fff!important;color:var(--fs-ink)!important;border-radius:100px!important;box-shadow:var(--fs-sh2)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zCalls button[aria-pressed=true],html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zCalls button[aria-pressed=true]:hover{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(input,select,textarea){background:var(--fs-soft)!important;color:var(--fs-ink)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(input,select,textarea):focus{background:var(--fs-info)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(input,textarea)::placeholder{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zFw.on .zF,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zFw.on .zF:focus{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zFw.go .zF{background:var(--fs-soft)!important;color:transparent!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zGh,.zDn,.zNt p,.zOk){color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zOk.w{color:var(--fs-warn)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zS,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zS:hover{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zLd{background:var(--fs-info)!important;color:var(--fs-ink)!important;border-radius:18px!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zLd small{color:var(--fs-old)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zWt{background:var(--fs-info)!important;border-radius:18px!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zWt b{color:var(--fs-iceink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zWt small{color:var(--fs-old)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zClk{color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zRun{background:rgba(24,82,170,.14)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zRun i{background:var(--fs-go)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zGhost i{background:#e3edfb!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zBad{background:var(--fs-errbg)!important;border-radius:18px!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zBad b{color:var(--fs-err)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zBad p{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zBad .zB,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zBad .zB:hover{background:#fff!important;color:var(--fs-err)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR{background:#fff!important;border-radius:20px!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q{background:var(--fs-warnbg)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q>button small{color:var(--fs-warn)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zR>button svg,.nbG>button svg){color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q .zE :is(input,select){background:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zL>span{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zB,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zB:hover{background:var(--fs-soft)!important;color:var(--fs-blue)!important;border-radius:100px!important;box-shadow:none!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zR.q,.zAsk,.nbX) .zB,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zR.q,.zAsk,.nbX) .zB:hover{background:#fff!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zTx,.nbB),html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zTx,.nbB):hover{background:none!important;color:var(--fs-blue)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zSum{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk button,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk button:hover{background:var(--fs-soft)!important;color:var(--fs-ink)!important;border-radius:14px!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q .zPk button,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q .zPk button:hover{background:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR .zPk button.m,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR .zPk button.m:hover,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk button.m,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk button.m:hover{background:none!important;color:var(--fs-blue)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk button>b.zNo{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk button[aria-pressed=true],html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zPk button[aria-pressed=true]:hover,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q .zPk button[aria-pressed=true],html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q .zPk button[aria-pressed=true]:hover{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zGo,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zGo:hover{background:var(--fs-go)!important;color:#fff!important;border-radius:100px!important;box-shadow:var(--fs-gosh)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zAsk{background:var(--fs-warnbg)!important;color:var(--fs-warn)!important;border-radius:18px!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zAsk .y,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zAsk .y:hover{background:var(--fs-go)!important;color:#fff!important;border-radius:100px!important;box-shadow:var(--fs-gosh)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zM{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zM.bad{color:var(--fs-err)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zDone{background:var(--fs-gainbg)!important;border-radius:20px!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zDone b{color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zDone p{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nb{--c:var(--fs-soft)!important;--d:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .zR.q .nb{--c:#fff!important;--d:var(--fs-soft)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbC.w{color:var(--fs-warn)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.nbQ,.nbL,.nbG,.nbZ button){color:var(--fs-ink)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbY{color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbA p{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX{background:var(--fs-warnbg)!important;border-radius:18px!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX p,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX small{color:var(--fs-warn)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX.g{background:var(--fs-gainbg)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX.g p,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX.g small{color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX.g .zB,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbX.g .zB:hover{background:#fff!important;color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.nbQ,.nbL,.nbZ button)[aria-pressed=true],html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.nbQ,.nbL,.nbZ button)[aria-pressed=true]:hover{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv :is(.zCalls button,.zPk button,.nbQ,.nbL,.nbZ button)[aria-pressed=true] small{color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbL i{background:#fff!important;box-shadow:inset 0 0 0 1px #a9c9f2!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbL[aria-pressed=true] i{background:var(--fs-ok)!important;color:#fff!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbR{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbL[aria-pressed=true] .nbR{background:#ffffffa6!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbE input{background:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbE .zB,html:not(#s):not(#s):not(#s):not(#s) #frQuote .zv .nbE .zB:hover{background:#fff!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) #frManagerLaunch>button[data-tab=quote].zvOn::after{background:var(--fs-ok)!important;box-shadow:0 0 0 4px rgba(47,158,79,.18)!important}
 }

@@ -1,0 +1,45 @@
+/* 29.12.2026 Артём: «Кнопки, цвета и так далее. Будет единый стиль у нас». Один слой поверх стилей кабинета: цвета, кнопки и плашки franmer-shop.ru.
+   Собран из magazin.src.css (sobrat.mjs). Подключён только на /officeR и /officeSh. Снять: убрать строку magazin.css из их index.html. */
+@media screen{
+html:not(#s):not(#s):not(#s):not(#s){--fs-ink:#1c1c1c!important;--fs-mut:#6b6b6b!important;--fs-bg:#f6f6f6!important;--fs-blue:#1852aa!important;--fs-soft:#eaf1fd!important;--fs-info:#dfeafc!important;--fs-sh:0 3px 10px rgba(17,41,146,.08)!important;--fs-sh2:0 0 10px rgba(17,41,146,.05)!important;--fs-go:linear-gradient(100deg,#1852aa,#2670d6)!important;--fs-gosh:0 2px 12px rgba(24,82,170,.14)!important;--fs-ice:linear-gradient(155deg,rgba(244,250,255,.97),rgba(211,231,255,.91))!important;--fs-iceink:#193e78!important;--fs-iceline:#b9d2f0!important;--fs-iceedge:inset 0 1px 0 #ffffffeb,0 2px 6px #2c508407!important;--fs-field:inset 0 0 0 1px #7fb0ee!important;--fs-focus:inset 0 0 0 2px #2f78dd!important;--fs-ok:#2f9e4f!important;--fs-stock:#1d7a3a!important;--fs-gainbg:#dff3e3!important;--fs-gain:#1f7a30!important;--fs-salebg:#ffe7ec!important;--fs-sale:#92243c!important;--fs-old:#34465b!important;--fs-strike:#d13b49!important;--fs-err:#c8161f!important;--fs-errbg:#fdecec!important;--fs-warnbg:#fff3d6!important;--fs-warn:#4a3300!important;--ink:#1c1c1c!important;--mut:#6b6b6b!important;--ice:#193e78!important;--blue:#1852aa!important;--sh:0 3px 10px rgba(17,41,146,.08)!important;--fill:#eaf1fd!important}
+html:not(#s):not(#s):not(#s):not(#s) body{background:var(--fs-bg)!important}
+html:not(#s):not(#s):not(#s):not(#s) main{color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .card{background:#fff!important;box-shadow:var(--fs-sh)!important}
+html:not(#s):not(#s):not(#s):not(#s) .st div{background:#fff!important;box-shadow:var(--fs-sh2)!important;color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .st b{background:var(--fs-soft)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .st .on{background:#fff!important;box-shadow:var(--fs-sh)!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .st .on b{background:var(--fs-go)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .st .ok b{background:var(--fs-ok)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) button{background:var(--fs-soft)!important;color:var(--fs-blue)!important;box-shadow:none!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) button:active{filter:brightness(.93)!important}
+html:not(#s):not(#s):not(#s):not(#s) button:focus-visible{outline:2px solid #1852aa!important;outline-offset:2px!important}
+html:not(#s):not(#s):not(#s):not(#s) .pri{background:var(--fs-go)!important;color:#fff!important;box-shadow:var(--fs-gosh)!important;font-weight:700!important}
+html:not(#s):not(#s):not(#s):not(#s) button:disabled{background:#e3edfb!important;color:var(--fs-mut)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) .sty{background:#fff!important;color:var(--fs-ink)!important;box-shadow:var(--fs-sh)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .sty.on{background:var(--fs-gainbg)!important}
+html:not(#s):not(#s):not(#s):not(#s) .sty.on:after{color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) .dims button{background:var(--fs-soft)!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .dims .q{background:var(--fs-errbg)!important;color:var(--fs-err)!important}
+html:not(#s):not(#s):not(#s):not(#s) .dims .on{background:var(--fs-go)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .dims .q.on{background:var(--fs-err)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .one{background:var(--fs-info)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) .tip{background:var(--fs-warnbg)!important;color:var(--fs-warn)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) .one button,html:not(#s):not(#s):not(#s):not(#s) .tip button{background:#fff!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .one .pri{background:var(--fs-go)!important;color:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) .warn{background:var(--fs-errbg)!important;color:var(--fs-err)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) input,html:not(#s):not(#s):not(#s):not(#s) textarea{background:var(--fs-soft)!important;box-shadow:none!important;color:var(--fs-ink)!important}
+html:not(#s):not(#s):not(#s):not(#s) .one input,html:not(#s):not(#s):not(#s):not(#s) .one input:focus{background:#fff!important}
+html:not(#s):not(#s):not(#s):not(#s) input:focus,html:not(#s):not(#s):not(#s):not(#s) textarea:focus{background:var(--fs-info)!important;box-shadow:none!important}
+html:not(#s):not(#s):not(#s):not(#s) input::placeholder,html:not(#s):not(#s):not(#s):not(#s) textarea::placeholder{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) label{color:var(--fs-ink)!important;font-weight:600!important}
+html:not(#s):not(#s):not(#s):not(#s) .src{color:var(--fs-mut)!important}
+html:not(#s):not(#s):not(#s):not(#s) .chips button{background:var(--fs-soft)!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .chips .on{background:var(--fs-gainbg)!important;color:var(--fs-gain)!important}
+html:not(#s):not(#s):not(#s):not(#s) .drop.over{background:var(--fs-info)!important}
+html:not(#s):not(#s):not(#s):not(#s) .pg{background:#e3edfb!important}
+html:not(#s):not(#s):not(#s):not(#s) .pg i{background:var(--fs-go)!important}
+html:not(#s):not(#s):not(#s):not(#s) .wl b{color:var(--fs-ok)!important}
+html:not(#s):not(#s):not(#s):not(#s) .tabs{background:var(--fs-soft)!important}
+html:not(#s):not(#s):not(#s):not(#s) .tabs button{background:none!important;color:var(--fs-blue)!important}
+html:not(#s):not(#s):not(#s):not(#s) .tabs .on{background:#fff!important;color:var(--fs-ink)!important;box-shadow:var(--fs-sh2)!important}
+}
