@@ -80,7 +80,6 @@
 - [Вставка-переходник на 50 мм для подключения EWT 80-70](https://franmer-shop.ru/tovar/vstavka-perehodnik-na-50-mm-dlya-podklyucheniya-ewt-80-70-9ac142.html): 1 303 ₽, Германия
 - [Втулка 65 мм с накидной гайкой 2 1/2"](https://franmer-shop.ru/tovar/vtulka-65-mm-s-nakidnoy-gaykoy-2-1-2-a0e7fe.html): 7 800 ₽, Германия
 - [Гайка накидная из PVC-U/латуни, с переходом на наружнюю резьбу, d 50×1 1/2" (арт. 6004500000)](https://franmer-shop.ru/tovar/gayka-nakidnaya-iz-pvc-u-latuni-s-perehodom-na-naruzhnyuyu-rezbu-d-50-0aa348.html): 5 073 ₽
-- [Гидро-аэро массаж, насос Calpeda Spam 41 1,5 кВт, 220 В](https://franmer-shop.ru/tovar/gidro-aero-massazh-nasos-calpeda-spam-41-1-5-kvt-220-v-0e3a2d.html): 40 813 ₽, Италия
 - [Датчик давления для клапана OmniTronic (Speck), Eurotronik, EUROMATIK (OSF), настройка 0,5-1,5 бар, 1/4 НР](https://franmer-shop.ru/tovar/datchik-davleniya-dlya-klapana-omnitronic-speck-eurotronik-euromatik-o-0d185d.html): 11 700 ₽
 - [Датчик уровня (минипоплавок) для OmniTronic, длина кабеля 10 м (без шины для крепления)](https://franmer-shop.ru/tovar/datchik-urovnya-minipoplavok-dlya-omnitronic-dlina-kabelya-10-m-bez-sh-69b809.html): 9 502 ₽, Германия
 - [Дезинфекция: Хлор Макси "Лонгафор" 1 кг, (таблетки по 200 гр.)](https://franmer-shop.ru/tovar/dezinfekciya-hlor-maksi-longafor-1-kg-tabletki-po-200-gr-fb2d41.html): 766 ₽, Россия
@@ -167,6 +166,7 @@
 - [Модульный контактор ST-40-40 с индикатором включения, F&F](https://franmer-shop.ru/tovar/modulnyy-kontaktor-st-40-40-s-indikatorom-vklyucheniya-f-f-80b538.html): 3 700 ₽
 - [Накладка водозабора 5031-2](https://franmer-shop.ru/tovar/nakladka-vodozabora-5031-2-8b1d1f.html): 303 ₽, Австрия
 - [Насос 1,5 кВт 400 Вт 42 м3/час](https://franmer-shop.ru/tovar/nasos-1-5-kvt-400-vt-42-m3-chas-098e77.html): 141 078 ₽, Германия
+- [Насос Calpeda Spam 41 для гидро-аэро массажа, 1,5 кВт, 220 В](https://franmer-shop.ru/tovar/nasos-calpeda-spam-41-dlya-gidro-aero-massazha-1-5-kvt-220-v-0e3a2d.html): 40 813 ₽, Италия
 - [Насос Espa SILENPLUS 2M, 30 куб./ч, 230 Вт](https://franmer-shop.ru/tovar/nasos-espa-silenplus-2m-30-kub-ch-230-vt-2244ff.html): 171 608 ₽, Испания
 - [Насос LME Niagara NI 200T](https://franmer-shop.ru/tovar/nasos-lme-niagara-ni-200t-011670.html): 62 038 ₽, Германия
 - [Насос SM Hydromassage 40 куб.м/ч., 220 В](https://franmer-shop.ru/tovar/nasos-sm-hydromassage-40-kub-m-ch-220-v-ac6227.html): 62 540 ₽, Турция
