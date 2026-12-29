@@ -49,7 +49,7 @@ var err=function(){return ST==='off'?'ещё не подключён':ST==='err'
 function row(k){var t=document.querySelector('#t-'+k+' b'),h=document.getElementById('h-'+k),e=err()||(LST(k)?'':'ещё не подключён'),A=e?[]:all(k);if(!t)return;
   if(D&&D.folders&&!e)A=FS(k).reduce(function(a,f){return a.concat(IT(f))},[]);
   t.className=e||!A.length?'o':'';t.textContent=e?ST===''?'смотрю…':'нет данных':A.length?mln(sum(A)).replace(/(млн).*/,'$1'):'пусто';if(h)h.textContent=D&&D.folders&&!e?'':e||(A.length?rub(sum(A))+', '+pl(A.length,'товар','товара','товаров'):'сейчас нет')}
-function draw(){['lk','nl'].forEach(function(k){var b=box(k);if(b){row(k);b.innerHTML=body(k)}})}
+function draw(){['lk','nl'].forEach(function(k){var b=box(k);if(b){row(k);b.innerHTML=body(k)}});document.dispatchEvent(new Event('lksv'))}
 var say=function(b,t){return'<div class="c"><b style="font-weight:600">'+b+'</b><p class="f">'+t+'</p></div>'};
 function body(k){var L;
   if(ST==='')return'<div class="c"><p class="mut">Смотрю, что есть на складе…</p></div>';
@@ -186,5 +186,5 @@ function tap(e){var b=e.target.closest('button');if(!b||busy)return;var d=b.data
 /* страница перерисовывается сама: открытая группа и выбранный процент остаются */
 function mount(o){Object.assign(O,o||{});if(!document.getElementById('lkcss')){var s=document.createElement('style');s.id='lkcss';s.textContent=CSS;document.head.appendChild(s)}
   ['lk','nl'].forEach(function(k){var b=box(k);if(b)b.onclick=tap});draw();if(!busy&&(!D||Date.now()-AT>60000))load()}
-window.LKSV={mount:mount,refresh:function(){return busy?Promise.resolve():load()}};   /* refresh: обновление сводки жестом */
+window.LKSV={mount:mount,list:function(k){return err()||!LST(k)?null:D.folders?FS(k).reduce(function(a,f){return a.concat(IT(f))},[]):all(k)},refresh:function(){return busy?Promise.resolve():load()}};   /* refresh: обновление сводки жестом */
 })();

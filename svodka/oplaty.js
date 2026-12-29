@@ -1,11 +1,12 @@
 /* «Оплаты за сервисы» в «Сводке» владельца (29.12, Артём: «Сделай мне наверху в моей сводке Франмер еще одну верхнеуровневое меню, плашку… все оплаты, ссылки, сколько израсходовано, какие числа следующих платежей»).
    Отдельный файл: сам добавляет плитку и раздел после каждой перерисовки страницы. Подключён одной строкой в конце index.html. Убрать: стереть эту строку.
-   Только на /svodkaart: на /gendir и на старом адресе плитки нет и сервер ничего не спрашиваем. Названий и сумм здесь нет, их отдаёт только сервер по коду владельца.
+   На /svodkaart всё, на /gendir только просмотр: без правок, карт и напоминаний, сервер ей в них тоже отказывает. На старом адресе плитки нет и сервер ничего не спрашиваем. Названий и сумм здесь нет, их отдаёт только сервер по коду владельца.
    Программа сама ничего не платит: «Оплатить» открывает страницу сервиса, «Записать оплату» только записывает. */
 (function(){'use strict';
-if(window.OZSV||typeof draw!=='function'||typeof SD!=='object'||typeof api!=='function'||!ART||GD)return;
+if(window.OZSV||typeof draw!=='function'||typeof SD!=='object'||typeof api!=='function'||!(ART||GD))return;
+var RO=GD,QS='oz&p='+(RO?'gd':'art');   /* RO: /gendir, только просмотр (29.12, Артём: «просто пусть, чтобы она видела суммы») */
 var R=null,WHY='',LB=false,LT=0,T=0,OP='',FM=null,MSG=null,AL={},NALL=false,OFF=false,HA='',TW='',GO=false,ME='',NB='\u00a0';
-SD.oz=['oz'];
+SD.oz=[RO?'nt':'oz'];   /* 'nt' открыт всегда: раздела оплат в списке Ксении нет нарочно, доступ проверяет сервер */
 var SY={RUB:'₽',USD:'$',EUR:'€'},RN_={USD:'доллар',EUR:'евро',SGD:'сингапурский доллар'},CN={RUB:'₽ рубли',USD:'$ доллары',EUR:'€ евро',SGD:'SGD сингапурские доллары'};
 var num=function(n){var a=Math.abs(n).toFixed(2).split('.');return(n<0?'−':'')+a[0].replace(/\B(?=(\d{3})+$)/g,NB)+(a[1]==='00'?'':','+a[1])};
 var mon=function(s,c){return num(s)+NB+(!c||c==='?'?'(валюту не знаю)':SY[c]||c)};
@@ -43,11 +44,11 @@ document.head.appendChild(s);
 /* ---- сервер ---- */
 function take(r){R=r;WHY='';LT=Date.now()}
 function load1(){if(LB)return;LB=true;clearTimeout(T);show();
-  api('oz&p=art',{ms:20000}).then(function(r){LB=false;if(r.ok&&r.S){take(r);try{phone()}catch(e){}if(r.busy&&r.nod)T=setTimeout(load1,2500)}else WHY=r.http===404?'off':r.message||'Сервер ответил непонятно.';show()})}
+  api(QS,{ms:20000}).then(function(r){LB=false;if(r.ok&&r.S){take(r);try{phone()}catch(e){}if(r.busy&&r.nod)T=setTimeout(load1,2500)}else WHY=r.http===404?'off':r.message||'Сервер ответил непонятно.';show()})}
 var rid=function(){var a=new Uint8Array(9);crypto.getRandomValues(a);return Array.from(a,function(x){return(x%36).toString(36)}).join('')+Date.now().toString(36).slice(-6)};
 /* одно нажатие = один номер: если связь оборвалась и телефон повторил, сервер второй раз не запишет */
 function send(b,done){if(FM&&FM.busy)return;var f=FM;b.q=f?f.q:rid();if(f){f.busy=1;f.er=''}show();
-  api('oz&p=art',{body:b,ms:45000}).then(function(r){if(f)f.busy=0;
+  api(QS,{body:b,ms:45000}).then(function(r){if(f)f.busy=0;
     if(r.ok&&r.S){take(r);done(r)}else{var m=r.net?'Нет связи, пока не записала. Нажми ещё раз, дважды не запишется.':r.message||'Не записалось.';if(f)f.er=m;else MSG={i:b.i,bad:m}}show()})}
 
 /* ---- слова ---- */
@@ -58,7 +59,7 @@ function when(x){var n=x.nx.dd;if(n==null)return'';
   if(x.per==='use')return n<0?'Деньги должны были кончиться '+dmy(x.nx.d)+', проверь':'Денег хватит '+(x.nx.qd?'примерно ':'')+'до '+dml(x.nx.d)+(n===0?', это сегодня':n<=30?', это '+days(n):'');
   if(n<0)return x.nx.st==='chk'?'Должно было списаться '+dmy(x.nx.d)+', проверь':'Просрочен на '+days(-n)+', срок был '+dmy(x.nx.d);
   return(n===0?'Сегодня':n===1?'Завтра':n===2?'Послезавтра':'Через '+days(n))+', '+(x.nx.qd?'примерно ':'')+dml(x.nx.d)}
-var how=function(x){return x.auto===1?'спишется само':x.auto===0?'платишь сам':''};
+var how=function(x){return x.auto===1?'спишется само':x.auto===0?RO?'платим сами':'платишь сам':''};
 var lines=function(L){return L.map(function(x){return'<i>'+mon(x[1],x[0])+'</i>'}).join('')};
 var plus=function(L){return L.map(function(x){return mon(x[1],x[0])}).join(' + ')};
 
@@ -69,18 +70,18 @@ function view(){
     if(WHY)return'<div class="c bad"><b>Оплаты не открылись</b><p>'+esc(WHY)+' Остальная сводка работает.</p><button class="lk" type="button" data-oz="re">Попробовать ещё раз</button></div>';
     return'<div class="c"><p class="mut">Открываю оплаты…</p></div>'}
   var h='';if(WHY)h+='<div class="c bad"><b>Обновить не получилось</b><p>'+esc(WHY==='off'?'Сервер сейчас не отвечает.':WHY)+' Показываю то, что было.</p><button class="lk" type="button" data-oz="re">Попробовать ещё раз</button></div>';
-  if(R.nod)h+='<div class="c"><b style="font-weight:600">'+(R.busy?'Забираю список сервисов…':'Список сервисов ещё не пришёл на сервер')+'</b><p class="f">'+(R.busy?'Это несколько секунд, появится сам.':'Он появится здесь сам. Свой сервис можно добавить уже сейчас.')+'</p></div>';
+  if(R.nod)h+='<div class="c"><b style="font-weight:600">'+(R.busy?'Забираю список сервисов…':'Список сервисов ещё не пришёл на сервер')+'</b><p class="f">'+(R.busy?'Это несколько секунд, появится сам.':'Он появится здесь сам.'+(RO?'':' Свой сервис можно добавить уже сейчас.'))+'</p></div>';
   var G=[0,1,2,3].map(function(g){return R.S.filter(function(x){return(x.g==null?x.off?3:1:x.g)===g})}),ON=G[0].concat(G[1],G[2]),OF=G[3];
   if(ON.length)h+=two()+near(ON)+bell_();
   h+=part_(0,'Скоро платить',G[0],99)+part_(1,G[0].length?'Остальные, сначала крупные':'Сначала крупные',G[1],6)+part_(2,'Сумму не знаю',G[2],4);
   if(MSG&&!MSG.i)h+='<div class="c">'+said()+'</div>';
-  h+=FM&&FM.a==='add'?'<div class="c" id="oz-add">'+form()+'</div>':'<button class="b2" type="button" data-oz="add">Добавить сервис</button>';
+  if(!RO)h+=FM&&FM.a==='add'?'<div class="c" id="oz-add">'+form()+'</div>':'<button class="b2" type="button" data-oz="add">Добавить сервис</button>';
   if(OF.length)h+='<div class="hd"><b>Бесплатные и отключённые</b><button class="tx" type="button" data-oz="off">'+(OFF?'Скрыть':'Показать '+OF.length)+'</button></div>'+(OFF?OF.map(svc).join(''):'');
-  return h+'<p class="n">'+(R.at?'Собрано из почты и кабинетов '+dmy(R.at)+'. ':'')+'«Примерно» значит, что я посчитала по прошлым платежам. Твои правки важнее собранного.</p>'}
+  return h+'<p class="n">'+(R.at?'Собрано из почты и кабинетов '+dmy(R.at)+'. ':'')+'«Примерно» значит, что я посчитала по прошлым платежам.'+(RO?'':' Твои правки важнее собранного.')+'</p>'}
 function part_(g,t,L,n){if(!L.length)return'';var S=AL[g]||L.length<=n+1?L:L.slice(0,n);if(OP&&S.length<L.length&&L.slice(n).some(function(x){return x.i===OP}))S=L;
   return'<div class="hd"><b>'+t+'</b><span>'+L.length+'</span></div>'+S.map(svc).join('')+(S.length<L.length?'<button class="b2" type="button" data-oz="all" data-g="'+g+'">Показать ещё '+(L.length-S.length)+'</button>':'')}
 function near(ON){var A=ON.filter(function(x){return x.nx.dd!=null}).sort(function(a,b){return a.nx.dd-b.nx.dd}),B=A.filter(function(x){return x.nx.dd<=30}),L=B.length>3?B:A.slice(0,4),n=NALL||L.length<=5?L.length:Math.max(4,L.filter(function(x){return x.nx.st}).length);
-  if(!A.length)return'<div class="c" id="oz-near"><h3>Ближайшие платежи</h3><p class="mut">Ни у одного сервиса не знаю дату следующего платежа. Открой сервис и нажми «Исправить».</p></div>';
+  if(!A.length)return'<div class="c" id="oz-near"><h3>Ближайшие платежи</h3><p class="mut">Ни у одного сервиса не знаю дату следующего платежа.'+(RO?'':' Открой сервис и нажми «Исправить».')+'</p></div>';
   return'<div class="c" id="oz-near" style="scroll-margin-top:10px"><h3>Ближайшие платежи</h3>'+L.slice(0,n).map(function(x){var st=x.nx.st,w=sumw(x);return'<button class="nr'+(st==='late'||st==='chk'||st==='low'?' w':st?' s':'')+'" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+'<small>'+when(x)+(x.nx.dd>=0&&x.per!=='use'&&how(x)?', '+how(x):'')+(x.card&&x.nx.dd<=30?', карта '+esc(x.card):'')+'</small></span>'+(w?'<b>'+w+'</b>':x.bal&&x.bal.s!=null&&x.per==='use'?'<b><em>осталось</em> '+mon(x.bal.s,x.bal.cur)+'</b>':'<b class="o">сумму не знаю</b>')+'</button>'}).join('')+
     (n<L.length?'<button class="tx" type="button" data-oz="near" style="margin-top:7px">Показать ещё '+(L.length-n)+'</button>':'')+'</div>'}
 var ab=function(k){return'с '+dmy(k.a)+' по '+dmy(k.b)};
@@ -97,10 +98,10 @@ function comp(z,c,m){var C={};
     return'<button class="li" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+(x.w||x.u?'<small>'+[x.w,x.u?'есть платёж без суммы':''].filter(Boolean).join(', ')+'</small>':'')+'</span><b>'+(same?mon(x.t,c):x.t==null?plus(x.a)+'<small>курса нет, в итог не вошло</small>':'<em>примерно</em> '+mon(x.t,c)+'<small>'+plus(x.a)+'</small>')+'</b></button>'}).join('');
   var K=Object.keys(C).filter(function(k){return KU(k)&&KU('USD')||k==='RUB'&&KU('USD')}).map(function(k){return k==='RUB'?'':(RN_[k]||k)+' '+num(+(KU(k)/(c==='RUB'?1:KU('USD'))).toFixed(2))+NB+SY[c]}).filter(Boolean);
   return'<div class="c"><h3>'+(c==='RUB'?'Российские':'Иностранные')+', расход в '+m+'</h3>'+(h||'<p class="mut">Платежей в этом месяце пока нет.</p>')+(z.N.length?'<h3 style="margin-top:12px">По месяцам не разбито, в итог не вошло</h3>'+ads(z.N,0):'')+
-    (z.U.length?'<h3 style="margin-top:12px">Сумма не найдена, в итог не вошли</h3>'+z.U.map(function(x){return'<button class="li z" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+'</span><b>вписать</b></button>'}).join(''):'')+
+    (z.U.length?'<h3 style="margin-top:12px">Сумма не найдена, в итог не вошли</h3>'+z.U.map(function(x){return'<button class="li z" type="button" data-oz="go" data-i="'+x.i+'"><span>'+esc(x.n)+'</span><b>'+(RO?'не найдена':'вписать')+'</b></button>'}).join(''):'')+
     (K.length?'<p class="f">Перевела по курсу ЦБ на '+dmy(R.k.at)+': '+K.join(', ')+'. Банк мог списать немного больше.</p>':'')+'</div>'}
 /* напоминание накануне: телефон считается, только если уведомления включены здесь, на /svodkaart */
-function bell_(){var u=R.uv;if(!u)return'';var me=ME&&u.T.indexOf(ME.slice(0,16))>=0;
+function bell_(){var u=R.uv;if(!u||RO)return'';var me=ME&&u.T.indexOf(ME.slice(0,16))>=0;
   return'<div class="c"><div class="sw"><span>Напоминания '+(u.on?me?'включены':'не включены на этом телефоне':'выключены')+'<small>'+(!u.on?'О платежах накануне не напишу.':me?'Накануне платежа в 10:00 по Москве напишу, сколько спишут и сколько должно быть на карте.':'Включи уведомления в папке «Ещё», тогда буду писать накануне платежа.')+'</small></span>'+(u.on&&!me?'':'<button class="tx" type="button" data-oz="uv">'+(u.on?'Выключить':'Включить')+'</button>')+'</div>'+
     (u.on&&me?'<button class="tx" type="button" data-oz="try" style="margin-top:5px"'+(MSG&&MSG.wait?' disabled':'')+'>Прислать пробное</button>':'')+(MSG&&MSG.uv?'<p class="'+(MSG.bad?'er':'f')+'" role="status">'+esc(MSG.uv)+'</p>':'')+'</div>'}
 /* правый столбец свёрнутой строки: когда и сколько, словами */
@@ -120,12 +121,12 @@ function svc(x){var on=OP===x.i,st=x.nx.st,w=sumw(x),pay=x.auto!==1&&!x.off&&!x.
       (x.mo?'<div class="kv"><span>Уходит в месяц</span><b>'+mon(x.mo,x.cur)+'</b></div>':'')+(w||x.nx.d&&x.per!=='use'?'<div class="kv"><span>'+(x.per==='use'?'Сумма пополнения':'Сумма')+'</span><b'+(w?'':' class="o"')+'>'+(w||'не знаю')+'</b></div>':''))+sp+inner(x,u)+'</div>'}
 function inner(x,u){var f=FM&&FM.i===x.i,b='';
   if(MSG&&MSG.i===x.i)b+=said();
-  if(x.note&&!f)b+='<p class="nt_">'+esc(x.note)+'</p>';b+=f?form(x):'<div class="bt">'+u+(x.off||x.free?'':'<button type="button" data-oz="paid" data-i="'+x.i+'">Оплачено</button>')+'<button type="button" data-oz="edit" data-i="'+x.i+'">Исправить</button></div>';
-  b+='<div class="in"><div class="kv m"><span>Как часто</span><b>'+per(x.per)+'</b></div><div class="kv m"><span>Кто платит</span><b>'+(x.auto===1?'списывается само':x.auto===0?'платишь сам':'не знаю')+'</b></div><div class="kv m"><span>Карта</span><b>'+(x.card?esc(x.card):x.pb?'не нужна, списывается с баланса сервиса':'не указана')+'</b></div>'+
+  if(x.note&&!f)b+='<p class="nt_">'+esc(x.note)+'</p>';b+=f?form(x):RO&&!u?'':'<div class="bt">'+u+(RO?'':(x.off||x.free?'':'<button type="button" data-oz="paid" data-i="'+x.i+'">Оплачено</button>')+'<button type="button" data-oz="edit" data-i="'+x.i+'">Исправить</button>')+'</div>';
+  b+='<div class="in"><div class="kv m"><span>Как часто</span><b>'+per(x.per)+'</b></div><div class="kv m"><span>Кто платит</span><b>'+(x.auto===1?'списывается само':x.auto===0?RO?'платим сами':'платишь сам':'не знаю')+'</b></div>'+(RO?'':'<div class="kv m"><span>Карта</span><b>'+(x.card?esc(x.card):x.pb?'не нужна, списывается с баланса сервиса':'не указана')+'</b></div>')+
     (x.est?'<div class="kv m"><span>Осталось примерно</span><b>'+mon(x.est.s,x.cur)+'<small>считаю по расходу нашего сервера, могу ошибаться</small></b></div>':'')+(x.bal&&x.bal.s!=null?'<div class="kv m"><span>'+esc(x.bal.t||'Остаток на счёте')+'</span><b>'+mon(x.bal.s,x.bal.cur)+(x.bal.at?'<small>на '+dmy(x.bal.at)+'</small>':'')+'</b></div>':'')+(x.url?'':'<div class="kv m"><span>Страница оплаты</span><b>не знаю</b></div>')+
     (x.src?'<div class="kv m"><span>Откуда знаю</span><b>'+esc(x.src)+'</b></div>':'');
-  var H=x.h,n=HA===x.i||H.length<=6?H.length:5;b+='<h4>История платежей</h4>'+(H.length?H.slice(0,n).map(function(p){return'<div class="hr"><span>'+dmy(p.d)+(p.t||p.q||p.my?'<small>'+[p.t?esc(p.t):'',p.q?'предположительно':'',p.my?'ты отметил':''].filter(Boolean).join(', ')+'</small>':'')+'</span><span style="text-align:right;flex:none"><b'+(p.s==null?' class="o"':'')+'>'+(p.s==null?'сумму не знаю':mon(p.s,p.cur))+'</b>'+(p.my?'<br><button class="tx" type="button" data-oz="undo" data-i="'+x.i+'" data-k="'+p.k+'">Отменить</button>':'')+'</span></div>'}).join('')+(n<H.length?'<button class="tx" type="button" data-oz="hist" data-i="'+x.i+'" style="margin-top:5px">Показать все, ещё '+(H.length-n)+'</button>':''):'<p class="mut" style="font-size:14px">Платежей не нашла.</p>')+(x.hn&&H.length?'<p class="f">Более ранние платежи могли не найтись.</p>':'');
-  return b+(x.my&&!f?'<button class="tx" type="button" data-oz="del" data-i="'+x.i+'" style="margin-top:9px">Удалить этот сервис</button>':'')+'</div>'}
+  var H=x.h,n=HA===x.i||H.length<=6?H.length:5;b+='<h4>История платежей</h4>'+(H.length?H.slice(0,n).map(function(p){return'<div class="hr"><span>'+dmy(p.d)+(p.t||p.q||p.my?'<small>'+[p.t?esc(p.t):'',p.q?'предположительно':'',p.my?RO?'отметил Артём':'ты отметил':''].filter(Boolean).join(', ')+'</small>':'')+'</span><span style="text-align:right;flex:none"><b'+(p.s==null?' class="o"':'')+'>'+(p.s==null?'сумму не знаю':mon(p.s,p.cur))+'</b>'+(p.my&&!RO?'<br><button class="tx" type="button" data-oz="undo" data-i="'+x.i+'" data-k="'+p.k+'">Отменить</button>':'')+'</span></div>'}).join('')+(n<H.length?'<button class="tx" type="button" data-oz="hist" data-i="'+x.i+'" style="margin-top:5px">Показать все, ещё '+(H.length-n)+'</button>':''):'<p class="mut" style="font-size:14px">Платежей не нашла.</p>')+(x.hn&&H.length?'<p class="f">Более ранние платежи могли не найтись.</p>':'');
+  return b+(x.my&&!f&&!RO?'<button class="tx" type="button" data-oz="del" data-i="'+x.i+'" style="margin-top:9px">Удалить этот сервис</button>':'')+'</div>'}
 function said(){return MSG.bad?'<p class="er">'+esc(MSG.bad)+'</p>':'<div class="ok" role="status"><b>'+MSG.h+'</b> '+MSG.t+(MSG.k?'<br><button class="tx" type="button" data-oz="undo" data-i="'+(MSG.i||MSG.u)+'" data-k="'+MSG.k+'">Отменить</button>':'')+'</div>'}
 /* ---- запись оплаты, правка, новый сервис ---- */
 var inp=function(k,l,t,ph){return'<label>'+l+'<input name="'+k+'" type="'+(t==='date'?'date':t==='url'?'url':'text')+'"'+(t==='sum'?' inputmode="decimal"':'')+' autocomplete="off" placeholder="'+(ph||'')+'" value="'+esc(FM.v[k])+'"'+(FM.a==='paid'&&k==='d'?' max="'+R.t+'"':'')+(FM.busy?' disabled':'')+'></label>'};
@@ -152,7 +153,7 @@ function save(){var v=FM.v,a=FM.a,i=FM.i,m=money(a==='paid'?v.s:v.ns);
   send(a==='add'?{a:'add',f:f}:{a:'edit',i:i,f:f},function(r){FM=null;if(a==='add'){MSG={i:r.i,k:r.did,h:'Добавила.',t:''};OP=r.i;setTimeout(function(){to(r.i)},30)}else MSG={i:i,k:r.did,h:'Исправила.',t:''}})}
 
 function to(i){var e=$('oz-'+i);if(e)e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz]');if(!b)return;var a=b.dataset.oz,i=b.dataset.i,x=R&&i?by(i):null;
+function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz]');if(!b)return;var a=b.dataset.oz,i=b.dataset.i,x=R&&i?by(i):null;if(RO&&!/^(re|all|near|two|off|hist|op|go)$/.test(a))return;
   if(a==='re')return load1();if(a==='all')AL[b.dataset.g]=1;else if(a==='near')NALL=true;else if(a==='two')TW=TW===b.dataset.g?'':b.dataset.g;else if(a==='uv'){var on=R.uv.on?0:1;return bellsend({a:'uv',v:on},'')}else if(a==='try')return bellsend({a:'try'},'Отправила. Сейчас придёт на телефон.');else if(a==='off')OFF=!OFF;else if(a==='hist')HA=i;
   else if(a==='op'){OP=OP===i?'':i;HA='';if(!FM||!FM.busy)FM=null;if(OP)MSG=MSG&&MSG.i===i?MSG:null}
   else if(a==='go'){if(R.S.some(function(x){return x.i===i&&x.g===3}))OFF=true;OP=i;FM=null;MSG=null;show();return to(i)}
@@ -161,14 +162,14 @@ function tap(e){if(e.target.closest('a'))return;var b=e.target.closest('[data-oz
   else if(a==='del'){var n=x.n;return send({a:'del',i:i},function(r){OP='';MSG={u:i,k:r.did,h:'Удалила «'+esc(n)+'».',t:''}})}
   else if(a==='undo'){FM=null;return send({a:'undo',i:i,k:b.dataset.k},function(){MSG=by(i)?{i:i,h:'Отменила.',t:'Всё как было.'}:{h:'Отменила.',t:'Всё как было.'}})}
   show()}
-function bellsend(b,t){MSG={uv:b.a==='try'?'Отправляю…':'',wait:1};show();api('oz&p=art',{body:Object.assign({q:rid()},b),ms:60000}).then(function(r){if(r.ok&&r.S){take(r);MSG=t?{uv:t}:null}else MSG={uv:r.net?'Нет связи, попробуй ещё раз.':r.message||'Не получилось.',bad:1};show()})}
+function bellsend(b,t){MSG={uv:b.a==='try'?'Отправляю…':'',wait:1};show();api(QS,{body:Object.assign({q:rid()},b),ms:60000}).then(function(r){if(r.ok&&r.S){take(r);MSG=t?{uv:t}:null}else MSG={uv:r.net?'Нет связи, попробуй ещё раз.':r.message||'Не получилось.',bad:1};show()})}
 /* этот телефон: отдаём серверу отпечаток подписки (не сам адрес), чтобы напоминания шли только подпискам с /svodkaart; фоновой части страницы кладём пропуск за текстом */
-function phone(){if(!R||!R.uv||!('serviceWorker'in navigator)||!window.caches)return;var u=R.uv;
+function phone(){if(RO||!R||!R.uv||!('serviceWorker'in navigator)||!window.caches)return;var u=R.uv;
   Promise.resolve().then(function(){return caches.open(KS_)}).then(function(c){return c.put('/svodka/oz',new Response(JSON.stringify({d:u.dev,h:HOSTS})))}).catch(function(){});
   if(!window.Notification||Notification.permission!=='granted')return;
   navigator.serviceWorker.ready.then(function(g){if(!/\/svodkaart\/$/.test(g.scope))return;if(!phone.u){phone.u=1;try{g.update().catch(function(){})}catch(e){}}return g.pushManager.getSubscription()}).then(function(s){if(!s||!s.endpoint)return;
     return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint.slice(0,800))).then(function(h){ME=Array.from(new Uint8Array(h),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
-      if(R.uv.T.indexOf(ME.slice(0,16))>=0)return show();return api('oz&p=art',{body:{q:rid(),a:'tel',h:ME},ms:25000}).then(function(r){if(r.ok&&r.S)take(r);show()})})}).catch(function(){})}
+      if(R.uv.T.indexOf(ME.slice(0,16))>=0)return show();return api(QS,{body:{q:rid(),a:'tel',h:ME},ms:25000}).then(function(r){if(r.ok&&r.S)take(r);show()})})}).catch(function(){})}
 /* пока пишут в поле, его не трогаем: иначе айфон прячет клавиатуру */
 function show(){var b=document.querySelector('#d-oz .oz'),t=document.querySelector('#t-oz b');
   if(t){var N=R?R.S.filter(function(x){return!x.off&&x.nx.d})[0]:null;t.className=N?'':'o';t.textContent=N?N.nx.dd<0?'проверь':N.nx.dd===0?'сегодня':N.nx.dd===1?'завтра':(N.nx.qd?'≈'+NB:'')+tile(N.nx.d):R?'дат нет':WHY==='off'?'скоро':WHY?'нет данных':'смотрю…';
@@ -189,8 +190,8 @@ function put(){var d=$('dirs');if(!d||!hasd('oz')||$('t-oz'))return;
 /* нажал на напоминание: открыть раздел на ближайших платежах */
 function go(){var x=$('spx');if(!$('t-oz'))return;GO=false;if(x&&$('sp')&&!$('sp').hidden&&!$('sp').querySelector('.rc'))x.click();
   if(OPD!=='oz'){papka('');dir('oz')}if(!LB)load1();var n=0,e=function(){var b=$('oz-near')||$('d-oz');if(b)b.scrollIntoView({block:'start'});if(++n<8&&(LB||n<3))setTimeout(e,250)};e()}
-if(location.hash==='#k=oz'){GO=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
-if('serviceWorker'in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.k==='oz'&&CODE){GO=true;go()}});
+if(!RO&&location.hash==='#k=oz'){GO=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+if(!RO&&'serviceWorker'in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.k==='oz'&&CODE){GO=true;go()}});
 var draw0=draw,dir0=dir;
 draw=function(){draw0.apply(this,arguments);try{put()}catch(e){}};
 dir=function(id){dir0(id);if(id==='oz'&&!LB&&Date.now()-LT>(WHY?3000:600000))load1()};
