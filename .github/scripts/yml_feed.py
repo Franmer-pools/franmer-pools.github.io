@@ -40,6 +40,9 @@ def build(out, items, G):
         if not x.get('img'):
             skipped += 1
             continue
+        if x.get('ed') == 'м':   # цена за метр: в фиде её примут за цену товара целиком
+            skipped += 1
+            continue
         if not S.in_stock(x):
             nostock += 1
             continue

@@ -12,7 +12,7 @@ if(!document.querySelector('.store-menu')){
  document.addEventListener('pointerdown',e=>{if(m.open&&!m.contains(e.target))m.open=false});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.firstElementChild.focus()}})}
 if(!full){   // где есть app.js, корзиной занимается он
-const n=document.getElementById('cartn'),draw=()=>{let q=0;try{for(const v of Object.values(JSON.parse(localStorage.getItem('franmer-cart')||'{}')||{}))if(v>0)q+=+v}catch(e){}n.hidden=!q;n.textContent=q||''};
+const n=document.getElementById('cartn'),draw=()=>{let q=0;try{const M=JSON.parse(localStorage.getItem('franmer-m')||'[]');/* метры: строка — один товар */for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem('franmer-cart')||'{}')||{}))if(v>0)q+=M.includes(k)?1:+v}catch(e){}n.hidden=!q;n.textContent=q||''};
 draw();addEventListener('pageshow',draw);addEventListener('storage',draw);
 document.getElementById('cartb').onclick=()=>{try{sessionStorage.setItem('fr-korzina','1')}catch(e){}location.href=R+TQ};
 }

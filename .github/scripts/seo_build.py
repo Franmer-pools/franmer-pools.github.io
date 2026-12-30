@@ -103,6 +103,8 @@ def load(zero=None):
         q = x.get('q')
         if p is None:
             continue   # на сайте только то, что продаётся: есть цена и свободный остаток
+        if x.get('ed') in ED and isinstance(q, (int, float)):   # только целые метры и целые палки
+            x['q'] = q = int((q + 1e-6) // 1 // shag(x) * shag(x))
         out = isinstance(q, (int, float)) and q <= 0
         if out and zero is None:
             continue
@@ -116,6 +118,11 @@ def load(zero=None):
     return items, G
 
 
+# Единица товара, как в app.js: ed «м» или «упак» из карточки 1С, нет поля — штуки. shag больше 1 — жёсткая труба, длина палки
+ED = {'м': 'м', 'упак': 'упаковку'}
+shag = lambda x: x['shag'] if x.get('ed') == 'м' and type(x.get('shag')) is int and x['shag'] > 1 else 1
+unit = lambda x: x['ed'] if x.get('ed') in ED else 'шт'
+per = lambda x: ' за ' + ED[x['ed']] if x.get('ed') in ED else ''
 spec = lambda x: bool(x.get('sa')) and x.get('rp') is not None
 used = lambda x: bool(x.get('u')) and not spec(x)
 
@@ -129,7 +136,7 @@ def home(x):
 
 def plist(L, pre=''):
     return '<ul class="plist">' + ''.join(
-        '<li><a href="%s%s">%s%s</a>%s — <b>%s</b></li>' % (pre, E(x['url']), E(disp(x)), ' (б/у)' if used(x) else '', ', артикул ' + E(x['a']) if x.get('a') else '', rub(x['price'])) for x in L) + '</ul>'
+        '<li><a href="%s%s">%s%s</a>%s — <b>%s</b></li>' % (pre, E(x['url']), E(disp(x)), ' (б/у)' if used(x) else '', ', артикул ' + E(x['a']) if x.get('a') else '', rub(x['price']) + per(x)) for x in L) + '</ul>'
 
 
 # ---- характеристики из наименования 1С (другого источника характеристик в 1С нет: поле описания пустое) ----
@@ -294,6 +301,8 @@ def about_text(x, gname, cond, sp, *, show_warehouse=True, art=True):
     tech = ['%s — %s' % (k.lower(), v) for k, v in sp if k not in ('Бренд', 'Артикул')]
     if tech:
         t.append('Характеристики: ' + '; '.join(tech) + '.')
+    if x.get('ed') == 'м':
+        t.append('Продаётся метрами, цена указана за 1 м.' + (' Труба идёт целыми палками по %d м.' % shag(x) if shag(x) > 1 else ' Отрежем нужную длину, от 1 м.'))
     t.append(cond + (' товар со склада в Москве.' if show_warehouse else ' товар.'))
     fn = full_name(x)
     if not x.get('imya') and len(no_country(fn)) > len(no_country(x['n'])):
@@ -320,14 +329,14 @@ function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').cat
 /* нет ни одной штуки — товара на сайте нет (Артём 24.12). Страница из поиска ещё могла остаться до утренней сборки */
 function gone(){var h=el.querySelector('h1').textContent,b=document.querySelector('.pcrumbs a:last-of-type'),u=b?b.getAttribute('href'):'../',m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);
  var t=document.querySelector('.ptext');if(t)t.remove();el.className='pcard pgone';el.innerHTML='<div><h1></h1><p class="pstk no">Этот товар закончился</p><a class="btn main">Посмотреть похожие</a></div>';el.querySelector('h1').textContent=h;el.querySelector('a').href=u+'#catalog'}
-function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!se)return;el.dataset.q=q;el.dispatchEvent(new Event('fr-ost'));if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else gone()}
+function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!se)return;el.dataset.q=q;var e=el.dataset.ed,g=+el.dataset.shag||1;if(e){q=Math.floor(Math.floor(q+1e-6)/g)*g;el.dataset.q=q}el.dispatchEvent(new Event('fr-ost'));if(q>0){se.textContent='В наличии: '+q+' '+(e||'шт');if(g>1)se.insertAdjacentHTML('beforeend','<small class="rod">Палка '+g+' м</small>');se.className='pstk'}else gone()}
 /* сервер отдаёт прежний список и только потом берёт новый из 1С: спрашиваем ещё раз */
 var T='';function again(){var t=T;setTimeout(function(){live().then(function(q){if(T!==t)left(q[id])})},4000)}
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
  var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:'z' in el.dataset?0:s.q,p=null;
  if(r&&!r.off&&r.r)p=r.rs||r.r;
  var pe=document.getElementById('ppr');
-__USED_NOTE__ if(p!=null&&pe)pe.textContent=rub(p);
+__USED_NOTE__ if(p!=null&&pe){pe.textContent=rub(p);if(el.dataset.ed)pe.insertAdjacentHTML('beforeend','<small class="per"> за '+(el.dataset.ed==='м'?'м':'упаковку')+'</small>')}
  if(p==null&&pe&&Object.keys(a[0]).length){pe.textContent='Цена по запросу';pe.className='ppr none'}
  left(q);if(!(q<=0))again()
 });})();
@@ -409,10 +418,12 @@ def ves_ok(v):   # предел одного места у Яндекса: 30 к
 
 
 def v_region(x):   # товар можно обещать в регионы: корзина посчитает цену. По этому же правилу делятся файлы для Яндекс Товаров
-    return x.get('g') != 'chem' and ves_ok(VES.get(x['id']))
+    return x.get('g') != 'chem' and shag(x) == 1 and ves_ok(VES.get(x['id']))
 
 
 def dost_text(x):   # «по России» только там (не «по всей»: в часть городов Яндекс не возит), где корзина правда посчитает цену: есть вес и размеры, проходит по пределу, не химия
+    if shag(x) > 1:
+        return 'Забрать можно со склада. Нужна доставка: отправьте заказ, посчитаем её и сообщим сумму.'
     if v_region(x):
         return 'Доставка по России, цену и срок покажет корзина.'
     return 'Доставка Яндексом, цена считается в корзине по вашему адресу.'
@@ -424,7 +435,7 @@ def near_html(x, items, hname, href):
         return ''
     return '<section class="pnear"><h2>Похожие товары</h2><ul>%s</ul>%s</section>' % (''.join(
         '<li><a href="%s"><span class="pni"><img src="../%s" alt="" loading="lazy" width="300" height="300"></span><span class="pnn">%s%s</span><b>%s</b></a></li>' % (
-            E(y['url'].split('/')[-1]), E(photo(y)), E(disp(y)), ' (б/у)' if used(y) else '', rub(y['price'])) for y in L),
+            E(y['url'].split('/')[-1]), E(photo(y)), E(disp(y)), ' (б/у)' if used(y) else '', rub(y['price']) + per(y)) for y in L),
         '<p><a class="pnall" href="../%s">Все товары раздела «%s»</a></p>' % (href, E(hname)) if href else '')
 
 
@@ -444,7 +455,7 @@ def page(x, G, items=()):
         # Живой числовой ответ заменит весь текст #pst вместе с нейтральным цветом.
         stock = '<span style="color:var(--muted)">Наличие уточняется</span>'
     elif available:
-        stock = 'В наличии: %s шт' % q
+        stock = 'В наличии: %s %s' % (q, unit(x)) + ('<small class="rod">Палка %d м</small>' % shag(x) if shag(x) > 1 else '')
     else:
         stock = '<span style="color:var(--red)">Нет в наличии</span>'
     sp = specs(x)
@@ -463,6 +474,7 @@ def page(x, G, items=()):
     ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "sku": x['id'], "url": url, "description": (know + ' ' + text).strip(),
           "category": hname,
           "offers": {"@type": "Offer", "url": url, "priceCurrency": "RUB", "price": x['price'],
+                     **({"priceSpecification": {"@type": "UnitPriceSpecification", "price": x['price'], "priceCurrency": "RUB", "unitCode": "MTR", "unitText": "м"}} if x.get('ed') == 'м' else {}),
                      **({"availability": "https://schema.org/" + ("InStock" if available else "OutOfStock")}
                         if available is not None else {}),
                      "itemCondition": "https://schema.org/UsedCondition" if used(x) else "https://schema.org/NewCondition",
@@ -499,8 +511,8 @@ def page(x, G, items=()):
     if x.get('p'):
         rows += '<dt>Тип</dt><dd>Запчасть</dd>'
     # превью ссылки в мессенджере: название и цена. Заголовок для поиска (title) по-прежнему без цены
-    ogt = '%s, %s' % (n, rub(x['price']))
-    ogd = '%s%s. %s%s. Склад FRANMER в Москве, доставка Яндексом или самовывоз.' % (rub(x['price']), ', в наличии' if available else '', cond, (', ' + x['c']) if x.get('c') else '')
+    ogt = '%s, %s' % (n, rub(x['price']) + per(x))
+    ogd = '%s%s. %s%s. Склад FRANMER в Москве, доставка Яндексом или самовывоз.' % (rub(x['price']) + per(x), ', в наличии' if available else '', cond, (', ' + x['c']) if x.get('c') else '')
     about = '<h2>О товаре</h2>%s<p>%s</p>' % ('<p>%s</p>' % E(know) if know else '', E(text))
     return ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no">\n'
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
@@ -509,7 +521,7 @@ def page(x, G, items=()):
             '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad45">\n' + bu_vid(x) + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><div class="phead"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s<span class="pcn"> › %s</span></nav><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div>\n'
-            '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
+            '<article class="pcard" id="live" data-id="%s" data-g="%s"%s><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
             '%s<div class="kup"><div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
             '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div></div>'
             '<dl>%s</dl>%s</div></article>\n'
@@ -520,7 +532,7 @@ def page(x, G, items=()):
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n), url, E(n),
-        E(x['id']), E(gname), pic, E(n), art_html(d.get('Артикул')), bu_html(x), used_comparison(x), rub(x['price']), stock, E(x['id']), rows,
+        E(x['id']), E(gname), ' data-ed="%s"%s' % (x['ed'], ' data-shag="%d"' % shag(x) if shag(x) > 1 else '') if per(x) else '', pic, E(n), art_html(d.get('Артикул')), bu_html(x), used_comparison(x), rub(x['price']) + ('<small class="per">%s</small>' % per(x) if per(x) else ''), stock, E(x['id']), rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 
@@ -556,7 +568,7 @@ def fill_grid(path, L):
     if L:
         cnt = '%d %s' % (len(L), plural(len(L)))
         parts = re.split(r'(<div class="grid" id="grid">.*?</div>\s*<button class="more")', new, maxsplit=1, flags=re.S)
-        lo = 'от ' + rub(min(x['price'] for x in L))   # «цены от … ₽» — как liveNums() в app.js
+        lo = 'от ' + rub(min(x['price'] for x in [x for x in L if x.get('ed') != 'м'] or L))   # «цены от … ₽» — как liveNums() в app.js
         new = ''.join(t if i % 2 else re.sub(r'от [\d\s\u00a0]+₽', lo, re.sub(r'\d+ (?:позиция|позиции|позиций)', cnt, t)) for i, t in enumerate(parts))
     if new != s:
         open(p, 'w', encoding='utf-8').write(new)
@@ -654,7 +666,7 @@ def main():
             lines.append('- [%s](%s%s): %s' % (G.get(g, g), SITE, f, pcs(cnt[g])))
     lines.append('- [Б/у оборудование](%s%s): %s' % (SITE, FPAGE['u'], pcs(sum(1 for x in items if used(x)))))
     lines += ['', '## Товары', '']
-    lines += ['- [%s](%s%s): %s%s' % (disp(x) + (' (б/у)' if used(x) else ''), SITE, x['url'], rub(x['price']).replace(' ', ' '),
+    lines += ['- [%s](%s%s): %s%s' % (disp(x) + (' (б/у)' if used(x) else ''), SITE, x['url'], (rub(x['price']) + per(x)).replace(' ', ' '),
                                       (', ' + x['c']) if x.get('c') else '') for x in items]
     open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     print('товаров:', len(items), 'страниц в карте сайта:', len(pages) + len(items))
