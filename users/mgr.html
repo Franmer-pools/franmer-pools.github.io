@@ -441,8 +441,8 @@ const nmb=n=>fmt(n)+' ₽';
    1 галочка — мониторинг: поставщик, иначе среднее первых 3 сайтов (как на сайте) */
 // источник цены — мелким шрифтом справа, как в Figma
 const dm=d=>{const m=String(d||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?` на ${m[3]}.${m[2]}`:''};
-function priceOf(id,r1,tier,rd){
-  const s=RT[id]||null, shops=(s&&s.shops)||[];
+function priceOf(id,r1,tier,rd,src){
+  const s=(src||RT)[id]||null, shops=(s&&s.shops)||[];
   const net=s&&s.net?s.net:(shops.length?Math.round(shops.reduce((a,b)=>a+b.p,0)/shops.length):null);
   const sites=esc(shops.map(z=>z.s).join(', ')), N=shops.length, avg=`Средняя по ${N} ${plural(N,'сайту','сайтам','сайтам')}${dm(s?.at)}:`;
   if(tier>=2&&r1>0){
@@ -491,8 +491,7 @@ async function processSpec(s,run,known){
     const v=cl.v;
     const seen=new Set();
     av.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);
-      const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], lm=rt.lm||null, R=lm?Math.max(x.pz.R,lm[1]):x.pz.R, tm=lm?null:trialM(x.pz.r1,x.pz.net), pr=rt.pr>0?Math.round(rt.pr):null;
-      let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr;if(lm)M=lm[1]; /* закупка в приоритете над интернетом (Артём 08.12) */
+      const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], {R,M,lm,tm}=anRM(rt,x.pz);
       fresh.push({id,spec:s.num,num:s.num,mgr:ME,off:s.off,at:Date.now(),
         sec:secName(l.sec),sn:l.n,sa:l.a,sq:l.q,sp:l.p,sd:l.d,sk:l.k,
         stockId:x.id,an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,lm,lr:R>x.pz.R,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
@@ -627,13 +626,18 @@ function ofEco(c){ /* 20.12 офисы, Figma О3г: «Экономия клие
 function anComparisonPending(c){
   return c.aq<c.sq?'Частичная замена. Разница за весь объём не рассчитывается.':'Для сравнения нужна подтверждённая сумма из 1С.'
 }
+/* №156: исходная цена R и минимальная цена M аналога. Одна функция на «Аналоги» и «Создать КП» */
+function anRM(rt,pz){const lm=rt.lm||null,R=lm?Math.max(pz.R,lm[1]):pz.R,tm=lm?null:trialM(pz.r1,pz.net),pr=rt.pr>0?Math.round(rt.pr):null;
+  let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr;if(lm)M=lm[1]; /* закупка в приоритете над интернетом (Артём 08.12) */
+  return {R,M,lm,tm}}
+/* «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций. L: [{u бонус за штуку, k позиция, s товар, aq на складе, sq нужно}] */
+function ofBest(L){const done=new Set(),left={};let v=0;
+  L.sort((a,b)=>b.u-a.u).forEach(({u,k,s,aq,sq})=>{if(done.has(k))return;if(!(s in left))left[s]=aq;const n=Math.min(sq,left[s]);if(n<=0)return;done.add(k);left[s]-=n;v+=u*n});return v}
 function calcOf(c){const P=c.P,R=c.R,M=c.M;const D=R-P,B=M==null?null:P-M,n=Math.min(c.aq,c.sq);return{D,Dp:R?D/R*100:null,B,Bp:B==null||!P?null:B/P*100,n,profit:B==null?null:B*n}}
 let earn=0, folded=ls.get('folded',false);
 function setFolded(v){folded=v;ls.set('folded',v)}
 function renderTop(){
-  // «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций
-  const cand=cards.map(c=>({c,u:c.M==null?0:Math.max(0,c.P-c.M)})).sort((a,b)=>b.u-a.u), done=new Set(), left={};
-  earn=0;cand.forEach(({c,u})=>{const k=gk(c),sk=c.spec+'|'+c.stockId;if(done.has(k))return;if(!(sk in left))left[sk]=c.aq;const n=Math.min(c.sq,left[sk]);if(n<=0)return;done.add(k);left[sk]-=n;earn+=u*n});
+  earn=ofBest(cards.map(c=>({u:c.M==null?0:Math.max(0,c.P-c.M),k:gk(c),s:c.spec+'|'+c.stockId,aq:c.aq,sq:c.sq})));
   if($('bsum')){$('bsum').textContent=cards.length?fmt(earn)+' ₽':'';$('alost').hidden=!cards.length}
   renderStack();
 }
@@ -1133,5 +1137,5 @@ width.addEventListener('keydown',e=>{const d={ArrowRight:10,ArrowUp:10,ArrowLeft
 })()
 
 </script><script src="office-old.js?v=o2012b"></script>
-<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=151" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=151" defer></script><script src="mgr-nabor.js?v=117a" defer></script><script src="mgr-call.js?v=134" defer></script><script src="mgr-spec.js?v=154" defer></script><script>if(!window.frOv&&!window.frIsoOffice){window.frPosledMgr=1;document.write('<script src="mgr-posled.js?v=ps2" defer><\/script>')}</script><script>if(window.frIsoOffice>0)document.write('<script src="mgr-podsk.js?v=pk4" defer><\/script>')</script><script src="mgr-draw.js?v=1229" defer></script></body>
+<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=151" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=151" defer></script><script src="mgr-nabor.js?v=117a" defer></script><script src="mgr-call.js?v=134" defer></script><script src="mgr-spec.js?v=156" defer></script><script>if(!window.frOv&&!window.frIsoOffice){window.frPosledMgr=1;document.write('<script src="mgr-posled.js?v=ps2" defer><\/script>')}</script><script>if(window.frIsoOffice>0)document.write('<script src="mgr-podsk.js?v=pk4" defer><\/script>')</script><script src="mgr-draw.js?v=1229" defer></script></body>
 </html>
