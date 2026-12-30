@@ -3,11 +3,12 @@
    На /svodkaart у Артёма и на /gendir у Ксении. Страница /svodka/ общая, но на старом адресе файл ничего не показывает и не спрашивает.
    Какие товары в «Ликвиде», какие в «Неликвиде», говорит likvid-sv.js (LKSV.list); у кого куплено и почём — сервер по коду (svod=pv). Здесь ни поставщиков, ни цен нет.
    Файл «Товар из наличия» собирает сервер, каждому поставщику свой. Программа никому ничего не отправляет: кнопка открывает меню телефона «Поделиться».
+   30.12: «Поставщики» — маленькая папка рядом с остальными (вид в plitki.js), список открывается внутри неё. Сами поставщики остались строками с галочкой: это список для отбора.
    Убрать: стереть строку этого файла в index.html, остальное работает. */
 (function(){'use strict';
 if(window.PVSV||typeof ART==='undefined'||typeof GD==='undefined'||!(ART||GD)||typeof draw!=='function'||typeof api!=='function')return;
 var Q='pv&p='+(GD?'gd':'art'),L=null,WHY='',LB=false,LT=0,T=0,NB='\u00a0',SH=false,V={},SRT={by:'p',up:false},F={},SEQ=0,OTH={lk:'nl',nl:'lk'},NM={lk:'«Ликвид»',nl:'«Неликвид»'},IN={lk:'«Ликвиде»',nl:'«Неликвиде»'};
-['lk','nl'].forEach(function(k){V[k]={on:false,sel:{},op:'',all:{}}});
+['lk','nl'].forEach(function(k){V[k]={o:false,on:true,sel:{},op:'',all:{}}});
 var PHONE=IOS||/Android/i.test(UA);
 var num=function(n){var a=String(Math.round(n*1000)/1000).split('.');return a[0].replace(/\B(?=(\d{3})+$)/g,NB)+(a[1]?','+a[1]:'')};
 var cnt=function(n,a,b,c){return num(n)+NB+pl(n,a,b,c)},tov=function(n){return cnt(n,'товар','товара','товаров')},pst=function(n){return cnt(n,'поставщик','поставщика','поставщиков')};
@@ -17,7 +18,7 @@ var CH='<svg class="cv" width="8" height="13" viewBox="0 0 9 15" fill="none" str
 var OK='<svg width="13" height="11" viewBox="0 0 13 11" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.500 5.700 3.300 3.300 6.700-7.500"/></svg>';
 var UP='<svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.500V1.500M5 5l4-3.700L13 5M5.500 8H3.200C2.300 8 1.500 8.700 1.500 9.600v7.200c0 .9.800 1.700 1.700 1.700h11.600c.9 0 1.700-.8 1.700-1.700V9.600c0-.9-.8-1.600-1.700-1.600h-2.300"/></svg>';
 /* цвета и кнопки магазина (stil-franmer-shop.md), плашки те же, что рядом в «Сводке» */
-var s=document.createElement('style');s.textContent='.pv{margin-bottom:12px}.pv .c{margin-top:0}.pv .c+.c{margin-top:9px}.pv .top{display:flex;padding:0;align-items:center;gap:10px;width:100%;text-align:left}.pv .top span{flex:1;min-width:0;font-weight:650;font-size:15px;line-height:1.3}.pv small{display:block;margin-top:1px;font-weight:400;font-size:13px;line-height:1.35;color:var(--mut)}.pv .cv{flex:none;transition:transform .18s}.pv [aria-expanded=true]>.cv{transform:rotate(90deg)}.pv .top[aria-expanded=true]>.cv{transform:rotate(-90deg)}.pv .top[aria-expanded=false]>.cv{transform:rotate(90deg)}'+
+var s=document.createElement('style');s.textContent='.pv .c{margin-top:0}.pv [data-rs]{scroll-margin-top:62px}.pv .c+.c{margin-top:9px}.pv .top{display:flex;padding:0;align-items:center;gap:10px;width:100%;text-align:left}.pv .top span{flex:1;min-width:0;font-weight:650;font-size:15px;line-height:1.3}.pv small{display:block;margin-top:1px;font-weight:400;font-size:13px;line-height:1.35;color:var(--mut)}.pv .cv{flex:none;transition:transform .18s}.pv [aria-expanded=true]>.cv{transform:rotate(90deg)}.pv .top[aria-expanded=true]>.cv{transform:rotate(-90deg)}.pv .top[aria-expanded=false]>.cv{transform:rotate(90deg)}'+
 '.pv .hint{font-size:13px;line-height:1.35;color:var(--mut);margin:9px 0 4px}'+
 '.pv .pr{display:flex;align-items:stretch;box-shadow:0 -1px 0 #edf1f8}.pv .tk{flex:none;display:flex;align-items:center;padding:0 11px 0 0}.pv .tk i{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#cfddf1}.pv .tk svg{visibility:hidden}.pv .tk[aria-checked=true] i{background:var(--fs-ok,#2f9e4f)}.pv .tk[aria-checked=true] svg{visibility:visible}'+
 '.pv .nm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 0;text-align:left}.pv .nm>span{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.pv .nm>small{flex:none;margin:0;white-space:nowrap}'+
@@ -83,10 +84,12 @@ var all=function(G){return G.reduce(function(a,g){return a.concat(g.I)},[])};
 function row(k,g){var v=V[k],on=!!v.sel['s'+g.i],op=!on&&v.op==='s'+g.i,a=' data-i="'+esc(g.i)+'"';
   return'<div class="pr"><button class="tk" type="button" role="checkbox" aria-checked="'+on+'" aria-label="'+esc('Отметить: '+g.n)+'" data-t'+a+'><i>'+OK+'</i></button><button class="nm" type="button" data-n'+a+' aria-expanded="'+op+'"><span>'+esc(g.n)+'</span><small>'+qt(g.I)+'</small>'+CH+'</button></div>'+(op?'<div class="in">'+goods(k,g,1)+'</div>':'')}
 function body(k){var v=V[k],C=calc(k),S=C?sel(k,C):[],h,sub;
+  if(!v.o){var n=C?C.O.filter(function(g){return g.i}).length:0,e=WHY||L&&!L.busy&&L.er;return PLIT.tile({n:'Поставщики',v:C?S.length?'отмечено '+S.length:num(n):e?WHY==='off'?'скоро':'не открылись':'смотрю…',z:!C,s:C&&!S.length?'у кого куплено':'',a:'data-in="1"'})}
+  var lst=v.on||!S.length;
   if(WHY==='off')return'<div class="c"><b style="font-weight:600">Поставщики ещё не подключены на сервере</b><p class="f">Как подключат, появятся здесь сами.</p></div>';
   sub=C?S.length?'Отмечено '+pst(S.length)+': '+S.map(function(g){return esc(g.n)}).join(', '):pst(C.O.filter(function(g){return g.i}).length)+' с'+NB+'товаром в'+NB+IN[k]:WHY||L&&!L.busy&&L.er?'Не открылись, нажми':'Смотрю, у кого куплено…';
-  h='<div class="c"><button class="top" type="button" data-top aria-expanded="'+v.on+'"><span>Поставщики<small>'+sub+'</small></span>'+CH+'</button>';
-  if(v.on){
+  h='<div class="c">'+(S.length?'<button class="top" type="button" data-top aria-expanded="'+lst+'"><span>'+(lst?'Список поставщиков':'Выбрать других')+'<small>'+sub+'</small></span>'+CH+'</button>':'<p class="sm"><b>'+sub+'</b></p>');
+  if(lst){
     if(!C)h+=WHY||L&&!L.busy&&L.er?'<div class="wr">'+esc(WHY||ERR())+' Остальная сводка работает.<button class="tx" type="button" data-pg>Попробовать ещё раз</button></div>':L&&L.busy&&!L.T?'<div style="margin-top:11px">'+prog()+'<p class="hint">Первый раз это около минуты, список появится сам.</p></div>':'<p class="hint">Открываю…</p>';
     else{h+='<p class="hint">Отметь галочкой, чьи товары оставить на экране. Нажми на название, чтобы посмотреть товары и сделать файл.</p>'+C.O.map(function(g){return row(k,g)}).join('')+
         (L.busy?'<div style="margin-top:11px">'+prog()+'</div>':WHY||L.er?'<div class="wr"><b>Обновить не получилось.</b> '+(WHY?esc(WHY):ERR())+' Показываю то, что было '+when()+'.<button class="tx" type="button" data-pg>Попробовать ещё раз</button></div>':'<div class="tm"><span>Закупки из 1С '+when()+' по Москве</span><button class="tx" type="button" data-pg>Обновить</button></div>')+
@@ -97,16 +100,16 @@ function body(k){var v=V[k],C=calc(k),S=C?sel(k,C):[],h,sub;
   var B=S.filter(function(g){return g.i}),bs=B.reduce(function(a,g){return a+g.s},0);
   h+='<div class="c" data-rs><div class="hd"><span>'+(S.length>1?'Товары отмеченных поставщиков':'Товары отмеченного поставщика')+'<small>'+tov(all(S).length)+', '+qt(all(S))+(B.length?', по закупке '+rub(bs):'')+'</small></span><button class="tx" type="button" data-un>Снять все</button></div>'+sort(k)+'</div>';
   return h+S.map(function(g){return'<div class="c"><h3>'+esc(g.n)+'</h3>'+goods(k,g,0)+'</div>'}).join('')}
-/* пока отмечен хоть один поставщик, папки ниже спрятаны: на экране только его товары */
-function show(){['lk','nl'].forEach(function(k){var b=document.querySelector('.pv[data-k='+k+']'),z=document.querySelector('.lkb[data-k='+k+']');if(!b)return;
-  var ready=window.LKSV&&LKSV.list&&LKSV.list(k),C;b.hidden=!ready||!ready.length;if(b.hidden){if(z)z.hidden=false;return}
-  C=calc(k);if(z)z.hidden=!!C&&sel(k,C).length>0;b.innerHTML=body(k)})}
+/* закрыта: папка в общем ряду. Открыта: шапка с «Назад» и список, соседние папки прячет PLIT.sync(). Отмеченные поставщики при выходе не снимаются */
+function show(){['lk','nl'].forEach(function(k){var b=document.querySelector('.pv[data-k='+k+']');if(!b)return;
+  var ready=window.LKSV&&LKSV.list&&LKSV.list(k),o=V[k].o;b.hidden=!ready||!ready.length;b.classList.toggle('opn',o);if(!b.hidden)b.innerHTML=(o?PLIT.bar({p:RN[k],n:'Поставщики',a:'data-back="1"'}):'')+body(k)});PLIT.sync()}
 function to(k,s){var e=document.querySelector('.pv[data-k='+k+'] '+s);if(e)e.scrollIntoView({block:'start'})}
 function tap(e){var b=e.target.closest('button');if(!b)return;var g=b.dataset,k=b.closest('.pv').dataset.k,v=V[k],s='s'+(g.i||'');
-  if('top'in g){v.on=!v.on;v.op='';if(!LB&&(!L||WHY||Date.now()-LT>600000))load1();show()}
+  if('in'in g||'back'in g){v.o='in'in g;v.op='';if(v.o){v.on=!Object.keys(v.sel).length;if(!LB&&(!L||WHY||Date.now()-LT>600000))load1()}show();PLIT.at(b.isConnected?b:document.querySelector('.pv[data-k='+k+']'),v.o)}
+  else if('top'in g){v.on=v.on===false;v.op='';if(!LB&&(!L||WHY||Date.now()-LT>600000))load1();show()}
   else if('t'in g){if(v.sel[s])delete v.sel[s];else{v.sel[s]=1;if(v.op===s)v.op=''}var f=document.activeElement===b;show();if(f){var n=document.querySelector('.pv[data-k='+k+'] .tk[data-i="'+g.i+'"]');if(n)n.focus({preventScroll:true})}}
   else if('n'in g){if(v.sel[s]){v.on=false;show();return to(k,'[data-rs]')}v.op=v.op===s?'':s;show()}
-  else if('un'in g){v.sel={};v.all={};show();to(k,'.top')}
+  else if('un'in g){v.sel={};v.all={};v.on=true;show();to(k,'.plb')}
   else if('go'in g){v.on=false;show();to(k,'[data-rs]')}
   else if('so'in g){if(SRT.by===g.so)SRT.up=!SRT.up;else SRT={by:g.so,up:g.so==='n'};again()}
   else if('al'in g){v.all[key(k,g.al)]=1;show()}
@@ -125,6 +128,7 @@ var draw0=draw,dir0=dir;
 draw=function(){draw0.apply(this,arguments);try{put();need()}catch(e){}};
 dir=function(id){dir0(id);try{need()}catch(e){}};
 document.addEventListener('lksv',function(){try{show()}catch(e){}});      /* «Ликвид» перерисовался: остатки могли смениться */
-window.PVSV={v:2};
+['lk','nl'].forEach(function(k){PLIT.reg(k,function(){if(!V[k].o)return false;V[k].o=false;V[k].op='';show();return true})});
+window.PVSV={v:3};
 if(D)try{put();need()}catch(e){}
 })();

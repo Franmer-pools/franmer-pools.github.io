@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font:400 15px/1.42 Onest,-apple-syste
 main{max-width:480px;margin:0 auto}
 h1{font-size:23px;font-weight:750;line-height:1.2;letter-spacing:-.01em}
 h2{font-size:16px;font-weight:750;line-height:1.3;margin:18px 2px 9px;scroll-margin-top:12px}
-/* папки: строка с названием и главным числом, раскрывается вниз, открыта одна */
+/* папки: большие в ряд сверху, внутри них папки поменьше (вид в plitki.js), открыта одна */
 .dirs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:9px -16px 0;padding:4px 16px 12px}.dirs::-webkit-scrollbar{display:none}
 .arb{background:#fff;border-radius:15px;box-shadow:var(--sh);padding:10px 13px 11px;margin:0 0 12px}.arb div{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}.arb u{display:block;height:6px;border-radius:3px;background:#e6edf7;margin:8px 0 7px;overflow:hidden}.arb i{display:block;height:100%;border-radius:3px;background:#1f63c4}.arb.st i{background:#c98a2b}.arb p{font-size:13.5px;line-height:1.35;color:#52627a}
 .dt{position:relative;flex:none;display:flex;flex-direction:column;align-items:flex-start;width:81px;min-height:98px;padding:9px 4px 9px 9px;border-radius:15px;background:#fff;box-shadow:var(--sh);text-align:left;transition:background .15s}.dt:last-child{width:98px}#t-more{width:84px}.art #t-more{order:9;width:98px}
@@ -37,11 +37,6 @@ h2{font-size:16px;font-weight:750;line-height:1.3;margin:18px 2px 9px;scroll-mar
 .dt i{position:absolute;top:8px;right:8px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#0f8a4b;color:#fff;font:650 12px/19px Onest,Arial,sans-serif;text-align:center}
 .dr{margin-bottom:16px}.dr>h2:first-child{margin:14px 2px 8px}.dr .fs{margin-top:0}
 .fs{margin-top:10px}.fd{scroll-margin-top:8px}
-.fh{display:flex;align-items:center;gap:9px;width:100%;min-height:43px;padding:7px 14px;background:#fff;text-align:left;box-shadow:var(--sh)}
-.fd+.fd .fh{box-shadow:0 -1px 0 #edf1f8,var(--sh)}.fd:first-child .fh,.fd.on+.fd .fh{border-top-left-radius:15px;border-top-right-radius:15px}.fd:last-child .fh,.fd.on .fh{border-bottom-left-radius:15px;border-bottom-right-radius:15px}
-.fh>span{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.25}.fh em{display:block;font-style:normal;font-size:13px;color:#0b6b3a}.fh em.la{font-weight:400;color:var(--mut)}
-.fh>b{flex:none;font-weight:750;font-size:16px;line-height:1.25;text-align:right;white-space:nowrap}.fh b i{font-style:normal;font-weight:400;font-size:13px;color:var(--mut);margin-left:5px}.fh>b.o{font-weight:400;font-size:14px;color:var(--mut)}
-.fh>svg{flex:none;transition:transform .18s}.fh>svg path{stroke:#93a2b8}.fd.on .fh>svg{transform:rotate(180deg)}.fd.on .fh>span{color:var(--blue);font-weight:750}.fd.on .fh{position:sticky;top:0;z-index:3}.fh.hot{background:#e2f6ea}
 .fb{padding:1px 0 14px}.fb .c{scroll-margin-top:62px}.fb>h2:first-child{margin-top:12px}.late{color:#a3480a}
 .p{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;color:inherit;text-decoration:none}.p+.p{box-shadow:0 -1px 0 #edf1f8}.p:first-child{padding-top:1px}.p:last-child{padding-bottom:1px}
 .p>span{color:var(--mut);min-width:0}.p b{font-weight:750;font-size:16px;text-align:right}.p b i{font-style:normal;font-weight:400;font-size:13px;color:var(--mut);margin-left:5px;white-space:nowrap}.p b.o{font-weight:400;font-size:14px;color:var(--mut)}
@@ -118,8 +113,9 @@ ol{padding-left:20px;margin-top:6px}ol li{margin-top:3px}
 <section id="pg" hidden></section>
 </main>
 <audio id="au" preload="none"></audio>
+<script src="plitki.js?v=1"></script>
 <script src="sprosit.js?v=3"></script>
-<script src="likvid-sv.js?v=14"></script>
+<script src="likvid-sv.js?v=15"></script>
 <script>
 'use strict';
 const HOSTS=['https://vm2612045462.vds.ru','https://vm2612045462.vds.ru:8443'];
@@ -321,13 +317,12 @@ const sbs=()=>{const L=D.sb.L||[];if(!L.length)return'<div class="c"><div class=
 const dr=(id,b)=>!hasd(id)?'':'<div class="dr" id="d-'+id+'"'+(OPD===id?'':' hidden')+'>'+b+'</div>';
 function dir(id){if(id!==OPD){hush();OPD=id;paint();lka()}document.querySelectorAll('.dt').forEach(b=>{const on=b.id==='t-'+id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on){const R=b.parentNode,l=b.offsetLeft-R.offsetLeft;if(l<R.scrollLeft+16)R.scrollLeft=l-16;else if(l+b.offsetWidth>R.scrollLeft+R.clientWidth-16)R.scrollLeft=l+b.offsetWidth-R.clientWidth+16}});
   document.querySelectorAll('.dr').forEach(e=>e.hidden=e.id!=='d-'+id)}
-const emt=(n,la)=>n?'<em>новое: '+n+(la?', '+la:'')+'</em>':la?'<em class="la">'+la+'</em>':'';
-const papk=(id,t,v,i,n,b,la)=>{const on=OPF===id;return'<section class="fd'+(on?' on':'')+'" id="'+id+'"><button class="fh'+(n?' hot':'')+'" type="button" aria-expanded="'+on+'"><span>'+t+'<span class="nl" data-la="'+esc(la||'')+'">'+emt(n,esc(la||''))+'</span>'+'</span>'+(v==null?'<b class="o">не собралось</b>':'<b'+(i===0||/^пока/.test(v)?' class="o"':'')+'>'+v+(i?'<i>'+i+'</i>':'')+'</b>')+CHEV+'</button><div class="fb"'+(on?'':' hidden')+'>'+b+'</div></section>'};
+const emt=(n,la)=>n?'<em data-nw="'+n+'">новое: '+n+(la?', '+la:'')+'</em>':la?'<em class="la">'+la.replace(/(,.*)$/,'<s>$1</s>')+'</em>':'';   /* <s> видно только в открытой папке */
+const papk=(id,t,v,i,n,b,la)=>{const on=OPF===id;return'<section class="fd'+(on?' on':'')+'" id="'+id+'"><button class="fh '+(on?'plb':'plt')+(n?' hot':'')+(la&&i===0?' lz':'')+'" type="button" aria-expanded="'+on+'">'+PLIT.ico+'<span data-p="'+esc(RN[DIR[id]]||'')+'">'+PLIT.nm(t)+'<span class="nl" data-la="'+esc(la||'')+'">'+emt(n,esc(la||''))+'</span>'+'</span>'+(v==null?'<b class="o">не собралось</b>':'<b'+(i===0||/^пока/.test(v)?' class="o"':'')+'>'+v+(i?'<i>'+i+'</i>':'')+'</b>')+'</button><div class="fb"'+(on?'':' hidden')+'>'+b+'</div></section>'};
 const inside=()=>{if(OPF==='vp')fillvp();else if(OPF==='pm')fillpm();else if(OPF==='st')fills();if(OPF)hopen(OPF==='zv'?'tk':OPF);see(OPF)};
-function papka(id){if(id!==OPF)done();OPF=id;if(id&&OPD!==DIR[id])dir(DIR[id]);document.querySelectorAll('.fd').forEach(s=>{const on=s.id===id;s.classList.toggle('on',on);s.firstElementChild.setAttribute('aria-expanded',on);s.lastElementChild.hidden=!on});inside()}
-/* нажатая строка остаётся под пальцем; если раскрытое не влезло на экран, подтягиваем строку вверх, чтобы не листать */
-function papki(){document.querySelectorAll('.dt').forEach(b=>b.onclick=()=>{const id=b.id.slice(2);papka('');dir(OPD===id?'':id)});document.querySelectorAll('.fh').forEach(b=>b.onclick=()=>{const id=b.parentNode.id,y=b.getBoundingClientRect().top;papka(OPF===id?'':id);window.scrollBy(0,b.getBoundingClientRect().top-y);
-    if(OPF){const e=b.nextElementSibling.getBoundingClientRect().bottom+8-window.innerHeight;if(e>0&&y>8)window.scrollBy({top:Math.min(e,y-8),behavior:'smooth'})}});inside()}
+function papka(id){if(id!==OPF)done();OPF=id;if(id&&OPD!==DIR[id])dir(DIR[id]);if(id)PLIT.shut(DIR[id]);document.querySelectorAll('.fd').forEach(s=>{const on=s.id===id,b=s.firstElementChild;s.classList.toggle('on',on);b.classList.toggle('plb',on);b.classList.toggle('plt',!on);b.setAttribute('aria-expanded',on);s.lastElementChild.hidden=!on});PLIT.sync();inside()}
+/* большая папка: нажал внутри открытой маленькой — вернулся к маленьким, нажал ещё раз — закрыл. Маленькая открывается на месте соседних, «Назад» в её шапке */
+function papki(){document.querySelectorAll('.dt').forEach(b=>b.onclick=()=>{const id=b.id.slice(2),in_=!!OPF&&DIR[OPF]===id;papka('');dir(PLIT.shut(id)||in_||OPD!==id?id:'')});document.querySelectorAll('.fh').forEach(b=>b.onclick=()=>{const id=b.parentNode.id,on=OPF!==id;papka(on?id:'');PLIT.at(b,on)});PLIT.sync();inside()}
 const P=(t,v,i)=>'<div class="p"><span>'+t+'</span>'+(v==null?'<b class="o">не собралось</b>':'<b'+(i===0?' class="o"':'')+'>'+v+(i?'<i>'+i+'</i>':'')+'</b>')+'</div>';
 function invs(h){const O=D.iv,L=O.L||[],T=O.T||{};
   if(O.er&&!O.at)return h.push(bad('Счета не собрались',{msg:'1С не ответила, попробую ещё раз сама.'}));
@@ -509,8 +504,8 @@ async function bell(){const b=$('pu');if(!b)return;
   let s=null;try{s=await (await navigator.serviceWorker.ready).pushManager.getSubscription()}catch(e){}
   if(s&&D.u&&Notification.permission==='granted'&&LS.g(KS_+'-push')&&LS.g(KS_+'-push')!==D.u){const u=D.u,r=await api('sub',{body:{sub:s.toJSON(),q:1},ms:45000});if(r.ok&&D.u===u){LS.s(KS_+'-push',u);D.push=1}}   /* сменился вход: телефон молча переходит к нему */
   if(s&&Notification.permission==='granted'&&LS.g(KS_+'-push')&&D.push!==0){if(ART&&IOS&&LS.g(KS_+'-push')&&!LS.g(KS_+'-old')){up();b.innerHTML='<h2>Уведомления</h2><div class="c"><b style="font-weight:650">Здесь уведомления включены</b><p style="margin-top:4px">Теперь удали с экрана «Домой» прежний значок «Сводка». Пока он стоит, каждое уведомление приходит дважды.</p><button class="go" id="pold" type="button">Прежний значок удалён</button></div>';$('pold').onclick=()=>{LS.s(KS_+'-old','1');bell()};return}
-    b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомления на этом телефоне включены. О чём писать, выбери выше, в строке «Уведомления».</p>';return}
-  up();b.innerHTML='<h2>Уведомления</h2><div class="c">Телефон напишет сразу, как что-то произойдёт: кто, сколько и за что. Каждый вид можно выключить '+(ART&&IOS?'в папке «Настройки», она последняя справа':'выше')+', в строке «Уведомления». Имена и суммы будут видны на экране блокировки.<button class="go" id="pon" type="button">Включить уведомления</button><p class="msg" id="pom" role="status"></p></div>';
+    b.innerHTML='<p class="msg" style="margin:20px 2px 0">Уведомления на этом телефоне включены. О чём писать, выбери в папке «Уведомления».</p>';return}
+  up();b.innerHTML='<h2>Уведомления</h2><div class="c">Телефон напишет сразу, как что-то произойдёт: кто, сколько и за что. Каждый вид можно выключить '+(ART&&IOS?'в большой папке «Настройки», она последняя справа, внутри':'выше,')+' в папке «Уведомления». Имена и суммы будут видны на экране блокировки.<button class="go" id="pon" type="button">Включить уведомления</button><p class="msg" id="pom" role="status"></p></div>';
   $('pon').onclick=async()=>{const m=t=>{$('pom').textContent=t};let p;try{p=await Notification.requestPermission()}catch(e){p='default'}
     if(p!=='granted')return m('Телефон запретил уведомления. Разреши их так: Настройки, Уведомления, Сводка.');
     $('pon').disabled=true;m('Включаю…');
@@ -576,6 +571,6 @@ document.addEventListener('visibilitychange',async()=>{if(document.hidden||!HID|
 if(CODE||KAB){$('pg').hidden=false;$('pg').innerHTML='<h1>Сводка</h1><p class="when">Открываю…</p>';if(KAB)enter(KAB);else load()}else login('');
 </script>
 <script src="oplaty.js?v=6"></script>
-<script src="postavshchiki.js?v=3"></script>
+<script src="postavshchiki.js?v=4"></script>
 </body>
 </html>
