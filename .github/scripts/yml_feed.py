@@ -62,7 +62,7 @@ def build(out, items, G):
         if x.get('c'):
             o.append('<country_of_origin>%s</country_of_origin>' % X(x['c']))
         if S.used(x):
-            o.append('<condition type="preowned"><quality>good</quality><reason>Б/у оборудование со склада</reason></condition>')
+            o.append('<condition type="preowned"><quality>good</quality><reason>Был в употреблении, есть следы износа. На фото модель, свежие фото самого товара спросите у менеджера до покупки</reason></condition>')   # good — самое низкое из трёх состояний Яндекса: «заметные следы использования или дефекты»
         o.append('</offer>')
         n += 1
     o += ['</offers>', '</shop>', '</yml_catalog>', '']
