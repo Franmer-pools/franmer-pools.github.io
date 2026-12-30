@@ -149,10 +149,22 @@ function mount(){
  first.before(box);return true
 }
 /* менеджер сам открыл это же КП: вторая такая же карточка под поиском не нужна */
-function same(){const w=box.closest('.officeBody'),n=String(window.frQuote?.reviewContext?.()?.num||'');if(w)w.classList.toggle('o1Same',!!n&&visible().some(e=>e.num===n))}
+let ownN='';
+function same(){const w=box.closest('.officeBody'),n=String(window.frQuote?.reviewContext?.()?.num||'');
+ if(K151()&&n!==ownN){ownN=n;if(n&&live&&now()?.num!==n)setTimeout(own,0)} /* нашли другое КП, аналоги дальше по нему */
+ if(w)w.classList.toggle('o1Same',!!n&&visible().some(e=>e.num===n))}
 /* ---- галочка на плитке «Аналоги»: у спецификации, открытой в 1С, есть аналоги. Нажатие открывает их, как «Открыть аналоги» на карточке ---- */
 const tileOf=()=>document.querySelector('#frManagerLaunch>button[data-tab=stock]');
 const inCab=()=>!!window.frQuote?.reviewContext?.()?.num;
+/* №151 (30.12): КП, которое человек нашёл сам, важнее спецификации, открытой в 1С. Только там, где открыт новый «Создать КП» */
+const K151=()=>window.frIsoOffice>0||!!window.frSpec?.can?.();
+let via=false;
+function own(force){
+ const n=String(window.frQuote?.reviewContext?.()?.num||'');if(!n)return false;
+ const e=visible().find(x=>x.num===n);
+ if(e&&res.get(e.id)?.n>0){if(force||live)pick(e)}else if(live)leave();
+ return true
+}
 const lit=()=>[now(),...visible()].find(e=>e&&res.get(e.id)?.n>0);
 const glow=$1('div');glow.id='frGlow';glow.setAttribute('aria-hidden','true');
 function frame1(){ /* на телефоне виджет во весь экран: свечение по краю экрана; на компьютере по краю самого виджета */
@@ -171,6 +183,12 @@ function lamp(){
 }
 document.addEventListener('click',ev=>{ /* дальше плитка работает сама, как все: раскрывает плашку раздела и остаётся под пальцем */
  const b=ev.target.closest?.('#frManagerLaunch>button');if(!b||b!==tileOf()||anClosed)return;
+ if(via)return;
+ if(K151()&&inCab()){
+  const was=live&&now()?.num!==String(window.frQuote.reviewContext().num);own(true);
+  if(was&&onStock()&&st0()?.open){ev.stopPropagation();ev.preventDefault()} /* смотрел спецификацию из 1С: первое нажатие переводит на своё КП, а не сворачивает */
+  return
+ }
  const e=want&&now()||lit()||now();
  if(!e||res.get(e.id)?.n===0&&inCab()){leave();return} /* по открытой в 1С аналогов нет, а в кабинете открыто другое КП: его аналоги */
  pick(e)
@@ -224,7 +242,7 @@ function draw(){
  const had=document.activeElement?.dataset?.o1;
  items.replaceChildren(...L.map(e=>{
   const c=$1('div',null,'o1Card'),m=$1('button',null,'o1Main'),z=$1('button','×','o1Hide'),[t,k]=word(e);
-  m.type=z.type='button';m.dataset.o1=e.id;m.append(...about(e),$1('span',t,'o1Go '+k));m.onclick=()=>show(e);
+  m.type=z.type='button';m.dataset.o1=e.id;m.append(...about(e),$1('span',t,'o1Go '+k));m.onclick=()=>{const n=String(window.frQuote?.reviewContext?.()?.num||'');if(n&&n===e.num&&window.frSpec?.can?.())window.frSpec.kp(n);else show(e)};
   z.title='Убрать с экрана';z.setAttribute('aria-label','Убрать с экрана'+(e.num?' КП № '+e.num:''));
   z.onclick=()=>{hidden.add(hideKey(e));keep(HK,hidden);apply(list)};
   c.append(m,z);return c
@@ -247,7 +265,7 @@ function pick(e){
 }
 function show(e){
  pick(e);const s=st0(),b=tileOf();if(!s)return;
- if(onStock())s.open=true;else if(b)b.click();
+ if(onStock())s.open=true;else if(b){via=true;try{b.click()}finally{via=false}}
  const y=s.getBoundingClientRect().top;if(y>innerHeight-160)scrollBy({top:y-innerHeight+320,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
 /* ---- подбор: один за раз, всегда самая последняя открытая ---- */

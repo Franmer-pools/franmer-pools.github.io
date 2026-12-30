@@ -118,8 +118,8 @@ const all=new Map(); /* черновики по звонкам, живут, по
 let root=null,host=null,S=null,busy=false,calls=[],dead=new Set(),back=null;
 const phone=()=>matchMedia('(max-width:820px)').matches;
 /* кому экран открыт, решает сервер (sp=may): сейчас владелец и имитации. Остальным ни кружка, ни подготовки, прежний виджет */
-const MK='fr-sp-may',me=()=>{try{return (anActor?.r||'')+'|'+(anActor?.n||'')}catch{return ''}};let ans=0,may=(()=>{try{return me()&&localStorage.getItem(MK)===me()?1:0}catch{return 0}})();
-(async()=>{for(let i=0;!ans;i++){const r=await api('sp=may',{},9000);if(r?.ok){ans=1;may=r.on;break}if(r?.denied){ans=1;may=0;break}await nap(i<3?1500:4000)}try{may?localStorage.setItem(MK,me()):localStorage.removeItem(MK)}catch{}if(may)place();else if(root)close()})();
+const MK='fr-sp-may',me=()=>{try{return (anActor?.r||'')+'|'+(anActor?.n||'')}catch{return ''}};let kpc=0,ans=0,may=(()=>{try{return me()&&localStorage.getItem(MK)===me()?1:0}catch{return 0}})();
+(async()=>{for(let i=0;!ans;i++){const r=await api('sp=may',{},9000);if(r?.ok){ans=1;may=r.on;kpc=r.kp?1:0;break}if(r?.denied){ans=1;may=0;break}await nap(i<3?1500:4000)}try{may?localStorage.setItem(MK,me()):localStorage.removeItem(MK)}catch{}if(may)place();else if(root)close()})();
 /* ---------- кружок слева от виджета ---------- */
 const dot=el('button');dot.id='spDot';dot.hidden=true;const dn=document.createTextNode(''),dt=el('span','Открыть готовые КП');dot.append(dn,dt);dot.onclick=()=>open();document.body.append(dot);
 function place(){
@@ -143,9 +143,40 @@ let pre=0;setInterval(()=>{ /* первый звонок готов до наж�
  if(!may||document.hidden||pre>Date.now()||!calls.length||[...all.values()].some(x=>x.st==='wait'))return;const c=root?calls.slice(0,8).find(c=>!all.has(c.id)):all.has(calls[0].id)?0:calls[0];if(c){pre=Date.now()+(root?1500:60000);load(c.id,0,1)}},1500);addEventListener('resize',place);addEventListener('scroll',place,{passive:true});
 /* ---------- без звонка: та же спецификация, строк нет. Кнопка стоит в «Создать КП» над прежним окном ---------- */
 const BL='0'.repeat(16),isB=x=>x?.id===BL;
-const lst=()=>[...calls,{id:BL,name:'Пустое КП'}];
-const callT=c=>isB(c)?'пустое КП':when(c)+', '+(mx(c)?'переписка в MAX':c.min+' '+pl(c.min,'минута','минуты','минут'));
-const wipe=()=>isB(S)?['Очистить',()=>ask('Очистить это КП?','Черновик пропадёт, в 1С ничего не изменится.',[['Очистить',()=>{drop(BL);load(BL,1)},1],['Оставить']])]:['Убрать '+(mx(S.c)?'переписку':'звонок'),()=>ask('Убрать '+(mx(S.c)?'эту переписку':'этот звонок')+' из списка?','Черновик пропадёт, в 1С ничего не изменится.',[['Убрать',()=>gone(S.id,1),1],['Оставить']])];
+/* ---------- №151 (30.12): готовое КП по номеру. Состав, цены и скидки из 1С, под товарами альтернативы, записывается НОВОЕ КП, исходное не меняется ---------- */
+let KPN='';const isK=x=>/^kp\d+$/.test(x?.id||''),kn=x=>'КП № '+x.id.slice(2);
+const nw=()=>isK(S)&&!kpc; /* записывать новое КП сервер ещё не умеет: кнопки записи нет */
+const KU={'4c9c6b65-8785-11db-9a29-001558177c42':'км','4c9c6b62-8785-11db-9a29-001558177c42':'компл','4c9c6b66-8785-11db-9a29-001558177c42':'м','4943ce00-2cc7-11dd-beaf-0080c838d545':'м2','e8edaf96-e81b-11f1-8c87-005056024eef':'м3','3b05ac5e-e9fe-11ed-84a8-4ea14262873a':'кг','9866b2c8-bcde-11ed-8155-4ea14262873a':'л','4943ce02-2cc7-11dd-beaf-0080c838d545':'набор','4943ce03-2cc7-11dd-beaf-0080c838d545':'пар','254a3f6e-1bf0-11ee-83a3-4ea14262873a':'пог. м','7b9d756f-0afb-11dd-be2b-00151718189d':'усл.','d00a2d0c-ac5a-11ed-8c8f-4ea14262873a':'упак','4943ce05-2cc7-11dd-beaf-0080c838d545':'рул','4943cdf9-2cc7-11dd-beaf-0080c838d545':'бут','4f5d5f72-1bee-11ee-83a3-4ea14262873a':'боб','4a53e13d-8dcd-11e5-80d2-d4ae5290bab1':'нормо-час','5fa6e3a5-9600-11ec-b9fd-e0d0586cc440':'ч','402a42ea-bd9f-11e0-b470-bcaec5b88262':'100 шт'},KG=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+async function kq(p){let r=null;for(let i=0;i<3;i++){r=await anFetch('/oq?p='+encodeURIComponent(p),30000,new AbortController().signal,{headers:{'X-Code':anActor.c}});if(r?.ok&&Array.isArray(r.rows)&&!r.cut)return r.rows;if(r?.denied||r?.limit)break;await nap(900)}throw Error(r?.message&&!r.cut?r.message:'1С не ответила. Повторите.')}
+/* скидка строки: из суммы, как её округляет 1С (сумма скидки вверх до рубля) */
+function kd(p,q,s){const a=p*q;if(!a)return 0;const o=a-s,e=o/a*100;for(const n of [1,10,100]){const v=Math.round(e*n)/n;if(Math.abs((v?Math.ceil(Math.round(a*v*100)/10000):0)-o)<.51)return v}return Math.round(e*100)/100}
+async function kpRead(id,w){
+ const num=id.slice(2),T='Document_ЛФБ_СпецификацияНаБассейн',base=(async()=>{for(let k=0;k<30;k++){const r=await api('sp=open',{id:BL,w},9000);if(r&&!r.wait){if(!r.ok||!r.sec)throw Error(r.message||'Сервер не ответил.');return r}await nap(r?200:1500)}throw Error('1С отвечает слишком долго.')})();base.catch(()=>{});
+ const h=(await kq(T+"?$filter=Number eq '"+num.padStart(11,'0')+"' and DeletionMark eq false&$select=Ref_Key,Number,Date,Контрагент_Key,РасположениеБассейна,РасстояниеОтЧашиКОборудованию,ЦветЧаши_Key,ЭтоБетонныйБассейн,ЭтоПереливнойБассейн&$orderby=Date desc&$top=1"))[0];
+ if(!h||!KG.test(h.Ref_Key))throw Error('КП № '+num+' в 1С не нашла.');
+ const N=v=>+String(v??0).replace(',','.')||0,L=(await kq(T+"_Запасы?$filter=Ref_Key eq guid'"+h.Ref_Key+"'&$select=Ref_Key,LineNumber,Раздел,Номенклатура,Количество,Цена,Отменено,Сумма&$orderby=LineNumber&$top=500")).sort((a,b)=>a.LineNumber-b.LineNumber);
+ if(!L.length)throw Error('В КП № '+num+' нет строк.');
+ const K=[...new Set(L.map(z=>z.Номенклатура).filter(k=>KG.test(k)))],P=[];for(let i=0;i<K.length;i+=35)P.push(K.slice(i,i+35));
+ const [d,ct,...C]=await Promise.all([base,KG.test(h.Контрагент_Key)&&!/^0{8}/.test(h.Контрагент_Key)?kq("Catalog_Контрагенты(guid'"+h.Контрагент_Key+"')?$select=Ref_Key,Description").catch(()=>[]):[],...P.map(p=>kq('Catalog_Номенклатура?$filter='+p.map(k=>"Ref_Key eq guid'"+k+"'").join(' or ')+'&$select=Ref_Key,Description,Артикул,ЕдиницаИзмерения_Key,ЛФБ_ПроцентМонтаж,ЛФБ_ПроцентПусконаладка,ЛФБ_ПроцентВодоподготовка,ЛФБ_СуммаУЗД&$top=40'))]);
+ const G=new Map(C.flat().map(x=>[x.Ref_Key,x])),sv=new Map((d.svc||[]).map(x=>[x.k,x])),op=new Map(Object.entries(d.opt||{}).map(([o,k])=>[k,o])),rows=[],src=new Map();let main=null;
+ for(const z of L){
+  const k=z.Номенклатура,q=N(z.Количество),p=N(z.Цена),x=z.Отменено===true||!q?1:0,ds=kd(p,q,N(z.Сумма));
+  if(sv.has(k)){if(!src.has(k))src.set(k,{q,p,d:ds,x});continue}
+  const g=G.get(k)||{},n=String(g.Description||'').replace(/\s+/g,' ').trim()||(k===d.dbn?'Доставка чаши до объекта':'Товар без названия в 1С'),sec=z.Раздел||'Комплектующие';
+  if(!d.sec.some(s=>s.c===sec))d.sec.push({c:sec,n:sec});
+  const r={k,n,a:String(g.Артикул||'').trim(),u:KU[g.ЕдиницаИзмерения_Key]||'шт',sec,q:q||1,p:p||null,d:ds,x,pc:[N(g.ЛФБ_ПроцентМонтаж),N(g.ЛФБ_ПроцентПусконаладка),N(g.ЛФБ_ПроцентВодоподготовка)],z:N(g.ЛФБ_СуммаУЗД),kp:p};
+  if(k===d.dbn)Object.assign(r,{sv:'b',u:'компл',pc:[0,0,0],z:0});else if(op.has(k))Object.assign(r,{opt:op.get(k),pc:[0,0,0],z:0});else if(sec==='Чаша'&&/^(чаш|купел)/i.test(n)){r.bowl=1;if(!x)main||=r}
+  rows.push(r)
+ }
+ const svc=(d.svc||[]).map(s=>{const z=src.get(s.k);if(!z)return {...s,x:1,hand:1};const own='mpwz'.includes(s.sv);return {...s,q:z.q||s.q,d:z.d,x:z.x||s.sv==='s'&&!z.p?1:0,hand:1,...(own?{src:z.p}:{p:z.p||s.p,kp:z.p})}});
+ let bw=null;if(main){const r=await api('sp=bowl',{k:main.k},45000);if(r?.ok){bw={...r,p:main.p||r.p,o:{...r.o}};const dl=rows.find(r=>r.sv==='b');if(dl?.p)bw.del=dl.p;for(const r of rows)if(r.opt&&r.p)bw.o[r.opt]=r.p}}
+ const dt=String(h.Date||''),loc=h.РасположениеБассейна;
+ return {...d,id,rows,svc,bowl:bw,name:String(ct[0]?.Description||'').replace(/\s+/g,' ').trim(),clients:d.test?d.clients:ct[0]?[{k:h.Контрагент_Key,n:String(ct[0].Description||'').replace(/\s+/g,' ').trim(),s:num}]:[],loc:loc==='Улица'||loc==='Помещение'?loc:'',wish:[],by:[],say:{},sets:{},lv:0,ld:null,fill:0,
+  base:{num,day:dt.slice(8,10)+'.'+dt.slice(5,7)+'.'+dt.slice(0,4)},hd:{dist:Math.max(0,Math.round(N(h.РасстояниеОтЧашиКОборудованию))),col:KG.test(h.ЦветЧаши_Key)&&!/^0{8}/.test(h.ЦветЧаши_Key)?h.ЦветЧаши_Key:'',beton:h.ЭтоБетонныйБассейн===true?1:0,pereliv:h.ЭтоПереливнойБассейн===true?1:0}}
+}
+const lst=()=>[...(KPN?[{id:KPN}]:[]),...calls,{id:BL,name:'Пустое КП'}];
+const callT=c=>isK(c)?kn(c):isB(c)?'пустое КП':when(c)+', '+(mx(c)?'переписка в MAX':c.min+' '+pl(c.min,'минута','минуты','минут'));
+const wipe=()=>isK(S)?['Вернуть, как в '+kn(S),()=>ask('Вернуть всё, как в '+kn(S)+'?','Ваши изменения на экране пропадут, в 1С ничего не изменится.',[['Вернуть',()=>{drop(S.id);load(S.id,1)},1],['Оставить']])]:isB(S)?['Очистить',()=>ask('Очистить это КП?','Черновик пропадёт, в 1С ничего не изменится.',[['Очистить',()=>{drop(BL);load(BL,1)},1],['Оставить']])]:['Убрать '+(mx(S.c)?'переписку':'звонок'),()=>ask('Убрать '+(mx(S.c)?'эту переписку':'этот звонок')+' из списка?','Черновик пропадёт, в 1С ничего не изменится.',[['Убрать',()=>gone(S.id,1),1],['Оставить']])];
 setInterval(()=>{const h=document.getElementById('frQuote');if(!may||!h||h.querySelector('.spNew'))return;const b=el('button',null,'spNew');b.type='button';add(b,el('b','Собрать КП по разделам'),el('small','Как увидит клиент. Звонок не нужен'));b.onclick=()=>open(BL);const m=h.querySelector('summary');m?m.after(b):h.prepend(b)},700);
 /* ---------- черновик ---------- */
 const KEY='fr-sp1';const mem=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
@@ -158,7 +189,8 @@ const price=r=>auto(r)?mont()[r.sv]:r.p||r.own||0;
 const disc=r=>{const v=Math.round(price(r)*(r.q||0)*(r.d||0)*100)/10000;return r.d?Math.ceil(Math.round(v*10000)/10000):0};
 const sum=r=>Math.round((price(r)*(r.q||0)-disc(r))*100)/100;
 const live=r=>!r.x;
-function mont(){ /* правило 1С, сверено с четырьмя КП. Скидка на монтаж не влияет, отменённые строки не входят */
+const mont=()=>{const m=mont0(),z=S.k0m;if(z)for(const v in z)m[v]=Math.max(0,Math.round(z[v][0]+m[v]-z[v][1]));return m};
+function mont0(){ /* правило 1С, сверено с четырьмя КП. Скидка на монтаж не влияет, отменённые строки не входят */
  let a=[0,0,0],u=0,km=0;const k=S.d.kurs;for(const r of S.rows){if(r.x)continue;if(r.sv==='k')km=r.q||0;if(r.sv)continue;const v=(r.p||r.own||0)*(r.q||0);(r.pc||[]).forEach((c,i)=>a[i]+=v*c/100);u+=(r.q||0)*(r.z||0)}
  const h=km>50?30*(km-51):0,f=x=>x&&k?Math.round((x+h)*85/k):0;return {m:f(a[0]),p:f(a[1]),w:f(a[2]),z:u?Math.round(85*u+h):0}
 }
@@ -168,28 +200,30 @@ const theBowl=()=>S.rows.find(r=>r.bowl&&live(r))||S.rows.find(r=>r.bowl);
 function touch(){S.touched=1;S.rid=S.sent?uid():S.rid;S.sent=0;S.zero=0;keep()}
 function service(){ /* доставка чаши и строки 1С следуют за чашей */
  const b=theBowl(),d=S.rows.find(r=>r.sv==='b');
- if(b&&!d)S.rows.splice(S.rows.indexOf(b)+1,0,R({k:S.d.dbn,n:'Доставка чаши до объекта',a:'',u:'компл',sec:'Чаша',q:1,p:S.bowl?.del||null,pc:[0,0,0],z:0,sv:'b'}));
- else if(d&&!b)S.rows=S.rows.filter(r=>r!==d&&!r.opt);
+ if(b&&!d&&!(isK(S)&&S.d.bowl?.k===b.k))S.rows.splice(S.rows.indexOf(b)+1,0,R({k:S.d.dbn,n:'Доставка чаши до объекта',a:'',u:'компл',sec:'Чаша',q:1,p:S.bowl?.del||null,pc:[0,0,0],z:0,sv:'b'}));
+ else if(d&&!b&&!(isK(S)&&!S.d.bowl))S.rows=S.rows.filter(r=>r!==d&&!r.opt);
  else if(d&&S.bowl&&S.bowl.k===b.k){d.p=S.bowl.del||null}
  if(S.bowl&&b&&S.bowl.k===b.k)for(const r of S.rows)if(r.opt)r.p=S.bowl.o[r.opt]||null;
  const roll=S.rows.some(r=>!r.sv&&live(r)&&/сматыва/i.test(r.n)),s=S.rows.find(r=>r.sv==='s');if(s&&!s.hand)s.x=roll?0:1
 }
 function build(d,id){
- const c=calls.find(x=>x.id===id)||{id,at:'',min:0};
+ const c=calls.find(x=>x.id===id)||{id,at:'',min:0},hd=d.hd;
  const s={id,c,d,at:Date.now(),st:'ok',rid:uid(),name:d.name||'',ck:'',make:0,clients:d.clients||[],asked:norm(d.name),note:d.note||'',loc:'',dist:0,col:'',beton:0,pereliv:0,z:d.z||0,lv:d.lv||0,sets:d.sets||{},setz:d.z||0,bowl:d.bowl||null,wish:d.wish||[],by:d.by||[],rows:[],open:new Set(),sel:'Чаша',test:d.test||0,own:0};
  s.rows=d.rows.map(r=>R(r));if(s.lv)s.rows.push(...(s.sets[s.lv]||[]).map(r=>R(r)));s.rows.push(...(d.svc||[]).map(r=>R(r)));
  if(s.bowl?.col?.length===1&&!s.rows.find(r=>r.bowl)?.ask)s.col=s.bowl.col[0].k;
+ if(hd){s.dist=hd.dist||0;s.col=hd.col||s.col;s.beton=hd.beton;s.pereliv=hd.pereliv;const o=S;S=s;const m=mont0();S=o;s.k0m=Object.fromEntries(s.rows.filter(r=>r.sv&&r.src!=null).map(r=>[r.sv,[r.src,m[r.sv]]]))}
  const m=mem()[id];if(m?.v&&(m.f===2||!d.fill)&&Date.now()-m.t<9e8){Object.assign(s,m.v);s.rows=m.v.rows.map(r=>R(r));s.touched=1;s.was=1}
  else s.loc=d.loc||'';
  return s
 }
 function match(){const s=S;if(s.test){s.ck=s.clients[0]?.k||'';return}if(s.ck||s.make)return;const e=s.clients.filter(c=>norm(c.n)===norm(s.name));if(e.length===1)s.ck=e[0].k}
 async function load(id,again,quiet){ /* quiet: готовим заранее, пока экран закрыт */
- const h=all.get(id);if(h&&h.st==='ok'&&!h.touched&&Date.now()-h.at>18e5)again=1;if(quiet&&h)return;if(h&&h.st==='ok'&&!again){S=h;draw();return}
+ if(isK({id}))KPN=id;const h=all.get(id);if(h&&h.st==='ok'&&!h.touched&&Date.now()-h.at>18e5)again=1;if(quiet&&h)return;if(h&&h.st==='ok'&&!again){S=h;draw();return}
  if(h&&h.st==='wait'){S=h;draw();return}
- const s={id,st:'wait',t0:Date.now(),say:'Подбираю товары'};all.set(id,s);if(!quiet){S=s;draw()}
+ const s={id,st:'wait',t0:Date.now(),say:isK({id})?'Читаю '+kn({id})+' из 1С':'Подбираю товары'};all.set(id,s);if(!quiet){S=s;draw()}
  const w=uid();let miss=0,seen=0,r=null,t1=s.t0;
  for(;;){
+  if(isK({id})){try{r=await kpRead(id,w)}catch(e){r={ok:false,message:e.message||'1С не ответила. Повторите.'}}break}
   r=await api('sp=open',{id,w},9000);
   if(r&&!r.wait)break;
   if(r){seen=1;if(miss)t1=Date.now();miss=0;s.say=r.say||'Подбираю товары'}else{miss++;s.say=navigator.onLine===false?'Нет интернета, жду связь':miss>1?'Сервер обновляется, подождите полминуты':s.say}
@@ -280,7 +314,7 @@ function tick(){const e=root?.querySelector('.wt b');if(e&&S?.st==='wait'){e.tex
 setInterval(()=>{if(root)tick()},500);
 const logo=()=>{const i=el('img',null,'lg');i.src='/franmer-shop-header.svg';i.alt='Franmer';return i};
 function chips(){
- if(lst().length<2)return null;const A=lst(),mo=CH?0:Math.max(0,calls.length-6),m=el('div',null,'mob'+(CH?' al':''));for(const c of A){if(mo&&!isB(c)&&A.indexOf(c)>5&&c.id!==S.id)continue;const b=el('button',isB(c)?'Пустое КП':(c.day?c.day+' ':'')+c.at+(mx(c)?' MAX':'')+' · '+((all.get(c.id)?.name||c.name||'без имени').split(' ')[0]));b.setAttribute('aria-pressed',String(c.id===S.id));b.onclick=()=>{if(!busy&&c.id!==S.id){keep();load(c.id)}};m.append(b)}if(calls.length>6){const b=el('button',CH?'Свернуть':'Ещё '+mo,'mr');b.onclick=()=>{CH=!CH;m.replaceWith(chips())};m.append(b)}m.n=calls.map(c=>c.id).join();return m
+ if(lst().length<2)return null;const A=lst(),mo=CH?0:Math.max(0,calls.length-6),m=el('div',null,'mob'+(CH?' al':''));for(const c of A){if(mo&&!isB(c)&&!isK(c)&&A.indexOf(c)>5&&c.id!==S.id)continue;const b=el('button',isK(c)?kn(c):isB(c)?'Пустое КП':(c.day?c.day+' ':'')+c.at+(mx(c)?' MAX':'')+' · '+((all.get(c.id)?.name||c.name||'без имени').split(' ')[0]));b.setAttribute('aria-pressed',String(c.id===S.id));b.onclick=()=>{if(!busy&&c.id!==S.id){keep();load(c.id)}};m.append(b)}if(calls.length>6){const b=el('button',CH?'Свернуть':'Ещё '+mo,'mr');b.onclick=()=>{CH=!CH;m.replaceWith(chips())};m.append(b)}m.n=calls.map(c=>c.id).join();return m
 }
 let CH=false;const upto=()=>{const d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(window.frZv?.state?.().mx?.to||'');return d?d[3]+'.'+d[2]:''};
 function arch(){const x=window.frZv?.state?.().mx;if(!x)return null;const d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(x.to||''),p=el('p',null,'arh');p.up=()=>{const x=window.frZv?.state?.().mx;if(!x)return;const go=x.scan||x.done+x.bad<x.all;p.classList.toggle('rd',!!go);p.textContent=(d?'Переписка в MAX загружена по '+d[3]+'.'+d[2]+(d[1]===String(new Date().getFullYear())?'':'.'+d[1])+', новее здесь нет.':'')+(x.scan?' Ищу, кто просил КП.':x.done+x.bad<x.all?' Читаю чаты: разобрано '+x.done+' из '+x.all+'.':'')+(x.bad&&!go?' Не удалось прочитать чатов: '+x.bad+'.':'')};p.up();return p}
@@ -305,7 +339,7 @@ function panel(){
  if(V.t)V.ft.prepend(V.t);D.scrollTop=y;sums();if(a)root.querySelector('[data-f="'+a+'"]')?.focus({preventScroll:true})
 }
 function menu(){
- const B=[['Скидка на товары',()=>{S.sel='';discAll()}],...(S.was?[['Вернуть, как было',()=>{drop(S.id);load(S.id,1)}]]:[]),wipe(),['Закрыть']];ask('Другие действия','',B)
+ const B=[['Скидка на товары',()=>{S.sel='';discAll()}],...(S.was?[['Вернуть, как было',()=>{drop(S.id);load(S.id,1)}]]:[]).slice(isK(S)?1:0),wipe(),['Закрыть']];ask('Другие действия','',B)
 }
 const nice=n=>n.trim().replace(/^Чаша\s+/,'').replace(/"([^"]+)"/g,'«$1»');
 const goods=()=>S.rows.filter(r=>live(r)&&!r.sv).length;
@@ -315,14 +349,15 @@ function home(m){
  if(e)add(V.tp,ib('back','Назад к правке',mback),el('span','Глазами клиента','t'));
  else{const v=bt('Глазами клиента',()=>{S.eye=1;S.eo=new Set();S.ex=0;panel()},'ey','eye');v.dataset.f='eye';add(V.tp,ib('x','Закрыть',()=>close()),logo(),w?null:v,ib('dots','Другие действия',menu))}
  const L=w?el('div'):m,b=theBowl(),wh=el('div',null,'who');add(m,e?null:chips());
- add(wh,e||!S.test||S.d.fix?.bad?null:el('small','Проба: запишу в КП № '+S.d.fix?.num+' офиса Б','pr0'),el('h1',b?nice(b.n):isB(S)?'Новое КП':mx(S.c)?'КП по переписке':'КП по звонку'),el('small',e?'Эти товары и суммы увидит клиент':isB(S)?goods()?'Без звонка':'Начните с чаши или скажите, что нужно клиенту':(S.name.trim()||'Клиент не назван')+' · '+(mx(S.c)?'переписка в MAX ':'звонок ')+when(S.c)+(mx(S.c)&&upto()?' (загружена по '+upto()+')':'')+(eld(S.c)&&calls.every(eld)?', свежих разговоров о КП у офиса нет':'')),!e&&S.d.base?el('div','За основу взято КП № '+S.d.base.num+' от '+S.d.base.day,'osn'):null);add(L,wh);
- if(!e&&!S.test){const c=el('div',null,'cl');add(c,el('span','Клиент'),client());L.append(c)}
+ add(wh,e||!S.test||S.d.fix?.bad||nw()?null:el('small','Проба: запишу в КП № '+S.d.fix?.num+' офиса Б','pr0'),el('h1',b?nice(b.n):isK(S)?kn(S):isB(S)?'Новое КП':mx(S.c)?'КП по переписке':'КП по звонку'),el('small',e?'Эти товары и суммы увидит клиент':isK(S)?[S.d.name||S.name.trim(),kn(S)+' от '+S.d.base.day].filter(Boolean).join(' · '):isB(S)?goods()?'Без звонка':'Начните с чаши или скажите, что нужно клиенту':(S.name.trim()||'Клиент не назван')+' · '+(mx(S.c)?'переписка в MAX ':'звонок ')+when(S.c)+(mx(S.c)&&upto()?' (загружена по '+upto()+')':'')+(eld(S.c)&&calls.every(eld)?', свежих разговоров о КП у офиса нет':'')),!e&&S.d.base&&!nw()?el('div','За основу взято КП № '+S.d.base.num+' от '+S.d.base.day,'osn'):null);add(L,wh);
+ if(!e&&!S.test&&!nw()){const c=el('div',null,'cl');add(c,el('span','Клиент'),client());L.append(c)}
  const o=e?null:own();if(o&&!w)L.append(o);if(!e)L.append(sayBox());
- const E=[];for(const s of secs()){const A=s.c?secRows(s.c):[];if(e?A.length:s.c&&(A.length||need(s.c).length||S.rows.some(r=>r.sec===s.c&&(!r.sv||r.sv==='k'))||isB(S)&&(s.c==='Чаша'||EQ.has(s.c)&&s.c!=='Комплектующие'||s.c==='Отделка')))L.append(sect(s));else if(!e)E.push(s);if(!e&&s.c==='Чаша')L.append(levels())}
+ if(!e&&isK(S)&&!S.k1&&AL){S.k1=1;const c=secs().find(s=>s.c&&altN(s.c));if(c&&!S.open.size)S.open.add(c.c)} /* раздел, где есть альтернативы, раскрыт сразу */
+ const E=[];for(const s of secs()){const A=s.c?secRows(s.c):[];if(e?A.length:s.c&&(A.length||need(s.c).length||S.rows.some(r=>r.sec===s.c&&(!r.sv||r.sv==='k'))||isB(S)&&(s.c==='Чаша'||EQ.has(s.c)&&s.c!=='Комплектующие'||s.c==='Отделка')))L.append(sect(s));else if(!e)E.push(s);if(!e&&s.c==='Чаша'&&!isK(S))L.append(levels())}
  if(E.length){const x=el('button',null,'oth');x.dataset.f='oth';add(x,document.createTextNode(S.oth?'Свернуть пустые разделы':'Ещё разделы, пока пустые: '+E.length));x.setAttribute('aria-expanded',String(!!S.oth));x.onclick=()=>{S.oth=!S.oth;panel()};L.append(x);if(S.oth)for(const s of E)L.append(sect(s))}
  if(!e)L.append(note());
  if(w){const g=el('div',null,'wd'),sd=el('div',null,'sd');add(sd,S.msg,totals(e),o);add(g,L,sd);m.append(g)}else L.append(totals(e));
- if(!w){const n=el('div',null,'bn'),t=el('span'),g=e?bt('Назад к правке',mback,'go'):bt('Создать КП в 1С',()=>write(),'go');if(!e)g.append(svg('go',16,2.4));add(n,t,g);add(V.ft,S.msg,n);V.sm.push(()=>{const q=warn();t.replaceChildren(!e&&!goods()?el('small','Товаров пока нет'):el('small',e?'Стоимость КП':goods()+' '+pl(goods(),'товар','товара','товаров')+(q?' · '+q:'')),el('b',!e&&!goods()?'0 ₽':rub(total())))})}
+ if(!w){const n=el('div',null,'bn'),t=el('span'),g=e?bt('Назад к правке',mback,'go'):nw()?null:bt('Создать КП в 1С',()=>write(),'go');if(!e&&g)g.append(svg('go',16,2.4));add(n,t,g);add(V.ft,S.msg,n);V.sm.push(()=>{const q=warn();t.replaceChildren(!e&&!goods()?el('small','Товаров пока нет'):el('small',e?'Стоимость КП':goods()+' '+pl(goods(),'товар','товара','товаров')+(q?' · '+q:'')),el('b',!e&&!goods()?'0 ₽':rub(total())))})}
  if(!e)altLoad();if(!e)ost(S.rows.filter(r=>own1(r)&&S.open.has(r.sec)).map(r=>r.k)).then(x=>{if(x)S.rows.forEach(r=>r.pt?.())})
 }
 const warn=()=>{const z=nop(),nb=S.by.length&&!theBowl(),A=S.rows.filter(r=>live(r)&&r.ask).length+S.wish.filter(w=>!w.no).length;return nb?'без чаши':z.length?'без цены: '+z.length:A?'уточнить: '+A:''};
@@ -333,7 +368,7 @@ function totals(e){
   L.replaceChildren(...T.map(([a,b])=>add(el('div',null,'l'),el('span',a),el('b',rub(b)))));t.textContent=rub(total());nn.hidden=!!goods();L.hidden=t.hidden=!e&&!goods();
   const D=Math.round(S.rows.filter(r=>live(r)).reduce((q,r)=>q+disc(r)*100,0))/100;d.hidden=!D;d.textContent=(D>0?'Скидка уже учтена: ':'Наценка уже учтена: ')+rub(Math.abs(D));
   rd.hidden=!S.rows.some(r=>live(r)&&auto(r)&&price(r));const q=warn();am.hidden=!q;am.textContent=q==='без чаши'?'Чаша ещё не выбрана':q.startsWith('без')?'Сумма неполная, '+q:'Нужно '+q});
- if(!S.ph)add(w,e?bt('Назад к правке',mback,'go'):bt('Создать КП в 1С',()=>write(),'go'));
+ if(!S.ph)add(w,e?bt('Назад к правке',mback,'go'):nw()?el('span'):bt('Создать КП в 1С',()=>write(),'go'));
  if(!e)add(w,bt('Скидка на товары',()=>{S.sel='';discAll()},'bt','perc'));
  if(!S.ph&&!e)add(w,bt('Глазами клиента',()=>{S.eye=1;S.eo=new Set();S.ex=0;panel()},'bt','eye'),bt('Комментарий',()=>{S.nt=1;panel();root.querySelector('.sec[data-k="#"]')?.scrollIntoView({block:'center'});root.querySelector('.sec[data-k="#"] textarea')?.focus()},'bt','pen'));
  return w
@@ -390,7 +425,7 @@ function own(){ /* всё, что видит только менеджер */
  const ld=S.d.ld?.say&&!/^Заявк\S* с сайта по этому номеру нет/.test(S.d.ld.say)&&!(mx(S.c)&&/^Номер звонка не определился/.test(S.d.ld.say))?S.d.ld.say+(S.d.ld.ask?'. '+S.d.ld.ask:''):'';if(ld)L.push(el('p',ld));
  if(S.by.length&&!theBowl()){const q=el('div',null,'wish'),t=el('span','Просит чашу: '+S.by[0].what);if(S.by[0].say)t.append(el('small','«'+S.by[0].say+'»'));add(q,t,bt('Выбрать',()=>goto('Чаша',S.by[0].mod?.length?null:{sec:'Чаша',q:''})));L.push(q)}
  L.push(...wishes());const A=S.rows.filter(r=>live(r)&&r.ask);if(A.length){const q=el('div',null,'wish');add(q,el('span','Проверьте '+A.length+' '+pl(A.length,'строку','строки','строк')+', они с пометкой'),bt('Показать',()=>goto(A[0].sec)));L.push(q)}
- const n=A.length+S.wish.filter(w=>!w.no).length,mxs=!isB(S)||S.d.was,h=el('button',null,'o1'),z=[mx(S.c)?'Переписка '+when(S.c):isB(S)?'':'Звонок '+when(S.c),n?'проверьте '+n:goods()?'всё подобрано':'товаров нет'].filter(Boolean).join(', ');if(!L.length||isB(S)&&!n)return null;h.dataset.f='own';h.setAttribute('aria-expanded',String(!!S.ow));add(h,svg('lock',16,2),el('span',z),svg(S.ow?'minus':'plus',16,2.2));h.onclick=()=>{S.ow=!S.ow;panel()};if(S.ow&&S.d.low?.length)L.push(el('p','В мелочах уверенности меньше, взгляните: '+S.d.low.map(n=>n.split(',')[0].trim()).join(', ')));if(S.ow&&S.d.base)L.unshift(el('p','Просьбы из разговора уже внесены. Само КП № '+S.d.base.num+' не меняется, это новое.'));w.className='own'+(S.ow?'':' cl1');return S.ow?add(w,h,el('small','Клиент этого не увидит'),...L,arch()):add(w,h)
+ const n=A.length+S.wish.filter(w=>!w.no).length,mxs=!isB(S)||S.d.was,h=el('button',null,'o1'),z=[isK(S)?'':mx(S.c)?'Переписка '+when(S.c):isB(S)?'':'Звонок '+when(S.c),n?'проверьте '+n:goods()?'всё подобрано':'товаров нет'].filter(Boolean).join(', ');if(!L.length||isB(S)&&!n)return null;h.dataset.f='own';h.setAttribute('aria-expanded',String(!!S.ow));add(h,svg('lock',16,2),el('span',z),svg(S.ow?'minus':'plus',16,2.2));h.onclick=()=>{S.ow=!S.ow;panel()};if(S.ow&&S.d.low?.length)L.push(el('p','В мелочах уверенности меньше, взгляните: '+S.d.low.map(n=>n.split(',')[0].trim()).join(', ')));if(S.ow&&S.d.base&&!isK(S))L.unshift(el('p','Просьбы из разговора уже внесены. Само КП № '+S.d.base.num+' не меняется, это новое.'));w.className='own'+(S.ow?'':' cl1');return S.ow?add(w,h,el('small','Клиент этого не увидит'),...L,arch()):add(w,h)
 }
 /* ---------- раздел: плюсик раскрывает на месте ---------- */
 /* длинное слово на телефоне переносим, а не прячем под цифру */
@@ -432,7 +467,7 @@ const snap=()=>{const p=S,a=[...S.rows],b=S.bowl,c=S.col,x=new Map(a.map(r=>[r,r
 function remove(r){const z=snap();if(r.bowl){S.rows=S.rows.filter(q=>q!==r);S.bowl=null}else{r.x=1;if(r.sv)r.hand=1}S.ex=0;touch();service();panel();toast('Убрала из КП: '+r.n.trim(),'Вернуть',z)}
 function row(r){
  const e=S.eye,li=el('li',null,'it');if(r.x&&r.sv!=='k'){
-  if(e)return null;li.className='it off';const t=el('span'),y=bt(r.sv?'Включить':'Вернуть',()=>{r.x=0;if(r.sv)r.hand=1;V.t?.remove();V.t=null;touch();service();panel()}),d=r.sv?el('span'):ib('x','Удалить строку: '+r.n,()=>{const z=snap();S.rows=S.rows.filter(q=>q!==r);touch();service();panel();toast('Удалила строку','Вернуть',z)});t.style.minWidth=0;add(t,el('span',r.n.trim(),'n'),el('small',r.sv?'Не входит в КП':'Убрали из КП, в сумму не входит'));add(li,t,y,d);r.pt=0;return li}
+  if(e)return null;li.className='it off';const t=el('span'),y=bt(r.sv?'Включить':'Вернуть',()=>{r.x=0;if(r.sv)r.hand=1;V.t?.remove();V.t=null;touch();service();panel()}),d=r.sv?el('span'):ib('x','Удалить строку: '+r.n,()=>{const z=snap();S.rows=S.rows.filter(q=>q!==r);touch();service();panel();toast('Удалила строку','Вернуть',z)});t.style.minWidth=0;add(t,el('span',r.n.trim(),'n'),el('small',r.sv?'Не входит в КП':'Убрали из КП, в сумму не входит'));add(li,t,y,d);r.pt=null;return li}
  if(e&&r.sv&&!price(r))return null;
  const U=r.sv==='k'?'км':r.u||'шт',D=S.d.dis?.[r.sec],op=!e&&S.ex===r.i,inn=el('div',null,'in'),nm=el(e?'div':'button',null,'nm'),pr=el('div',null,'pr'),st=el('div'),ht=el('div',null,'ht'),cr=el('div',null,'cr'),su=el('b',null,'su');let qi=null,pi=null,dm=null,mb=null;
  nm.append(el('span',r.n.trim()));if(!e){nm.dataset.f='n'+r.i;nm.setAttribute('aria-expanded',String(op));nm.onclick=()=>{S.ex=op?0:r.i;panel()}}
@@ -467,7 +502,7 @@ async function altLoad(){
   const rt=await anFetch('../montazh/retail.json',18000,new AbortController().signal);if(!rt||typeof rt!=='object')return;
   const C=new Map();for(const o of Object.values(rt)){if(!o||o.off||!o.name||!Array.isArray(o.ref))continue;const c=classify(o.name);if(c)for(const k of o.ref)if(k)C.set(k,c)}
   const K=[...C.keys()],L=[];for(let i=0;i<K.length;i+=60){const r=await api('sp=ost',{k:K.slice(i,i+60),alt:1},40000);if(!r?.ok||!Array.isArray(r.alt))return;for(const x of r.alt)L.push({x,c:C.get(x.k),q:r.q[x.k]||0})}
-  AL={t:Date.now(),L};if(root&&S?.st==='ok'){S.rows.forEach(r=>r.at?.());sums()}
+  AL={t:Date.now(),L};if(root&&S?.st==='ok'){if(isK(S)&&!S.k1&&!S.find&&!S.eye)panel();else{S.rows.forEach(r=>r.at?.());sums()}}
  }catch{}finally{alw=0}
 }
 /* скидка от розницы 1С до цены сайта; розницы в 1С нет: сама цена сайта, без зачёркнутой */
@@ -659,7 +694,7 @@ async function gone(id,tell){
  place();S=null;if(calls.length)load(calls[0].id);else close()
 }
 async function write(){
- const p=S;if(!p||busy||p.st!=='ok')return;say('');
+ const p=S;if(!p||busy||p.st!=='ok'||nw())return;say('');
  if(p.test&&p.d.fix?.bad){say(p.d.fix.bad);return}
  if(!p.test&&!p.name.trim()){say('Впишите имя клиента.');return}
  const A=p.rows.filter(live),G=A.filter(r=>!r.sv);
@@ -678,29 +713,30 @@ async function write(){
  if(Z.length&&!p.zero){ask('Без цены: '+Z.map(r=>r.n).join('; '),'В КП эти строки встанут по 0 ₽, итог будет неполный.',[['Впишу цену',()=>goto(Z[0].sec),1],['Создать с нулевой ценой',()=>{p.zero=1;write()}]]);return}
  const miss=W.map(w=>({s:w.sec||'',w:w.what})),note=[p.note.trim(),W.length?'Дописать: '+W.map(w=>w.what+(w.say?' («'+w.say+'»)':'')).join('; '):''].filter(Boolean).join('\n').slice(0,990);
  busy=1;p.sent=1;const v=el('div',null,'ask'),vd=el('div'),t0=Date.now(),vs=el('p','');add(vd,el('b','Записываю в 1С…'),vs);v.append(vd);root.append(v);const tm=setInterval(()=>{vs.textContent=Math.floor((Date.now()-t0)/1000)+' с'},500);
- const r=await api('sp=new',{rid:p.rid,office:window.frOffice||0,zv:p.id,note,client:p.test?{k:p.clients[0]?.k}:p.ck?{k:p.ck}:{new:p.name.trim(),make:1},zero:p.zero?1:0,...(p.d.fix?{ver:p.d.fix.ver}:{}),loc:p.loc,dist:p.dist||0,col:p.col,beton:p.beton,pereliv:p.pereliv,miss,
-  rows:order(p.rows).filter(z=>z.sv?live(z)||z.p||price(z)||'dk'.includes(z.sv):true).map(z=>({k:z.k,q:z.q||0,p:auto(z)?0:z.p||z.own||0,d:z.d||0,...(z.an?{an:1}:{}),...(z.x?{x:1}:{}),...(z.man?{man:1}:{}),...(z.ns?{sec:z.sec}:{})}))},150000);
+ const r=await api('sp=new',{rid:p.rid,office:window.frOffice||0,zv:isK(p)?BL:p.id,...(isK(p)?{kp:p.id.slice(2)}:{}),note,client:p.test?{k:p.clients[0]?.k}:p.ck?{k:p.ck}:{new:p.name.trim(),make:1},zero:p.zero?1:0,...(p.d.fix?{ver:p.d.fix.ver}:{}),loc:p.loc,dist:p.dist||0,col:p.col,beton:p.beton,pereliv:p.pereliv,miss,
+  rows:order(p.rows).filter(z=>z.sv?live(z)||z.p||price(z)||'dk'.includes(z.sv):true).map(z=>({k:z.k,q:z.q||0,p:auto(z)?0:z.p||z.own||0,d:z.d||0,...(z.an?{an:1}:{}),...(z.kp&&z.p===z.kp?{kp:1}:{}),...(z.x?{x:1}:{}),...(z.man?{man:1}:{}),...(z.ns?{sec:z.sec}:{})}))},150000);
  clearInterval(tm);busy=0;v.remove();if(p!==S)return;
  if(!r){say('Ответ от 1С не пришёл. Нажмите «Создать КП в 1С» ещё раз, второе КП не появится.');return}
  if(!r.ok){
   if(r.stage==='price')for(const x of r.prices||[])for(const z of p.rows)if(z.k===x.k){z.p=x.p;p.rid=uid()}
   if(r.stage==='disc'){const z=p.rows.find(z=>z.k===r.k);if(z)goto(z.sec)}
-  if(r.stage==='changed'){let n=null;if(isB(p)){const w=uid();for(let k=0;k<9&&(!n||n.wait);k++)n=await api('sp=open',{id:BL,w},9000)}else n=await api('zv=one',{id:p.id},75000);if(n?.ok&&p===S){p.d.fix=n.fix||null;p.rid=uid()}}
+  if(r.stage==='changed'){let n=null;if(isB(p)||isK(p)){const w=uid();for(let k=0;k<9&&(!n||n.wait);k++)n=await api('sp=open',{id:BL,w},9000)}else n=await api('zv=one',{id:p.id},75000);if(n?.ok&&p===S){p.d.fix=n.fix||null;p.rid=uid()}}
   if(r.ck&&!p.ck){p.ck=r.ck;p.make=0;if(!p.clients.some(c=>c.k===r.ck))p.clients=[{k:r.ck,n:p.name.trim()},...p.clients];p.asked=norm(p.name);touch();panel()}
   if(r.stage==='an1c'){altNo(p,r);return}
   if(r.stage==='price')panel();say(r.message||'КП не создано.');return}
- drop(p.id);all.delete(p.id);if(!isB(p)){dead.add(p.id);api('zv=drop',{id:p.id},20000).then(()=>window.frZv?.poll?.())}done(r,p,W)
+ drop(p.id);all.delete(p.id);if(isK(p))KPN='';else if(!isB(p)){dead.add(p.id);api('zv=drop',{id:p.id},20000).then(()=>window.frZv?.poll?.())}done(r,p,W)
 }
 const order=L=>{const o=secs().map(s=>s.c);return [...L].sort((a,b)=>o.indexOf(a.sec)-o.indexOf(b.sec))};
 function done(r,p,W){
  place();calls=calls.filter(c=>c.id!==p.id);const w=el('div',null,'ask'),d=el('div'),n=el('b','КП № '+r.num+(r.fixed?' исправлено':' создано')+' в 1С','big'),cp=btn('Скопировать номер',async()=>{try{await navigator.clipboard.writeText(String(r.num));cp.textContent='Скопировано'}catch{cp.textContent='№ '+r.num}});
  add(d,n,el('p',(p.test?'Тест Claude':r.client||p.name)+', '+r.n+' '+pl(r.n,'строка','строки','строк')+', '+n2.format(Number(r.sum)||0)+' ₽'));
  if(p.rows.some(z=>live(z)&&z.sv&&'mpwz'.includes(z.sv)))add(d,Object.assign(el('p','Монтаж посчитан примерно. Откройте КП в 1С и проверьте раздел «Монтаж оборудования».','msg')));
+ if(isK(p))add(d,el('p',kn(p)+' осталось прежним.'));
  if(W.length)add(d,el('p','Допишите в этом же КП: '+W.map(x=>x.what+(x.sec?' (раздел «'+(p.d.sec.find(s=>s.c===x.sec)?.n||x.sec)+'»)':'')).join('; ')+'.'));
  if(r.newclient)add(d,el('p','Клиент добавлен в 1С. Телефон и адрес впишите в его карточку.'));if(r.noresp)add(d,el('p','Ответственный не заполнен. Укажите менеджера в 1С.'));if(r.noprice)add(d,el('p','Без цены: '+r.noprice+'. Поставьте цену в 1С.'));
  if(r.head===0)add(d,el('p','Серия, цвет или место чаши записались не полностью. Проверьте их в КП.'));if(!r.checked)add(d,el('p','Проверьте состав и сумму в 1С: прочитать КП обратно не удалось.'));if(r.fixed)add(d,el('p','Если КП открыто в 1С, закройте его и откройте заново.'));
  const b=el('div',null,'tb');add(b,cp,calls.length?btn('Следующий клиент',()=>{w.remove();S=null;load(calls[0].id)},'y'):null,btn('Свернуть',()=>{S=null;close()},calls.length?'':'y'));add(d,b);w.append(d);root.append(w)
 }
-window.frSpec={open,close,BL,state:()=>S,all};
+window.frSpec={open,close,BL,can:()=>!!may,kp:n=>open('kp'+n),state:()=>S,all};
 place();
 })();

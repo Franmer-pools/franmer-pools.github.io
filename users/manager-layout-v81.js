@@ -305,6 +305,11 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    const card=el('div',null,'ofCard'),top=el('div',null,'ofCardTop');
    top.append(el('b',d.client||(d.pending?'Загружаю клиента…':'Имя клиента недоступно')),el('span',!d.draft&&d.sourceAmount||d.total||''));
    card.append(top,el('small',['КП '+d.num,d.date?'от '+d.date.split(' · ')[0]:'',(o=>o?'· офис '+o:'')({1:'Р',2:'Ш'}[officeNo||matchOffice(SNAP.find(x=>+x.num===+d.num)?.off)])].filter(Boolean).join(' ')));
+   /* №151 (30.12, Артём: «нажимаю на КП, а оно не открывается»): плашка найденного КП открывает его в «Создать КП», под товарами альтернативы */
+   if(/^\d{1,9}$/.test(d.num)){let n=0;const go=()=>window.frSpec.kp(d.num.replace(/^0+/,'')),arm=()=>{ /* открыт ли этому входу новый экран, сервер говорит не сразу */
+    if(!window.frSpec?.can?.()){if(n++<8)setTimeout(arm,1000);return}
+    card.style.cursor='pointer';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Открыть КП '+d.num);
+    card.onclick=e=>{if(!e.target.closest('.kIn'))go()};card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}}};arm()}
    body.replaceChildren(card);
    if(!sec.hidden&&secKind)window.frOfficeSection(secKind,true);
   };
