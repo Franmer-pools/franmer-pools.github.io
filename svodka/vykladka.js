@@ -21,9 +21,12 @@ function count(retail,free){
   for(m in W)S[m]===3?R.on++:S[m]===2?R.h++:S[m]===1||!L[m]?R.x++:R[W[m]]++;
   R.w=R.h+R.g+R.o+R.u;R.n=R.on+R.w;return R}
 var num=function(x){return String(x).replace(/\B(?=(\d{3})+$)/g,'\u00a0')};
-function view(){var F=window.LKSV&&LKSV.free&&LKSV.free();if(!RT||!F||!F.length)return'';
-  var R=count(RT,F);if(!R.w||!R.n)return'';var P=Math.min(99,Math.floor(R.on*100/R.n));
-  return'<div class="arb"><div><span>Выкладываю товары на сайт</span><b>'+(P||!R.on?P+'%':'меньше 1%')+'</b></div><u role="progressbar" aria-label="Выкладка товаров на сайт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+P+'"><i style="width:'+Math.max(P,R.on?1:0)+'%"></i></u><p>Со свободного склада на сайте уже '+num(R.on)+' из '+num(R.n)+'. Остальные ждут:</p><dl>'+
+function view(){var F=window.LKSV&&LKSV.free&&LKSV.free();var Q=window.POL,R,m,z='';
+  if(RT&&F&&F.length){R=count(RT,F);if(Q)Q.keep('vk',R.w&&R.n?R:0)}
+  else{m=Q?Q.kept('vk'):0;if(m===0)return'';if(m){R=m.v;z='На '+Q.when(m.t)+' '}
+    else return RT&&Q.bad('lk')&&(R=count(RT,[])).on?'<div class="arb"><div><span>Выкладываю товары на сайт</span></div><p>На сайте уже '+num(R.on)+'. Сколько осталось, скажу, когда ответит склад.</p></div>':''}
+  if(!R.w||!R.n)return'';var P=Math.min(99,Math.floor(R.on*100/R.n));
+  return'<div class="arb"><div><span>Выкладываю товары на сайт</span><b>'+(P||!R.on?P+'%':'меньше 1%')+'</b></div><u role="progressbar" aria-label="Выкладка товаров на сайт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+P+'"><i style="width:'+Math.max(P,R.on?1:0)+'%"></i></u><p>'+(z?z+'со':'Со')+' свободного склада на сайте '+(z?'было ':'уже ')+num(R.on)+' из '+num(R.n)+'. Остальные ждут:</p><dl>'+
     [['g','карточка готова, скоро появится'],['h','идёт проверка цены'],['o','не хватает фото, цены или ответа склада'],['u','метрами или упаковками, не решено']].map(function(a){return R[a[0]]?'<div><dt>'+a[1]+'</dt><dd>'+num(R[a[0]])+'</dd></div>':''}).join('')+'</dl></div>'}
 function fill(){var h=null;document.querySelectorAll('.vkb').forEach(function(e){if(h===null)h=view();if(e._h!==h){e.innerHTML=h;e._h=h}})}
 function load(){if(BUSY||RT&&Date.now()-AT<60000)return;BUSY=1;
@@ -31,6 +34,6 @@ function load(){if(BUSY||RT&&Date.now()-AT<60000)return;BUSY=1;
     if(!RT&&TM<3){TM++;setTimeout(load,5000*TM)}})}   /* не открылось: ещё три раза, дальше при обновлении «Сводки» */
 function html(main){if(!document.getElementById('vkcss')){var s=document.createElement('style');s.id='vkcss';s.textContent=css;document.head.appendChild(s)}
   setTimeout(function(){fill();load()},0);return'<div class="vkb'+(main?' vkm':'')+'"></div>'}
-document.addEventListener('lksv',fill);
+document.addEventListener('lksv',fill);document.addEventListener('pol',fill);
 window.VYKL={html:html,count:count};
 })();

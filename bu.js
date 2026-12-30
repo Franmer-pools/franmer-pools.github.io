@@ -10,9 +10,11 @@ function show(){
   +'<li>Сразу спросите, что входит в комплект и проверяли ли товар в работе.</li>'
   +'<li>Если найдёте недостаток, о котором мы не предупредили, ваши права по закону остаются.</li></ul>'
   +'<a class="bu-c" href="tel:+74955653270">Позвонить менеджеру<small>пн–пт с 10:00 до 18:00</small></a>'
+  +'<p class="bu-s" hidden></p>'
   +'<a class="bu-a" href="'+R+'bu-tovary.html" target="_blank" rel="noopener">Все условия продажи б/у</a>';
   document.body.append(d);
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.bu-x'))d.close()})}
+ const s=d.querySelector('.bu-s'),t=window.__sklad?window.__sklad():'';s.hidden=!t;s.textContent=t;   // склад закрыт на праздники: строка из shapka.js, 11.01 пропадёт
  if(!d.open)d.showModal();d.scrollTop=0}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-bu]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||!('showModal' in document.createElement('dialog')))return;e.preventDefault();e.stopPropagation();show()},true);
 })();
