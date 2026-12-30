@@ -334,6 +334,11 @@ function classify(name){
   if(/^ультрафиолетовая установка/.test(b)){let m=b.match(/(?:на|до)\s*(\d+(?:[,.]\d+)?)\s*м3/);const f=m?num(m[1]):flow(b);return f?{t:'uv',v:f,u:'м³/ч'}:null;}
   if(/^трансформатор/.test(b)){let m=b.match(/(\d+)\s*(?:вт|w)(?![a-zа-я])/); return m?{t:/постоянного/.test(b)?'trdc':'tr',v:+m[1],u:'Вт'}:null;}
   if(/^пневмовыключател/.test(b)){const k=kw(b);return k?{t:'pneumo',v:k,u:'кВт'}:null;}
+  /* №154б. Артём 30.12: «Нужны все варианты аналогов». Только целые изделия: запасные лампы, рамки, крышки, закладные начинаются с других слов */
+  if(/^(v\s*\d+\s+)?скиммер(?![а-я])/.test(b))return {t:'skimmer',v:/composite|композит/.test(b)?0:1,u:''};
+  if(/^(фонарь|прожектор|светильник подводный|подводный светильник)(?![а-я])/.test(b)){const w=b.match(/(\d+(?:[,.]\d+)?)\s*(?:вт|w)(?![a-zа-я])/);
+    return {t:'lamp',v:w?num(w[1]):0,u:'Вт',fit:/mini|мини/.test(b)?'mini':/midi|миди/.test(b)?'midi':/(^|\s)spl(\s|$)/.test(b)?'spl':undefined};} /* малые корпуса в большую нишу не встают */
+  if(/^лестница(?![а-я])/.test(b)&&!/(нижняя|верхняя|верхная) часть/.test(b)){const s=b.match(/(\d+)\s*(?:-?х\s*)?ступен/);return {t:'ladder',v:s?+s[1]:0,u:''};}
   return null;
 }
 // Строго: тип, клапан, посадка клапана и фаза совпадают (неизвестное ≠ известному).
@@ -483,9 +488,9 @@ async function processSpec(s,run,known){
     };
     const av=SHOP.filter(x=>x.k!==l.k&&!(RT[x.id].ref||[]).includes(l.k)&&compatible(cl,x.c)&&fr(x)>0&&!rejected.has(rk(ME,l.k,x.k))&&(x.pz=priceOf(x.id,RT[x.id].r1c>0?RT[x.id].r1c:null,RT[x.id].tier||1,null)));
     if(!av.length)return;
-    const v=cl.v, lower=Math.max(...av.map(x=>x.c.v).filter(z=>z<v),-Infinity), upper=Math.min(...av.map(x=>x.c.v).filter(z=>z>v),Infinity);
+    const v=cl.v;
     const seen=new Set();
-    av.filter(x=>cl.t==='cover'||x.c.v===v||x.c.v===lower||x.c.v===upper).forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);
+    av.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);
       const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], lm=rt.lm||null, R=lm?Math.max(x.pz.R,lm[1]):x.pz.R, tm=lm?null:trialM(x.pz.r1,x.pz.net), pr=rt.pr>0?Math.round(rt.pr):null;
       let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr;if(lm)M=lm[1]; /* закупка в приоритете над интернетом (Артём 08.12) */
       fresh.push({id,spec:s.num,num:s.num,mgr:ME,off:s.off,at:Date.now(),
