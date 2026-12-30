@@ -1,5 +1,5 @@
 /* Страница товара: общий вид для всех и блоки подробной карточки (kartochka.py). Плашки без обводок, слабая тень, главное жирным, второстепенное серым. */
-:root{--kup:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);--kup-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11h11L21 7H6.2'/%3E%3Ccircle cx='9' cy='19.5' r='1.3'/%3E%3Ccircle cx='17' cy='19.5' r='1.3'/%3E%3C/svg%3E")}
+:root{--kup-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11h11L21 7H6.2'/%3E%3Ccircle cx='9' cy='19.5' r='1.3'/%3E%3Ccircle cx='17' cy='19.5' r='1.3'/%3E%3C/svg%3E")}
 .ptext.pkt{max-width:none}
 .pkt>h2,.pkt>p{max-width:75ch}
 .kt{margin-bottom:26px}
@@ -61,21 +61,20 @@ body .pcard .kup .detail-value .ppr{margin:2px 0 0;font-weight:800;white-space:n
 body .pcard .kup .detail-value .ppr.none{white-space:normal}
 .kup .pstk{font-size:15px;text-align:right}
 .pcard .kup .buy{margin:0;padding:0}
-/* сама кнопка: насыщенный синий с мягким переходом. Белый текст, контраст от 4,7 */
-body .pcard .kup .buy .add,body .kbar button{display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:100px;background:var(--kup);color:#fff;font-family:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(34,80,176,.24);cursor:pointer}
+/* сама кнопка: насыщенный синий с мягким переходом. Цвет --kup в oblik.css */
+body .pcard .kup .buy .add,body .kbar button{display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:100px;background:var(--kup);color:#fff;font-family:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(52,92,184,.2);cursor:pointer}
 body .pcard .kup .buy .add{min-height:52px}
 body .pcard .kup .buy .add:before,body .kbar button:before{content:"";flex:none;width:21px;height:21px;background:currentColor;-webkit-mask:var(--kup-i) center/contain no-repeat;mask:var(--kup-i) center/contain no-repeat}
 @media(hover:hover){body .pcard .kup .buy .add:hover,body .kbar button:hover{background:var(--kup);filter:brightness(.94)}}
 body .pcard .kup .buy .add:active,body .kbar button:active{filter:brightness(.9)}
 body .pcard .kup .buy .add:focus-visible,body .kbar button:focus-visible{outline:2px solid #20519b;outline-offset:3px}
 .pcard .kup .buy>.qty{min-height:52px}
+/* помощница: голубая, с тонкой обводкой и лёгким объёмом, чтобы не терялась рядом с корзиной (Артём 30.12) */
+body .pcard .gsb{background:linear-gradient(180deg,#f7fbff 0%,#e6f0fe 52%,#d6e6fc 100%);box-shadow:inset 0 0 0 1px #a6c6f1,inset 0 2px 1px #fff,0 3px 10px rgba(47,120,221,.18)}
+body .pcard .gsb i{box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 2px 5px rgba(24,82,170,.28)}
+@media(hover:hover){body .pcard .gsb:hover{filter:brightness(.98)}}
+body .pcard .gsb:active{filter:brightness(.95)}
 @media(max-width:759px){.pcard .kt-n{margin:0 0 2px}.pcard dl{margin-top:0}.pcard .cap{margin-top:4px}}
-/* помощница: на месте, но тише корзины */
-body .pcard .gsb{min-height:48px;padding:6px 10px;gap:10px;background:none;box-shadow:none}
-body .pcard .gsb i{width:34px;height:34px;background:#e6effc;color:#1852aa}
-body .pcard .gsb svg{width:18px;height:18px}
-body .pcard .gsb b{font-size:15px;font-weight:650}
-body .pcard .gsb span{font-size:12.5px}
 /* цена и «В корзину» внизу экрана, пока верхняя кнопка не видна */
 .kbar:not([hidden]){position:fixed;z-index:45;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:440px;margin:0 auto;padding:7px 7px 7px 20px;border-radius:100px;background:#fff;box-shadow:0 4px 22px rgba(17,41,146,.18)}
 .kbar b{font-size:19px;font-weight:800;white-space:nowrap}
