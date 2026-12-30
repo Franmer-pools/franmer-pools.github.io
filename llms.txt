@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с ценой и наличием, почти у всех есть фото.
 
-- Сейчас в продаже: 606 позиций (обновлено 2026-12-30)
+- Сейчас в продаже: 607 позиций (обновлено 2026-12-30)
 - Телефон: +7 (495) 565-32-70, пн–пт 10:00–18:00, сб и вс выходные
 - Склад: Москва, БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А
 - Оплата картой VISA, MasterCard или МИР. Доставка Яндексом: по Москве и Московской области машиной, в другие города в пункт выдачи или до двери, если Яндекс туда возит. Цену покажет корзина. Можно забрать заказ со склада.
@@ -11,17 +11,17 @@
 ## Разделы
 
 - [Насосы](https://franmer-shop.ru/nasosy-dlya-basseyna.html): 20 позиций
-- [Фильтрация и клапаны](https://franmer-shop.ru/filtry-dlya-basseyna.html): 41 позиция
+- [Фильтрация и клапаны](https://franmer-shop.ru/filtry-dlya-basseyna.html): 40 позиций
 - [Обеззараживание и дозирование](https://franmer-shop.ru/dezinfekciya-vody-basseyna.html): 44 позиции
 - [Химия и реагенты](https://franmer-shop.ru/himiya-dlya-basseyna.html): 21 позиция
 - [Скиммеры, форсунки и стоки](https://franmer-shop.ru/skimmery-forsunki-dlya-basseyna.html): 63 позиции
 - [Подводное освещение](https://franmer-shop.ru/prozhektory-dlya-basseyna.html): 45 позиций
-- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 82 позиции
+- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 83 позиции
 - [Нагрев и теплообмен](https://franmer-shop.ru/teploobmenniki-i-nagrevateli-dlya-basseyna.html): 7 позиций
 - [Противотоки и гидромассаж](https://franmer-shop.ru/protivotoki-i-gidromassazh-dlya-basseyna.html): 52 позиции
 - [Покрытия и барабаны](https://franmer-shop.ru/pokryvala-dlya-basseyna.html): 18 позиций
 - [Лестницы и уход](https://franmer-shop.ru/lestnicy-dlya-basseyna.html): 8 позиций
-- [Трубы, фитинги и арматура](https://franmer-shop.ru/armatura-dlya-basseyna.html): 200 позиций
+- [Трубы, фитинги и арматура](https://franmer-shop.ru/armatura-dlya-basseyna.html): 201 позиция
 - [Другие запчасти](https://franmer-shop.ru/zapchasti-dlya-basseyna.html): 5 позиций
 - [Б/у оборудование](https://franmer-shop.ru/bu-oborudovanie-dlya-basseyna.html): 9 позиций
 
@@ -405,6 +405,7 @@
 - [Поручни для противотока BADU JET Smart, полукруглые, пара](https://franmer-shop.ru/tovar/poruchni-dlya-protivotoka-badu-jet-smart-polukruglye-para-67f072.html): 4 790 ₽, Германия
 - [Пробка для дюзы Euro 1 1/2", наружная резьба, пластик](https://franmer-shop.ru/tovar/probka-dlya-dyuzy-euro-1-1-2-naruzhnaya-rezba-plastik-57f349.html): 957 ₽, Испания
 - [Пробка с уплотнительным кольцом для подключения пылесоса Hugo Lahme (нерж. сталь/бронза), арт. 3930020,3930200](https://franmer-shop.ru/tovar/probka-s-uplotnitelnym-kolcom-dlya-podklyucheniya-pylesosa-hugo-lahme-da694d.html): 5 650 ₽
+- [Провод ПВС 3×1,5 мм², ГОСТ, медный гибкий](https://franmer-shop.ru/tovar/provod-pvs-3-1-5-mm-gost-mednyy-gibkiy-84b90c.html): 97 ₽ за м
 - [Прожектор SM NEWFORM LED White Lights (пластик), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем](https://franmer-shop.ru/tovar/prozhektor-sm-newform-led-white-lights-plastik-35-vt-12-v-3000-lm-m2-1-ec81ba.html): 16 738 ₽
 - [Прожектор SM NEWFORM LED White Lights (серый), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем](https://franmer-shop.ru/tovar/prozhektor-sm-newform-led-white-lights-seryy-35-vt-12-v-3000-lm-m2-140-8197e7.html): 19 401 ₽
 - [Прожектор SM Базовый LED White Lights (пластик), 20 Вт/12 В, с нишей, кругл. рамка, с фланцами, уплотн. и кабелем](https://franmer-shop.ru/tovar/prozhektor-sm-bazovyy-led-white-lights-plastik-20-vt-12-v-s-nishey-kru-b12d2c.html): 18 960 ₽
@@ -519,6 +520,7 @@
 - [Тройник ПВХ 90 мм под клей, 90°](https://franmer-shop.ru/tovar/troynik-pvh-90-mm-pod-kley-90-b43089.html): 2 854 ₽, Италия
 - [Труба жёсткая ПВХ ДКС для кабеля, 20 мм, длина 2 м, серая](https://franmer-shop.ru/tovar/truba-zhestkaya-pvh-dks-dlya-kabelya-20-mm-dlina-2-m-seraya-d19729.html): 104 ₽, Россия
 - [Труба и 3 фитинга для комплектации регулятора уровня Allfit (530312+1702250141+1702150211+512255)](https://franmer-shop.ru/tovar/truba-i-3-fitinga-dlya-komplektacii-regulyatora-urovnya-allfit-530312-718a9f.html): 11 869 ₽
+- [Труба ПВХ 63×3,0 мм под клей, PN10, палка 3 м, Aquademic](https://franmer-shop.ru/tovar/truba-pvh-63-3-0-mm-pod-kley-pn10-palka-3-m-aquademic-fd3ed6.html): 197 ₽ за м, Россия
 - [Труба ПВХ 75×5,6 мм под клей, длина 3 м, Aquaviva](https://franmer-shop.ru/tovar/truba-pvh-75-5-6-mm-pod-kley-dlina-3-m-aquaviva-82cd6a.html): 1 554 ₽, Россия
 - [Труба ПВХ 90×6,7 мм под клей, длина 3 м, Aquaviva](https://franmer-shop.ru/tovar/truba-pvh-90-6-7-mm-pod-kley-dlina-3-m-aquaviva-82cd6a.html): 2 233 ₽, Россия
 - [Трубка насоса EMEC с креплением, перистальтическая, 2,2 л/ч](https://franmer-shop.ru/tovar/trubka-nasosa-emec-s-krepleniem-peristalticheskaya-2-2-l-ch-ddf3d0.html): 3 560 ₽, Италия
@@ -610,7 +612,6 @@
 - [Шаровой кран ПВХ 32 мм под клей, разборный](https://franmer-shop.ru/tovar/sharovoy-kran-pvh-32-mm-pod-kley-razbornyy-5a739e.html): 825 ₽, Турция
 - [Шаровой кран ПВХ 75 мм под клей, разборный](https://franmer-shop.ru/tovar/sharovoy-kran-pvh-75-mm-pod-kley-razbornyy-f13ffb.html): 6 889 ₽, Испания
 - [Шестипозиционный вентиль 1,5 " боков,подкл, резьб. к фильтру SM](https://franmer-shop.ru/tovar/shestipozicionnyy-ventil-1-5-bokov-podkl-rezb-k-filtru-sm-1ae3bc.html): 12 600 ₽
-- [Шестипозиционный клапан KOLN, 1 1/2"](https://franmer-shop.ru/tovar/shestipozicionnyy-klapan-koln-1-1-2-bf9f88.html): 14 700 ₽, Германия
 - [Шестипозиционный клапан KOLN, 2"](https://franmer-shop.ru/tovar/shestipozicionnyy-klapan-koln-2-247ab5.html): 28 970 ₽, Германия
 - [Шестипозиционный клапан LISBOA, 1 1/2"](https://franmer-shop.ru/tovar/shestipozicionnyy-klapan-lisboa-1-1-2-5751a9.html): 14 309 ₽, Испания
 - [Шланг EMEC 4×6 мм для дозирующего насоса, ПВХ, 2 м](https://franmer-shop.ru/tovar/shlang-emec-4-6-mm-dlya-doziruyuschego-nasosa-pvh-2-m-7f7c4d.html): 304 ₽, Италия
