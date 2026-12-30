@@ -37,10 +37,10 @@ const css2=`#sp .al{list-style:none;margin:0;padding:0 12px 10px 42px}#sp .al:em
 #sp .wz{display:flex;align-items:center;gap:10px;margin-left:16px;padding:7px 11px;border-radius:12px;background:#f3f8ff;font-size:12.5px;line-height:16px;color:#46586c}#sp .wz span{flex:1;min-width:0}#sp .wz .bt{min-height:32px;padding:0 12px;font-size:12.5px;white-space:nowrap}
 #sp .hd .al0{color:#1852aa;font-weight:600}
 #sp .av{grid-template-columns:44px minmax(0,1fr) 34px}#sp .av>.ch{align-self:center}#sp .ac svg{transition:transform .15s}#sp .ac[aria-expanded=true] svg{transform:rotate(90deg)}#sp .av.op>.ch{background:#fff}#sp .fl1 .ac{background:#fff}#sp .ac{position:relative}#sp .ac:after{content:"";position:absolute;inset:-5px}
-#sp .bon{font-size:12.5px;line-height:18px;color:#186a34;font-weight:600}#sp .bon b{font-weight:800;color:#186a34}
+#sp .bon{font-size:12.5px;line-height:18px;color:#186a34;font-weight:600}#sp .bon b{font-weight:800;color:#186a34;white-space:nowrap}
 #sp .sub{grid-column:1/-1;margin-top:6px;padding:8px 12px 12px;border-radius:12px;background:#fff;box-shadow:0 2px 8px #1129920d;cursor:default}#sp .cx .sub{margin:0 0 8px 16px;background:#f3f8ff}#sp .sub .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-height:42px;font-size:13px;line-height:17px;font-weight:600;color:#17324d}#sp .sub .v{display:flex;align-items:center;gap:5px;color:#626b78}#sp .sub .v>b{font-size:15px;font-weight:800;color:#17324d}
 #sp#sp .sub input{width:82px;height:34px;padding:0 4px;border-radius:10px;background:#eaf2fe;font:700 16px/20px Manrope,-apple-system,Arial,sans-serif;color:#17324d;text-align:center}#sp#sp .cx .sub input{background:#fff}#sp#sp .sub input.p{width:58px}#sp#sp .sub input:disabled{opacity:1;-webkit-text-fill-color:#17324d;background:none}
-#sp .sub .msg{background:none;padding:0 0 4px;margin:0;border-radius:0;font-size:12.5px;line-height:17px;color:#8a4b00;font-weight:600}#sp .tt1{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;padding:9px 12px;border-radius:10px;background:#d9f3df;color:#186a34;font-weight:700;font-size:13.5px}#sp .tt1 b{font-size:17px;font-weight:800;white-space:nowrap}
+#sp .sub .msg{background:none;padding:0 0 4px;margin:0;border-radius:0;font-size:12.5px;line-height:17px;color:#8a4b00;font-weight:600}#sp .tt1{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;padding:9px 12px;border-radius:10px;background:#d9f3df;color:#186a34;font-weight:700;font-size:13.5px}#sp .tt1 b{font-size:17px;font-weight:800;white-space:nowrap}#sp .tt1 small{display:block;font-size:12.5px;line-height:16px;font-weight:600;margin-top:2px}
 @media(max-width:374px){#sp .sub{padding:8px 9px 10px}#sp .sub .v{gap:3px}#sp#sp .sub input{width:74px;padding:0 2px}#sp#sp .sub input.p{width:48px}}
 #sp .earn{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:11px 16px;border-radius:18px;background:linear-gradient(120deg,#eaf2fe,#f6faff);box-shadow:0 3px 10px #11299214}#sp .earn div{flex:1;min-width:0}#sp .earn span{display:block;font-size:13px;line-height:18px;font-weight:600;color:#46586c}#sp .earn b{font-size:21px;line-height:27px;font-weight:800;color:#17324d;white-space:nowrap}#sp .earn.on b{color:#186a34}#sp .earn small{font-size:12.5px;line-height:16px;color:#46586c;text-align:right;max-width:104px}
 #sp .av .nm0{flex-basis:100%;color:#8a4b00;font-size:12px;line-height:16px;font-weight:600}
@@ -572,31 +572,31 @@ function altNode(r){
 const anOn=r=>r.an&&live(r),anY=r=>AL?.K.get(r.k);
 /* одна штука со склада считается один раз: второй строке с тем же аналогом остаётся то, что не взяла первая */
 const anLeft=(r,y)=>{let q=y.q;for(const z of S.rows){if(z===r)break;if(anOn(z)&&z.k===r.k)q-=z.q||0}return Math.max(0,q)};
-const eco=(n,y,aq)=>{const q=n.q||0,P=q?sum(n)/q:price(n)*(1-(n.d||0)/100),M=y?.e?y.e.M:null,k=calcOf({P,R:altB(y?y.x:n)||P,M,aq,sq:q});return {...k,P,M,profit:k.profit==null?null:Math.round(k.profit)}};
+const eco=(n,y,aq)=>{const q=n.q||0,P=q?sum(n)/q:price(n)*(1-(n.d||0)/100),M=y?.e?y.e.M:null,bo=y?.e?.bo||null,k=calcOf({P,R:altB(y?y.x:n)||P,M,bo,aq,sq:q});return {...k,P,M,bo,profit:k.profit==null?null:Math.round(k.profit)}};
 const ecoR=r=>{const y=anY(r);return y?eco(r,y,anLeft(r,y)):{B:null,profit:null,n:r.q||0,P:r.q?sum(r)/r.q:price(r),M:null}};
 const bnT=v=>v==null?'—':rub(v);
-const bnL=(n,k)=>n.replaceChildren(document.createTextNode('Бонус менеджера '),el('b',bnT(k.profit)));
+const bnL=(n,k)=>k.bo&&k.profit==null?n.replaceChildren(document.createTextNode(boT)):n.replaceChildren(document.createTextNode(k.bo?'Обычный бонус ':'Бонус менеджера '),el('b',bnT(k.profit)));
 /* наверху КП: пока ничего не поставлено, сколько можно заработать (ofBest, как «Вы можете заработать»); поставили, сколько вышло по поставленным */
 function anSum(){
  if(!AL)return null;const on=S.rows.filter(anOn),L=[];let w=0;
- for(const r of S.rows){if(!altCan(r))continue;const A=alts(r);if(!A.length)continue;w++;for(const y of A){const k=eco(R(altRow(r,y,y.d??=alt0(y.x,altL(y.x)[0]))),y,y.q);L.push({u:k.B==null?0:Math.max(0,k.B),k:r.i,s:y.x.id,aq:y.q,sq:r.q||1,no:k.B==null})}}
- const E=on.map(r=>ecoR(r).profit);return {on:on.length,all:on.length+w,no:E.filter(v=>v==null).length,sum:E.reduce((s,v)=>s+(v||0),0),max:L.some(z=>!z.no)?Math.round(ofBest(L)):null}
+ for(const r of S.rows){if(!altCan(r))continue;const A=alts(r);if(!A.length)continue;w++;for(const y of A){const k=eco(R(altRow(r,y,y.d??=alt0(y.x,altL(y.x)[0]))),y,y.q);L.push({u:k.B==null?0:Math.max(0,k.B),k:r.i,s:y.x.id,aq:y.q,sq:r.q||1,no:k.B==null,ob:k.B==null&&!!k.bo})}}
+ const K=on.map(ecoR),E=K.map(k=>k.profit);return {on:on.length,all:on.length+w,no:K.filter(k=>k.profit==null&&!k.bo).length,ob:K.filter(k=>k.profit==null&&k.bo).length,oo:L.some(z=>z.ob),sum:E.reduce((s,v)=>s+(v||0),0),max:L.some(z=>!z.no)?Math.round(ofBest(L)):null}
 }
 function earnBox(){
  const w=el('div',null,'earn'),d=el('div'),t=el('span'),b=el('b'),s=el('small');add(d,t,b);add(w,d,s);
- V.sm.push(()=>{const k=anSum();w.hidden=!k?.all;if(!k?.all)return;w.classList.toggle('on',!!k.on);t.textContent=k.on?'Вы заработаете на аналогах':'Можно заработать на аналогах';b.textContent=k.on?k.no===k.on?'—':rub(k.sum):k.max==null?'—':'до '+rub(k.max);s.textContent=k.on?'Поставлено: '+k.on+'\u00a0из\u00a0'+k.all+(k.no?'. Бонус не известен: '+k.no:''):'Пока ничего не поставлено'});
+ V.sm.push(()=>{const k=anSum();w.hidden=!k?.all;if(!k?.all)return;w.classList.toggle('on',!!k.on);t.textContent=k.on?'Вы заработаете на аналогах':'Можно заработать на аналогах';b.textContent=k.on?k.no+k.ob===k.on?k.ob?'Обычный бонус':'—':rub(k.sum):k.max==null?k.oo?'Обычный бонус':'—':'до '+rub(k.max);s.textContent=k.on?'Поставлено: '+k.on+'\u00a0из\u00a0'+k.all+(k.no?'. Бонус не известен: '+k.no:'')+(k.ob&&k.ob<k.on?'. И обычный бонус с продажи: '+k.ob:''):'Пока ничего не поставлено'});
  return w
 }
 /* расчёт под плашкой. Каждое поле меняет остальные, меняется одна величина: скидка, та же, что в строке КП */
 function calcBox(o){ /* o: x товар сайта, y запись подбора, n() строка КП, put(d) записать скидку, mx() предел, aq() остаток */
- const w=el('div',null,'sub'),F={},B=altB(o.x),msg=el('div',null,'msg'),tt=el('div',null,'tt1'),tl=el('span'),tb=el('b'),M=o.y?.e?o.y.e.M:null,wh=o.y?.e?.lm?limN({lm:[...o.y.e.lm],M:o.y.e.M,R:o.y.e.R}):'Минимальная цена компании';let lim=0;
+ const w=el('div',null,'sub'),F={},B=altB(o.x),msg=el('div',null,'msg'),tt=el('div',null,'tt1'),tl=el('span'),tb=el('b'),bo=o.y?.e?.bo||null,M=o.y?.e?o.y.e.M:null,wh=o.y?.e?.lm?limN({lm:[...o.y.e.lm],M:o.y.e.M,R:o.y.e.R}):'Минимальная цена компании';let lim=0;
  const row=(l,...k)=>w.append(add(el('div',null,'r'),el('span',l),add(el('span',null,'v'),...k)));
  const f=(k,l,c)=>{const i=el('input',null,c);i.type='text';i.inputMode='decimal';i.dataset.f=k;i.setAttribute('aria-label',l+': '+o.x.n);if(k==='b'&&M==null)i.disabled=true;i.onfocus=()=>i.select();i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
   i.oninput=()=>{const v=num(i.value);if(!(v>=0))return;const d=k==='dp'?v:(1-(k==='p'?v:k==='d'?B-v:M+v)/B)*100,x=Math.round(d*100)/100,mx=o.mx();lim=x>mx?1:0;o.put(Math.max(0,Math.min(x,mx)));up(i)};i.onblur=()=>{lim=0;up()};return F[k]=i};
  const up=a=>{const n=o.n(),k=eco(n,o.y,o.aq()),z=v=>v==null?'—':Number.isInteger(Math.round(v*100)/100)?n0.format(v):n2.format(v),V1={p:z(k.P),dp:nq.format(n.d||0),d:z(B-k.P),b:z(k.B)};for(const q in F)if(F[q]!==a)F[q].value=V1[q];
-  tl.textContent='Вы заработаете'+(k.n>1||(n.q||0)>1?' за '+nq.format(k.n)+' '+(o.x.u||'шт'):'');tb.textContent=bnT(k.profit);const lo=o.mx();msg.textContent=!lim?'':AL?.lim&&o.y?'Ниже '+rub(o.y.x.m)+' нельзя: '+(o.y.e?.lm||o.y.x.eq?'это цена сайта':'это минимальная цена компании'):(lo?'Скидка больше '+nq.format(lo)+' % нельзя: ':'Скидку дать нельзя: ')+o.why()};
+  const fq=k.n>1||(n.q||0)>1?' за '+nq.format(k.n)+' '+(o.x.u||'шт'):'',nt=bo?boN(bo,B,k.P):'';tl.replaceChildren(document.createTextNode(bo?k.profit==null?boT:'Обычный бонус'+boP(bo)+fq:'Вы заработаете'+fq));if(nt)tl.append(el('small',nt));tb.textContent=bo&&k.profit==null?'':bnT(k.profit);const lo=o.mx();msg.textContent=!lim?'':AL?.lim&&o.y?'Ниже '+rub(o.y.x.m)+' нельзя: '+(o.y.e?.lm||o.y.x.eq?'это цена сайта':'это минимальная цена компании'):(lo?'Скидка больше '+nq.format(lo)+' % нельзя: ':'Скидку дать нельзя: ')+o.why()};
  row('Цена для клиента',f('p','Цена для клиента'),document.createTextNode('₽'));row('Скидка клиенту',f('dp','Скидка, %','p'),document.createTextNode('%'),f('d','Скидка, рублей'),document.createTextNode('₽'));
- row(wh,el('b',M==null?'—':n0.format(M)),document.createTextNode('₽'));row('Бонус менеджера за\u00a01\u00a0'+(o.x.u||'шт'),f('b','Бонус за 1 шт, рублей'),document.createTextNode('₽'));msg.setAttribute('role','status');add(tt,tl,tb);add(w,msg,tt);w.up=up;up();return w
+ row(wh,el('b',M==null?'—':n0.format(M)),document.createTextNode('₽'));if(!bo)row('Бонус менеджера за\u00a01\u00a0'+(o.x.u||'шт'),f('b','Бонус за 1 шт, рублей'),document.createTextNode('₽'));msg.setAttribute('role','status');add(tt,tl,tb);add(w,msg,tt);w.up=up;up();return w
 }
 /* открыт один расчёт за раз */
 const acAll=()=>S.rows.forEach(r=>{r.at?.();r.pt?.()}),acSet=k=>{S.ac=S.ac===k?'':k;acAll()};

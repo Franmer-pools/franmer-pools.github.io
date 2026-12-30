@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Обычный бонус: таблица</title>
+<!-- №164. Страница владельца: один раз вставить таблицу бонусов. Самих чисел здесь нет и сервер их обратно не отдаёт -->
+<style>
+@font-face{font-family:Manrope;src:url(/users/panel/manrope.ttf);font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#f6f6f6;color:#1c1c1c;font:500 15px/1.45 Manrope,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:22px 14px 40px}h1{font-size:21px;line-height:1.25;font-weight:800;margin:0 4px 14px}
+.c{background:#fff;border-radius:24px;box-shadow:0 0 10px rgba(17,41,146,.05);padding:18px}
+.st{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:0 0 14px}.st b{font-weight:700}.st span{color:#6b6b6b;font-size:14px}
+label{display:block;font-weight:600;margin:0 0 7px}
+textarea{display:block;width:100%;height:270px;resize:vertical;border:0;border-radius:13px;background:#f6f9fe;box-shadow:inset 0 0 0 1px #cfe0f7;padding:11px 12px;font:500 16px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#1c1c1c}
+textarea:focus{outline:0;box-shadow:inset 0 0 0 2px #2f78dd}
+.r{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
+button{border:0;border-radius:100px;min-height:44px;padding:0 24px;font:700 15px Manrope,system-ui,sans-serif;color:#fff;background:linear-gradient(100deg,#1852aa,#2670d6);box-shadow:0 2px 12px rgba(24,82,170,.14);cursor:pointer}
+button:active{filter:brightness(.93)}button:disabled{opacity:.55;cursor:default}
+#m{flex:1 1 220px;font-weight:600}#m.ok{color:#1d7a3a}#m.no{color:#c8161f}
+p.f{color:#6b6b6b;font-size:14px;margin:14px 4px 0}a{color:#1852aa}
+</style></head><body><main>
+<h1>Обычный бонус менеджера</h1>
+<div class="c"><p class="st"><b id="s">Смотрю, что сохранено…</b><span id="w"></span></p>
+<div id="f" hidden><label for="t">Таблица бонусов</label>
+<textarea id="t" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Вставь сюда весь текст таблицы целиком"></textarea>
+<div class="r"><button id="b" type="button">Сохранить</button><span id="m" role="status" aria-live="polite"></span></div></div></div>
+<p class="f">Числа хранятся только на сервере и обратно на экран не выводятся. Новая таблица целиком заменяет прежнюю.</p>
+</main><script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i)},H=['https://vm2612045462.vds.ru','https://vm2612045462.vds.ru:8443'],P=null;
+try{P=JSON.parse(localStorage.getItem('franmer-partner'))}catch(e){}
+function pl(n){var a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'группа':a>1&&a<5&&(b<12||b>14)?'группы':'групп')}
+/* второй адрес пробуем, только если первый не ответил; повтор той же таблицы ничего не портит */
+function ask(b){var i=0;return go();function go(){if(i>=H.length)return Promise.resolve({ok:false,message:'Сервер не отвечает. Проверь интернет и нажми ещё раз.'});
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},25000),h={'X-Code':P.c};if(b)h['Content-Type']='application/json';
+  return fetch(H[i]+'/stock?bt=1',{method:b?'POST':'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,headers:h,body:b?JSON.stringify(b):undefined})
+   .then(function(r){if(!/json/.test(r.headers.get('content-type')||''))throw 0;return r.json().then(function(j){return j&&typeof j.ok==='boolean'&&(!j.ok||'n' in j)?j:{ok:false,message:'На сервере этого раздела ещё нет.'}})},function(){i++;return go()})
+   .catch(function(){return{ok:false,message:'Сервер ответил непонятно. Попробуй ещё раз.'}}).finally(function(){clearTimeout(t)})}}
+function show(j){if(j.ok){$('s').textContent=j.n?'Таблица задана: '+pl(j.n):'Таблица ещё не задана';$('w').textContent=j.n&&j.t?'сохранена '+when(j.t):'';$('f').hidden=false}
+  else{$('s').textContent=j.message||'Не открылось.';$('w').textContent=''}}
+function when(t){var d=new Date(t);return isNaN(d)?t:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
+function say(t,k){$('m').textContent=t;$('m').className=k||''}
+if(!P||!P.c||!P.o||P.vw){$('s').textContent='Эта страница только для владельца.';var a=document.createElement('a');a.href='/users/';a.textContent='Войти в кабинет';$('w').append(a);return}
+ask().then(show);
+$('b').onclick=function(){var v=$('t').value;if(!v.trim()){say('Поле пустое. Вставь таблицу целиком.','no');$('t').focus();return}
+  $('b').disabled=true;say('Сохраняю…');ask({t:v}).then(function(j){$('b').disabled=false;
+   if(j.ok){say('Сохранено: групп '+j.n,'ok');$('t').value='';show(j)}else say(j.message||'Не сохранилось. Попробуй ещё раз.','no')})};
+$('t').oninput=function(){if($('m').className)say('')};
+})();
+</script></body></html>

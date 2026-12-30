@@ -6,7 +6,7 @@ import zakupka_strazh as strazh
 GAS = 'https://script.google.com/macros/s/AKfycbwkwFJGMzx2fakoDG8mlBKtMT6h0z2dU0w5IsoudFFoMh-F-V0a2IB55ne48pYEebbtZQ/exec'
 RETAIL = 'montazh/retail.json'
 # Постоянные данные позиции в реестре: ночная проверка их не трогает, меняет только цену.
-KEEP = ('name', 'art', 'ref', 'mn', 'q', 'qd', 'u', 'off', 'why', 'lk', 'md', 'bh', 'rv', 'rk', 'mh')   # bh — сверенные пары «цена, средняя» (nacenka.py), md — день, когда смотрели цены магазинов
+KEEP = ('name', 'art', 'ref', 'mn', 'q', 'qd', 'u', 'off', 'why', 'lk', 'md', 'bh', 'rv', 'rk', 'mh', 'rz')   # bh — сверенные пары «цена, средняя» (nacenka.py), md — день, когда смотрели цены магазинов
 REPORT = 'montazh/price-night.json'
 PATCH = 'patch.json'
 # Данные рабочей 1С (сервер, обновление №44): пока Артём не сказал «ставь», только сравниваем и пишем в отчёт.
@@ -31,6 +31,19 @@ def call(frm):
             last = type(e).__name__ + ': ' + str(e)[:200]
         time.sleep(20 * (a + 1))
     raise SystemExit('Google-скрипт не ответил на куске %s: %s' % (frm, last))
+
+
+def ruchnye(e, day):
+    """rz — магазины, найденные руками: [{s, p, d}]. Ночная проверка их не видит, поэтому добавляем к её списку, пока цене не больше 30 дней.
+    Свежая ночная цена того же магазина главнее ручной. Мёртвые магазины у товара с полем rz не берём и после срока: пустой rz остаётся."""
+    import nacenka
+    if 'rz' not in e:
+        return e
+    old = (datetime.date.fromisoformat(day) - datetime.timedelta(days=nacenka.RK_DAYS)).isoformat()
+    e['rz'] = [z for z in e['rz'] or [] if z['d'] >= old]
+    live = [s for s in e.get('shops') or [] if s.get('p') and s.get('s') not in nacenka.NE_ZHIVOI]
+    e['shops'] = live + [{'s': z['s'], 'p': z['p']} for z in e['rz'] if z['s'] not in {s['s'] for s in live}]
+    return e
 
 
 def now():
@@ -78,7 +91,7 @@ def run(start):
             rows[k] = v['row']
             if v.get('e'):
                 keep = {f: retail[k][f] for f in KEEP if f in retail.get(k, {})}
-                new[k] = strazh.entry(dict(keep, **v['e']))   # закупка в открытый файл не попадает
+                new[k] = ruchnye(strazh.entry(dict(keep, **v['e'])), start[:10])   # закупка в открытый файл не попадает
                 if v['row'].get('st') == 'floor' and not new[k].get('shops'):   # Google-скрипт поднял цену до закупки, а магазинов нет: её число сюда не пишем
                     new[k]['r'] = (retail.get(k) or {}).get('r') or new[k].get('rs')
                 if v['e'].get('shops'):

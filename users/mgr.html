@@ -491,10 +491,10 @@ async function processSpec(s,run,known){
     const v=cl.v;
     const seen=new Set();
     av.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);
-      const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], {R,M,lm,tm}=anRM(rt,x.pz);
+      const id=s.num+'|'+l.k+'|'+x.k, rt=RT[x.id], {R,M,lm,tm,bo}=anRM(rt,x.pz);
       fresh.push({id,spec:s.num,num:s.num,mgr:ME,off:s.off,at:Date.now(),
         sec:secName(l.sec),sn:l.n,sa:l.a,sq:l.q,sp:l.p,sd:l.d,sk:l.k,
-        stockId:x.id,an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,lm,lr:R>x.pz.R,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
+        stockId:x.id,an:rt.name||x.n,aa:(rt.art||[])[0]||'',ak:x.k,aq:fr(x),R,src:x.pz.src,tk:rt.tier||1,stk:0,sf:'',af:'',M,mt:tm&&M===Math.round(tm.M)?tm.mt:'',pn:x.pz.net,r1:x.pz.r1,lm,bo,lr:R>x.pz.R,ms:'',P:R,step:x.c.v===v?'=':(x.c.v<v?'ниже':'выше'),dv:Math.abs(x.c.v-v)+(cl.t==='cover'?Math.abs((x.c.w||0)-(cl.w||0)):0),open:false});
     });
   });
   cards=dedupe(keepP(fresh)); shown.clear();
@@ -629,15 +629,23 @@ function anComparisonPending(c){
 /* №156: исходная цена R и минимальная цена M аналога. Одна функция на «Аналоги» и «Создать КП» */
 function anRM(rt,pz){const lm=rt.lm||null,R=lm?rt.u?lm[1]:Math.max(pz.R,lm[1]):pz.R, /* №160: б/у начинается с цены сайта, не с цены нового */ tm=lm?null:trialM(pz.r1,pz.net),pr=rt.pr>0?Math.round(rt.pr):null;
   let M=tm?Math.round(tm.M):null;if(M!=null&&M>=R)M=null;if(pr!=null&&pr>1)M=pr;if(lm)M=lm[1]; /* закупка в приоритете над интернетом (Артём 08.12) */
-  return {R,M,lm,tm}}
+  return {R,M,lm,tm,bo:rt.bo||null}}
 /* «Вы можете заработать»: по каждой позиции лучший аналог; одна штука со склада считается один раз, даже если она аналог для нескольких позиций. L: [{u бонус за штуку, k позиция, s товар, aq на складе, sq нужно}] */
 function ofBest(L){const done=new Set(),left={};let v=0;
   L.sort((a,b)=>b.u-a.u).forEach(({u,k,s,aq,sq})=>{if(done.has(k))return;if(!(s in left))left[s]=aq;const n=Math.min(sq,left[s]);if(n<=0)return;done.add(k);left[s]-=n;v+=u*n});return v}
-function calcOf(c){const P=c.P,R=c.R,M=c.M;const D=R-P,B=M==null?null:P-M,n=Math.min(c.aq,c.sq);return{D,Dp:R?D/R*100:null,B,Bp:B==null||!P?null:B/P*100,n,profit:B==null?null:B*n}}
+/* №164. Артём 30.12: на ходовом товаре прибыль остаётся компании, «менеджер просто получит процент, который у него уже есть в 1С от продаж».
+   Формула 1С: цена после скидки × процент × доля офиса, минус штраф за каждый процент скидки. Числа приходят с сервера под входом. null: процента нет, пишем без рублей */
+const boB=(bo,P,R)=>bo[0]>0&&bo[1]>0?P*bo[0]/100*bo[1]*Math.max(0,1-Math.max(0,R?(R-P)/R*100:0)*bo[2]/100):null;
+const boP=bo=>bo[0]>0&&bo[1]>0?' '+pct(bo[0]).replace(/,0$/,'')+' %':'';
+const boN=(bo,R,P)=>boP(bo)&&R-P>=R*5e-5?'Скидка '+pct2((R-P)/R*100)+' % уменьшает бонус':'';
+const pct2=v=>String(Math.round(v*100)/100).replace('.',',');
+const boT='Обычный бонус с продажи';
+function calcOf(c){const P=c.P,R=c.R,M=c.M;const D=R-P,n=Math.min(c.aq,c.sq);if(c.bo){const B=boB(c.bo,P,R);return{D,Dp:R?D/R*100:null,B,Bp:B==null?null:c.bo[0],n,profit:B==null?null:B*n}}
+  const B=M==null?null:P-M;return{D,Dp:R?D/R*100:null,B,Bp:B==null||!P?null:B/P*100,n,profit:B==null?null:B*n}}
 let earn=0, folded=ls.get('folded',false);
 function setFolded(v){folded=v;ls.set('folded',v)}
 function renderTop(){
-  earn=ofBest(cards.map(c=>({u:c.M==null?0:Math.max(0,c.P-c.M),k:gk(c),s:c.spec+'|'+c.stockId,aq:c.aq,sq:c.sq})));
+  earn=ofBest(cards.map(c=>({u:Math.max(0,calcOf(c).B||0),k:gk(c),s:c.spec+'|'+c.stockId,aq:c.aq,sq:c.sq})));
   if($('bsum')){$('bsum').textContent=cards.length?fmt(earn)+' ₽':'';$('alost').hidden=!cards.length}
   renderStack();
 }
@@ -680,32 +688,33 @@ document.addEventListener('frQuoteTotals',()=>{if(!OFC()||!cards.length)return;
     const v=anSourcePrice(c);if(w.textContent!==v)w.textContent=v;
     for(const b of t.querySelectorAll('.cl.c')){const x=cards.find(y=>y.id===b.dataset.id),e=b.querySelector('.ofEco');if(x&&e)e.outerHTML=ofEco(x)}}
 });
+const paMax=g=>{const a=g.a.filter(x=>shown.has(x.id)),v=a.map(x=>calcOf(x).profit).filter(v=>v!=null);return !v.length&&a.some(x=>x.bo)?boT:'Бонус менеджера до '+(v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—')};
 function plateHTML(g,i){
   const c=g.c, P0=COL[i%COL.length], lvl=c.lvl, al=c.al;
   const an0=drawn.has(g.k)?'':' an'; drawn.add(g.k);
   const vars=`style="--sp:${P0.sp};--ps:${P0.ps};--bd:${P0.bd};--av:${P0.av};--as:${P0.as};--cv:${P0.cv};--fb:${P0.fb}"`;
   if(!lvl)return `<div class="pf" data-g="${esc(g.k)}"><div class="pc${an0}" ${vars}><div class="pos">
     <div class="cl sp c0" data-a="exp" title="Нажми — открыть аналоги">${OA()}    ${OFC()?'':`<div class="sec">${esc(c.sec)}</div>`}<div class="nm">${nameHTML(c.sn)}</div>
-    <div class="ln l2"><span class="art">арт. ${esc(c.sa||'—')}</span>${ticks(c.stk)}<span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(anSourcePrice(c),'₽','w3')}</span></div><div class="pmr"><span class="pa pmx">Бонус менеджера ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return 'до '+(v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—')})()}</span></div></div>
+    <div class="ln l2"><span class="art">арт. ${esc(c.sa||'—')}</span>${ticks(c.stk)}<span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(anSourcePrice(c),'₽','w3')}</span></div><div class="pmr"><span class="pa pmx">${paMax(g)}</span></div></div>
     </div></div></div>`; /* закрытая плашка в 2 уровня: название, ниже артикул, галочки, шт и цена без обрезки (Артём 20:56) */ /* стрелки убраны: всё открывается нажатием на плашку (Артём 18:37) */
   const spec=`<div class="cl sp" data-a="spec" title="Нажми — свернуть">${OD()}<div class="ht"><span class="lbl">В спецификации</span><span class="sec">${esc(c.sec)}</span></div>
     <div class="nm">${nameHTML(c.sn)}</div>
     <div class="ln"><span class="art">арт. ${esc(c.sa||'—')}</span><span class="fs">${fd(fmt(c.sq),'шт','w1')}${fd(pct(c.sd).replace(/,0$/,''),'%','w2')}${fd(anSourcePrice(c),'₽','w3')}</span></div>
-    <div class="bt">${ticks(c.stk)}<span class="pa">Бонус менеджера до ${(()=>{const v=g.a.filter(x=>shown.has(x.id)).map(x=>calcOf(x).profit).filter(v=>v!=null);return v.length?'<b>'+fmt(Math.max(...v))+' ₽</b>':'—'})()}</span></div></div>`;
+    <div class="bt">${ticks(c.stk)}<span class="pa">${paMax(g)}</span></div></div>`;
   const rows=!al?'':g.a.filter(x=>shown.has(x.id)).map(x=>{const k=calcOf(x), open=x.open;
     const an=`<div class="cl av" data-id="${esc(x.id)}" data-a="acalc" title="${open?'Нажми — закрыть расчёт':'Нажми — расчёт'}">${open?OD():OA()}<div class="ht"><span class="lbl">${x.aq<x.sq?'Частичная замена · '+fmt(x.aq)+' из '+fmt(x.sq)+' шт.':'Аналог со склада'}</span></div>
       <div class="nr"><div class="nm">${esc(bare(x.an))}</div>${isBU(x.an)?'<span class="bu">Б/у</span>':''}</div>
       <div class="ln"><span class="art">арт. ${esc(x.aa||'—')}</span><span class="fs">${fd(fmt(x.aq),'шт','w1',x.aq<x.sq)}${fd(pct(k.Dp).replace(/,0$/,''),'%','w2')}${fd(fmt(x.R),'₽','w3',false,tipR(x))}</span></div>
-      <div class="bt">${ticks(x.tk)}<span class="pa">Бонус менеджера ${k.profit==null?'—':'<b>'+fmt(k.profit)+' ₽</b>'}</span></div></div>`; /* бонус менеджера сразу на плашке, зелёным тонким (Артём 20:47) */
+      <div class="bt">${ticks(x.tk)}<span class="pa">${x.bo?k.profit==null?boT:'Обычный бонус <b>'+fmt(k.profit)+' ₽</b>':'Бонус менеджера '+(k.profit==null?'—':'<b>'+fmt(k.profit)+' ₽</b>')}</span></div></div>`; /* бонус менеджера сразу на плашке, зелёным тонким (Артём 20:47) */
     if(!open)return `<div class="blk">${an}</div>`;
     const ro=x.M==null?' readonly':'', mk=k.D<0; // цена выше расчётной — наценка: «+», алым (Артём 19:32)
     return `<div class="blk">${an}<div class="cw" data-cw="${esc(x.id)}"><div class="cl c" data-id="${esc(x.id)}">${OFC()?'<button class="ofBack" data-a="acalc">‹ Назад</button>':''}
       <div class="cr"><span>Цена аналога для клиента</span><span class="v"><span class="pw"><input class="fld" data-f="P" value="${fmt(x.P)}" inputmode="numeric"><button class="rf" data-a="reset" title="Розничная цена">↻</button></span><span class="u">₽</span></span></div>
       <div class="cr"><span>${x.lm?limN(x):'Минимальная цена компании'}</span>${isBU(x.an)?'<button class="rq" data-a="rq" title="Пока не работает">Запросить скидку</button>':''}<span class="v"><span class="pw"><input class="fld" value="${fmt(x.M)}" readonly tabindex="-1"></span><span class="u">₽</span></span></div>
       <div class="cr"><span>Скидка клиенту</span><span class="v"><input class="fld p${mk?' mk':''}${(mk?'+':'').concat(pct(Math.abs(k.Dp))).length>4?' wd':''}" data-f="Dp" value="${k.Dp==null?'—':(mk?'+':'')+pct(Math.abs(k.Dp))}" inputmode="decimal"><span class="u">%</span><input class="fld${mk?' mk':''}" data-f="D" value="${(mk?'+':'')+fmt(Math.abs(k.D))}" inputmode="numeric"><span class="u">₽</span></span></div>
-      <div class="cr"><span>Бонус менеджера <span class="pu1">(за 1 ед.)</span></span><span class="v"><input class="fld p${pct(k.Bp).length>4?' wd':''}" data-f="Bp"${ro} value="${pct(k.Bp)}" inputmode="decimal"><span class="u">%</span><input class="fld" data-f="B"${ro} value="${fmt(k.B)}" inputmode="numeric"><span class="u">₽</span></span></div>
+      ${x.bo?k.B==null||k.n===1?'':`<div class="cr"><span>Обычный бонус${boP(x.bo)} <span class="pu1">(за 1 ед.)</span></span><span class="v"><input class="fld" readonly tabindex="-1" value="${fmt(k.B)}"><span class="u">₽</span></span></div>`:`<div class="cr"><span>Бонус менеджера <span class="pu1">(за 1 ед.)</span></span><span class="v"><input class="fld p${pct(k.Bp).length>4?' wd':''}" data-f="Bp"${ro} value="${pct(k.Bp)}" inputmode="decimal"><span class="u">%</span><input class="fld" data-f="B"${ro} value="${fmt(k.B)}" inputmode="numeric"><span class="u">₽</span></span></div>`}
       ${OFC()?ofEco(x):`<div class="cr"><span>${anComparisonPending(x)}</span></div>`}
-      <div class="prof"><span>Бонус менеджера за ${k.n} шт</span><b>${k.profit==null?'—':fmt(k.profit)} ₽</b></div>
+      ${x.bo?`<div class="prof"><span>${k.profit==null?boT:'Обычный бонус'+boP(x.bo)+' за '+k.n+' шт'}${boN(x.bo,x.R,x.P)?'<br><span class="pu1">'+boN(x.bo,x.R,x.P)+'</span>':''}</span>${k.profit==null?'':'<b>'+fmt(k.profit)+' ₽</b>'}</div>`:`<div class="prof"><span>Бонус менеджера за ${k.n} шт</span><b>${k.profit==null?'—':fmt(k.profit)} ₽</b></div>`}
       ${anConfirmed&&x.sq<=x.aq?'<button type="button" class="frReplace" data-a="toQuote">Предложить замену в КП</button>':''}</div></div></div>`;
   }).join('');
   return `<div class="lb" data-g="${esc(g.k)}">${OFC()?'<button class="ofBack" data-a="spec">‹ Назад</button>':''}<button class="no" data-a="no">✕&nbsp; Не подходит</button><button class="coll" data-a="coll">Свернуть</button></div>
@@ -911,10 +920,11 @@ function anBusy(value){
 }
 // Запросы завершаются по тайм-ауту и при выходе, без повторного использования предыдущего ответа.
 async function anZak(p,signal){ /* 24.12: закупка — с сервера по коду; не пришла — подбор ждёт, как и без остатков */
-  const [rt,z]=await Promise.all([p,anFetch('/stock?zak=1&an=2',18000,signal,{headers:{'X-Code':anActor.c}})]);
+  const [rt,z]=await Promise.all([p,anFetch('/stock?zak=1&an=2'+(officeNo?'&of='+officeNo:''),18000,signal,{headers:{'X-Code':anActor.c}})]);
   if(!rt||typeof rt!=='object'||!z||!z.z)return null;
   for(const i in z.z)if(rt[i])rt[i].pr=z.z[i];
   if(z.l)for(const i in rt){delete rt[i].lm;if(z.l[i])rt[i].lm=[z.l[i][0],z.l[i][1],z.l[i][2],z.lm]} /* 29.12 Артём: «поставил на ликвид 10%, значит это максимальная скидка». Закупка приходит только для неликвида и возвратов, у остальных готовый предел */
+  for(const i in rt){delete rt[i].bo;if(z.bo&&i in z.bo)rt[i].bo=[z.bo[i],...(z.bk||[0,0])]} /* №164: ходовой товар, обычный бонус 1С. [процент, доля офиса, штраф]; процент 0: бонус есть, суммы не знаем */
   return rt
 }
 async function anFetch(url,ms,signal,options={}){
@@ -1137,5 +1147,6 @@ width.addEventListener('keydown',e=>{const d={ArrowRight:10,ArrowUp:10,ArrowLeft
 })()
 
 </script><script src="office-old.js?v=o2012b"></script>
-<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=151" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=151" defer></script><script src="mgr-nabor.js?v=117a" defer></script><script src="mgr-call.js?v=134" defer></script><script src="mgr-spec.js?v=160" defer></script><script>if(!window.frOv&&!window.frIsoOffice){window.frPosledMgr=1;document.write('<script src="mgr-posled.js?v=ps3" defer><\/script>')}</script><script>if(window.frIsoOffice>0)document.write('<script src="mgr-podsk.js?v=pk4" defer><\/script>')</script><script src="mgr-draw.js?v=1229" defer></script></body>
+<script>if(!window.frOv)document.write('<script src="manager-layout-v81.js?v=151" defer><\/script><script src="owner-manager.js?v=12" defer><\/script>')</script><script src="mgr-open.js?v=151" defer></script><script src="mgr-nabor.js?v=117a" defer></script><script src="mgr-call.js?v=134" defer></script><script src="mgr-spec.js?v=164" defer></script><script>if(!window.frOv&&!window.frIsoOffice){window.frPosledMgr=1;document.write('<script src="mgr-posled.js?v=ps3" defer><\/script>')}</script><script>if(window.frIsoOffice>0)document.write('<script src="mgr-podsk.js?v=pk4" defer><\/script>')</script><script src="mgr-draw.js?v=1229" defer></script><script src="/users/kp-list/knopka.js?v=2" defer></script>
+</body>
 </html>
