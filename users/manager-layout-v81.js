@@ -296,52 +296,8 @@ html.wp15 body .frDesk #frWork[data-manager-tab=quote] #wpEditor[open]:not([hidd
    oldTried.delete(n)
   };
   const oldTried=new Set();
-  /* №150 (30.12, Артём: «нажимаю на КП, а оно не открывается»): плашка найденного КП раскрывается вниз, внутри кнопка к его аналогам и состав. Над «Аналогами», «Звонками» и «Чертежами» стоит, чьё это КП */
-  const K150=window.frIsoOffice>0; /* пока только имитации /officeR и /officeSh; менеджерам: заменить на true здесь и в mgr-open.js */
-  if(K150)document.documentElement.classList.add('k150');
-  document.head.append(el('style',`.k150 .officeBody .ofCard{cursor:pointer}.officeBody .ofCard>.kIn,.officeBody .ofCard>.ofKp{cursor:auto}
-html body .officeBody .ofCard .ofKpT,html body .officeBody .ofCard .ofKpA{font-family:inherit;border:0!important;cursor:pointer;min-height:0}
-html body .officeBody .ofCard .ofKpT{display:flex;align-items:center;gap:7px;width:auto;min-height:32px;margin:4px 0 -4px;padding:0!important;background:none!important;box-shadow:none!important;color:#0049ad!important;font-size:13.5px!important;font-weight:600!important}
-.ofKpT svg{flex:none;transition:transform .2s}.ofKpT[aria-expanded=true] svg{transform:rotate(180deg)}
-html body .officeBody .ofCard .ofKpA{display:block;width:100%;min-height:44px;margin:0 0 10px;padding:10px 16px!important;border-radius:100px!important;background:#0049ad!important;box-shadow:none!important;color:#fff!important;font-size:14.5px!important;font-weight:600!important;text-align:center}
-html body .officeBody .ofCard button:focus-visible{outline:3px solid #227eae;outline-offset:2px}
-.ofKp{margin-top:10px;padding:12px;border-radius:16px;background:#fff}.ofKp[hidden]{display:none}
-.ofKp h5{margin:12px 0 2px;font-size:12px;font-weight:600;color:#5b6b80}.ofKp h5:first-of-type{margin-top:0}
-.ofKpR{display:flex;align-items:baseline;gap:10px;padding:6px 0;font-size:13.5px;line-height:1.35;color:#1c1c1c}.ofKpR span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.ofKpR i{flex:none;font-style:normal;font-size:12.5px;color:#5b6b80;white-space:nowrap}.ofKpR b{flex:none;font-weight:600;white-space:nowrap}
-.ofKp p{margin:0;font-size:13px;color:#5b6b80}
-.ofWho{margin:0 2px 12px;font-size:14px;line-height:1.4;color:#34465b;overflow-wrap:anywhere}.ofWho b{font-weight:700;color:#1c1c1c}.ofSec .ofWho{margin:-4px 6px 0}.ofWho[hidden]{display:none}
-.k150 .officeBody.o1Same .ofCard>.kIn{display:none}`));
-  let kpOpen='';
-  const CHV='<svg width="12" height="7" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const whoLine=d=>{const p=el('p',null,'ofWho');if(d.client)p.append(el('b',d.client),' · ');p.append(el('b','КП '+d.num),d.date?' от '+d.date.split(' · ')[0]:'');return p};
-  function goAnalogs(){ /* кнопка на плашке КП: аналоги именно этого КП */
-   window.frOpen1c?.own?.(true);
-   const st=by('frStock');if(current!=='stock')choose('stock',true);else st.open=true;
-   const y=st.getBoundingClientRect().top;scrollBy({top:y-14,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
-  }
-  function kpBody(d){
-   const w=el('div',null,'ofKp'),L=(d.items||[]).filter(x=>x.on!==false&&!x.canceled&&!x.x);
-   const a=button('Подобрать аналоги к этому КП',goAnalogs);a.className='ofKpA';w.append(a);
-   if(!L.length){w.append(el('p',d.reading||d.pending?'Загружаю состав…':'Оборудования в этом КП нет.'));return w}
-   const S=new Map();for(const x of L){const k=x.sec||'Оборудование';if(!S.has(k))S.set(k,[]);S.get(k).push(x)}
-   const nm={'ПодогревВоды':'Подогрев воды','Подогрев Воды':'Подогрев воды'};
-   for(const [k,R] of S){
-    w.append(el('h5',nm[k]||k));
-    for(const x of R){const r=el('div',null,'ofKpR');r.append(el('span',x.n),el('i',String(x.q).replace('.',',')+' '+(x.u||'шт')));if(Number.isFinite(x.cost))r.append(el('b',Math.round(x.cost/100).toLocaleString('ru-RU')+' ₽'));w.append(r)}
-   }
-   return w
-  }
-  function whoOn(d){if(!K150)return; /* одна строка над разделом: клиент и номер */
-   for(const id of ['frStock','frDrawings']){
-    const n=by(id);if(!n)continue;const old=n.querySelector(':scope>.ofWho');
-    if(!d?.num){old?.remove();continue}
-    const p=whoLine(d);if(old?.textContent===p.textContent)continue;
-    old?old.replaceWith(p):n.querySelector(':scope>summary')?.after(p)
-   }
-  }
   officeUI=d=>{
-   whoOn(d);
-   if(!d){kpOpen='';forgetQuestion();body.replaceChildren();prev=lastKey='';if(!sec.hidden&&secKind)window.frOfficeSection(secKind);return}
+   if(!d){forgetQuestion();body.replaceChildren();prev=lastKey='';if(!sec.hidden&&secKind)window.frOfficeSection(secKind);return}
    if(anClosed||!SNAP?.some(x=>+x.num===+d.num&&(mgr||matchOffice(x.off)===officeNo)))return;
    if(prev!==d.num){forgetQuestion();body.replaceChildren();input.value=d.num;prev=d.num;requested=anNumber(d.num);say('')}
    const key=JSON.stringify(d);if(key===lastKey)return;lastKey=key;
@@ -349,12 +305,6 @@ html body .officeBody .ofCard button:focus-visible{outline:3px solid #227eae;out
    const card=el('div',null,'ofCard'),top=el('div',null,'ofCardTop');
    top.append(el('b',d.client||(d.pending?'Загружаю клиента…':'Имя клиента недоступно')),el('span',!d.draft&&d.sourceAmount||d.total||''));
    card.append(top,el('small',['КП '+d.num,d.date?'от '+d.date.split(' · ')[0]:'',(o=>o?'· офис '+o:'')({1:'Р',2:'Ш'}[officeNo||matchOffice(SNAP.find(x=>+x.num===+d.num)?.off)])].filter(Boolean).join(' ')));
-   if(K150){
-   const t=button('',()=>{}),kb=kpBody(d);t.className='ofKpT';t.innerHTML='<span></span>'+CHV;
-   const set=()=>{const on=kpOpen===d.num;kb.hidden=!on;t.setAttribute('aria-expanded',String(on));t.firstChild.textContent=on?'Свернуть КП':'Открыть КП'};
-   card.append(t,kb);set();
-   card.onclick=e=>{if(e.target.closest('.kIn,.ofKp'))return;kpOpen=kpOpen===d.num?'':d.num;set()};
-   }
    body.replaceChildren(card);
    if(!sec.hidden&&secKind)window.frOfficeSection(secKind,true);
   };
@@ -392,7 +342,6 @@ html body .officeBody .ofCard button:focus-visible{outline:3px solid #227eae;out
    secKind=k;const me=++secTurn;sec.hidden=false;sec.replaceChildren(secHead(k==='calls'?'Звонки клиента':'Сообщения из мессенджеров'));
    const empty=t=>{const e=el('div',null,'ofEmpty');e.append(el('span',t));sec.append(e)};
    if(!d?.num){empty('Сначала откройте КП.');return}
-   if(K150)sec.append(whoLine(d));
    if(k==='chats'){empty('Сообщения не загружены');return}
    const qb=el('div',null,'ofAsk'),qf=el('form'),qi=el('input'),qs=el('button','Найти'),qa=el('div',null,'ofAns');
    qi.type='search';qi.placeholder='Спросите о звонках своими словами';qi.enterKeyHint='search';qi.maxLength=300;qi.setAttribute('aria-label','Вопрос о звонках клиента');qa.hidden=true;
