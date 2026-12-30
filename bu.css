@@ -33,3 +33,8 @@ a.bu-p:focus-visible,.bu-c:focus-visible{outline:2px solid #20519b;outline-offse
 #ldlg .lt:has(.lu) .li{position:relative}
 #ldlg .lt:has(.lu) .li::after{content:"Б/у";position:absolute;left:6px;top:6px;padding:3px 8px;border-radius:100px;background:#b5506a;color:#fff;font-size:11.5px;font-weight:800;line-height:1.2}
 #ldlg a.bu-p{margin:10px 0}
+/* корзина: отметка покупателя, одна на весь заказ. Пока не стоит, розовая; поставлена — зелёная, как галочка доставки */
+#cdlg .of #obur:not(:has(input:checked)){background:var(--bu)}
+#cdlg .of #obur:not(:has(input:checked)):not(.miss){box-shadow:0 0 10px rgba(142,30,51,.06)}
+#cdlg .of #obur input:not(:checked){background-color:#fff;box-shadow:0 0 0 1px #e3b3c0}
+#cdlg .of #obur a{color:var(--bu-t)}

@@ -188,7 +188,7 @@ const shrBtn=x=>'<button type="button" class="shb" data-share="'+esc(ROOT+x.href
 function open(x){
   const ph=$('dph');ph.classList.remove('z');ph.innerHTML=pic(x,1);
   let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';
-  $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2>'+artLine(x,'ca')+'<div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div><div class="detail-value">'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+'</div>'+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div>';
+  $('dbody').innerHTML='<h2>'+esc(x.n)+'</h2>'+artLine(x,'ca')+'<div class="chips"><span>'+esc(G[x.g])+'</span>'+(x.c?'<span>'+esc(x.c)+'</span>':'')+(x.u?'<span class="u">Б/у</span>':'')+(x.p?'<span>Запчасть</span>':'')+'</div>'+(x.u?'<a class="bu-p" href="'+esc(ROOT)+'bu-tovary.html" data-bu><b>Это товар б/у</b><span>Он уже был в употреблении, на нём есть следы износа. До покупки попросите у менеджера свежие фото.</span><em>Что важно знать и телефон</em></a>':'')+'<div class="detail-value">'+prHtml(x,'dpr',1)+stk(x,'stk dstk')+'</div>'+(cap&&hasPh(x)?'<p class="cap">'+esc(cap)+'</p>':'')+'<div class="buy" data-id="'+esc(x.id)+'" style="padding:12px 0 0">'+buyHtml(x)+'</div>';
   $('dpos').innerHTML=shrBtn(x);const d=$('dlg');if(!d.open)d.showModal();fitD();ecm('detail',[{x,n:1}]);
   adr(x,{...history.state,win:x.id});
 }
@@ -292,7 +292,7 @@ function drawCart(){
   $('of').hidden=!L.length;$('cshare').hidden=!canShare||!L.length;
   payDraw(t);
   const V=lines(1);if(!V.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
-  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+esc(x.n)+(x.u?' <b style="color:var(--red)">(б/у)</b>':'')+artLine(x,'cn-a')+(usedComparison(x,p,true)||(ed(x)==='шт'||p==null?'':'<span class="sdl"><strong>'+rub(p)+'/'+ed(x)+'</strong></span>'))+rodT(x)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button>'+qField(x,n)+'<button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>'+stkSum(x,n,p==null?'Цена по запросу':rub(p*n))+'<button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
+  $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+(x.u?'<b class="bu-l">Б/у</b> ':'')+esc(x.n)+artLine(x,'cn-a')+(usedComparison(x,p,true)||(ed(x)==='шт'||p==null?'':'<span class="sdl"><strong>'+rub(p)+'/'+ed(x)+'</strong></span>'))+rodT(x)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button>'+qField(x,n)+'<button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>'+stkSum(x,n,p==null?'Цена по запросу':rub(p*n))+'<button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
   if(fm){const i=$('cbody').querySelector('[data-qm="'+fm[0]+'"]');if(i){i.value=fm[1];i.focus({preventScroll:true});try{i.setSelectionRange(fm[2],fm[2])}catch(e){}}}
 }
@@ -372,7 +372,7 @@ const openCart=from=>{if(!D)return;cartShow();if(!lay())layPut([],from!==1)};
  const info=x=>{const e=$('linf');if(!e)return;const t=INF&&INF[x.id]&&INF[x.id].t;e.hidden=!t;if(t)e.lastChild.textContent=t;
   if(!INF&&!infQ)infQ=fetch('agent/franmer-shop/tovary.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{INF=j||{};infQ=null;const s=top_();if(s&&s.p&&byId[s.p])info(byId[s.p])})};
  function prod(x){let cap=x.cap||'';if(x.u&&hasPh(x))cap+=(cap?'. ':'')+'На фото модель, а не сам б/у товар';const S=same(x),r=[['Артикул',x.a||''],['Страна',x.c||''],['Состояние',x.u?'Б/у':'Новый']].filter(v=>v[1]);
-  B.innerHTML='<div class="lph">'+pic(x,1)+shrBtn(x)+'</div>'+(cap&&hasPh(x)?'<p class="lcap">'+esc(cap)+'</p>':'')+'<h2>'+esc(x.n)+'</h2><div class="lpay"><div>'+prHtml(x,'lpr')+stk(x,'stk')+'</div><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div><div class="linf" id="linf" hidden><h3>О товаре</h3><p></p></div><dl class="lch">'+r.map(v=>'<div><dt>'+v[0]+'</dt><dd>'+esc(v[1])+'</dd></div>').join('')+'</dl>'
+  B.innerHTML='<div class="lph">'+pic(x,1)+shrBtn(x)+'</div>'+(cap&&hasPh(x)?'<p class="lcap">'+esc(cap)+'</p>':'')+'<h2>'+esc(x.n)+'</h2>'+(x.u?'<a class="bu-p" href="'+esc(ROOT)+'bu-tovary.html" data-bu><b>Это товар б/у</b><span>Он уже был в употреблении, на нём есть следы износа. До покупки попросите у менеджера свежие фото.</span><em>Что важно знать и телефон</em></a>':'')+'<div class="lpay"><div>'+prHtml(x,'lpr')+stk(x,'stk')+'</div><div class="buy" data-id="'+esc(x.id)+'">'+buyHtml(x)+'</div></div><div class="linf" id="linf" hidden><h3>О товаре</h3><p></p></div><dl class="lch">'+r.map(v=>'<div><dt>'+v[0]+'</dt><dd>'+esc(v[1])+'</dd></div>').join('')+'</dl>'
    +(S.length?'<h3>Ещё в разделе «'+esc(G[x.g])+'»</h3><div class="lrow">'+S.map(tile).join('')+'</div>':'')+'<div class="lgo"><button type="button" data-lg="'+esc(x.g)+'">Весь раздел</button><button type="button" data-lg="all">Весь каталог</button></div>';info(x);ecm('detail',[{x,n:1}])}
  const found=s=>{const w=nrm(s.q||'').split(/\s+/).filter(Boolean);return D.items.filter(x=>(s.g==='all'||x.g===s.g)&&(!w.length||artHit(x,s.q)||(h=>w.every(t=>hit(h,t)||artHit(x,t)))(nrm(x.n+' '+(x.c||'')+' '+(x.u?'б/у бу':'')+' '+G[x.g])))).sort((a,b)=>hasPh(b)-hasPh(a)||(!!a.p)-(!!b.p)||a.n.localeCompare(b.n,'ru'))};
  function goods(s){const F=found(s),n=s.n||PER;$('lgr').innerHTML=F.length?F.slice(0,n).map(tile).join(''):'<p class="lno">Ничего не нашлось. Попробуйте другое слово.</p>';$('lmore').hidden=F.length<=n}
@@ -565,19 +565,21 @@ const need=id=>$(id).parentNode.classList.add('need');
    первое сверху незаполненное поднимаем на середину экрана и подсвечиваем розовым с подписью. Просто заполняют в другом порядке — не мешаем. Клавиатуру сами не открываем */
 function missing(){const v=k=>$(k).value.trim(),F=(k,a,b)=>FOK[k](v(k),true)?null:[k,v(k)?b:a];
   const m=(v('oname')?null:['oname','Впишите имя'])||(v('ophone').replace(/\D/g,'').length<(v('ophone').startsWith('+7')?11:10)?['ophone',v('ophone').replace(/\D/g,'').length>1?'Проверьте номер, не хватает цифр':'Впишите телефон']:null)||(PAY.on&&!askW()?F('omail','Впишите почту, на неё придёт чек','Проверьте почту, на неё придёт чек'):null);
-  if(m||!SHIP.on||!SHIP.y||est())return m;
+  /* б/у в корзине: одна отметка на весь заказ (Артём 30.12: «чтобы отметка была тоже»), нужна при любой доставке и при самовывозе */
+  const u=$('obuc')&&!$('obur').hidden&&!$('obuc').checked?['obuc','Поставьте галочку']:null;
+  if(m)return m;if(!SHIP.on||!SHIP.y||est())return u;
   if(!SHIP.c)return['ocity',v('ocity')?'Выберите город из подсказок':'Впишите город'];
   if(wantA()&&!SHIP.a)return['oaddr',v('oaddr')?'Выберите улицу и номер дома из подсказок':'Впишите улицу и дом'];
   if(!SHIP.busy&&!SHIP.s&&!shipStop())return['owcars',reg()?'Выберите, куда привезти заказ':'Выберите машину'];
-  return shipSum()&&$('oagc')&&!$('oagc').checked?['oagc','Поставьте галочку']:null}
-const missBox=k=>k==='owcars'?(far()?$('oreg'):$('oshs')):k==='oagc'?$('oagr'):$(k).parentNode;
+  return shipSum()&&$('oagc')&&!$('oagc').checked?['oagc','Поставьте галочку']:u}
+const missBox=k=>k==='owcars'?(far()?$('oreg'):$('oshs')):k==='oagc'?$('oagr'):k==='obuc'?$('obur'):$(k).parentNode;
 function missOff(){document.querySelectorAll('#of .miss').forEach(e=>e.classList.remove('miss'));document.querySelectorAll('#of .mst').forEach(e=>e.remove())}
 function point(m){missOff();const b=missBox(m[0]),t=document.createElement('p');t.className='mst';t.setAttribute('role','alert');t.textContent=m[1];b.classList.add('miss');b._k=m[0];b.after(t);$('oerr').hidden=true;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();
   /* второй раз — когда клавиатура айфона уже убралась и экран стал выше */
   const go=()=>b.isConnected&&b.classList.contains('miss')&&b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});go();setTimeout(go,420)}
 /* заполнили — розовое гаснет */
-function missDraw(){const b=document.querySelector('#of .miss');if(!b)return;const k=b._k,ok=k==='owcars'?!!SHIP.s||!b.offsetParent:k==='oagc'?$('oagc').checked||b.hidden:b.classList.contains('ok')||!b.offsetParent||k==='oname'&&!!$('oname').value.trim()&&document.activeElement!==$('oname');if(ok)missOff()}
+function missDraw(){const b=document.querySelector('#of .miss');if(!b)return;const k=b._k,ok=k==='owcars'?!!SHIP.s||!b.offsetParent:k==='oagc'||k==='obuc'?$(k).checked||b.hidden:b.classList.contains('ok')||!b.offsetParent||k==='oname'&&!!$('oname').value.trim()&&document.activeElement!==$('oname');if(ok)missOff()}
 function fieldsDraw(){for(const k in FOK){const e=$(k),v=e.value.trim();if(document.activeElement!==e)e._was=v;e.parentNode.classList.toggle('ok',!!v&&FOK[k](v,e._was===v))}missDraw()}
 for(const t of['input','change','focusin','focusout'])$('of').addEventListener(t,e=>{if(t==='input'||t==='focusin')e.target.parentNode.classList.remove('need');if(t==='input')fieldsDraw();setTimeout(fieldsDraw)});addEventListener('pageshow',()=>setTimeout(()=>{fieldsDraw();grow()},100));
 /* ---- подсказки: город отдельно, улица и дом отдельно (Артём 29.12). Обе строки устроены одинаково: SUGF(поле, список, что делать).
@@ -771,6 +773,8 @@ function payDraw(t){fieldsDraw();const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,
     const st=sh?shipStop():'',ask=sh&&SHIP.y&&!d&&!st?shipErr():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
     /* согласие с условиями доставки: только при доставке Яндексом, по умолчанию не стоит (Артём 23.12, 19:09Z) */
     let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
+    let bu=$('obur');if(!bu){bu=document.createElement('label');bu.id='obur';bu.className='agr';bu.innerHTML='<input type="checkbox" id="obuc"><span>Знаю, что беру товар б/у со следами износа. <a href="bu-tovary.html" data-bu>Что важно знать</a></span>';e.before(bu);$('obuc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
+    bu.hidden=!lines().some(l=>l.x.u);if(bu.hidden)$('obuc').checked=false;
     g.hidden=!d;const na=!!d&&!$('oagc').checked;const nr=!!st&&!!reg()&&reg().why==='chem';e.classList.toggle('soft',!!ask||nr);e.classList.toggle('calm',!!ask||nr);
     /* строки «поставьте галочку» нет (Артём 30.12: «Розовым обводится. Такой это было красивее»): нажал «Оплатить» без неё — плашка подсвечивается розовым, как пустое поле */
     e.hidden=!st&&!ask;e.textContent=st?(nr?'':'Оплатить пока нельзя. ')+st:ask?ask:'';if(st||ask){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
@@ -784,7 +788,7 @@ function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rb
   $('of').hidden=true;$('cbody').replaceChildren(d);if(!$('cdlg').open)$('cdlg').showModal();$('cdlg').querySelector('.dbody').scrollTop=0;return d}
 const payBack=()=>drawCart(),payClose=()=>$('cdlg').close();
 function payShow(j){
-  if(j.st==='paid'){window.__FRF('/q.json',{cache:'no-store'}).then(r=>r.json()).then(q=>{if(q&&q.q)stkTake(q.q)}).catch(()=>{});if(!TEST&&!j.test)ecm('purchase',lines(),{id:'p'+j.no});C={};SHIP.c=SHIP.a=SHIP.q=SHIP.rg=null;SHIP.key='';SHIP.s='';$('ocity').value=$('oaddr').value='';if($('oagc'))$('oagc').checked=false;save();syncCart();try{localStorage.removeItem(PK)}catch(e){}
+  if(j.st==='paid'){window.__FRF('/q.json',{cache:'no-store'}).then(r=>r.json()).then(q=>{if(q&&q.q)stkTake(q.q)}).catch(()=>{});if(!TEST&&!j.test)ecm('purchase',lines(),{id:'p'+j.no});C={};SHIP.c=SHIP.a=SHIP.q=SHIP.rg=null;SHIP.key='';SHIP.s='';$('ocity').value=$('oaddr').value='';for(const k of['oagc','obuc'])if($(k))$(k).checked=false;save();syncCart();try{localStorage.removeItem(PK)}catch(e){}
     const d=payBox('ok','Оплата прошла',[(j.test?'Это пробный платёж, деньги не списаны. ':'')+'Заказ № '+j.no+' на '+rub(j.sum)+' оплачен.',j.ship?'Доставка: '+(SV[j.ship.s]||'').toLowerCase()+', '+j.ship.v+'.':'Самовывоз со склада.'],[['Готово',payClose]]);if(j.ship)d.querySelectorAll('p')[1].className='dl'}
   else if(j.st==='fail'){try{localStorage.removeItem(PK)}catch(e){}payBox('no','Оплата не прошла',['Банк не подтвердил оплату. Товары остались в корзине.'],[['Вернуться в корзину',payBack]])}
   else payBox('wait','Ждём ответ банка',['Банк ещё не подтвердил оплату. Если вы уже заплатили, второй раз платить не нужно.'],[['Проверить ещё раз',()=>payCheck(j.t)]]);
