@@ -1,4 +1,5 @@
-/* Подробная карточка товара (kartochka.py). Плашки без обводок, слабая тень, главное жирным, второстепенное серым. */
+/* Страница товара: общий вид для всех и блоки подробной карточки (kartochka.py). Плашки без обводок, слабая тень, главное жирным, второстепенное серым. */
+:root{--kup:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);--kup-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 11h11L21 7H6.2'/%3E%3Ccircle cx='9' cy='19.5' r='1.3'/%3E%3Ccircle cx='17' cy='19.5' r='1.3'/%3E%3C/svg%3E")}
 .ptext.pkt{max-width:none}
 .pkt>h2,.pkt>p{max-width:75ch}
 .kt{margin-bottom:26px}
@@ -9,7 +10,6 @@
 .kt .kt-i{margin:12px 0 0;color:var(--mut);font-size:12.5px;line-height:1.4}
 .kt-n{margin:14px 0 4px;padding:13px 16px;border-radius:18px;background:#fff4d6;font-size:14.5px;line-height:1.45}
 .kt-n b{display:block;margin-bottom:3px;font-size:16px;font-weight:700}
-.kt .kt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .kt-g li{padding:14px;border-radius:20px;background:#fff;box-shadow:0 0 10px rgba(17,41,146,.05)}
 .kt-g b{display:block;font-size:19px;line-height:1.2;font-weight:800}
 .kt-g span{display:block;margin-top:4px;color:var(--mut);font-size:13.5px;line-height:1.35}
@@ -27,29 +27,69 @@
 .kt-s{counter-reset:s}
 .kt-s li{counter-increment:s;position:relative;min-height:28px;padding:3px 0 9px 40px;font-size:15.5px;line-height:1.45;font-weight:500}
 .kt-s li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:800;line-height:28px;text-align:center}
-.kt details summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;padding:5px 0;font-size:16px;font-weight:700;line-height:1.3;cursor:pointer;list-style:none}
-.kt details summary::-webkit-details-marker{display:none}
-.kt details summary:after{content:"";flex:none;width:8px;height:8px;margin:-4px 5px 0 0;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
-.kt details[open] summary:after{margin-top:4px;transform:rotate(225deg)}
+.kt details summary,.kt-all>summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;padding:5px 0;font-size:16px;font-weight:700;line-height:1.3;cursor:pointer;list-style:none}
+.kt details summary::-webkit-details-marker,.kt-all>summary::-webkit-details-marker{display:none}
+.kt details summary:after,.kt-all>summary:after{content:"";flex:none;width:8px;height:8px;margin:-4px 5px 0 0;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.kt details[open] summary:after,.kt-all[open]>summary:after{margin-top:4px;transform:rotate(225deg)}
 .kt details p{margin:0 0 12px;max-width:72ch;font-size:15.5px;line-height:1.5}
-.kt-x dl{margin:0;font-size:15px}
+/* «Все характеристики»: сложены, открываются одним нажатием */
+.kt-all{margin-top:14px;padding:6px 16px;border-radius:24px;background:#fff;box-shadow:0 0 10px rgba(17,41,146,.05)}
+.kt .kt-all>summary,.kt-all>summary{min-height:48px;font-size:17px}
+.kt-all>summary:focus-visible{outline:2px solid #20519b;outline-offset:2px;border-radius:12px}
+.kt-x{margin:4px 0 14px}
+.kt-x h3{margin:0 0 6px;padding:0 10px;font-size:15.5px;font-weight:700}
+.kt-x dl{margin:0;padding:0;background:none;font-size:15px;display:block}
 .kt-x dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:7px 10px;border-radius:10px}
 .kt-x dl div:nth-child(odd){background:var(--bg)}
-.kt-x dt{color:var(--mut)}.kt-x dd{margin:0;font-weight:700}
-.kt .kt-x .kt-i{margin:8px 10px 14px}
-/* цена и «В корзину» внизу экрана телефона, пока верхняя кнопка не видна */
-.kbar{display:none}
-@media(max-width:759px){
- .kbar:not([hidden]){position:fixed;z-index:45;inset:auto 10px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 7px 7px 18px;border-radius:100px;background:#fff;box-shadow:0 4px 22px rgba(17,41,146,.18)}
- .kbar b{font-size:19px;font-weight:800;white-space:nowrap}
- body .kbar button{min-height:44px;padding:0 24px;border:1px solid #b9d2f0;border-radius:100px;background:var(--ice-fill,#dcebff);color:var(--ice-ink,#14396a);font-family:inherit;font-size:15px;font-weight:650;cursor:pointer}
- body.kb .cartbar{display:none}
-}
+.kt-x dt{color:var(--mut)}.kt-x dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.kt .kt-all .kt-i{margin:4px 10px 12px;font-size:12.5px}
+/* главное под корзиной: крупные цифры или до четырёх строк */
+.pcard .kt-g{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0}
+.pcard .kt-g li{background:var(--bg);box-shadow:none}
+.pcard .kt-g li:last-child:nth-child(odd){grid-column:1/-1}
+.pcard .kt-g b{font-size:18px}
+.pcard .kt-all{margin:0;padding:2px 18px;border-radius:20px;background:var(--bg);box-shadow:none}
+.pcard .kt-all .kt-x h3{display:none}
+.pcard .kt-all .kt-x dl{padding:0;background:none}
+.pcard .kt-all .kt-x dl div{padding:5px 0;background:none}
+.pcard dl:has(+.kt-all){margin-bottom:0}
+/* цена, наличие и корзина одной плашкой: сначала покупка, потом всё остальное */
+.kup{padding:14px;border-radius:24px;background:#fff;box-shadow:0 0 14px rgba(17,41,146,.09)}
+.pcard .kup .detail-value{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px;margin:0;padding:0 4px 12px;border:0;border-radius:0;background:none;box-shadow:none}
+.kup .detail-value>.sdl{grid-column:1/-1}
+body .pcard .kup .detail-value .ppr{margin:2px 0 0;font-weight:800;white-space:nowrap}
+body .pcard .kup .detail-value .ppr.none{white-space:normal}
+.kup .pstk{font-size:15px;text-align:right}
+.pcard .kup .buy{margin:0;padding:0}
+/* сама кнопка: насыщенный синий с мягким переходом. Белый текст, контраст от 4,7 */
+body .pcard .kup .buy .add,body .kbar button{display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:100px;background:var(--kup);color:#fff;font-family:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(34,80,176,.24);cursor:pointer}
+body .pcard .kup .buy .add{min-height:52px}
+body .pcard .kup .buy .add:before,body .kbar button:before{content:"";flex:none;width:21px;height:21px;background:currentColor;-webkit-mask:var(--kup-i) center/contain no-repeat;mask:var(--kup-i) center/contain no-repeat}
+@media(hover:hover){body .pcard .kup .buy .add:hover,body .kbar button:hover{background:var(--kup);filter:brightness(.94)}}
+body .pcard .kup .buy .add:active,body .kbar button:active{filter:brightness(.9)}
+body .pcard .kup .buy .add:focus-visible,body .kbar button:focus-visible{outline:2px solid #20519b;outline-offset:3px}
+.pcard .kup .buy>.qty{min-height:52px}
+@media(max-width:759px){.pcard .kt-n{margin:0 0 2px}.pcard dl{margin-top:0}.pcard .cap{margin-top:4px}}
+/* помощница: на месте, но тише корзины */
+body .pcard .gsb{min-height:48px;padding:6px 10px;gap:10px;background:none;box-shadow:none}
+body .pcard .gsb i{width:34px;height:34px;background:#e6effc;color:#1852aa}
+body .pcard .gsb svg{width:18px;height:18px}
+body .pcard .gsb b{font-size:15px;font-weight:650}
+body .pcard .gsb span{font-size:12.5px}
+/* цена и «В корзину» внизу экрана, пока верхняя кнопка не видна */
+.kbar:not([hidden]){position:fixed;z-index:45;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:440px;margin:0 auto;padding:7px 7px 7px 20px;border-radius:100px;background:#fff;box-shadow:0 4px 22px rgba(17,41,146,.18)}
+.kbar b{font-size:19px;font-weight:800;white-space:nowrap}
+body .kbar button{min-height:46px;padding:0 22px;font-size:16px;white-space:nowrap}
+body.kb .cartbar{display:none}
 @media(min-width:760px){
- .kt .kt-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
- .kt-g li{padding:18px}.kt-g b{font-size:22px}
+ .pcard .kup{margin:12px 0 8px;padding:16px}
+ .pcard .kt-n+.kup{margin-top:10px}
+ body .pcard .gsb{margin:0 0 8px}
+ .pcard .kt-g{margin-top:4px}
+ .pcard .kt-all{margin-top:8px}
  .kt-p{padding:22px 24px}
- .kt-x dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
- .kt-x dl div:nth-child(odd){background:none}
- .kt-x dl div:nth-child(4n+1),.kt-x dl div:nth-child(4n+2){background:var(--bg)}
+ .kt .kt-all{padding:8px 24px}
+ .kt .kt-x dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .kt .kt-x dl div:nth-child(odd){background:none}
+ .kt .kt-x dl div:nth-child(4n+1),.kt .kt-x dl div:nth-child(4n+2){background:var(--bg)}
 }
