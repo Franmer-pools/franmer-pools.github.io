@@ -746,9 +746,10 @@ function payDraw(t){fieldsDraw();const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,
     const st=sh?shipStop():'',ask=sh&&SHIP.y&&!d&&!st?shipErr():'';let e=$('ostop');if(!e){e=document.createElement('p');e.id='ostop';e.className='ostop';e.setAttribute('role','status');$('opay').before(e)}
     /* согласие с условиями доставки: только при доставке Яндексом, по умолчанию не стоит (Артём 23.12, 19:09Z) */
     let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
-    g.hidden=!d;const na=!!d&&!$('oagc').checked;const nr=!!st&&!!reg()&&reg().why==='chem';e.classList.toggle('soft',na||!!ask||nr);e.classList.toggle('calm',!!ask||nr);
-    e.hidden=!st&&!na&&!ask;e.textContent=st?(nr?'':'Оплатить пока нельзя. ')+st:ask?ask:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st||ask){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
-    const short_=on&&stkDraw();if(A&&!sending)$('of').querySelector('.go').disabled=short_;$('opay').disabled=on&&(short_||!!lack()||!!st||SHIP.busy&&!!ask);$('opay').classList.toggle('dim',na);missDraw();tgDraw(t.s+d)}
+    g.hidden=!d;const na=!!d&&!$('oagc').checked;const nr=!!st&&!!reg()&&reg().why==='chem';e.classList.toggle('soft',!!ask||nr);e.classList.toggle('calm',!!ask||nr);
+    /* строки «поставьте галочку» нет (Артём 30.12: «Розовым обводится. Такой это было красивее»): нажал «Оплатить» без неё — плашка подсвечивается розовым, как пустое поле */
+    e.hidden=!st&&!ask;e.textContent=st?(nr?'':'Оплатить пока нельзя. ')+st:ask?ask:'';if(st||ask){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
+    const short_=on&&stkDraw();if(A&&!sending)$('of').querySelector('.go').disabled=short_;$('opay').disabled=on&&(short_||!!lack()||!!st||SHIP.busy&&!!ask);missDraw();tgDraw(t.s+d)}
   if(sh)grow()}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
@@ -795,7 +796,7 @@ tgC.onclick=()=>{if(PAY.busy||sending)return;opmQ('BankCard').checked=true;opmMi
 function tgBack(){if(tgOn(0)&&!PAY.busy&&!opmQ('SBP').disabled){opmQ('SBP').checked=true;opmMine=false}}
 function tgDraw(z){const on=tgOn(z)&&!tgO.hidden;tgO.classList.toggle('tg',on);tgC.hidden=!on;if(!on){if(tgK.parentNode){tgK.remove();tgF.remove()}tgO.style.removeProperty('--x');if(!tgOn(z))return;return}
   if(!tgK.parentNode)tgO.prepend(tgF,tgK);if(!tgC.parentNode)tgO.after(tgC);
-  tgBack();tgC.disabled=tgO.disabled;tgC.classList.toggle('dim',tgO.classList.contains('dim'));if(!tgM)tgSet(0);
+  tgBack();tgC.disabled=tgO.disabled;if(!tgM)tgSet(0);
   const b=tgO.querySelector('b'),p=b.textContent;if(/^Оплатить/.test(p))b.textContent=p+' по СБП';tgO.querySelector(':scope>span').textContent='Потяните вправо'+(tgO.querySelector('.dp')?', с доставкой':'');}
 let tgM=null,tgMute=0;const tgW=()=>tgO.clientWidth-tgK.offsetWidth-8,tgSet=x=>tgO.style.setProperty('--x',Math.round(x)+'px');
 { /* край экрана: на айфоне отсюда начинается жест «назад», поэтому касание у самого края забираем себе */

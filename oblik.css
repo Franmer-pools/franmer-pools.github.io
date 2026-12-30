@@ -310,7 +310,7 @@ a.mapa:hover b{text-decoration:underline}
 main>.ptext{padding-bottom:84px}
 
 /* оплата картой и СБП в корзине */
-.of .paygo{display:grid;justify-items:center;gap:1px;width:100%;min-height:60px;padding:9px 20px;border:0;border-radius:100px;background:linear-gradient(100deg,#1852aa,#2670d6);color:#fff;box-shadow:0 2px 12px rgba(24,82,170,.14);cursor:pointer}
+.of .paygo{display:grid;justify-items:center;gap:1px;width:100%;min-height:60px;padding:9px 20px;border:0;border-radius:100px;background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);color:#fff;box-shadow:0 4px 14px rgba(34,80,176,.2);cursor:pointer}
 .of .paygo[hidden]{display:none}
 .of .paygo b{font-size:18px;font-weight:700;line-height:1.25}
 .of .paygo span{font-size:13px;font-weight:500;color:#dfeafc;line-height:1.25}
@@ -732,7 +732,6 @@ body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0
 #cdlg .of .fw.miss:not(:focus-within) input,#cdlg .of .fw.miss:not(:focus-within) textarea{box-shadow:inset 0 0 0 1.5px #ff7f9f,0 0 0 4px rgba(255,127,159,.22),0 0 18px 5px rgba(255,110,148,.42);background:#fff7f9}
 #cdlg .of :is(.shs,#oreg,.agr).miss{border-radius:16px;box-shadow:0 0 0 1.5px #ff7f9f,0 0 0 5px rgba(255,127,159,.2),0 0 18px 6px rgba(255,110,148,.38)}
 #cdlg .of .mst{margin:6px 2px 0;font-size:13px;line-height:1.35;font-weight:700;color:#d6336c}
-#cdlg .of .paygo.dim{opacity:.62}
 #cdlg #owcars small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
 #cdlg .of .fw,#cdlg .of .agr{scroll-margin:70px 0}
 #cdlg .of:has(.agr.miss) #ostop{display:none}
@@ -765,6 +764,6 @@ body #dlg .dbody>.buy>.add,body #ldlg .lpay .buy .add{background:linear-gradient
 @media(prefers-reduced-motion:reduce){.paygo.tg .tgk svg{animation:none}}
 .of .opcard{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:100px;background:#e8f0fd;color:#1b3f8f;font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:0 1px 6px rgba(24,82,170,.08)}
 .of .opcard[hidden]{display:none}
-.of .opcard:disabled,.of .opcard.dim{opacity:.6}
+.of .opcard:disabled{opacity:.6}
 .of .opcard:focus-visible,.of .paygo.tg:focus-visible{outline:3px solid #9dbcf5;outline-offset:2px}
 @media(max-width:359px){#cdlg .of .paygo.tg{padding-left:66px;padding-right:12px}#cdlg .of .paygo.tg b{font-size:14.5px}.paygo.tg .tgk,.paygo.tg .tgf{width:54px}}
