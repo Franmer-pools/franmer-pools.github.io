@@ -517,10 +517,12 @@ const hotI=()=>{const t=document.createElement('template');t.innerHTML='<svg wid
 const hotW=x=>{const h=x.hot,a=x.p?Math.max(0,Math.round((1-h.w/x.p)*100)):h.a,b=x.p?Math.round(altD(x)):h.b;return h.c||b<1||b<=a?['Цена была '+rub(h.w)+', ','стала '+rub(x.s)]:[a>0?'Скидка была '+a+'%, ':'Скидки не было, ','стала '+b+'%']};
 function alts(r){
  if(!AL||!altCan(r))return [];if(!ACL.has(r))ACL.set(r,classify(r.n)||null);const a=ACL.get(r);if(!a)return [];
- const used=k=>S.rows.reduce((s,z)=>s+(z.k===k&&live(z)?z.q||0:0),0),n=norm(r.n),A=AL.L.filter(y=>y.x.k!==r.k&&norm(y.x.n)!==n&&compatible(a,y.c)&&y.q-used(y.x.k)>=(r.q||1));if(!A.length)return [];
- const v=a.v,lo=Math.max(...A.map(y=>y.c.v).filter(z=>z<v),-Infinity),hi=Math.min(...A.map(y=>y.c.v).filter(z=>z>v),Infinity),seen=new Set();
- return A.filter(y=>a.t==='cover'||y.c.v===v||y.c.v===lo||y.c.v===hi).sort((p,q)=>!!q.x.hot-!!p.x.hot||Math.abs(p.c.v-v)-Math.abs(q.c.v-v)||p.x.s-q.x.s).filter(y=>!seen.has(y.x.id)&&seen.add(y.x.id)).slice(0,3)
+ /* №154. Артём 30.12: «Нужны все варианты аналогов, как и было, не надо никакие ограничения ставить». Совпадать обязаны вид, клапан, фаза и посадка (compatible) */
+ const n=norm(r.n),v=a.v,seen=new Set();
+ return AL.L.filter(y=>y.x.k!==r.k&&norm(y.x.n)!==n&&y.q>0&&compatible(a,y.c)).sort((p,q)=>Math.abs(p.c.v-v)-Math.abs(q.c.v-v)||!!q.x.hot-!!p.x.hot||p.x.s-q.x.s).filter(y=>!seen.has(y.x.id)&&seen.add(y.x.id))
 }
+/* сколько нужно этому КП вместе с другими строками, где тот же товар уже стоит */
+const altNeed=(r,k)=>S.rows.reduce((s,z)=>s+(z!==r&&z.k===k&&live(z)?z.q||0:0),r.q||1);
 const altRow=(r,y,d)=>{const {id,s,m,eq,hot,...x}=y.x;return {...x,q:r.q||1,d,own:x.p?0:s,x:0}};
 /* сколько станет, если поставить: считаем тем же правилом, что и всё КП */
 function altTry(r,n){const i=S.rows.indexOf(r),W=()=>Math.round(S.rows.filter(z=>live(z)&&auto(z)).reduce((s,z)=>s+sum(z)*100,0))/100,a=total(),w=W();S.rows[i]=n;const b=total(),v=W();S.rows[i]=r;return {d:Math.round((sum(n)-sum(r))*100)/100,m:Math.round((v-w)*100)/100,t:b,mt:S.rows.some(z=>live(z)&&auto(z))}}
@@ -531,7 +533,7 @@ function altNode(r){
  if(r.an&&r.was){const w=el('div',null,'wz');add(w,el('span','Альтернатива вместо: '+r.was.n.trim()),bt('Вернуть',()=>{const z=snap();S.rows[S.rows.indexOf(r)]=R({...r.was,q:r.q});touch();service();panel();toast('Вернула: '+r.was.n.trim(),'Отменить',z)}));li.append(w);return li}
  if(!altCan(r))return null;let U=[],sig='';
  const fill=()=>{
-  const L=live(r)?alts(r):[],s=L.map(y=>y.x.k+(y.x.hot?'!'+y.x.s:'')).join()+'|'+(r.ah||0)+'|'+(r.ao??0)+'|'+r.q;if(s===sig){U.forEach(f=>f());return}sig=s;U=[];li.replaceChildren();if(!L.length)return;
+  const L=live(r)?alts(r):[],s=L.map(y=>y.x.k+(y.x.hot?'!'+y.x.s:'')).join()+'|'+(r.ah||0)+'|'+(r.ao??0)+'|'+L.map(y=>altNeed(r,y.x.k)).join();if(s===sig){U.forEach(f=>f());return}sig=s;U=[];li.replaceChildren();if(!L.length)return;
   if(r.ah){const b=el('button',null,'nb');b.dataset.f='al'+r.i;add(b,el('i',L.length),document.createTextNode(pl(L.length,'альтернатива','альтернативы','альтернатив')));b.setAttribute('aria-expanded','false');b.onclick=()=>{r.ah=0;keep();fill();li.querySelector('.ah')?.focus()};const hn=L.filter(y=>y.x.hot).length;if(!hn){li.append(b);return}
    const hb=el('button',null,'nb hot'),w=el('div',null,'nbs');add(hb,hotI(),document.createTextNode('Срочно в продажу: '+hn));hb.setAttribute('aria-expanded','false');hb.onclick=b.onclick;w.append(hb);if(L.length>hn){b.replaceChildren(el('i',L.length-hn),document.createTextNode('ещё'));b.setAttribute('aria-label','Ещё '+(L.length-hn)+' '+pl(L.length-hn,'альтернатива','альтернативы','альтернатив'));w.append(b)}else hb.dataset.f='al'+r.i;li.append(w);return}
   const h=el('button',null,'ah'),hi=el('i');hi.append(svg('minus',15,2.4));add(h,el('span','Альтернативы: '+L.length),hi);h.dataset.f='al'+r.i;h.setAttribute('aria-expanded','true');h.setAttribute('aria-label','Скрыть альтернативы: '+r.n);h.onclick=()=>{r.ah=1;keep();fill();li.querySelector('.nb')?.focus()};li.append(h);
@@ -539,7 +541,7 @@ function altNode(r){
  };
  const one=(y,j,op)=>{
   const x=y.x,[mx,wh]=altL(x),h=x.hot,a=el('div',null,'av'+(h?' hot':'')+(op?' op':'')),p=el('span',null,'ph'),t=el('div'),nm=add(el('button',null,'an'),el('span',x.n.trim())),pr=el('div',null,'ap'),df=el('div',null,'ap'),am=el('div',null,'am');let sm=null;y.d??=Math.min(altD(x),mx);
-  const src=pic(x)||x.id;img(p,src,icon(x),24);nm.setAttribute('aria-expanded',String(op));nm.onclick=e=>{e.stopPropagation();r.ao=op?-1:j;fill()};if(!op)a.onclick=()=>nm.click();add(t,nm,pr,df,op?el('div','В наличии: '+nq.format(y.q)+' '+(x.u||'шт'),'stk'):null);if(h)a.append(add(el('span',null,'tag'),hotI(),document.createTextNode('Срочно в продажу')));add(a,p,t);if(h){const w=hotW(x);a.append(add(el('div',null,'ws'),document.createTextNode(w[0]),el('b',w[1])))}
+  const src=pic(x)||x.id;img(p,src,icon(x),24);nm.setAttribute('aria-expanded',String(op));nm.onclick=e=>{e.stopPropagation();r.ao=op?-1:j;fill()};if(!op)a.onclick=()=>nm.click();add(t,nm,pr,df,op||y.q<altNeed(r,x.k)?el('div','В наличии: '+nq.format(y.q)+' '+(x.u||'шт')+(y.q<altNeed(r,x.k)?', нужно '+nq.format(altNeed(r,x.k)):''),'stk'):null);if(h)a.append(add(el('span',null,'tag'),hotI(),document.createTextNode('Срочно в продажу')));add(a,p,t);if(h){const w=hotW(x);a.append(add(el('div',null,'ws'),document.createTextNode(w[0]),el('b',w[1])))}
   const up=()=>{const n=R(altRow(r,y,y.d)),q=n.q,c=Math.round(sum(n)/q*100)/100,T=altTry(r,n);pr.replaceChildren(el('b',rub(c)));if(x.p&&y.d>0)pr.append(el('s',rub(x.p)),el('span','−'+(y.d<1?nq.format(y.d):Math.round(y.d))+'%','sl'));else if(h&&!x.p&&h.b>0&&h.o>c)pr.append(el('s',rub(h.o)),el('span','−'+h.b+'%','sl'));
    const v=Math.round(T.d);df.replaceChildren(el('span',v?(v<0?'дешевле на ':'дороже на ')+rub(Math.abs(v))+(q>1?' за '+nq.format(q)+' '+(x.u||'шт'):''):'столько же',v<=0?'dn':'up'));
    am.replaceChildren();if(T.mt)(op?am:df).append(add(el('span','Монтаж '),el('b',sg(T.m))));if(op)am.append(add(el('span','Всё КП '),el('b',rub(T.t))));if(op&&T.mt&&npc(x)&&!npc(r))am.append(el('small','В 1С у этого товара монтаж не задан, проверьте сумму','nm0'));
