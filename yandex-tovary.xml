@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-30T13:11+03:00">
+<yml_catalog date="2026-12-30T13:12+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -892,6 +892,17 @@
 <description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул CA700900PVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Италия</country_of_origin>
 </offer>
+<offer id="f8883a41b3e011f0b2c2005056015ec6" available="true">
+<name>Зажим СИЗ-5 TDM для скрутки проводов, до 20 мм², 50 штук</name>
+<vendorCode>SQ0519-0010</vendorCode>
+<url>https://franmer-shop.ru/tovar/zazhim-siz-5-tdm-dlya-skrutki-provodov-do-20-mm-50-shtuk-f8883a.html</url>
+<price>261</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/f8883a41b3e011f0b2c2005056015ec6.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Китай, артикул SQ0519-0010. Новый товар со склада в Москве.</description>
+<country_of_origin>Китай</country_of_origin>
+</offer>
 <offer id="03983eca5b56e6" available="true">
 <name>Закладная деталь фонаря Standart для пленочных бассейнов (пластик)</name>
 <vendorCode>2367100000</vendorCode>
@@ -1622,6 +1633,15 @@
 <description>Автоматика и электрика для оборудования бассейна. Это запасная часть. Производитель Fairland, страна производства Китай, артикул 20682. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
 </offer>
+<offer id="de186b444f1611ddbbf300151718189d" available="true">
+<name>Модульный контактор ABB ESB40-40, 40 А, 4 контакта, катушка 230 В</name>
+<url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-abb-esb40-40-40-a-4-kontakta-katushka-230-v-de186b.html</url>
+<price>5040</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/de186b444f1611ddbbf300151718189d.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Характеристики: напряжение — 230 В. Новый товар со склада в Москве.</description>
+</offer>
 <offer id="e1b63d19e11711" available="true">
 <name>Модульный контактор ESB 25-40, 230 В, АВВ</name>
 <url>https://franmer-shop.ru/tovar/modulnyy-kontaktor-esb-25-40-230-v-avv-e1b63d.html</url>
@@ -1702,6 +1722,17 @@
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/d197294873e611e580d0d4ae5290bab1.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Страна производства Россия, артикул 54916. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="6dfa33990d4211e780ead4ae5290bab1" available="true">
+<name>Муфта ДКС труба-труба 20 мм, с ограничителем, IP40</name>
+<vendorCode>54920</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-dks-truba-truba-20-mm-s-ogranichitelem-ip40-6dfa33.html</url>
+<price>12</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/6dfa33990d4211e780ead4ae5290bab1.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Россия, артикул 54920. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="fb444bd6a34711efb2be005056015ec6" available="true">
@@ -1979,6 +2010,17 @@
 <description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул 228000752. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Турция</country_of_origin>
 </offer>
+<offer id="a51104d4f41511eaa2da005056a25324" available="true">
+<name>Муфта разборная ПВХ 90 мм под клей, кольцо EPDM</name>
+<vendorCode>RV0BOI900</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-90-mm-pod-kley-kolco-epdm-a51104.html</url>
+<price>1280</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/a51104d4f41511eaa2da005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул RV0BOI900. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
 <offer id="8b1d1f7508bd7b" available="true">
 <name>Накладка водозабора 5031-2</name>
 <vendorCode>P-W-5031-2</vendorCode>
@@ -2155,6 +2197,17 @@
 <description>Арматура для трубной обвязки бассейна. Страна производства Китай, артикул VTr.582.N.0006. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
 </offer>
+<offer id="c14813fe6e2811f19bc9005056024eef" available="true">
+<name>Ниппель латунный никелированный 3/4" × 3/4", TEBO</name>
+<vendorCode>T-ЛР.Н.3.34.CN</vendorCode>
+<url>https://franmer-shop.ru/tovar/nippel-latunnyy-nikelirovannyy-3-4-3-4-tebo-c14813.html</url>
+<price>218</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/c14813fe6e2811f19bc9005056024eef.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Китай, артикул T-ЛР.Н.3.34.CN. Новый товар со склада в Москве.</description>
+<country_of_origin>Китай</country_of_origin>
+</offer>
 <offer id="ce602ae32cc811f1b2c7005056015ec6" available="true">
 <name>Ниппель латунный никелированный 3/4" × 3/4", наружная резьба</name>
 <vendorCode>SFT-0004-003434</vendorCode>
@@ -2208,6 +2261,17 @@
 <picture>https://franmer-shop.ru/img/6df9f752cd3c11ed84a84ea14262873a.jpg</picture>
 <description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул BE300500PVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="f66d780e30d211f0b2bf005056015ec6" available="true">
+<name>Очиститель MANS 10 для труб и фитингов ПВХ, банка 1 л</name>
+<vendorCode>MANS10</vendorCode>
+<url>https://franmer-shop.ru/tovar/ochistitel-mans-10-dlya-trub-i-fitingov-pvh-banka-1-l-f66d78.html</url>
+<price>878</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/f66d780e30d211f0b2bf005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Россия, артикул MANS10. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
 </offer>
 <offer id="690165b098d111e9a2cc005056a25324" available="true">
 <name>Очиститель монтажной пены KUDO HOME, 650 мл</name>
@@ -2436,6 +2500,17 @@
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Страна производства Испания, артикул 0139000000. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
+<offer id="8ec0a6ccca5e11ee9e4b00155d014000" available="true">
+<name>Подставка под держатель для трубы 40 мм</name>
+<vendorCode>118010404</vendorCode>
+<url>https://franmer-shop.ru/tovar/podstavka-pod-derzhatel-dlya-truby-40-mm-8ec0a6.html</url>
+<price>11</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/8ec0a6ccca5e11ee9e4b00155d014000.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Турция, артикул 118010404. Новый товар со склада в Москве.</description>
+<country_of_origin>Турция</country_of_origin>
+</offer>
 <offer id="8ec0a6efca5e11ee9e4b00155d014000" available="true">
 <name>Подставка под держатель для трубы 50 мм</name>
 <vendorCode>118010504</vendorCode>
@@ -2620,6 +2695,27 @@
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Страна производства Турция, артикул 04134TN-IST. Новый товар со склада в Москве.</description>
 <country_of_origin>Турция</country_of_origin>
 </offer>
+<offer id="38893568623d11e780ead4ae5290bab1" available="true">
+<name>Радиоблок iNELS RFSA-66M, 6 выходов по 8 А, на DIN-рейку</name>
+<vendorCode>RFSA-66M</vendorCode>
+<url>https://franmer-shop.ru/tovar/radioblok-inels-rfsa-66m-6-vyhodov-po-8-a-na-din-reyku-388935.html</url>
+<price>17800</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/38893568623d11e780ead4ae5290bab1.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Чехия, артикул RFSA-66M. Новый товар со склада в Москве.</description>
+<country_of_origin>Чехия</country_of_origin>
+</offer>
+<offer id="f20db76bbf7111eaa2d9005056a25324" available="true">
+<name>Радиомодуль iNELS RFIM-20B для кнопки, 2 входа, от батарейки</name>
+<url>https://franmer-shop.ru/tovar/radiomodul-inels-rfim-20b-dlya-knopki-2-vhoda-ot-batareyki-f20db7.html</url>
+<price>4440</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/f20db76bbf7111eaa2d9005056a25324.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Чехия. Новый товар со склада в Москве.</description>
+<country_of_origin>Чехия</country_of_origin>
+</offer>
 <offer id="8f00e7b8590c38" available="true">
 <name>Разъемное соединение Espa KIT RACOR для насоса противотока NADORSELF, D 21/2 x 75 мм</name>
 <vendor>Espa</vendor>
@@ -2784,6 +2880,17 @@
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/4910776df75211ee810c0050569557c4.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Страна производства Турция, артикул 36064206. Новый товар со склада в Москве.</description>
+<country_of_origin>Турция</country_of_origin>
+</offer>
+<offer id="dbf81dc52fd911efb2bc005056015ec6" available="true">
+<name>Розетка одинарная накладная Makel, с крышкой, IP55, серая</name>
+<vendorCode>36064029</vendorCode>
+<url>https://franmer-shop.ru/tovar/rozetka-odinarnaya-nakladnaya-makel-s-kryshkoy-ip55-seraya-dbf81d.html</url>
+<price>486</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/dbf81dc52fd911efb2bc005056015ec6.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Турция, артикул 36064029. Новый товар со склада в Москве.</description>
 <country_of_origin>Турция</country_of_origin>
 </offer>
 <offer id="7b82a33900c111f0b2be005056015ec6" available="true">
@@ -4043,6 +4150,17 @@
 <picture>https://franmer-shop.ru/img/b7c84d6787ca11db9a2a001558177c42.jpg</picture>
 <description>Арматура для трубной обвязки бассейна. Страна производства Китай, артикул VT.PTFE.0.121020. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
+</offer>
+<offer id="b1c730042cc811f1b2c7005056015ec6" available="true">
+<name>Футорка латунная никелированная 1" × 3/4", STOUT</name>
+<vendorCode>SFT-0029-000134</vendorCode>
+<url>https://franmer-shop.ru/tovar/futorka-latunnaya-nikelirovannaya-1-3-4-stout-b1c730.html</url>
+<price>237</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/b1c730042cc811f1b2c7005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул SFT-0029-000134. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
 </offer>
 <offer id="e055b486cc1e11ddacfc00151718189c" available="true">
 <name>Футорка латунная никелированная 1" × 3/4", VALTEC</name>
