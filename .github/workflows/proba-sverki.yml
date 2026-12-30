@@ -10,11 +10,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: node .github/scripts/ostalnye.js $(cat .github/skolko 2>/dev/null)
+      - run: node .github/scripts/ostalnye.js
+      - run: python3 .github/scripts/pismo.py
+      - run: python3 .github/scripts/zakupka_strazh.py
       - run: cat montazh/price-ostalnye.json
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: sverka
-          path: montazh/*ostalnye.json
-          retention-days: 3
