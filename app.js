@@ -864,7 +864,7 @@ let tgM=null,tgMute=0;const tgW=()=>tgO.clientWidth-tgK.offsetWidth-8,tgSet=x=>t
   /* после движения браузер ещё присылает обычное нажатие: его пропускаем, иначе недотянутая плашка всё равно открыла бы оплату */
   tgO.addEventListener('click',e=>{if(Date.now()-tgMute<400){e.stopImmediatePropagation();e.preventDefault()}else if(e.detail&&tgO.classList.contains('tg')){e.stopImmediatePropagation();e.preventDefault();tgTap()}},true)} /* detail 0 — Enter, пробел: платят сразу */
 function payGo(b,done){const t=totals();PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
-  payApi('/stock?pay=new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
+  payApi('/stock?pay=new',{test:TEST,...(RAZ?{one:RAZ}:{}),name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
     if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}(window.top||window).location.href=j.url/* при свёрнутом разговоре сайт открыт в рамке, а страница банка в рамке может не показаться */;return}
     /* Робокасса: её страница открывается отправкой формы, адрес только этот */
     if(j&&j.ok&&j.form&&j.form.action==='https:/'+'/auth.robokassa.ru/Merchant/Index.aspx'){try{localStorage.setItem(PK,j.t)}catch(e){}const f=document.createElement('form');f.method='POST';f.action=j.form.action;f.target='_top';f.acceptCharset='UTF-8';f.hidden=true;
@@ -872,12 +872,19 @@ function payGo(b,done){const t=totals();PAY.busy=true;$('opay').disabled=true;b.
     done();
     if(j&&j.why==='stock'){stkTake(j.q||{},1);drawCart();return stkSay('short')}
     if(j&&j.why==='nostock')return stkSay('fail');
+    if(j&&j.why==='razonly')return payErr('По этой ссылке можно оплатить только один товар, 1 штуку, самовывозом. Откройте ссылку ещё раз, корзина соберётся сама.');
+    if(j&&j.why==='raz')return payErr('Эта ссылка больше не действует. Сделайте новую на закрытой странице.');
     if(j&&j.why==='hold')return payErr('Этот товар прямо сейчас оплачивает другой покупатель. Если он передумает, товар освободится: попробуйте ещё раз через '+(j.min||20)+' минут.');
     if(j&&j.why==='ship'){SHIP.key='';payDraw(totals());return payErr('Цена доставки изменилась. Мы её пересчитали, проверьте сумму и нажмите «Оплатить» ещё раз.')}
     if(j&&j.why==='price')return payErr('Цена изменилась. Обновите страницу и проверьте сумму.');
     payErr('Не получилось открыть оплату. Попробуйте ещё раз через пару минут.');
   }).catch(()=>{done();payErr('Нет связи с сервисом оплаты. Попробуйте ещё раз через пару минут.')})};
-if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':''),null,8000).then(j=>{if(j&&j.on){PAY.on=true;$('omail').required=true;SHIP.on=CARS&&!!j.ship;SHIP.q=null;SHIP.key='';if($('cdlg').open&&!$('of').hidden)drawCart()}}).catch(()=>{});
+/* RAZ — разовая ссылка на одну настоящую оплату (Артём 30.12: «я хочу протестировать, что-то оплатить»). Её делает владелец на закрытой странице, код стоит после # и сразу убирается из адреса.
+   По ней оплата открыта только в этой вкладке: один товар, одна штука, самовывоз. Всё решает сервер (raz-server), без верного кода сайт ведёт себя как обычно */
+let RAZ='';try{const m=location.hash.match(/^#raz=([\w-]{20,64})$/);if(m){sessionStorage.setItem('fr-raz',m[1]);history.replaceState(history.state,'',location.pathname+location.search)}RAZ=TEST?'':sessionStorage.getItem('fr-raz')||''}catch(e){}
+const razEnd=()=>{RAZ='';try{sessionStorage.removeItem('fr-raz')}catch(e){}};
+function razGo(id){const go=()=>{if(!byId[id])return;C={[id]:1};save();syncCart();if(!$('cdlg').open)$('cartb').click();else drawCart()};D?go():window.addEventListener('franmer:ready',go,{once:true})}
+if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':'')+(RAZ?'&one='+encodeURIComponent(RAZ):''),null,8000).then(j=>{if(RAZ&&!(j&&j.on&&j.raz)){razEnd();if(j&&j.on===false){const f=()=>setTimeout(()=>payBox('fail','Эта ссылка больше не действует',['По ней уже заплатили или закончился её срок. Сделайте новую на закрытой странице.'],[]),300);D?f():window.addEventListener('franmer:ready',f,{once:true})}}if(j&&j.on){PAY.on=true;$('omail').required=true;SHIP.on=CARS&&!!j.ship;SHIP.q=null;SHIP.key='';if($('cdlg').open&&!$('of').hidden)drawCart();if(RAZ&&j.raz)razGo(j.raz)}}).catch(()=>{});
 window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),q=u.searchParams,rk=q.get('InvId')&&q.get('Shp_t'),t=q.get('pay')||rk;if(!t||!/^[\w-]{16,64}$/.test(t))return;
  /* возврат из Робокассы: подпись приходит только после оплаты; верим не ей, а серверу */
  const no=!!rk&&!q.get('SignatureValue');for(const k of['pay','OutSum','InvId','SignatureValue','Culture','IsTest','Shp_t'])q.delete(k);history.replaceState(history.state,'',u.href);payCheck(t,0,no)},{once:true});
