@@ -115,7 +115,8 @@ ol{padding-left:20px;margin-top:6px}ol li{margin-top:3px}
 <audio id="au" preload="none"></audio>
 <script src="plitki.js?v=1"></script>
 <script src="sprosit.js?v=3"></script>
-<script src="likvid-sv.js?v=16"></script>
+<script src="vykladka.js?v=1"></script>
+<script src="likvid-sv.js?v=17"></script>
 <script>
 'use strict';
 const HOSTS=['https://vm2612045462.vds.ru','https://vm2612045462.vds.ru:8443'];
@@ -257,7 +258,7 @@ function draw(){document.documentElement.classList.toggle('art',ART);$('in').hid
     const LB=window.LKSV,nw3=(...X)=>X.reduce((a,b)=>a+b,0),hn=newN('kl'),oT=O&&!(O.er&&!O.at)&&O.T,qv=qn(VP);
     h.push('<div class="dirs" id="dirs" role="group" aria-label="Папки">'+
       dt('bas','Бассейны',!oT?[null]:oT.n?[kor(oT.t)]:['нет оплат',0],nw3(nn(O),nn(I),hn))+dt('shop','Franmer Shop',!vt?[null]:vt.t?[vt.t+' чел.']:['никого',0],nw3(nn(U),nn(PM)))+
-      dt('more',NAST,ART&&!qv[0]?['уведомления',0]:ART&&qv[1]===0?['уведомления',0]:qv[0]==null?[null]:qv[1]===0?['0 вопросов',0]:[qv[0]+' '+pl(qv[0],'вопрос','вопроса','вопросов')],nn(VP))+(LB?dt('lk','Ликвид',['смотрю…',0],mvN('lk'))+dt('nl','Неликвид',['смотрю…',0],mvN('nl')):'')+(ART?sbD():D.sb?dt('sb','Сбои',D.sb.n?[D.sb.n+' '+pl(D.sb.n,'сбой','сбоя','сбоев')]:[D.sb.L.length?'исправлено':'нет сбоев',0],0):'')+'</div>'+arb());
+      dt('more',NAST,ART&&!qv[0]?['уведомления',0]:ART&&qv[1]===0?['уведомления',0]:qv[0]==null?[null]:qv[1]===0?['0 вопросов',0]:[qv[0]+' '+pl(qv[0],'вопрос','вопроса','вопросов')],nn(VP))+(LB?dt('lk','Ликвид',['смотрю…',0],mvN('lk'))+dt('nl','Неликвид',['смотрю…',0],mvN('nl')):'')+(ART?sbD():D.sb?dt('sb','Сбои',D.sb.n?[D.sb.n+' '+pl(D.sb.n,'сбой','сбоя','сбоев')]:[D.sb.L.length?'исправлено':'нет сбоев',0],0):'')+'</div>'+(LB&&window.VYKL?VYKL.html(1):'')+arb());
     if(D.au)h.push('<button class="play" id="pl" type="button"></button><p class="msg" id="plm" role="status"></p>');
     if(LB)h.push(dr('lk','<h2>Ликвид<span id="h-lk"></span></h2>'+(D.lkm?'<div class="fs" style="margin-bottom:12px">'+F('lm','Что вошло и вышло',mvV('lk'),mvN('lk'),mvs('lk'))+'</div>':'')+'<div class="lkb" data-k="lk"></div>')+dr('nl','<h2>Неликвид<span id="h-nl"></span></h2>'+(D.lkm?'<div class="fs" style="margin-bottom:12px">'+F('ln','Что вошло и вышло',mvV('nl'),mvN('nl'),mvs('nl'))+'</div>':'')+'<div class="lkb" data-k="nl"></div>'));
     if(ART?has('sb'):D.sb)h.push(dr('sb','<h2>Сбои</h2>'+(ART?sbV():sbs())));

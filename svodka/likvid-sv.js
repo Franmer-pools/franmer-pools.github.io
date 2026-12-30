@@ -136,7 +136,7 @@ function poll(){clearTimeout(PT);PT=0;if(!D||!D.pg)return;PT=setTimeout(function
     take(r);draw()})},D.pg.s==='r'?8000:30000)}
 function fbody(k){var F=FS(k),A=F.reduce(function(a,f){return a.concat(IT(f))},[]),K=F.reduce(function(a,f){return a.concat(SI(f))},[]),X=D.skx||{},z=X.kit||[0,0],y=X.no||[0,0];
   if(sec===k){if(cf&&k==='nl')return conf(k);if(zo){var zv=zpb(F,k);if(zv)return zv}var fv=fo&&F.filter(function(f){return f.id===fo})[0];if(fv)return fview(fv,k)}
-  return'<div class="pla"><h3>Всего<span>'+rub(sum(A)+sum(K))+', '+pl(A.length+K.length,'товар','товара','товаров')+'</span></h3>'+(K.length?'<p class="tt">На сайте '+rub(sum(A))+', не на сайте '+rub(sum(K))+(nop(K)?' и ещё '+pl(nop(K),'товар','товара','товаров')+' без цены':'')+'</p>':'')+pgb(A)+'</div>'+zpt(F)+F.map(ftile).join('')+
+  return'<div class="pla"><h3>Всего<span>'+rub(sum(A)+sum(K))+', '+pl(A.length+K.length,'товар','товара','товаров')+'</span></h3>'+(K.length?'<p class="tt">На сайте '+rub(sum(A))+', не на сайте '+rub(sum(K))+(nop(K)?' и ещё '+pl(nop(K),'товар','товара','товаров')+' без цены':'')+'</p>':'')+(k==='nl'&&window.VYKL?VYKL.html():'')+pgb(A)+'</div>'+zpt(F)+F.map(ftile).join('')+
     (k==='nl'?PLIT.tile({n:'Настройки',v:'сроки и цены',z:1,a:'data-cf="1"'}):'')+'<p class="n">Суммы по ценам сайта, скидка уже вычтена. Папку товара меняют вручную: программа сама ничего не перекладывает.'+(K.length?' У товаров не с сайта сумма по рознице 1С, папку им программа подбирает сама каждый день.':'')+(k==='nl'&&D.skx?' В папки не вошли: '+pl(z[0],'комплект','комплекта','комплектов')+' обвязки на '+rub(z[1])+' и '+pl(y[0],'позиция','позиции','позиций')+' не для продажи на '+rub(y[1])+'.':'')+'</p>'}
 var OT=function(k){return'«'+NM[k==='lk'?'nl':'lk']+'е»'};   /* «в Ликвиде» */
 var tov=function(n){return pl(n,'товар','товара','товаров')},call=function(I){var n=I.filter(function(x){return x.new&&!x.raw}).length,w=I.filter(function(x){return x.raw}).length,t=I.filter(function(x){return x.to&&!x.new}).length;return[t?'переложить: '+num(t):'',n?'новых: '+num(n):'',w?'ещё считаю: '+num(w):''].filter(Boolean).join(', ')};
@@ -260,5 +260,7 @@ function tap(e){var b=e.target.closest('button');if(!b||busy)return;var d=b.data
 /* страница перерисовывается сама: открытая группа и выбранный процент остаются */
 function mount(o){Object.assign(O,o||{});if(!document.getElementById('lkcss')){var s=document.createElement('style');s.id='lkcss';s.textContent=CSS;document.head.appendChild(s)}
   ['lk','nl'].forEach(function(k){var b=box(k);if(b)b.onclick=tap});draw();if(!busy&&(!D||Date.now()-AT>60000))load()}
-window.LKSV={mount:mount,list:function(k){return err()||!LST(k)?null:D.folders?FS(k).reduce(function(a,f){return a.concat(IT(f))},[]):all(k)},refresh:function(){return busy?Promise.resolve():load()}};   /* refresh: обновление сводки жестом */
+/* что лежит на свободном складе и не видно на сайте: ключи 1С, у «Возвратов» первые 8 знаков. null: сервер ещё не ответил */
+function free(){if(err()||!D.folders||!D.skx)return null;return D.folders.reduce(function(a,f){return a.concat(SI(f),IT(f).filter(function(x){return x.x}))},[]).map(function(x){return x.id})}
+window.LKSV={mount:mount,free:free,list:function(k){return err()||!LST(k)?null:D.folders?FS(k).reduce(function(a,f){return a.concat(IT(f))},[]):all(k)},refresh:function(){return busy?Promise.resolve():load()}};   /* refresh: обновление сводки жестом */
 })();
