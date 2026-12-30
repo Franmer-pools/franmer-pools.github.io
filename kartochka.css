@@ -70,12 +70,6 @@ body .pcard .kup .buy .add:active,body .kbar button:active{filter:brightness(.9)
 body .pcard .kup .buy .add:focus-visible,body .kbar button:focus-visible{outline:2px solid #20519b;outline-offset:3px}
 .pcard .kup .buy>.qty{min-height:52px}
 @media(max-width:759px){.pcard .kt-n{margin:0 0 2px}.pcard dl{margin-top:0}.pcard .cap{margin-top:4px}}
-/* помощница: на месте, но тише корзины */
-body .pcard .gsb{min-height:48px;padding:6px 10px;gap:10px;background:none;box-shadow:none}
-body .pcard .gsb i{width:34px;height:34px;background:#e6effc;color:#1852aa}
-body .pcard .gsb svg{width:18px;height:18px}
-body .pcard .gsb b{font-size:15px;font-weight:650}
-body .pcard .gsb span{font-size:12.5px}
 /* цена и «В корзину» внизу экрана, пока верхняя кнопка не видна */
 .kbar:not([hidden]){position:fixed;z-index:45;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:440px;margin:0 auto;padding:7px 7px 7px 20px;border-radius:100px;background:#fff;box-shadow:0 4px 22px rgba(17,41,146,.18)}
 .kbar b{font-size:19px;font-weight:800;white-space:nowrap}
