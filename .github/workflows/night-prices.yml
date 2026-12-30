@@ -36,6 +36,11 @@ jobs:
           # Артём 12.12 «Сам ставит»: розница и галки из рабочей 1С, сохранённые остатки = свободный остаток основного склада
           APPLY_1C: '1'
         run: python3 .github/scripts/night_prices.py
+      - name: Сверка остальных товаров сайта по страницам магазинов (Артём 30.12 «Исправь все что нужно»; сбой ничего не меняет)
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_seo))
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node .github/scripts/ostalnye.js
       - name: Остатки всех товаров из 1С (правило Артёма 22.12 — на сайте только то, что есть в 1С; сбой ничего не убирает)
         if: always()
         continue-on-error: true
@@ -44,6 +49,13 @@ jobs:
         if: always()
         continue-on-error: true
         run: python3 .github/scripts/galka_1c.py
+      - name: Итог сверки по всем товарам и строки утреннего письма
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.only_seo))
+        continue-on-error: true
+        env:
+          # 0 — цены остальных товаров только сравниваем и пишем разницу в отчёт; 1 — переносим на сайт
+          PRIMENYAT: '0'
+        run: python3 .github/scripts/pismo.py
       - name: Наценка сайта +10% к рознице по Своду правил (цена rs в реестре)
         if: always()
         run: python3 .github/scripts/nacenka.py

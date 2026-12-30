@@ -14,8 +14,17 @@ on:
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
+      - name: Дождаться сегодняшней проверки цен (GitHub запускает её с опозданием), не дольше 40 минут
+        if: ${{ !inputs.test }}
+        run: |
+          for i in $(seq 1 40); do
+            curl -sL --max-time 30 "https://raw.githubusercontent.com/${{ github.repository }}/main/montazh/price-night.json?t=$(date +%s)" -o n.json || true
+            python3 -c "import json,time,sys; d=json.load(open('n.json')); sys.exit(not (str(d.get('start'))[:10]==time.strftime('%Y-%m-%d',time.gmtime()) and (d.get('pismo') is not None or d.get('fail'))))" 2>/dev/null && echo "отчёт готов" && exit 0
+            sleep 60
+          done
+          echo "отчёта за сегодня нет, письмо скажет об этом само"
       - name: Попросить Google-скрипт отправить отчёт
         env:
           P: ${{ inputs.test && 'reptest' || 'report' }}
