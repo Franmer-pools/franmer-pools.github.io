@@ -38,5 +38,3 @@ a.bu-p:focus-visible,.bu-c:focus-visible{outline:2px solid #20519b;outline-offse
 #cdlg .of #obur:not(:has(input:checked)):not(.miss){box-shadow:0 0 10px rgba(142,30,51,.06)}
 #cdlg .of #obur input:not(:checked){background-color:#fff;box-shadow:0 0 0 1px #e3b3c0}
 #cdlg .of #obur a{color:var(--bu-t)}
-/* подсказка под отметкой б/у только для экранного чтения, глазам хватает розового (Артём 30.12: «Розовым обводится. Такой это было красивее») */
-#cdlg .of #obur+.mst{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
