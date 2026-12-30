@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-30T23:16+03:00">
+<yml_catalog date="2026-12-30T23:47+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -570,6 +570,17 @@
 <description>Оборудование для обеззараживания воды бассейна. Страна производства Испания. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
+<offer id="3889356c623d11e780ead4ae5290bab1" available="true">
+<name>Брелок-пульт iNELS RF Key, 4 кнопки, до 200 м</name>
+<vendorCode>RF Key</vendorCode>
+<url>https://franmer-shop.ru/tovar/brelok-pult-inels-rf-key-4-knopki-do-200-m-388935.html</url>
+<price>2869</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/3889356c623d11e780ead4ae5290bab1.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Чехия, артикул RF Key. Новый товар со склада в Москве.</description>
+<country_of_origin>Чехия</country_of_origin>
+</offer>
 <offer id="62ee237b7924c3" available="true">
 <name>Вентиль для выпуска воздуха R 1/4 для фильтров Behncke (без манометра)</name>
 <vendorCode>2001000400</vendorCode>
@@ -589,6 +600,69 @@
 <categoryId>11</categoryId>
 <picture>https://franmer-shop.ru/img/533c61425f3ef8.jpg</picture>
 <description>Оборудование для обеззараживания воды бассейна. Это запасная часть. Артикул 9900071016. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="998642e6a6da11ed8c8f4ea14262873a" available="true">
+<name>Винт М5×20 потайной под крест, нержавейка А2</name>
+<url>https://franmer-shop.ru/tovar/vint-m5-20-potaynoy-pod-krest-nerzhaveyka-a2-998642.html</url>
+<price>10</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/998642e6a6da11ed8c8f4ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="c651c322a6da11ed8c8f4ea14262873a" available="true">
+<name>Винт М5×25 потайной под крест, нержавейка А2</name>
+<url>https://franmer-shop.ru/tovar/vint-m5-25-potaynoy-pod-krest-nerzhaveyka-a2-c651c3.html</url>
+<price>11</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/c651c322a6da11ed8c8f4ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="0dda96baa6db11ed8c8f4ea14262873a" available="true">
+<name>Винт М5×30 потайной под крест, нержавейка А2</name>
+<url>https://franmer-shop.ru/tovar/vint-m5-30-potaynoy-pod-krest-nerzhaveyka-a2-0dda96.html</url>
+<price>12</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/0dda96baa6db11ed8c8f4ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="93768c9a223511ee82ca4ea14262873a" available="true">
+<name>Винт М5×35 потайной под крест, нержавейка А2</name>
+<url>https://franmer-shop.ru/tovar/vint-m5-35-potaynoy-pod-krest-nerzhaveyka-a2-93768c.html</url>
+<price>10</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/93768c9a223511ee82ca4ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="ccb0cc9487ca11db9a2a001558177c42" available="true">
+<name>Винт М6×25 потайной под крест, нержавейка А2</name>
+<url>https://franmer-shop.ru/tovar/vint-m6-25-potaynoy-pod-krest-nerzhaveyka-a2-ccb0cc.html</url>
+<price>16</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/ccb0cc9487ca11db9a2a001558177c42.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="ccb0cc9287ca11db9a2a001558177c42" available="true">
+<name>Винт М6×30 потайной под крест, нержавейка А2</name>
+<url>https://franmer-shop.ru/tovar/vint-m6-30-potaynoy-pod-krest-nerzhaveyka-a2-ccb0cc.html</url>
+<price>21</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/ccb0cc9287ca11db9a2a001558177c42.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="5d0ed494a6db11ed8c8f4ea14262873a" available="true">
+<name>Винт М6×35 потайной под крест, нержавейка А2</name>
+<url>https://franmer-shop.ru/tovar/vint-m6-35-potaynoy-pod-krest-nerzhaveyka-a2-5d0ed4.html</url>
+<price>20</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/5d0ed494a6db11ed8c8f4ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Характеристики: материал — нержавеющая сталь. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="dfa62ba82bae11e0a2ef005056ae635f" available="true">
 <name>Всасывающая трубка Seko с датчиком уровня, 4×6 мм, FPM</name>
@@ -1900,6 +1974,17 @@
 <description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул SO100900PVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Италия</country_of_origin>
 </offer>
+<offer id="af946d5af30211ed84a84ea14262873a" available="true">
+<name>Муфта ПВХ резьбовая 1/2" на 3/8", обе резьбы внутренние</name>
+<vendorCode>RS11020APVC</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-pvh-rezbovaya-1-2-na-3-8-obe-rezby-vnutrennie-af946d.html</url>
+<price>290</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/af946d5af30211ed84a84ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул RS11020APVC. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
 <offer id="156429bc17b311eca2e0005056a25324" available="true">
 <name>Муфта ПВХ резьбовая 2" на 1 1/2", обе резьбы внутренние</name>
 <vendorCode>RS11063FPVC</vendorCode>
@@ -2565,6 +2650,17 @@
 <picture>https://franmer-shop.ru/img/b591446b55f064.jpg</picture>
 <description>Лестница, поручень или аксессуар для бассейна. Страна производства Россия, артикул AQ-HF-7701. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="b619cdfc693e11ee8fd24ea14262873a" available="true">
+<name>Праймер Weld-On P-70 для труб ПВХ и ХПВХ, банка 473 мл</name>
+<vendorCode>15551</vendorCode>
+<url>https://franmer-shop.ru/tovar/praymer-weld-on-p-70-dlya-trub-pvh-i-hpvh-banka-473-ml-b619cd.html</url>
+<price>1558</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/b619cdfc693e11ee8fd24ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства США, артикул 15551. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>США</country_of_origin>
 </offer>
 <offer id="da694d177374ea" available="true">
 <name>Пробка с уплотнительным кольцом для подключения пылесоса Hugo Lahme (нерж. сталь/бронза), арт. 3930020,3930200</name>
@@ -3613,6 +3709,17 @@
 <picture>https://franmer-shop.ru/img/638c2e3f7254d0.jpg</picture>
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Страна производства Австрия, артикул 170613. Новый товар со склада в Москве.</description>
 <country_of_origin>Австрия</country_of_origin>
+</offer>
+<offer id="183adc4a68c711eca2e1005056a25324" available="true">
+<name>УЗО ABB F202, 2 полюса, 16 А, 10 мА, тип AC</name>
+<vendorCode>2CSF202001R0160</vendorCode>
+<url>https://franmer-shop.ru/tovar/uzo-abb-f202-2-polyusa-16-a-10-ma-tip-ac-183adc.html</url>
+<price>4316</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/183adc4a68c711eca2e1005056a25324.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Италия, артикул 2CSF202001R0160. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
 </offer>
 <offer id="e0581146305dc9" available="true">
 <name>Ультрафиолетовая установка (пластик), на 13 м3/час, (США)</name>

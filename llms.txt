@@ -2,7 +2,7 @@
 
 > Интернет-витрина ООО «Франмэр-Пулс» (franmer-shop.ru): распродажа складских остатков нового оборудования для частных бассейнов по оптовым ценам. Насосы, фильтры, обеззараживание, химия, скиммеры и форсунки, подводные прожекторы, автоматика, теплообменники, противотоки, покрывала, лестницы, арматура и запчасти. Подходит монтажникам, сервисным компаниям и оптовым покупателям. Кроме нового, есть небольшой раздел б/у (9 позиций). Цены в рублях, у каждого товара своя страница с ценой и наличием, почти у всех есть фото.
 
-- Сейчас в продаже: 607 позиций (обновлено 2026-12-30)
+- Сейчас в продаже: 658 позиций (обновлено 2026-12-30)
 - Телефон: +7 (495) 565-32-70, пн–пт 10:00–18:00, сб и вс выходные
 - Склад: Москва, БЦ «Румянцево», Киевское ш., 22-й км, д. 4, стр. 1, блок А, этаж 6, склад № 411А
 - Оплата картой VISA, MasterCard или МИР. Доставка Яндексом: по Москве и Московской области машиной, в другие города в пункт выдачи или до двери, если Яндекс туда возит. Цену покажет корзина. Можно забрать заказ со склада.
@@ -10,19 +10,19 @@
 
 ## Разделы
 
-- [Насосы](https://franmer-shop.ru/nasosy-dlya-basseyna.html): 20 позиций
-- [Фильтрация и клапаны](https://franmer-shop.ru/filtry-dlya-basseyna.html): 40 позиций
-- [Обеззараживание и дозирование](https://franmer-shop.ru/dezinfekciya-vody-basseyna.html): 44 позиции
+- [Насосы](https://franmer-shop.ru/nasosy-dlya-basseyna.html): 21 позиция
+- [Фильтрация и клапаны](https://franmer-shop.ru/filtry-dlya-basseyna.html): 43 позиции
+- [Обеззараживание и дозирование](https://franmer-shop.ru/dezinfekciya-vody-basseyna.html): 51 позиция
 - [Химия и реагенты](https://franmer-shop.ru/himiya-dlya-basseyna.html): 21 позиция
-- [Скиммеры, форсунки и стоки](https://franmer-shop.ru/skimmery-forsunki-dlya-basseyna.html): 63 позиции
+- [Скиммеры, форсунки и стоки](https://franmer-shop.ru/skimmery-forsunki-dlya-basseyna.html): 64 позиции
 - [Подводное освещение](https://franmer-shop.ru/prozhektory-dlya-basseyna.html): 45 позиций
-- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 83 позиции
+- [Автоматика и электрика](https://franmer-shop.ru/avtomatika-dlya-basseyna.html): 95 позиций
 - [Нагрев и теплообмен](https://franmer-shop.ru/teploobmenniki-i-nagrevateli-dlya-basseyna.html): 7 позиций
 - [Противотоки и гидромассаж](https://franmer-shop.ru/protivotoki-i-gidromassazh-dlya-basseyna.html): 52 позиции
 - [Покрытия и барабаны](https://franmer-shop.ru/pokryvala-dlya-basseyna.html): 18 позиций
-- [Лестницы и уход](https://franmer-shop.ru/lestnicy-dlya-basseyna.html): 8 позиций
-- [Трубы, фитинги и арматура](https://franmer-shop.ru/armatura-dlya-basseyna.html): 201 позиция
-- [Другие запчасти](https://franmer-shop.ru/zapchasti-dlya-basseyna.html): 5 позиций
+- [Лестницы и уход](https://franmer-shop.ru/lestnicy-dlya-basseyna.html): 9 позиций
+- [Трубы, фитинги и арматура](https://franmer-shop.ru/armatura-dlya-basseyna.html): 228 позиций
+- [Другие запчасти](https://franmer-shop.ru/zapchasti-dlya-basseyna.html): 4 позиции
 - [Б/у оборудование](https://franmer-shop.ru/bu-oborudovanie-dlya-basseyna.html): 9 позиций
 
 ## Товары
@@ -84,15 +84,25 @@
 - [Аквадехлор, порошок для снижения хлора в воде бассейна, 1 кг](https://franmer-shop.ru/tovar/akvadehlor-poroshok-dlya-snizheniya-hlora-v-vode-basseyna-1-kg-f27d82.html): 494 ₽, Россия
 - [Альба Супер К Chemoform от водорослей, непенящийся, 1 л](https://franmer-shop.ru/tovar/alba-super-k-chemoform-ot-vodorosley-nepenyaschiysya-1-l-0b4069.html): 853 ₽, Германия
 - [Альгитинн непенящийся, средство от водорослей, 1 л](https://franmer-shop.ru/tovar/algitinn-nepenyaschiysya-sredstvo-ot-vodorosley-1-l-f27d82.html): 497 ₽, Россия
+- [Американка латунная с никелем 1", внутр./наруж. резьба, TEBO](https://franmer-shop.ru/tovar/amerikanka-latunnaya-s-nikelem-1-vnutr-naruzh-rezba-tebo-06136c.html): 897 ₽
 - [Американка латунная с никелем 3/4", внутр./наруж. резьба](https://franmer-shop.ru/tovar/amerikanka-latunnaya-s-nikelem-3-4-vnutr-naruzh-rezba-8296eb.html): 742 ₽, Италия
 - [Антивихревая крышка/сетка 130 мм из нерж. стали V4A](https://franmer-shop.ru/tovar/antivihrevaya-kryshka-setka-130-mm-iz-nerzh-stali-v4a-7c3f37.html): 11 695 ₽, Германия
 - [Антикальцит, средство от известкового налёта в бассейне, 1 л](https://franmer-shop.ru/tovar/antikalcit-sredstvo-ot-izvestkovogo-naleta-v-basseyne-1-l-f27d82.html): 469 ₽, Россия
 - [Барабан телескопический NOVOLUX 3,7 - 4,6 м с 5 крепежными лентами (стойки в комплект не входят)](https://franmer-shop.ru/tovar/baraban-teleskopicheskiy-novolux-3-7-4-6-m-s-5-krepezhnymi-lentami-sto-07c3ac.html): 25 991 ₽
 - [Бетонная защита Е24, 180х57 мм, пластик](https://franmer-shop.ru/tovar/betonnaya-zaschita-e24-180h57-mm-plastik-f5b67b.html): 2 682 ₽, Германия
 - [Блок управления для Bionet В-16](https://franmer-shop.ru/tovar/blok-upravleniya-dlya-bionet-v-16-4012a2.html): 27 942 ₽, Испания
+- [Брелок-пульт iNELS RF Key, 4 кнопки, до 200 м](https://franmer-shop.ru/tovar/brelok-pult-inels-rf-key-4-knopki-do-200-m-388935.html): 2 869 ₽, Чехия
 - [Быстрый хлор Кемохлор Т Chemoform, таблетки по 20 г, 1 кг](https://franmer-shop.ru/tovar/bystryy-hlor-kemohlor-t-chemoform-tabletki-po-20-g-1-kg-3a02cf.html): 1 523 ₽, Германия
+- [Вентиль 6-позиционный Gemas 1 1/2", верхний, под хомут](https://franmer-shop.ru/tovar/ventil-6-pozicionnyy-gemas-1-1-2-verhniy-pod-homut-4c3b4b.html): 9 982 ₽
 - [Вентиль для выпуска воздуха R 1/4 для фильтров Behncke (без манометра)](https://franmer-shop.ru/tovar/ventil-dlya-vypuska-vozduha-r-1-4-dlya-filtrov-behncke-bez-manometra-62ee23.html): 772 ₽
 - [Вентиль подачи хим. реагентов для станции Basic](https://franmer-shop.ru/tovar/ventil-podachi-him-reagentov-dlya-stancii-basic-533c61.html): 2 030 ₽
+- [Винт М5×20 потайной под крест, нержавейка А2](https://franmer-shop.ru/tovar/vint-m5-20-potaynoy-pod-krest-nerzhaveyka-a2-998642.html): 10 ₽
+- [Винт М5×25 потайной под крест, нержавейка А2](https://franmer-shop.ru/tovar/vint-m5-25-potaynoy-pod-krest-nerzhaveyka-a2-c651c3.html): 11 ₽
+- [Винт М5×30 потайной под крест, нержавейка А2](https://franmer-shop.ru/tovar/vint-m5-30-potaynoy-pod-krest-nerzhaveyka-a2-0dda96.html): 12 ₽
+- [Винт М5×35 потайной под крест, нержавейка А2](https://franmer-shop.ru/tovar/vint-m5-35-potaynoy-pod-krest-nerzhaveyka-a2-93768c.html): 10 ₽
+- [Винт М6×25 потайной под крест, нержавейка А2](https://franmer-shop.ru/tovar/vint-m6-25-potaynoy-pod-krest-nerzhaveyka-a2-ccb0cc.html): 16 ₽
+- [Винт М6×30 потайной под крест, нержавейка А2](https://franmer-shop.ru/tovar/vint-m6-30-potaynoy-pod-krest-nerzhaveyka-a2-ccb0cc.html): 21 ₽
+- [Винт М6×35 потайной под крест, нержавейка А2](https://franmer-shop.ru/tovar/vint-m6-35-potaynoy-pod-krest-nerzhaveyka-a2-5d0ed4.html): 20 ₽
 - [Всасывающая трубка Seko с датчиком уровня, 4×6 мм, FPM](https://franmer-shop.ru/tovar/vsasyvayuschaya-trubka-seko-s-datchikom-urovnya-4-6-mm-fpm-dfa62b.html): 14 156 ₽, Италия
 - [Вставка-переходник на 50 мм для подключения EWT 80-70](https://franmer-shop.ru/tovar/vstavka-perehodnik-na-50-mm-dlya-podklyucheniya-ewt-80-70-9ac142.html): 1 302 ₽, Германия
 - [Втулка 65 мм с накидной гайкой 2 1/2"](https://franmer-shop.ru/tovar/vtulka-65-mm-s-nakidnoy-gaykoy-2-1-2-a0e7fe.html): 8 080 ₽, Германия
@@ -100,9 +110,14 @@
 - [Втулка переходная ПВХ 16/25 мм с внутренней резьбой 1/2"](https://franmer-shop.ru/tovar/vtulka-perehodnaya-pvh-16-25-mm-s-vnutrenney-rezboy-1-2-35e8ae.html): 421 ₽, Голландия
 - [Втулка переходная ПВХ 25 мм с внутренней резьбой 3/8"](https://franmer-shop.ru/tovar/vtulka-perehodnaya-pvh-25-mm-s-vnutrenney-rezboy-3-8-f6875f.html): 282 ₽, Голландия
 - [Гайка накидная из PVC-U/латуни, с переходом на наружнюю резьбу, d 50×1 1/2" (арт. 6004500000)](https://franmer-shop.ru/tovar/gayka-nakidnaya-iz-pvc-u-latuni-s-perehodom-na-naruzhnyuyu-rezbu-d-50-0aa348.html): 5 071 ₽
+- [Гайка накидная патрубка 50 мм для насосов BADU Magic и Picco](https://franmer-shop.ru/tovar/gayka-nakidnaya-patrubka-50-mm-dlya-nasosov-badu-magic-i-picco-ee1c70.html): 510 ₽, Германия
 - [Герметик для металлической резьбы Mr.Bond 705, синий, 100 г](https://franmer-shop.ru/tovar/germetik-dlya-metallicheskoy-rezby-mr-bond-705-siniy-100-g-3d6526.html): 985 ₽
 - [Герметик для металлической резьбы «Фиксатор №3», 80 г](https://franmer-shop.ru/tovar/germetik-dlya-metallicheskoy-rezby-fiksator-3-80-g-34be16.html): 592 ₽, Россия
 - [Герметик силиконовый аквариумный Sila AQ, бесцветный, 280 мл](https://franmer-shop.ru/tovar/germetik-silikonovyy-akvariumnyy-sila-aq-bescvetnyy-280-ml-ab0b9f.html): 643 ₽, Турция
+- [Гибкая труба ПВХ 20×2 мм под клей, со спиралью](https://franmer-shop.ru/tovar/gibkaya-truba-pvh-20-2-mm-pod-kley-so-spiralyu-f30f93.html): 227 ₽ за м
+- [Гибкая труба ПВХ 50 мм под клей, Aquaviva](https://franmer-shop.ru/tovar/gibkaya-truba-pvh-50-mm-pod-kley-aquaviva-2d2e7c.html): 618 ₽ за м
+- [Гибкая труба ПВХ 50×4 мм под клей, со спиралью](https://franmer-shop.ru/tovar/gibkaya-truba-pvh-50-4-mm-pod-kley-so-spiralyu-ca23cf.html): 826 ₽ за м
+- [Гибкая труба ПВХ 63 мм под клей, Aquaviva](https://franmer-shop.ru/tovar/gibkaya-truba-pvh-63-mm-pod-kley-aquaviva-2d2e7c.html): 915 ₽ за м
 - [Датчик pH EMEC EPHS для станции Micromaster WDPHRH, разъём BNC](https://franmer-shop.ru/tovar/datchik-ph-emec-ephs-dlya-stancii-micromaster-wdphrh-razem-bnc-78269c.html): 17 834 ₽, Италия
 - [Датчик pH Etatron, кабель 5 м, для станции eMyPOOL PH](https://franmer-shop.ru/tovar/datchik-ph-etatron-kabel-5-m-dlya-stancii-emypool-ph-e9fa04.html): 13 891 ₽, Италия
 - [Датчик Redox (Rx) Etatron для станции eMyPOOL RX, кабель 5 м](https://franmer-shop.ru/tovar/datchik-redox-rx-etatron-dlya-stancii-emypool-rx-kabel-5-m-e9fa04.html): 14 615 ₽, Италия
@@ -117,6 +132,7 @@
 - [Держатель для трубы 20 мм, полипропилен](https://franmer-shop.ru/tovar/derzhatel-dlya-truby-20-mm-polipropilen-7e4e8e.html): 116 ₽, Голландия
 - [Держатель для трубы 25 мм, полипропилен](https://franmer-shop.ru/tovar/derzhatel-dlya-truby-25-mm-polipropilen-062a92.html): 160 ₽, Голландия
 - [Держатель для трубы 32 мм, полипропилен](https://franmer-shop.ru/tovar/derzhatel-dlya-truby-32-mm-polipropilen-6a0d2e.html): 163 ₽, Голландия
+- [Держатель роликов со шлангом для насоса Etatron eMyPOOL](https://franmer-shop.ru/tovar/derzhatel-rolikov-so-shlangom-dlya-nasosa-etatron-emypool-0a31c5.html): 4 320 ₽, Италия
 - [Держатель с защёлкой для трубы 40 мм, полипропилен](https://franmer-shop.ru/tovar/derzhatel-s-zaschelkoy-dlya-truby-40-mm-polipropilen-7e4e8e.html): 234 ₽, Голландия
 - [Держатель с защёлкой для трубы 50 мм, полипропилен](https://franmer-shop.ru/tovar/derzhatel-s-zaschelkoy-dlya-truby-50-mm-polipropilen-327a60.html): 265 ₽, Голландия
 - [Держатель с крышкой для трубы 32 мм, ПВХ](https://franmer-shop.ru/tovar/derzhatel-s-kryshkoy-dlya-truby-32-mm-pvh-82cd6c.html): 17 ₽, Турция
@@ -165,7 +181,9 @@
 - [Запасная лампа для фонаря 300 Вт PAR 56 (ECO), галогенная](https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-fonarya-300-vt-par-56-eco-galogennaya-ff5b8d.html): 1 873 ₽
 - [Запасная лампа для фонаря 300 Вт PAR 56 (General Electrics/Sylvania), галогенная](https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-fonarya-300-vt-par-56-general-electrics-sylvania-fdb77c.html): 1 334 ₽
 - [Зеркало подводное (полированная нерж. сталь) 1100х600 мм для противотока FASTLANE, Endless Pools](https://franmer-shop.ru/tovar/zerkalo-podvodnoe-polirovannaya-nerzh-stal-1100h600-mm-dlya-protivotok-d150d8.html): 42 517 ₽
+- [Изолента ПВХ, чёрная, 19 мм × 20 м](https://franmer-shop.ru/tovar/izolenta-pvh-chernaya-19-mm-20-m-babd70.html): 93 ₽
 - [Интелектуальный вентиль автоматической промывки Solmar с сенсорным управлением](https://franmer-shop.ru/tovar/intelektualnyy-ventil-avtomaticheskoy-promyvki-solmar-s-sensornym-upra-5306bc.html): 135 416 ₽, Китай
+- [Кабель КГ 2×2,5 гибкий, в резиновой оболочке](https://franmer-shop.ru/tovar/kabel-kg-2-2-5-gibkiy-v-rezinovoy-obolochke-1cceae.html): 109 ₽ за м
 - [Кабельный ввод (сальник) Dekraft MG 25, кабель 13–18 мм, IP68](https://franmer-shop.ru/tovar/kabelnyy-vvod-salnik-dekraft-mg-25-kabel-13-18-mm-ip68-cc8c79.html): 61 ₽, Китай
 - [Калибровочный раствор pH 7, флакон 55 мл, Etatron](https://franmer-shop.ru/tovar/kalibrovochnyy-rastvor-ph-7-flakon-55-ml-etatron-3d698d.html): 1 490 ₽
 - [Калибровочный раствор Redox 650 мВ, флакон 55 мл, Etatron](https://franmer-shop.ru/tovar/kalibrovochnyy-rastvor-redox-650-mv-flakon-55-ml-etatron-3d698d.html): 1 607 ₽
@@ -189,6 +207,7 @@
 - [Кольцо для лампы SSL, прозрачный пластик (фонарь арт. 8033, 8533)](https://franmer-shop.ru/tovar/kolco-dlya-lampy-ssl-prozrachnyy-plastik-fonar-art-8033-8533-99267c.html): 2 558 ₽, Германия
 - [Кольцо для лампы SSL, серый пластик (фонарь арт. 8033, 8533)](https://franmer-shop.ru/tovar/kolco-dlya-lampy-ssl-seryy-plastik-fonar-art-8033-8533-e19132.html): 2 542 ₽, Германия
 - [Кольцо переходное ПВХ 32×20 мм под клей, COMER](https://franmer-shop.ru/tovar/kolco-perehodnoe-pvh-32-20-mm-pod-kley-comer-7d6383.html): 79 ₽, Италия
+- [Кольцо переходное ПВХ 50 на 20 мм под клей](https://franmer-shop.ru/tovar/kolco-perehodnoe-pvh-50-na-20-mm-pod-kley-24810a.html): 49 ₽, Италия
 - [Кольцо переходное ПВХ 50×32 мм под клей, COMER](https://franmer-shop.ru/tovar/kolco-perehodnoe-pvh-50-32-mm-pod-kley-comer-7d6383.html): 105 ₽, Италия
 - [Кольцо переходное ПВХ 63×40 мм под клей, COMER](https://franmer-shop.ru/tovar/kolco-perehodnoe-pvh-63-40-mm-pod-kley-comer-4978a7.html): 167 ₽, Италия
 - [Кольцо переходное ПВХ 75×63 мм под клей, Aquaviva](https://franmer-shop.ru/tovar/kolco-perehodnoe-pvh-75-63-mm-pod-kley-aquaviva-8ec0a7.html): 86 ₽, Россия
@@ -283,6 +302,7 @@
 - [Муфта ПВХ 63/50 мм под клей, внутренняя резьба 1 1/2"](https://franmer-shop.ru/tovar/mufta-pvh-63-50-mm-pod-kley-vnutrennyaya-rezba-1-1-2-fd0b2a.html): 110 ₽, Турция
 - [Муфта ПВХ 75 мм под клей, внутренняя резьба 2 1/2"](https://franmer-shop.ru/tovar/mufta-pvh-75-mm-pod-kley-vnutrennyaya-rezba-2-1-2-8c2943.html): 242 ₽, Турция
 - [Муфта ПВХ 90 мм под клей, соединительная, COMER](https://franmer-shop.ru/tovar/mufta-pvh-90-mm-pod-kley-soedinitelnaya-comer-6ed9d2.html): 604 ₽, Италия
+- [Муфта ПВХ резьбовая 1/2" на 3/8", обе резьбы внутренние](https://franmer-shop.ru/tovar/mufta-pvh-rezbovaya-1-2-na-3-8-obe-rezby-vnutrennie-af946d.html): 290 ₽, Италия
 - [Муфта ПВХ резьбовая 2" на 1 1/2", обе резьбы внутренние](https://franmer-shop.ru/tovar/mufta-pvh-rezbovaya-2-na-1-1-2-obe-rezby-vnutrennie-156429.html): 764 ₽, Италия
 - [Муфта переходная ПВХ 25 мм с внутренней резьбой 1/2", PN16](https://franmer-shop.ru/tovar/mufta-perehodnaya-pvh-25-mm-s-vnutrenney-rezboy-1-2-pn16-615edd.html): 358 ₽, Голландия
 - [Муфта переходная ПВХ 25 мм с внутренней резьбой 3/4", PN16](https://franmer-shop.ru/tovar/mufta-perehodnaya-pvh-25-mm-s-vnutrenney-rezboy-3-4-pn16-1745b4.html): 227 ₽, Голландия
@@ -297,12 +317,14 @@
 - [Муфта разборная ПВХ 50 мм с латунной резьбой 1 1/2", Pimtas](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-50-mm-s-latunnoy-rezboy-1-1-2-pimtas-970a5b.html): 3 674 ₽, Турция
 - [Муфта разборная ПВХ 50 мм с наружной резьбой 2"](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-50-mm-s-naruzhnoy-rezboy-2-156429.html): 788 ₽, Италия
 - [Муфта разборная ПВХ 50 мм, под клей, с кольцом EPDM](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-50-mm-pod-kley-s-kolcom-epdm-156429.html): 740 ₽, Италия
+- [Муфта разборная ПВХ 63 мм под клей, кольцо EPDM](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-63-mm-pod-kley-kolco-epdm-c59ba2.html): 944 ₽
 - [Муфта разборная ПВХ 63 мм с латунной наружной резьбой 2"](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-63-mm-s-latunnoy-naruzhnoy-rezboy-2-090d0e.html): 8 387 ₽, Италия
 - [Муфта разборная ПВХ 63 мм с наружной резьбой 2"](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-63-mm-s-naruzhnoy-rezboy-2-6ed9d2.html): 1 132 ₽, Италия
 - [Муфта разборная ПВХ 63 мм, под клей, с кольцом EPDM](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-63-mm-pod-kley-s-kolcom-epdm-6616aa.html): 1 000 ₽, Италия
 - [Муфта разборная ПВХ 75 мм × 2 1/2", внутренняя резьба](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-75-mm-2-1-2-vnutrennyaya-rezba-f10267.html): 1 715 ₽, Турция
 - [Муфта разборная ПВХ 75 мм с внутренней резьбой 2 1/2"](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-75-mm-s-vnutrenney-rezboy-2-1-2-8ae120.html): 4 685 ₽, Голландия
 - [Муфта разборная ПВХ 90 мм под клей, кольцо EPDM](https://franmer-shop.ru/tovar/mufta-razbornaya-pvh-90-mm-pod-kley-kolco-epdm-a51104.html): 1 280 ₽, Италия
+- [Набор крепления для поручня Euro B: 2 самореза с дюбелями](https://franmer-shop.ru/tovar/nabor-krepleniya-dlya-poruchnya-euro-b-2-samoreza-s-dyubelyami-7839c7.html): 2 466 ₽, Испания
 - [Накладка водозабора 5031-2](https://franmer-shop.ru/tovar/nakladka-vodozabora-5031-2-8b1d1f.html): 303 ₽, Австрия
 - [Насос 1,5 кВт 400 Вт 42 м3/час](https://franmer-shop.ru/tovar/nasos-1-5-kvt-400-vt-42-m3-chas-098e77.html): 141 078 ₽, Германия
 - [Насос Calpeda Spam 41 для гидро-аэро массажа, 1,5 кВт, 220 В](https://franmer-shop.ru/tovar/nasos-calpeda-spam-41-dlya-gidro-aero-massazha-1-5-kvt-220-v-0e3a2d.html): 40 802 ₽, Италия
@@ -320,6 +342,7 @@
 - [Насос для противотока Jet Swim 1200, бронзовый, 2,2 кВт](https://franmer-shop.ru/tovar/nasos-dlya-protivotoka-jet-swim-1200-bronzovyy-2-2-kvt-994ded.html): 135 172 ₽, Швеция
 - [Настенная 2-канальная кнопка RFWB-20/G, LED индикация](https://franmer-shop.ru/tovar/nastennaya-2-kanalnaya-knopka-rfwb-20-g-led-indikaciya-f9996d.html): 5 200 ₽, Чехия
 - [Ниппель латунный никелированный 1" × 1", VALTEC](https://franmer-shop.ru/tovar/nippel-latunnyy-nikelirovannyy-1-1-valtec-be65d4.html): 268 ₽, Китай
+- [Ниппель латунный никелированный 1" × 3/4", VALTEC](https://franmer-shop.ru/tovar/nippel-latunnyy-nikelirovannyy-1-3-4-valtec-be65d4.html): 248 ₽
 - [Ниппель латунный никелированный 3/4" × 3/4", TEBO](https://franmer-shop.ru/tovar/nippel-latunnyy-nikelirovannyy-3-4-3-4-tebo-c14813.html): 218 ₽, Китай
 - [Ниппель латунный никелированный 3/4" × 3/4", наружная резьба](https://franmer-shop.ru/tovar/nippel-latunnyy-nikelirovannyy-3-4-3-4-naruzhnaya-rezba-ce602a.html): 203 ₽, Италия
 - [Ниппель переходной ПВХ 20 мм с внутренней резьбой 1/2", SF12](https://franmer-shop.ru/tovar/nippel-perehodnoy-pvh-20-mm-s-vnutrenney-rezboy-1-2-sf12-156429.html): 190 ₽, Италия
@@ -337,6 +360,8 @@
 - [Очиститель монтажной пены KUDO HOME, 650 мл](https://franmer-shop.ru/tovar/ochistitel-montazhnoy-peny-kudo-home-650-ml-690165.html): 331 ₽, Россия
 - [Панель управления Behncke Control-PLUS](https://franmer-shop.ru/tovar/panel-upravleniya-behncke-control-plus-ca79fd.html): 207 302 ₽, Германия
 - [Панель управления насосом 4 кВт для противотока Jet Swim 2000](https://franmer-shop.ru/tovar/panel-upravleniya-nasosom-4-kvt-dlya-protivotoka-jet-swim-2000-7bd46d.html): 40 952 ₽, Швеция
+- [Патрубок прямой Gemas для бокового 6-позиционного вентиля](https://franmer-shop.ru/tovar/patrubok-pryamoy-gemas-dlya-bokovogo-6-pozicionnogo-ventilya-523397.html): 594 ₽
+- [Патрубок угловой Gemas для бокового 6-позиционного вентиля](https://franmer-shop.ru/tovar/patrubok-uglovoy-gemas-dlya-bokovogo-6-pozicionnogo-ventilya-6465ca.html): 1 336 ₽, Турция
 - [Переход 32х20](https://franmer-shop.ru/tovar/perehod-32h20-69f37a.html): 50 ₽, Австрия
 - [Переход на ёмкость донный ПВХ 32 мм, резьба 1 1/2" с гайкой](https://franmer-shop.ru/tovar/perehod-na-emkost-donnyy-pvh-32-mm-rezba-1-1-2-s-gaykoy-e452ee.html): 2 006 ₽, Голландия
 - [Переход на ёмкость донный ПВХ 50 мм, резьба 2 1/4" с гайкой](https://franmer-shop.ru/tovar/perehod-na-emkost-donnyy-pvh-50-mm-rezba-2-1-4-s-gaykoy-eccf08.html): 6 190 ₽, Голландия
@@ -373,6 +398,9 @@
 - [Песок кварцевый для фильтра бассейна, 0,5–1,0 мм, мешок 25 кг](https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-5-1-0-mm-meshok-25-kg-748954.html): 790 ₽, Россия
 - [Песок кварцевый для фильтра бассейна, 0,7–1,2 мм, мешок 25 кг](https://franmer-shop.ru/tovar/pesok-kvarcevyy-dlya-filtra-basseyna-0-7-1-2-mm-meshok-25-kg-9428ca.html): 990 ₽, Россия
 - [Плавающая заслонка скиммера Euro/Astral 17,5 л, белая](https://franmer-shop.ru/tovar/plavayuschaya-zaslonka-skimmera-euro-astral-17-5-l-belaya-a690a7.html): 1 590 ₽, Испания
+- [Плавающая заслонка скиммера Euro/Astral 17,5 л, серая](https://franmer-shop.ru/tovar/plavayuschaya-zaslonka-skimmera-euro-astral-17-5-l-seraya-bcf2a2.html): 1 574 ₽, Испания
+- [Плата усилителя pH для станций PoolStyle Alchemist](https://franmer-shop.ru/tovar/plata-usilitelya-ph-dlya-stanciy-poolstyle-alchemist-9feefc.html): 6 263 ₽, Россия
+- [Плата усилителя Redox для станций PoolStyle Alchemist](https://franmer-shop.ru/tovar/plata-usilitelya-redox-dlya-stanciy-poolstyle-alchemist-1a5bea.html): 5 901 ₽, Россия
 - [Плоское уплотнение 5000-D](https://franmer-shop.ru/tovar/ploskoe-uplotnenie-5000-d-336255.html): 156 ₽, Австрия
 - [Пневмовыключатель PN для гидромассажной установки Standart 4, до 3,4 кВт, 380 В](https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-dlya-gidromassazhnoy-ustanovki-standart-4-do-3-4-ee87b7.html): 40 778 ₽
 - [Пневмовыключатель PN-220-3KW, для потребителей до 3,0 кВт, 220 В (встроенный предохранитель)](https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-220-3kw-dlya-potrebiteley-do-3-0-kvt-220-v-vstro-34f244.html): 44 754 ₽
@@ -403,9 +431,17 @@
 - [Поручень "П"- образный CROSSBAR из нерж. стали 316, с декоративными накладками](https://franmer-shop.ru/tovar/poruchen-p-obraznyy-crossbar-iz-nerzh-stali-316-s-dekorativnymi-naklad-f9623a.html): 23 332 ₽, Россия
 - [Поручень B (126х86х10), sus 304](https://franmer-shop.ru/tovar/poruchen-b-126h86h10-sus-304-b59144.html): 14 750 ₽, Россия
 - [Поручни для противотока BADU JET Smart, полукруглые, пара](https://franmer-shop.ru/tovar/poruchni-dlya-protivotoka-badu-jet-smart-polukruglye-para-67f072.html): 4 790 ₽, Германия
+- [Праймер Weld-On P-70 для труб ПВХ и ХПВХ, банка 473 мл](https://franmer-shop.ru/tovar/praymer-weld-on-p-70-dlya-trub-pvh-i-hpvh-banka-473-ml-b619cd.html): 1 558 ₽, США
 - [Пробка для дюзы Euro 1 1/2", наружная резьба, пластик](https://franmer-shop.ru/tovar/probka-dlya-dyuzy-euro-1-1-2-naruzhnaya-rezba-plastik-57f349.html): 957 ₽, Испания
 - [Пробка с уплотнительным кольцом для подключения пылесоса Hugo Lahme (нерж. сталь/бронза), арт. 3930020,3930200](https://franmer-shop.ru/tovar/probka-s-uplotnitelnym-kolcom-dlya-podklyucheniya-pylesosa-hugo-lahme-da694d.html): 5 650 ₽
+- [Провод ПВ-1 1,5 чёрный, одна медная жила](https://franmer-shop.ru/tovar/provod-pv-1-1-5-chernyy-odna-mednaya-zhila-6e7657.html): 30 ₽ за м
+- [Провод ПВС 2×1,5 гибкий, медный](https://franmer-shop.ru/tovar/provod-pvs-2-1-5-gibkiy-mednyy-ed118b.html): 70 ₽ за м
+- [Провод ПВС 3×0,75 гибкий, медный](https://franmer-shop.ru/tovar/provod-pvs-3-0-75-gibkiy-mednyy-05b1a2.html): 53 ₽ за м
 - [Провод ПВС 3×1,5 мм², ГОСТ, медный гибкий](https://franmer-shop.ru/tovar/provod-pvs-3-1-5-mm-gost-mednyy-gibkiy-84b90c.html): 97 ₽ за м
+- [Провод ПВС 5×1,5 гибкий, медный](https://franmer-shop.ru/tovar/provod-pvs-5-1-5-gibkiy-mednyy-7206c7.html): 161 ₽ за м
+- [Провод ПВС 5×4 гибкий, медный](https://franmer-shop.ru/tovar/provod-pvs-5-4-gibkiy-mednyy-ea9b75.html): 276 ₽ за м
+- [Провод ПВС 5×6 гибкий, медный](https://franmer-shop.ru/tovar/provod-pvs-5-6-gibkiy-mednyy-560a8d.html): 424 ₽ за м
+- [Провод ПуГВнг(А)-LS 1×6 белый, гибкий](https://franmer-shop.ru/tovar/provod-pugvng-a-ls-1-6-belyy-gibkiy-3abdfc.html): 88 ₽ за м
 - [Прожектор SM NEWFORM LED White Lights (пластик), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем](https://franmer-shop.ru/tovar/prozhektor-sm-newform-led-white-lights-plastik-35-vt-12-v-3000-lm-m2-1-ec81ba.html): 16 738 ₽
 - [Прожектор SM NEWFORM LED White Lights (серый), 35 Вт/12 В, 3000 лм/м2, 140 град., без ниши, кругл. рамка, с фланцами, уплотн. и кабелем](https://franmer-shop.ru/tovar/prozhektor-sm-newform-led-white-lights-seryy-35-vt-12-v-3000-lm-m2-140-8197e7.html): 19 401 ₽
 - [Прожектор SM Базовый LED White Lights (пластик), 20 Вт/12 В, с нишей, кругл. рамка, с фланцами, уплотн. и кабелем](https://franmer-shop.ru/tovar/prozhektor-sm-bazovyy-led-white-lights-plastik-20-vt-12-v-s-nishey-kru-b12d2c.html): 18 960 ₽
@@ -414,6 +450,7 @@
 - [Противоток BADU JET Smart без закладной, 40 м³/ч, 1,6 кВт, 230 В](https://franmer-shop.ru/tovar/protivotok-badu-jet-smart-bez-zakladnoy-40-m-ch-1-6-kvt-230-v-a958cf.html): 207 349 ₽, Германия
 - [Противоток Espa KIT NCCH, насос NADORSELF 300M, 3 кВт, 230 В, 53 м.куб/час](https://franmer-shop.ru/tovar/protivotok-espa-kit-ncch-nasos-nadorself-300m-3-kvt-230-v-53-m-kub-cha-76192f.html): 72 836 ₽, Испания
 - [Противоток встраиваемый Taifun Duo, пьезоуправление, пусковая мощность 3,4 кВт, рабочая мощность 2,6 (насос 2.2 кВт) (б/у)](https://franmer-shop.ru/tovar/protivotok-vstraivaemyy-taifun-duo-pezoupravlenie-puskovaya-moschnost-c36e90.html): 191 010 ₽
+- [Пульт гидромассажа Sirem Z35-6, 6 кнопок, врезной](https://franmer-shop.ru/tovar/pult-gidromassazha-sirem-z35-6-6-knopok-vreznoy-fd5d5a.html): 4 160 ₽, Франция
 - [Пульт дистанционного управления для лампы RGB LED](https://franmer-shop.ru/tovar/pult-distancionnogo-upravleniya-dlya-lampy-rgb-led-2b0687.html): 3 915 ₽, Германия
 - [Пульт управления RC-01 к фонарям арт.AV-23247 (LED до 5-ти ламп) и арт. AV-23827 (RGB до 2-х ламп)](https://franmer-shop.ru/tovar/pult-upravleniya-rc-01-k-fonaryam-art-av-23247-led-do-5-ti-lamp-i-art-08ee66.html): 6 915 ₽
 - [Пульт управления для LED GAS PAR56 SWITCH BOX](https://franmer-shop.ru/tovar/pult-upravleniya-dlya-led-gas-par56-switch-box-4a3f11.html): 2 615 ₽, Китай
@@ -468,7 +505,7 @@
 - [Средство дезинфицирующее: Кемохлор Т - таблетки (200 г), 1 кг](https://franmer-shop.ru/tovar/sredstvo-dezinficiruyuschee-kemohlor-t-tabletki-200-g-1-kg-c315e9.html): 1 102 ₽, Германия
 - [Стеновой проход 15 см, подкл. 50/63 мм, для дюз 2, для пленочных бассейнов (с резьбовыми буксами М5 из латуни)](https://franmer-shop.ru/tovar/stenovoy-prohod-15-sm-podkl-50-63-mm-dlya-dyuz-2-dlya-plenochnyh-basse-37236f.html): 3 394 ₽
 - [Сток донный (нерж. сталь/бронза), с боковым патрубком](https://franmer-shop.ru/tovar/stok-donnyy-nerzh-stal-bronza-s-bokovym-patrubkom-22c320.html): 19 903 ₽, Германия
-- [Счетчик потока станций PoolStyle Alchemist](https://franmer-shop.ru/tovar/schetchik-potoka-stanciy-poolstyle-alchemist-5c0c18.html): 2 609 ₽
+- [Счётчик потока для станций PoolStyle Alchemist](https://franmer-shop.ru/tovar/schetchik-potoka-dlya-stanciy-poolstyle-alchemist-5c0c18.html): 2 609 ₽, Россия
 - [Таймер электронный NKG3 AC 220В 16А](https://franmer-shop.ru/tovar/taymer-elektronnyy-nkg3-ac-220v-16a-1f23e6.html): 2 882 ₽
 - [Таймер электронный ТЭ-15 на din рейку EKF](https://franmer-shop.ru/tovar/taymer-elektronnyy-te-15-na-din-reyku-ekf-34f24c.html): 1 663 ₽
 - [Теплоизол. покрытие IZOSOLAR Geo Bubble Energy Guard с воздушными пузырьками на чашу "Драммен", размер: 7,5м на 3,5м](https://franmer-shop.ru/tovar/teploizol-pokrytie-izosolar-geo-bubble-energy-guard-s-vozdushnymi-puzy-3161a8.html): 43 900 ₽
@@ -505,6 +542,7 @@
 - [Тройник ПВХ 20 мм под клей, 90°, COMER](https://franmer-shop.ru/tovar/troynik-pvh-20-mm-pod-kley-90-comer-7d6383.html): 77 ₽, Италия
 - [Тройник ПВХ 25 мм под клей, 90°](https://franmer-shop.ru/tovar/troynik-pvh-25-mm-pod-kley-90-af1390.html): 40 ₽, Турция
 - [Тройник ПВХ 32 мм под клей, 90°, COMER](https://franmer-shop.ru/tovar/troynik-pvh-32-mm-pod-kley-90-comer-7d6383.html): 118 ₽, Италия
+- [Тройник ПВХ 40 мм под клей, 90°](https://franmer-shop.ru/tovar/troynik-pvh-40-mm-pod-kley-90-7a152d.html): 342 ₽, Италия
 - [Тройник ПВХ 50 × 32 × 50 мм под клей](https://franmer-shop.ru/tovar/troynik-pvh-50-32-50-mm-pod-kley-302b95.html): 292 ₽, Испания
 - [Тройник ПВХ 50 мм под клей, 90°](https://franmer-shop.ru/tovar/troynik-pvh-50-mm-pod-kley-90-6bf969.html): 215 ₽, Испания
 - [Тройник ПВХ 50 мм под клей, косой 45°, COMER](https://franmer-shop.ru/tovar/troynik-pvh-50-mm-pod-kley-kosoy-45-comer-4978a7.html): 698 ₽, Италия
@@ -516,13 +554,22 @@
 - [Тройник ПВХ 63×25 мм под клей, переходной 90°](https://franmer-shop.ru/tovar/troynik-pvh-63-25-mm-pod-kley-perehodnoy-90-a9a091.html): 390 ₽, Испания
 - [Тройник ПВХ 63×32 мм под клей, переходной 90°](https://franmer-shop.ru/tovar/troynik-pvh-63-32-mm-pod-kley-perehodnoy-90-43fe52.html): 329 ₽, Турция
 - [Тройник ПВХ 63×32 мм под клей, переходной 90°, COMER](https://franmer-shop.ru/tovar/troynik-pvh-63-32-mm-pod-kley-perehodnoy-90-comer-7d6383.html): 572 ₽, Италия
+- [Тройник ПВХ 75 мм под клей, 90°](https://franmer-shop.ru/tovar/troynik-pvh-75-mm-pod-kley-90-ca23cf.html): 1 019 ₽, Италия
 - [Тройник ПВХ 75 мм под клей, 90°, COMER](https://franmer-shop.ru/tovar/troynik-pvh-75-mm-pod-kley-90-comer-7e3662.html): 770 ₽, Италия
 - [Тройник ПВХ 90 мм под клей, 90°](https://franmer-shop.ru/tovar/troynik-pvh-90-mm-pod-kley-90-b43089.html): 2 854 ₽, Италия
 - [Труба жёсткая ПВХ ДКС для кабеля, 20 мм, длина 2 м, серая](https://franmer-shop.ru/tovar/truba-zhestkaya-pvh-dks-dlya-kabelya-20-mm-dlina-2-m-seraya-d19729.html): 104 ₽, Россия
 - [Труба и 3 фитинга для комплектации регулятора уровня Allfit (530312+1702250141+1702150211+512255)](https://franmer-shop.ru/tovar/truba-i-3-fitinga-dlya-komplektacii-regulyatora-urovnya-allfit-530312-718a9f.html): 11 869 ₽
+- [Труба ПВХ 20×1,5 мм под клей, длина 3 м, Aquademic](https://franmer-shop.ru/tovar/truba-pvh-20-1-5-mm-pod-kley-dlina-3-m-aquademic-ace80d.html): 59 ₽ за м, Россия
+- [Труба ПВХ 25×1,9 мм под клей, длина 3 м, Aquademic](https://franmer-shop.ru/tovar/truba-pvh-25-1-9-mm-pod-kley-dlina-3-m-aquademic-b4a69d.html): 63 ₽ за м, Россия
+- [Труба ПВХ 32×1,6 мм под клей, длина 3 м, Aquademic](https://franmer-shop.ru/tovar/truba-pvh-32-1-6-mm-pod-kley-dlina-3-m-aquademic-d7d453.html): 73 ₽ за м, Россия
+- [Труба ПВХ 40×1,9 мм под клей с раструбом, длина 3 м](https://franmer-shop.ru/tovar/truba-pvh-40-1-9-mm-pod-kley-s-rastrubom-dlina-3-m-6a0d2e.html): 108 ₽ за м
 - [Труба ПВХ 63×3,0 мм под клей, PN10, палка 3 м, Aquademic](https://franmer-shop.ru/tovar/truba-pvh-63-3-0-mm-pod-kley-pn10-palka-3-m-aquademic-fd3ed6.html): 197 ₽ за м, Россия
+- [Труба ПВХ 63×4,7 мм под клей, длина 3 м, Aquaviva](https://franmer-shop.ru/tovar/truba-pvh-63-4-7-mm-pod-kley-dlina-3-m-aquaviva-82cd69.html): 361 ₽ за м, Россия
 - [Труба ПВХ 75×5,6 мм под клей, длина 3 м, Aquaviva](https://franmer-shop.ru/tovar/truba-pvh-75-5-6-mm-pod-kley-dlina-3-m-aquaviva-82cd6a.html): 1 554 ₽, Россия
 - [Труба ПВХ 90×6,7 мм под клей, длина 3 м, Aquaviva](https://franmer-shop.ru/tovar/truba-pvh-90-6-7-mm-pod-kley-dlina-3-m-aquaviva-82cd6a.html): 2 233 ₽, Россия
+- [Трубка из полиэтилена 6×8 мм для насоса-дозатора](https://franmer-shop.ru/tovar/trubka-iz-polietilena-6-8-mm-dlya-nasosa-dozatora-b504d8.html): 159 ₽ за м
+- [Трубка матовая 4×6 мм для насоса-дозатора, полиэтилен](https://franmer-shop.ru/tovar/trubka-matovaya-4-6-mm-dlya-nasosa-dozatora-polietilen-8441ee.html): 230 ₽ за м
+- [Трубка напорная 4×6 мм для насоса-дозатора, полиэтилен](https://franmer-shop.ru/tovar/trubka-napornaya-4-6-mm-dlya-nasosa-dozatora-polietilen-ee033d.html): 138 ₽ за м
 - [Трубка насоса EMEC с креплением, перистальтическая, 2,2 л/ч](https://franmer-shop.ru/tovar/trubka-nasosa-emec-s-krepleniem-peristalticheskaya-2-2-l-ch-ddf3d0.html): 3 560 ₽, Италия
 - [Трубка насоса ETTR для станций PoolStyle Alchemist](https://franmer-shop.ru/tovar/trubka-nasosa-ettr-dlya-stanciy-poolstyle-alchemist-7a7a0d.html): 5 386 ₽, Россия
 - [Трубка насоса PoolStyle Alchemist для выносного блока](https://franmer-shop.ru/tovar/trubka-nasosa-poolstyle-alchemist-dlya-vynosnogo-bloka-48b7ee.html): 3 370 ₽, Россия
@@ -544,6 +591,7 @@
 - [Угольник ПВХ 32 мм под клей, 90°](https://franmer-shop.ru/tovar/ugolnik-pvh-32-mm-pod-kley-90-4d777b.html): 83 ₽, Испания
 - [Угольник ПВХ 50 мм под клей, 45°](https://franmer-shop.ru/tovar/ugolnik-pvh-50-mm-pod-kley-45-8ec3bc.html): 170 ₽, Испания
 - [Удлинитель для скиммера Ocean De Luxe "М5", (прямоугольный)](https://franmer-shop.ru/tovar/udlinitel-dlya-skimmera-ocean-de-luxe-m5-pryamougolnyy-638c2e.html): 14 109 ₽, Австрия
+- [УЗО ABB F202, 2 полюса, 16 А, 10 мА, тип AC](https://franmer-shop.ru/tovar/uzo-abb-f202-2-polyusa-16-a-10-ma-tip-ac-183adc.html): 4 316 ₽, Италия
 - [Ультрафиолетовая установка (пластик), на 13 м3/час, (США)](https://franmer-shop.ru/tovar/ultrafioletovaya-ustanovka-plastik-na-13-m3-chas-ssha-e05811.html): 108 856 ₽
 - [Ультрафиолетовая установка Elecro Steriliser UV-C E-PP-55, подкл. 50/63 мм, для потока до 16 м3/час, без датчика протока](https://franmer-shop.ru/tovar/ultrafioletovaya-ustanovka-elecro-steriliser-uv-c-e-pp-55-podkl-50-63-237ff4.html): 52 142 ₽
 - [Уменьшитель уровня рн воды: рH-минус гранулированный 1,5 кг](https://franmer-shop.ru/tovar/umenshitel-urovnya-rn-vody-rh-minus-granulirovannyy-1-5-kg-8897ff.html): 855 ₽, Германия
@@ -605,6 +653,8 @@
 - [Футорка латунная никелированная 1" × 3/4", VALTEC](https://franmer-shop.ru/tovar/futorka-latunnaya-nikelirovannaya-1-3-4-valtec-e055b4.html): 165 ₽, Китай
 - [Футорка латунная никелированная 1/2" × 1/4", VALTEC](https://franmer-shop.ru/tovar/futorka-latunnaya-nikelirovannaya-1-2-1-4-valtec-e055b4.html): 74 ₽, Китай
 - [Футорка латунная никелированная 1/2" × 3/8", TEBO](https://franmer-shop.ru/tovar/futorka-latunnaya-nikelirovannaya-1-2-3-8-tebo-5de4f8.html): 57 ₽, Китай
+- [Футорка латунная никелированная 1/2" × 3/8", VALTEC](https://franmer-shop.ru/tovar/futorka-latunnaya-nikelirovannaya-1-2-3-8-valtec-e1b63d.html): 54 ₽
+- [Футорка латунная никелированная 3/4" × 1/2", VALTEC](https://franmer-shop.ru/tovar/futorka-latunnaya-nikelirovannaya-3-4-1-2-valtec-e1b63d.html): 91 ₽
 - [Хомут для трубы 75–81 мм, с резиновой прокладкой, гайка М10](https://franmer-shop.ru/tovar/homut-dlya-truby-75-81-mm-s-rezinovoy-prokladkoy-gayka-m10-cf8924.html): 120 ₽
 - [Шаровой кран 3/4" с рычагом, внутренняя/наружная резьба](https://franmer-shop.ru/tovar/sharovoy-kran-3-4-s-rychagom-vnutrennyaya-naruzhnaya-rezba-6de047.html): 564 ₽, Россия
 - [Шаровой кран Mini 1/4" для станций Aqua Consulting](https://franmer-shop.ru/tovar/sharovoy-kran-mini-1-4-dlya-stanciy-aqua-consulting-b8e82b.html): 1 650 ₽, Германия
@@ -618,6 +668,7 @@
 - [Шланг Pharmed для насоса 1,6 л/ч станций Consulting, для pH](https://franmer-shop.ru/tovar/shlang-pharmed-dlya-nasosa-1-6-l-ch-stanciy-consulting-dlya-ph-b8e82b.html): 3 378 ₽, Германия
 - [Шланг для насоса 1,6 л/ч станций NOVUM BasicPro и EVO Double](https://franmer-shop.ru/tovar/shlang-dlya-nasosa-1-6-l-ch-stanciy-novum-basicpro-i-evo-double-818f96.html): 2 040 ₽
 - [Шланг для подмеса воздуха для противотока для арт. 7309150](https://franmer-shop.ru/tovar/shlang-dlya-podmesa-vozduha-dlya-protivotoka-dlya-art-7309150-c4cc7c.html): 635 ₽, Германия
+- [Шланг питьевой ПВХ 4×6 мм, однослойный](https://franmer-shop.ru/tovar/shlang-pitevoy-pvh-4-6-mm-odnosloynyy-757c1f.html): 21 ₽ за м
 - [Штанга телескопическая AstralPool Blue Line 1,8–3,6 м, алюминий](https://franmer-shop.ru/tovar/shtanga-teleskopicheskaya-astralpool-blue-line-1-8-3-6-m-alyuminiy-7e7c08.html): 3 276 ₽
 - [Щетка для дна "Люксус"](https://franmer-shop.ru/tovar/schetka-dlya-dna-lyuksus-5665be.html): 2 210 ₽, Германия
 - [Щит пластиковый навесной ЩРН-П-12 IP41 черная прозрачная дверь](https://franmer-shop.ru/tovar/schit-plastikovyy-navesnoy-schrn-p-12-ip41-chernaya-prozrachnaya-dver-1cebc3.html): 1 842 ₽
