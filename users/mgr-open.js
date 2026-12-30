@@ -96,7 +96,7 @@ html.ofc1b .officeBody #frOpen1c .o1Main{padding:9px 44px 10px 12px!important;bo
 html.ofc1b .officeBody #frOpen1c .o1Sub{font-size:12px!important;font-weight:400!important;color:#6b6b6b!important}
 html.ofc1b .officeBody #frOpen1c .o1Go{font-size:13px!important;font-weight:600!important;color:#384bd2!important}html.ofc1b .officeBody #frOpen1c .o1Go.o1Mute{color:#6b6b6b!important;font-weight:400!important}
 html.ofc1b .officeBody #frOpen1c .o1Hide{right:0;top:0;padding:0!important;background:none!important;box-shadow:none!important;color:#6b6b6b!important;font-weight:400!important}
-html:not(.k150) .officeBody.o1Same .ofCard,.k150 .officeBody.o1Same .ofCard>.ofCardTop,.k150 .officeBody.o1Same .ofCard>small{display:none!important}
+.officeBody.o1Same .ofCard{display:none!important}
 /* аналоги в плашке под плитками */
 #frStock.o1Live>:not(summary):not(#frIn1c){display:none!important}#frStock:not(.o1Live)>#frIn1c{display:none!important}
 #frIn1c{animation:o1In .28s ease-out;font-family:inherit}@keyframes o1In{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#frIn1c{animation:none}}
@@ -149,22 +149,10 @@ function mount(){
  first.before(box);return true
 }
 /* менеджер сам открыл это же КП: вторая такая же карточка под поиском не нужна */
-let ownN='';
-function same(){const w=box.closest('.officeBody'),n=String(window.frQuote?.reviewContext?.()?.num||'');
- if(K150&&n!==ownN){ownN=n;if(n&&live&&now()?.num!==n)setTimeout(own,0)} /* №150: нашли другое КП, аналоги дальше по нему */
- if(w)w.classList.toggle('o1Same',!!n&&visible().some(e=>e.num===n))}
+function same(){const w=box.closest('.officeBody'),n=String(window.frQuote?.reviewContext?.()?.num||'');if(w)w.classList.toggle('o1Same',!!n&&visible().some(e=>e.num===n))}
 /* ---- галочка на плитке «Аналоги»: у спецификации, открытой в 1С, есть аналоги. Нажатие открывает их, как «Открыть аналоги» на карточке ---- */
 const tileOf=()=>document.querySelector('#frManagerLaunch>button[data-tab=stock]');
 const inCab=()=>!!window.frQuote?.reviewContext?.()?.num;
-/* №150 (30.12): КП, которое человек нашёл сам, важнее спецификации, открытой в 1С. Её аналоги открываются кнопкой на карточке «Открыто в 1С» */
-const K150=window.frIsoOffice>0; /* менеджерам: true здесь и в manager-layout-v81.js */
-let via=false;
-function own(force){
- const n=String(window.frQuote?.reviewContext?.()?.num||'');if(!n)return false;
- const e=visible().find(x=>x.num===n);
- if(e&&res.get(e.id)?.n>0){if(force||live)pick(e)}else if(live)leave();
- return true
-}
 const lit=()=>[now(),...visible()].find(e=>e&&res.get(e.id)?.n>0);
 const glow=$1('div');glow.id='frGlow';glow.setAttribute('aria-hidden','true');
 function frame1(){ /* на телефоне виджет во весь экран: свечение по краю экрана; на компьютере по краю самого виджета */
@@ -183,12 +171,6 @@ function lamp(){
 }
 document.addEventListener('click',ev=>{ /* дальше плитка работает сама, как все: раскрывает плашку раздела и остаётся под пальцем */
  const b=ev.target.closest?.('#frManagerLaunch>button');if(!b||b!==tileOf()||anClosed)return;
- if(via)return;
- if(K150&&inCab()){
-  const was=live&&now()?.num!==String(window.frQuote.reviewContext().num);own(true);
-  if(was&&onStock()&&st0()?.open){ev.stopPropagation();ev.preventDefault()} /* смотрел спецификацию из 1С: первое нажатие переводит на своё КП, а не сворачивает */
-  return
- }
  const e=want&&now()||lit()||now();
  if(!e||res.get(e.id)?.n===0&&inCab()){leave();return} /* по открытой в 1С аналогов нет, а в кабинете открыто другое КП: его аналоги */
  pick(e)
@@ -250,7 +232,7 @@ function draw(){
  if(had)items.querySelector('[data-o1="'+had+'"]')?.focus({preventScroll:true});
  const e=now(),r=e&&res.get(e.id),list1=!!e&&doneId===e.id&&r?.n>0;
  if(e)forWho.replaceChildren('По спецификации, открытой в 1С: ',$1('b',title(e)),e.cl&&e.num?', КП № '+e.num:'');
- forWho.hidden=!e||!K150&&L.length>1;say.hidden=list1;again.hidden=!r?.fail;
+ forWho.hidden=!e||L.length>1;say.hidden=list1;again.hidden=!r?.fail;
  if(!list1&&e)say.textContent=r?.fail?'Аналоги не загрузились.':r?.n>0?'Подбираю аналоги…':word(e)[0]==='Открыть аналоги'?'Подбираю аналоги…':word(e)[0]+(r?.n===0?'.':'');
  if(frame){frame.hidden=!list1;fit()}
  const held=tabs.contains(document.activeElement);
@@ -265,7 +247,7 @@ function pick(e){
 }
 function show(e){
  pick(e);const s=st0(),b=tileOf();if(!s)return;
- if(onStock())s.open=true;else if(b){via=true;try{b.click()}finally{via=false}}
+ if(onStock())s.open=true;else if(b)b.click();
  const y=s.getBoundingClientRect().top;if(y>innerHeight-160)scrollBy({top:y-innerHeight+320,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
 /* ---- подбор: один за раз, всегда самая последняя открытая ---- */
@@ -320,7 +302,7 @@ async function loop(){
   if(Date.now()-t0<300)await wait(300)
  }
 }
-window.frOpen1c={doc,fit,own};
+window.frOpen1c={doc,fit};
 if($('frWork'))new MutationObserver(()=>{if(live&&!onStock())leave()}).observe($('frWork'),{attributes:true,attributeFilter:['data-manager-tab']}); /* открыли другой раздел */
 document.addEventListener('frClearSheet',()=>{if(anClosed){list=[];leave(true);frame?.remove();frame=win=null;draw()}});
 loop()
