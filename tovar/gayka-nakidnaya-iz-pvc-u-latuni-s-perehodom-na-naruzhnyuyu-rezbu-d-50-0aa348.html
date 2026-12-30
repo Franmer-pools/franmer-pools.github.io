@@ -22,7 +22,7 @@
 .pnall{color:var(--acc,var(--blue));font-weight:600}.pnear p{margin:14px 0 0}
 .ptext{max-width:75ch;padding-block:18px 4px}.ptext h2{font-size:20px;margin:16px 0 8px}.ptext p{margin:0 0 10px}
 </style>
-<link rel="stylesheet" href="../oblik.css?v=yad45">
+<link rel="stylesheet" href="../oblik.css?v=yad46">
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
     (function(m,e,t,r,i,k,a){
@@ -54,16 +54,16 @@ function live(){var H='https:/'+'/vm2612045462.vds.ru';return j(H+'/q.json').cat
 /* нет ни одной штуки — товара на сайте нет (Артём 24.12). Страница из поиска ещё могла остаться до утренней сборки */
 function gone(){var h=el.querySelector('h1').textContent,b=document.querySelector('.pcrumbs a:last-of-type'),u=b?b.getAttribute('href'):'../',m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);
  var t=document.querySelector('.ptext');if(t)t.remove();el.className='pcard pgone';el.innerHTML='<div><h1></h1><p class="pstk no">Этот товар закончился</p><a class="btn main">Посмотреть похожие</a></div>';el.querySelector('h1').textContent=h;el.querySelector('a').href=u+'#catalog'}
-function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!se)return;el.dataset.q=q;el.dispatchEvent(new Event('fr-ost'));if(q>0){se.textContent='В наличии: '+q+' шт';se.className='pstk'}else gone()}
+function left(q){var se=document.getElementById('pst');if(typeof q!=='number'||!se)return;el.dataset.q=q;var e=el.dataset.ed,g=+el.dataset.shag||1;if(e){q=Math.floor(Math.floor(q+1e-6)/g)*g;el.dataset.q=q}el.dispatchEvent(new Event('fr-ost'));if(q>0){se.textContent='В наличии: '+q+' '+(e||'шт');if(g>1)se.insertAdjacentHTML('beforeend','<small class="rod">Палка '+g+' м</small>');se.className='pstk'}else gone()}
 /* сервер отдаёт прежний список и только потом берёт новый из 1С: спрашиваем ещё раз */
 var T='';function again(){var t=T;setTimeout(function(){live().then(function(q){if(T!==t)left(q[id])})},4000)}
 Promise.all([j('../montazh/retail.json').catch(function(){return {}}),j('../patch.json').catch(function(){return {}}),live()]).then(function(a){
  var r=a[0][id],s=(a[1].set||{})[id]||{},q=typeof a[2][id]==='number'?a[2][id]:'z' in el.dataset?0:s.q,p=null;
  if(r&&!r.off&&r.r)p=r.rs||r.r;
  var pe=document.getElementById('ppr');
- if(p!=null&&pe)pe.textContent=rub(p);
+ if(p!=null&&pe){pe.textContent=rub(p);if(el.dataset.ed)pe.insertAdjacentHTML('beforeend','<small class="per"> за '+(el.dataset.ed==='м'?'м':'упаковку')+'</small>')}
  if(p==null&&pe&&Object.keys(a[0]).length){pe.textContent='Цена по запросу';pe.className='ppr none'}
  left(q);if(!(q<=0))again()
 });})();
 </script>
-<script src="../shapka.js?v=0c2becf" defer></script><script src="../tovar.js?v=de68b8f" defer></script><script src="../golos.js?v=b271102" defer></script><script src="../kartochka.js?v=be4b355" defer></script></body></html>
+<script src="../shapka.js?v=6527ecd" defer></script><script src="../tovar.js?v=6e02f8b" defer></script><script src="../golos.js?v=b271102" defer></script><script src="../kartochka.js?v=be4b355" defer></script></body></html>
