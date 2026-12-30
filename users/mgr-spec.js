@@ -714,7 +714,7 @@ async function write(){
  const miss=W.map(w=>({s:w.sec||'',w:w.what})),note=[p.note.trim(),W.length?'Дописать: '+W.map(w=>w.what+(w.say?' («'+w.say+'»)':'')).join('; '):''].filter(Boolean).join('\n').slice(0,990);
  busy=1;p.sent=1;const v=el('div',null,'ask'),vd=el('div'),t0=Date.now(),vs=el('p','');add(vd,el('b','Записываю в 1С…'),vs);v.append(vd);root.append(v);const tm=setInterval(()=>{vs.textContent=Math.floor((Date.now()-t0)/1000)+' с'},500);
  const r=await api('sp=new',{rid:p.rid,office:window.frOffice||0,zv:isK(p)?BL:p.id,...(isK(p)?{kp:p.id.slice(2)}:{}),note,client:p.test?{k:p.clients[0]?.k}:p.ck?{k:p.ck}:{new:p.name.trim(),make:1},zero:p.zero?1:0,...(p.d.fix?{ver:p.d.fix.ver}:{}),loc:p.loc,dist:p.dist||0,col:p.col,beton:p.beton,pereliv:p.pereliv,miss,
-  rows:order(p.rows).filter(z=>z.sv?live(z)||z.p||price(z)||'dk'.includes(z.sv):true).map(z=>({k:z.k,q:z.q||0,p:auto(z)?0:z.p||z.own||0,d:z.d||0,...(z.an?{an:1}:{}),...(z.kp&&z.p===z.kp?{kp:1}:{}),...(z.x?{x:1}:{}),...(z.man?{man:1}:{}),...(z.ns?{sec:z.sec}:{})}))},150000);
+  rows:order(p.rows).filter(z=>z.sv?live(z)||z.p||price(z)||'dk'.includes(z.sv):true).map(z=>({k:z.k,q:z.q||0,p:auto(z)?isK(p)?price(z):0:z.p||z.own||0,d:z.d||0,...(z.an?{an:1}:{}),...(z.kp&&z.p===z.kp?{kp:1}:{}),...(z.x?{x:1}:{}),...(z.man||isK(p)&&auto(z)?{man:1}:{}),...(z.ns||isK(p)?{sec:z.sec}:{})}))},150000);
  clearInterval(tm);busy=0;v.remove();if(p!==S)return;
  if(!r){say('Ответ от 1С не пришёл. Нажмите «Создать КП в 1С» ещё раз, второе КП не появится.');return}
  if(!r.ok){
@@ -731,7 +731,6 @@ function done(r,p,W){
  place();calls=calls.filter(c=>c.id!==p.id);const w=el('div',null,'ask'),d=el('div'),n=el('b','КП № '+r.num+(r.fixed?' исправлено':' создано')+' в 1С','big'),cp=btn('Скопировать номер',async()=>{try{await navigator.clipboard.writeText(String(r.num));cp.textContent='Скопировано'}catch{cp.textContent='№ '+r.num}});
  add(d,n,el('p',(p.test?'Тест Claude':r.client||p.name)+', '+r.n+' '+pl(r.n,'строка','строки','строк')+', '+n2.format(Number(r.sum)||0)+' ₽'));
  if(p.rows.some(z=>live(z)&&z.sv&&'mpwz'.includes(z.sv)))add(d,Object.assign(el('p','Монтаж посчитан примерно. Откройте КП в 1С и проверьте раздел «Монтаж оборудования».','msg')));
- if(isK(p))add(d,el('p',kn(p)+' осталось прежним.'));
  if(W.length)add(d,el('p','Допишите в этом же КП: '+W.map(x=>x.what+(x.sec?' (раздел «'+(p.d.sec.find(s=>s.c===x.sec)?.n||x.sec)+'»)':'')).join('; ')+'.'));
  if(r.newclient)add(d,el('p','Клиент добавлен в 1С. Телефон и адрес впишите в его карточку.'));if(r.noresp)add(d,el('p','Ответственный не заполнен. Укажите менеджера в 1С.'));if(r.noprice)add(d,el('p','Без цены: '+r.noprice+'. Поставьте цену в 1С.'));
  if(r.head===0)add(d,el('p','Серия, цвет или место чаши записались не полностью. Проверьте их в КП.'));if(!r.checked)add(d,el('p','Проверьте состав и сумму в 1С: прочитать КП обратно не удалось.'));if(r.fixed)add(d,el('p','Если КП открыто в 1С, закройте его и откройте заново.'));
