@@ -1,7 +1,7 @@
 /* FRANMER 30.12: язычок «Последние» под поиском виджета менеджера: до 10 последних КП, номер и ФИО.
    Артём 30.12: «оставляй последние запросы в списке… 10 последних… Вот такой открывай язычок, чтобы менеджер смотрел, что он там запрашивал. В идеале, конечно, чтобы он не запрашивал… все остальное затирается».
    Список держит сервер (/posled) по коду входа: сюда попадает и то, что искали здесь, и КП, с которым работали в 1С. На устройстве ничего не хранится, имён в этом файле нет.
-   Живёт в своём теневом слое: стили кабинета на него не действуют. Фон белый (Артём 30.12: «Ставь белый фон»). Подключён на /officeR и /officeSh; настоящим менеджерам отдельно, строкой в mgr.html (frPosledMgr).
+   Живёт в своём теневом слое: стили кабинета на него не действуют. Фон белый (Артём 30.12: «Ставь белый фон»). Подключён на /officeR и /officeSh; настоящим менеджерам строкой в mgr.html (frPosledMgr); там же владельцу, если он открыл /users/mgr.html?office=1 или 2.
    Нажатие на строку: сразу экран «Создать КП» с этим КП (frSpec.kp из №151), а под ним обычный поиск, чтобы в виджете стояло оно же. */
 (function(){
 'use strict';
@@ -22,8 +22,8 @@ button{font:inherit;color:inherit;margin:0;border:0;background:none;padding:0;cu
 @container(min-width:560px){.l.two{grid-auto-flow:column;grid-template-rows:repeat(var(--n,5),auto);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.t .v{transition:none}.r.go em::before{animation-duration:3s}}`;
 let host,tab,pan,body,form,inp,L=[],code='',open=false,seq=0,busy=0,going='',goT=0,cur='',sent={},ready=false,fail='',Z=null;   /* Z: порядок строк на время открытия, чтобы список не прыгал под пальцем */
-const iso=()=>window.frIsoOffice>0,on=()=>iso()||!!window.frPosledMgr&&typeof anActor==='object'&&anActor?.r==='m'&&!(typeof anTest!=='undefined'&&anTest);
-const q=()=>'/posled'+(iso()?'?office='+window.frIsoOffice:'');
+const ofn=()=>window.frIsoOffice>0?window.frIsoOffice:typeof officeNo!=='undefined'&&officeNo>0?officeNo:0,iso=()=>ofn()>0,on=()=>iso()||!!window.frPosledMgr&&typeof anActor==='object'&&anActor?.r==='m'&&!(typeof anTest!=='undefined'&&anTest);
+const q=()=>'/posled'+(iso()?'?office='+ofn():'');
 const sess=()=>typeof anFetch==='function'&&typeof anSession==='function'&&anSession()&&typeof anActor==='object'&&anActor?.c;
 const now=()=>String(window.frQuote?.reviewContext?.()?.num||'');
 async function ask(n){

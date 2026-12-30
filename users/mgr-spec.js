@@ -512,7 +512,7 @@ async function altLoad(){
  try{
   const rt=await anFetch('../montazh/retail.json',18000,new AbortController().signal);if(!rt||typeof rt!=='object')return;
   const C=new Map();for(const o of Object.values(rt)){if(!o||o.off||!o.name||!Array.isArray(o.ref))continue;const c=classify(o.name);if(c)for(const k of o.ref)if(k)C.set(k,c)}
-  const zk=await anZak(Promise.resolve(rt),new AbortController().signal).catch(()=>null),E=new Map();let lim=0;const K=[...C.keys()],L=[];for(let i=0;i<K.length;i+=60){const r=await api('sp=ost',{k:K.slice(i,i+60),alt:1},40000);if(!r?.ok||!Array.isArray(r.alt))return;lim=r.lim===156?1:0;for(const x of r.alt){if(zk&&!E.has(x.id)){const e=rt[x.id],z=e&&priceOf(x.id,e.r1c>0?e.r1c:null,e.tier||1,null,rt);E.set(x.id,z?anRM(e,z):null)}L.push({x,c:C.get(x.k),q:r.q[x.k]||0,e:E.get(x.id)||null})}}
+  const zk=await anZak(Promise.resolve(rt),new AbortController().signal).catch(()=>null),E=new Map();let lim=0;const K=[...C.keys()],L=[];for(let i=0;i<K.length;i+=60){const r=await api('sp=ost',{k:K.slice(i,i+60),alt:1},40000);if(!r?.ok||!Array.isArray(r.alt))return;lim=r.lim===156?1:0;for(const x of r.alt){if(zk&&!E.has(x.id)){const e=rt[x.id],z=e&&priceOf(x.id,e.r1c>0?e.r1c:null,e.tier||1,null,rt);E.set(x.id,z||e?.lm||e?.pr>0?anRM(e,z||{R:0}):null)}L.push({x,c:C.get(x.k),q:r.q[x.k]||0,e:E.get(x.id)||null})}}
   AL={t:Date.now(),L,z:zk?1:0,lim,K:new Map(L.map(y=>[y.x.k,y]))};S?.rows?.forEach(r=>{const y=r.an&&AL.K.get(r.k);if(y)[r.am,r.lt]=altL(y.x)});if(root&&S?.st==='ok'){if(isK(S)&&!S.k1&&!S.find&&!S.eye)panel();else{S.rows.forEach(r=>{r.at?.();r.pt?.()});sums()}}
  }catch{}finally{alw=0}
 }
