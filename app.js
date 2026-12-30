@@ -288,7 +288,7 @@ $('cbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.q
 $('cbody').addEventListener('focusin',e=>{if(e.target.dataset.qm)e.target.select()});
 $('cbody').addEventListener('input',e=>{if(e.target.dataset.qm){const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v}});
 /* оплаченный заказ виден в корзине 30 дней: номер и вход на его экран */
-function zakLine(){const z=zakLS().find(x=>x.st==='paid'&&/^[\w-]{16,64}$/.test(x.t)&&(!x.at||Date.parse(x.at)>Date.now()-30*864e5));if(!z)return;const a=document.createElement('a');a.className='ozak';a.href=ROOT+'zakaz.html#'+z.t;a.innerHTML='<b></b><span>Открыть</span>';a.firstChild.textContent='Ваш заказ № '+z.no+' оплачен';$('cbody').prepend(a)}
+function zakLine(){const z=zakLS().find(x=>x.st==='paid'&&/^[\w-]{16,64}$/.test(x.t)&&(!x.at||Date.parse(x.at)>Date.now()-30*864e5));if(!z)return;const a=document.createElement('a');a.className='ozak';a.href=ROOT+'zakaz.html';/* код не в ссылке: страницу записывает Вебвизор, а zakaz.html сам знает последний заказ */a.innerHTML='<b></b><span>Открыть</span>';a.firstChild.textContent='Ваш заказ № '+z.no+' оплачен';$('cbody').prepend(a)}
 function drawCart(){
   const L=lines(),t=totals(),fi=document.activeElement,fm=fi&&fi.dataset&&fi.dataset.qm&&$('cbody').contains(fi)?[fi.dataset.qm,fi.value,fi.selectionStart]:null;
   $('of').hidden=!L.length;$('cshare').hidden=!canShare||!L.length;
@@ -816,8 +816,10 @@ function payShow(j){
   else payBox('wait','Ждём ответ банка',['Банк ещё не подтвердил оплату. Если вы уже заплатили, второй раз платить не нужно.'],[['Проверить ещё раз',()=>payCheck(j.t)]]);
 }
 /* no — вернулись со страницы оплаты без подтверждения: один раз спрашиваем сервер и говорим, что оплата не прошла */
+/* код заказа отправляем в теле запроса: в адресе он остался бы в журнале сервера. Сервер ещё старый (до ZK_V 2) — спрашиваем по-прежнему */
+const zakAsk=(t,ms)=>payApi('/stock?pay=status',{t},ms).then(j=>j&&j.st?j:Promise.reject()).catch(()=>payApi('/stock?pay=status&t='+encodeURIComponent(t),null,ms));
 function payCheck(t,n,no){n=n||0;if(!n)payBox('wait','Проверяем оплату',['Это займёт несколько секунд.'],[]);
-  payApi('/stock?pay=status&t='+encodeURIComponent(t)).catch(()=>({st:'wait'})).then(j=>{
+  zakAsk(t).catch(()=>({st:'wait'})).then(j=>{
     if((!j||!j.st||j.st==='wait')&&n<(no?1:8))return setTimeout(()=>payCheck(t,n+1,no),3000);
     if(no&&(!j||!j.st||j.st==='wait'))return payShow({st:'fail'});
     payShow(Object.assign({st:'wait'},j,{t}))})}
@@ -899,12 +901,12 @@ let RAZ='';try{const m=location.hash.match(/^#raz=([\w-]{20,64})$/);if(m){sessio
 const razEnd=()=>{RAZ='';try{sessionStorage.removeItem('fr-raz')}catch(e){}};
 function razGo(id){const go=()=>{if(!byId[id])return;C={[id]:1};save();syncCart();if(!$('cdlg').open)$('cartb').click();else drawCart()};D?go():window.addEventListener('franmer:ready',go,{once:true})}
 if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':'')+(RAZ?'&one='+encodeURIComponent(RAZ):''),null,8000).then(j=>{if(RAZ&&!(j&&j.on&&j.raz)){razEnd();if(j&&j.on===false){const f=()=>setTimeout(()=>payBox('fail','Эта ссылка больше не действует',['По ней уже заплатили или закончился её срок. Сделайте новую на закрытой странице.'],[]),300);D?f():window.addEventListener('franmer:ready',f,{once:true})}}if(j&&j.on){PAY.on=true;$('omail').required=true;SHIP.on=CARS&&!!j.ship;SHIP.q=null;SHIP.key='';if($('cdlg').open&&!$('of').hidden)drawCart();if(RAZ&&j.raz)razGo(j.raz)}}).catch(()=>{});
-window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),q=u.searchParams,rk=q.get('InvId')&&q.get('Shp_t'),t=q.get('pay')||rk;if(!t||!/^[\w-]{16,64}$/.test(t))return;
+window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),q=window.__RKQ?new URLSearchParams(window.__RKQ):u.searchParams,rk=q.get('InvId')&&q.get('Shp_t'),t=q.get('pay')||rk;if(!t||!/^[\w-]{16,64}$/.test(t))return;
  /* возврат из Робокассы: подпись приходит только после оплаты; верим не ей, а серверу */
- const no=!!rk&&!q.get('SignatureValue');for(const k of['pay','OutSum','InvId','SignatureValue','Culture','IsTest','Shp_t'])q.delete(k);history.replaceState(history.state,'',u.href);payCheck(t,0,no)},{once:true});
+ const no=!!rk&&!q.get('SignatureValue');for(const k of['pay','OutSum','InvId','SignatureValue','Culture','IsTest','Shp_t'])q.delete(k);if(!window.__RKQ)history.replaceState(history.state,'',u.href);window.__RKQ='';payCheck(t,0,no)},{once:true});
 /* не вернулись со страницы оплаты сами (СБП: банк открыл своё приложение, человек потом зашёл на сайт заново): спрашиваем сервер и открываем заказ */
-{let at=0;const look=()=>{let t='';try{t=localStorage.getItem(PK)||''}catch(e){}if(COPY||PAY.busy||!/^[\w-]{16,64}$/.test(t)||new URL(location.href).searchParams.get('Shp_t')||Date.now()-at<4000)return;const z=zakLS().find(x=>x.t===t);if(z&&Date.parse(z.at)<Date.now()-3*864e5)return;at=Date.now();
-  payApi('/stock?pay=status&t='+encodeURIComponent(t),null,15000).then(j=>{if(!j||localStorage.getItem(PK)!==t)return;if(j.st==='paid')payShow(Object.assign({},j,{t}));else if(j.st==='fail')localStorage.removeItem(PK)}).catch(()=>{})};
+{let at=0;const look=()=>{let t='';try{t=localStorage.getItem(PK)||''}catch(e){}if(COPY||PAY.busy||!/^[\w-]{16,64}$/.test(t)||window.__RKQ||new URL(location.href).searchParams.get('Shp_t')||Date.now()-at<4000)return;const z=zakLS().find(x=>x.t===t);if(z&&Date.parse(z.at)<Date.now()-3*864e5)return;at=Date.now();
+  zakAsk(t,15000).then(j=>{if(!j||localStorage.getItem(PK)!==t)return;if(j.st==='paid')payShow(Object.assign({},j,{t}));else if(j.st==='fail')localStorage.removeItem(PK)}).catch(()=>{})};
  window.addEventListener('franmer:ready',()=>setTimeout(look,600),{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});addEventListener('pageshow',e=>{if(e.persisted)look()})}
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
   const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;

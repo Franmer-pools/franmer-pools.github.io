@@ -16,7 +16,7 @@ const box=document.getElementById('zk'),HOST='https:/'+'/vm2612045462.vds.ru',K=
 let T='',tm=0,n=0;
 const code=()=>{const m=/^#([\w-]{16,64})$/.exec(location.hash);return m?m[1]:(LS().find(x=>x.st==='paid')||{}).t||''};
 function ask(){clearTimeout(tm);const t=T,c=new AbortController(),k=setTimeout(()=>c.abort(),20000);
-  fetch(HOST+'/stock?pay=status&t='+encodeURIComponent(t),{cache:'no-store',signal:c.signal}).then(r=>r.json()).catch(()=>null).then(j=>{clearTimeout(k);if(t===T)show(j)})}
+  fetch(HOST+'/stock?pay=status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t}),cache:'no-store',signal:c.signal}).then(r=>r.json()).then(j=>j&&j.st?j:Promise.reject()).catch(()=>fetch(HOST+'/stock?pay=status&t='+encodeURIComponent(t),{cache:'no-store',signal:c.signal}).then(r=>r.json())).catch(()=>null).then(j=>{clearTimeout(k);if(t===T)show(j)})}
 function show(j){n++;const S=LS().find(x=>x.t===T)||{};
   if(!j||!j.st){if(S.st==='paid'&&S.j)draw(S.j,S);else if(!box.querySelector('[data-net]'))box.innerHTML=top('wait','Нет связи с магазином','<p class="at" data-net>Пробуем ещё раз. Если вы уже заплатили, второй раз платить не нужно.</p>');tm=setTimeout(ask,Math.min(30000,4000*n));return}
   if(j.st==='paid'){const o=Object.assign({},j);put(T,{st:'paid',no:j.n||j.no,j:o});draw(o,S);
