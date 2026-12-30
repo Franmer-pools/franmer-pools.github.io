@@ -506,7 +506,7 @@ function shipDraw(){wayDraw();shipSrv();
 /* раскрыты оба блока, подсвечен всегда ровно один */
 function wayDraw(){const y=SHIP.y,d=shipCar();$('osy').checked=y;$('os0').checked=!y;$('owy').classList.toggle('on',y);$('owp').classList.toggle('on',!y);$('owyp').textContent=''}
 /* цена машины от количества не зависит, пока груз влезает в обычный кузов: больше 20 штук, 500 кг или длинное — спрашиваем с количеством */
-const carKg=I=>I.reduce((n,x)=>{const r=SHIP.ru&&SHIP.ru[x.id];return n+x.q*(r&&r[0]>0?+r[0]:0)},0),carKey=(a,I)=>a+'|'+JSON.stringify(SHIP.long||I.reduce((n,x)=>n+x.q,0)>20||carKg(I)>5e5?I:I.map(x=>x.id));
+const carKg=I=>I.reduce((n,x)=>{const r=SHIP.ru&&SHIP.ru[x.id];return n+x.q*(r&&r[0]>0?+r[0]:0)},0),carKey=(a,I)=>a+'|'+JSON.stringify(SHIP.long||I.reduce((n,x)=>n+x.q,0)>5||carKg(I)>15e3?I:I.map(x=>x.id));
 function shipAsk(){if(est()){SHIP.q={car:{ok:true,sum:EST.car},truck:{ok:true,sum:EST.truck}};return}
   /* регион считаем уже по городу, машины только по адресу с домом */
   if(!SHIP.c||!far()&&!SHIP.a){SHIP.q=null;SHIP.key='';SHIP.rg=null;SHIP.busy=false;return}
