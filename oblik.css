@@ -182,6 +182,7 @@ dialog{border-radius:30px 30px 0 0}
 
 /* Franmer Shop · лёгкие поверхности, отдельные области касания */
 :root {
+  --kup:linear-gradient(150deg,#4a72d0 0%,#4c72cd 48%,#436abc 100%); /* синий «В корзину» везде: на 15% светлее первого (Артём 30.12), белый текст 4,5 и выше */
   --ice-ink:#193e78;
   --ice-fill:linear-gradient(155deg,rgba(244,250,255,.97),rgba(211,231,255,.91));
   --ice-edge:inset 0 1px 0 #ffffffeb,inset 0 -1px 2px #30579508,0 2px 6px #2c508407;
@@ -224,9 +225,9 @@ body .store-card .buy{container-type:inline-size}
  body .store-card .buy .qty span[data-count]::before{content:none}
 }
 body .cartbar button{
-  background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);
+  background:var(--kup);
   color:#fff;font-size:15px;font-weight:700;border:0;
-  box-shadow:0 5px 20px rgba(34,80,176,.28);gap:8px;padding:6px 7px 6px 16px;
+  box-shadow:0 5px 20px rgba(52,92,184,.24);gap:8px;padding:6px 7px 6px 16px;
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
 }
 body #cartbt{min-width:0;text-align:left;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
@@ -234,7 +235,7 @@ body #cartgo>span:last-child{background:#fff;box-shadow:none;border-radius:24px;
 @media(max-width:399px){body .cartbar button{font-size:14px;padding-left:12px}body #cartgo>span:last-child{padding-inline:10px}}
 @media(hover:hover){
  body .buy .add:hover,body .more:hover,body .obtn .go:hover,body .btn.main:hover,body.storefront-home .store-hero .btn.main:hover{background:#d2e6ff;filter:none}
- body .cartbar button:hover{background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);filter:brightness(.94)}
+ body .cartbar button:hover{background:var(--kup);filter:brightness(.94)}
  body .qty button:hover{color:#0c3863;filter:brightness(.96)}
 }
 body .qty button:active,body .buy .add:active,body #cartgo:active{filter:brightness(.93)}
@@ -745,8 +746,8 @@ body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0
 #cdlg .of .opm .shc{grid-template-columns:22px 1fr;gap:8px;padding:8px 10px}
 #cdlg .opm .sn i{font-size:11.5px;line-height:1.25}
 /* «В корзину» у открытого товара (запасное окно и карточка внутри корзины) такая же синяя, как на его странице (Артём 30.12) */
-body #dlg .dbody>.buy>.add,body #ldlg .lpay .buy .add{background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);color:#fff;border:0;font-weight:700;box-shadow:0 4px 14px rgba(34,80,176,.24)}
-@media(hover:hover){body #dlg .dbody>.buy>.add:hover,body #ldlg .lpay .buy .add:hover{background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);filter:brightness(.94)}}
+body #dlg .dbody>.buy>.add,body #ldlg .lpay .buy .add{background:var(--kup);color:#fff;border:0;font-weight:700;box-shadow:0 4px 14px rgba(34,80,176,.24)}
+@media(hover:hover){body #dlg .dbody>.buy>.add:hover,body #ldlg .lpay .buy .add:hover{background:var(--kup);filter:brightness(.94)}}
 /* «Тянулка» СБП (30.12): синяя, как «В корзину», без обводок. Белый бегунок тянут вправо, за ним светлый след */
 #cdlg .of .paygo.tg{position:relative;display:grid;align-content:center;justify-items:center;min-height:60px;padding:6px 18px 6px 84px;overflow:hidden;background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);box-shadow:0 4px 14px rgba(34,80,176,.2);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #cdlg .of .paygo.tg[hidden]{display:none}
