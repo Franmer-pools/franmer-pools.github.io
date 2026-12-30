@@ -30,6 +30,7 @@ def golos():   # кнопка «Поговорить» (golos.js, 24.12): без
 GOLOS = golos()
 SHAPKA = '<script src="../shapka.js?v=%s" defer></script>' % hashlib.sha256(open(os.path.join(ROOT, 'shapka.js'), 'rb').read()).hexdigest()[:7]   # корзина и меню в шапке, общий файл для всех страниц
 TOVAR = '<script src="../tovar.js?v=%s" defer></script>' % hashlib.sha256(open(os.path.join(ROOT, 'tovar.js'), 'rb').read()).hexdigest()[:7]   # «В корзину» и количество прямо на странице товара (26.12)
+VBU = {f: hashlib.sha256(open(os.path.join(ROOT, f), 'rb').read()).hexdigest()[:7] for f in ('bu.css', 'bu.js')}   # б/у: отметка и окошко с условиями (30.12)
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 
 
@@ -487,6 +488,8 @@ def page(x, G, items=()):
         cap += ('. ' if cap else '') + 'На фото модель, а не сам б/у товар'
     fit = x['img'].replace('img/', 'img-fit/', 1) if x.get('img') else ''   # фото по одному правилу (облик 11.12), если уже готово
     pic = ('<img src="../%s" alt="%s" width="600" height="600">' % (E(fit if os.path.exists(os.path.join(ROOT, fit)) else x['img']), E(n))) if x.get('img') else '<span>Фото скоро будет</span>'
+    if used(x):
+        pic += '<b class="bu-m">Б/у</b>'
     rows = '<dt>Артикул</dt><dd>%s</dd>' % E(d['Артикул']) if d.get('Артикул') else ''
     rows += '<dt>Раздел</dt><dd>%s</dd>' % E(gname)
     rows += ''.join('<dt>%s</dt><dd>%s</dd>' % (E(k), E(v)) for k, v in sp if k != 'Артикул')
@@ -503,11 +506,11 @@ def page(x, G, items=()):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=101"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad45">\n' + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad45">\n' + bu_vid(x) + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><div class="phead"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s<span class="pcn"> › %s</span></nav><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div>\n'
             '<article class="pcard" id="live" data-id="%s" data-g="%s"><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
-            '<div class="kup"><div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
+            '%s<div class="kup"><div class="detail-value">%s<p class="ppr" id="ppr">%s</p><p class="pstk" id="pst">%s</p></div>'
             '<div class="buy" data-id="%s"><button type="button" class="add" data-d="1">В корзину</button></div></div>'
             '<dl>%s</dl>%s</div></article>\n'
             '<section class="ptext">%s<h2>Как купить</h2><p>Положите товар в корзину и выберите доставку.<span id="askp" hidden> Есть вопрос по товару? Спросите помощницу на этой странице.</span> Работаем пн–пт 10:00–18:00, сб и вс выходные.</p>'
@@ -517,7 +520,7 @@ def page(x, G, items=()):
         json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), json.dumps(bc, ensure_ascii=False).replace('</', '<\\/'), PAGE_CSS,
         FPAGE['u'], TEL, TELH,
         (' › <a href="../%s">%s</a>' % (href, E(hname))) if href else '', E(n), url, E(n),
-        E(x['id']), E(gname), pic, E(n), art_html(d.get('Артикул')), used_comparison(x), rub(x['price']), stock, E(x['id']), rows,
+        E(x['id']), E(gname), pic, E(n), art_html(d.get('Артикул')), bu_html(x), used_comparison(x), rub(x['price']), stock, E(x['id']), rows,
         ('<p class="cap">%s</p>' % E(cap)) if cap else '', about, MAPU, ADDR,
         PAGE_JS.replace("__USED_NOTE__", USED_NOTE_JS if used(x) else ""))
 
@@ -525,6 +528,18 @@ def page(x, G, items=()):
 def plural(n):
     a, b = n % 10, n % 100
     return 'позиция' if a == 1 and b != 11 else 'позиции' if 2 <= a <= 4 and not 12 <= b <= 14 else 'позиций'
+
+
+def bu_html(x):
+    """Розовая плашка б/у над ценой. Нажатие открывает окошко с условиями и кнопкой звонка менеджеру (bu.js, Артём 30.12.2026)."""
+    if not used(x):
+        return ''
+    return ('<a class="bu-p" href="../bu-tovary.html" data-bu><b>Это товар б/у</b><span>Он уже был в употреблении, на нём есть следы износа.%s</span>'
+            '<em>Что важно знать и телефон</em></a>') % (' На фото модель: до покупки попросите у менеджера свежие фото этого экземпляра.' if x.get('img') else ' До покупки попросите у менеджера свежие фото.')
+
+
+def bu_vid(x):
+    return '<link rel="stylesheet" href="../bu.css?v=%s"><script src="../bu.js?v=%s" defer></script>\n' % (VBU['bu.css'], VBU['bu.js']) if used(x) else ''
 
 
 def pcs(n):
@@ -564,7 +579,7 @@ def item_list(path, L):
 
 
 # Документы магазина: лежат готовыми страницами, сборщик их не переписывает, только ставит в карту сайта
-DOCS = ['politika-konfidencialnosti.html', 'oferta.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html']
+DOCS = ['politika-konfidencialnosti.html', 'oferta.html', 'pravila-oplaty-i-vozvrata.html', 'rekvizity.html', 'bu-tovary.html']
 
 
 def main():

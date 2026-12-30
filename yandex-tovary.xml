@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-30T10:44+03:00">
+<yml_catalog date="2026-12-30T11:04+03:00">
 <shop>
 <name>FRANMER</name>
 <company>ООО «Франмэр-Пулс»</company>
@@ -89,7 +89,7 @@
 <name>Kартридж для PXC 95, (США)</name>
 <vendorCode>2523000955</vendorCode>
 <url>https://franmer-shop.ru/tovar/kartridzh-dlya-pxc-95-ssha-b6c36e.html</url>
-<price>10671</price>
+<price>10667</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/b6c36e1ae685c3.jpg</picture>
@@ -198,7 +198,7 @@
 <name>V 10 Рамка (пласт.)</name>
 <vendorCode>1013200000</vendorCode>
 <url>https://franmer-shop.ru/tovar/v-10-ramka-plast-4987e5.html</url>
-<price>2586</price>
+<price>2585</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/4987e575e3b61a.jpg</picture>
@@ -209,7 +209,7 @@
 <name>V 20 Верхнее удлинение скиммера, (серый пласт.)</name>
 <vendorCode>E102400350</vendorCode>
 <url>https://franmer-shop.ru/tovar/v-20-verhnee-udlinenie-skimmera-seryy-plast-275ae9.html</url>
-<price>3756</price>
+<price>3755</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/275ae9cd61ae0d.jpg</picture>
@@ -220,7 +220,7 @@
 <name>V 20 Мех. регулятор уровня</name>
 <vendorCode>2021000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/v-20-meh-regulyator-urovnya-dafc78.html</url>
-<price>4310</price>
+<price>4309</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/dafc78e176c8e9.jpg</picture>
@@ -300,6 +300,17 @@
 <picture>https://franmer-shop.ru/img/0dab6e92712bd1.jpg</picture>
 <description>Оборудование для обеззараживания воды бассейна. Артикул WDR10002F0000BR5A000. Новый товар со склада в Москве.</description>
 </offer>
+<offer id="9d52aedc76cf11eda2e6005056a25324" available="true">
+<name>Автоматический выключатель CHINT NB1-63, 1 полюс, C10, 6 кА</name>
+<vendorCode>179614</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-chint-nb1-63-1-polyus-c10-6-ka-9d52ae.html</url>
+<price>734</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/9d52aedc76cf11eda2e6005056a25324.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Китай, артикул 179614. Новый товар со склада в Москве.</description>
+<country_of_origin>Китай</country_of_origin>
+</offer>
 <offer id="9c787988532311ee854a4ea14262873a" available="true">
 <name>Автоматический выключатель CHINT NB1-63, 1 полюс, C16, 6 кА</name>
 <vendorCode>179616</vendorCode>
@@ -311,6 +322,28 @@
 <description>Автоматика и электрика для оборудования бассейна. Страна производства Китай, артикул 179616. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
 </offer>
+<offer id="9d52aede76cf11eda2e6005056a25324" available="true">
+<name>Автоматический выключатель CHINT NB1-63, 1 полюс, C6, 6 кА</name>
+<vendorCode>179625</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-chint-nb1-63-1-polyus-c6-6-ka-9d52ae.html</url>
+<price>778</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/9d52aede76cf11eda2e6005056a25324.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Китай, артикул 179625. Новый товар со склада в Москве.</description>
+<country_of_origin>Китай</country_of_origin>
+</offer>
+<offer id="80b538827c7211eda2e6005056a25324" available="true">
+<name>Автоматический выключатель CHINT NB1-63, 3 полюса, C16, 6 кА</name>
+<vendorCode>179700</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-chint-nb1-63-3-polyusa-c16-6-ka-80b538.html</url>
+<price>2350</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/80b538827c7211eda2e6005056a25324.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Китай, артикул 179700. Новый товар со склада в Москве.</description>
+<country_of_origin>Китай</country_of_origin>
+</offer>
 <offer id="7dd49f9c532411ee854a4ea14262873a" available="true">
 <name>Автоматический выключатель CHINT NB1-63, 3 полюса, C25, 6 кА</name>
 <vendorCode>179703</vendorCode>
@@ -320,6 +353,17 @@
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/7dd49f9c532411ee854a4ea14262873a.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Страна производства Китай, артикул 179703. Новый товар со склада в Москве.</description>
+<country_of_origin>Китай</country_of_origin>
+</offer>
+<offer id="0724589d95f411efb2be005056015ec6" available="true">
+<name>Автоматический выключатель CHINT NB1-63, 3 полюса, C32, 6 кА</name>
+<vendorCode>179705</vendorCode>
+<url>https://franmer-shop.ru/tovar/avtomaticheskiy-vyklyuchatel-chint-nb1-63-3-polyusa-c32-6-ka-072458.html</url>
+<price>2400</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/0724589d95f411efb2be005056015ec6.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Китай, артикул 179705. Новый товар со склада в Москве.</description>
 <country_of_origin>Китай</country_of_origin>
 </offer>
 <offer id="9d52aeda76cf11" available="true">
@@ -483,11 +527,22 @@
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Страна производства Испания, артикул 0411102000. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
+<offer id="8296eb152cc811f1b2c7005056015ec6" available="true">
+<name>Американка латунная с никелем 3/4", внутр./наруж. резьба</name>
+<vendorCode>SFT-0041-000034</vendorCode>
+<url>https://franmer-shop.ru/tovar/amerikanka-latunnaya-s-nikelem-3-4-vnutr-naruzh-rezba-8296eb.html</url>
+<price>742</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/8296eb152cc811f1b2c7005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул SFT-0041-000034. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
 <offer id="7c3f37824fc98d" available="true">
 <name>Антивихревая крышка/сетка 130 мм из нерж. стали V4A</name>
 <vendorCode>8697520000</vendorCode>
 <url>https://franmer-shop.ru/tovar/antivihrevaya-kryshka-setka-130-mm-iz-nerzh-stali-v4a-7c3f37.html</url>
-<price>11699</price>
+<price>11695</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/7c3f37824fc98d.jpg</picture>
@@ -528,7 +583,7 @@
 <name>Вставка-переходник на 50 мм для подключения EWT 80-70</name>
 <vendorCode>3042000200</vendorCode>
 <url>https://franmer-shop.ru/tovar/vstavka-perehodnik-na-50-mm-dlya-podklyucheniya-ewt-80-70-9ac142.html</url>
-<price>1303</price>
+<price>1302</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/9ac1427c71d7e2.jpg</picture>
@@ -539,11 +594,42 @@
 <name>Гайка накидная из PVC-U/латуни, с переходом на наружнюю резьбу, d 50×1 1/2" (арт. 6004500000)</name>
 <vendorCode>7006150</vendorCode>
 <url>https://franmer-shop.ru/tovar/gayka-nakidnaya-iz-pvc-u-latuni-s-perehodom-na-naruzhnyuyu-rezbu-d-50-0aa348.html</url>
-<price>5073</price>
+<price>5071</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/0aa3484898b065.jpg</picture>
 <description>Арматура для трубной обвязки бассейна. Это запасная часть. Артикул 7006150. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="3d6526d41fee11ee83a34ea14262873a" available="true">
+<name>Герметик для металлической резьбы Mr.Bond 705, синий, 100 г</name>
+<vendorCode>MB4070500100</vendorCode>
+<url>https://franmer-shop.ru/tovar/germetik-dlya-metallicheskoy-rezby-mr-bond-705-siniy-100-g-3d6526.html</url>
+<price>985</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/3d6526d41fee11ee83a34ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Артикул MB4070500100. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="34be1684f2fe11ed84a84ea14262873a" available="true">
+<name>Герметик для металлической резьбы «Фиксатор №3», 80 г</name>
+<vendorCode>5258091308004</vendorCode>
+<url>https://franmer-shop.ru/tovar/germetik-dlya-metallicheskoy-rezby-fiksator-3-80-g-34be16.html</url>
+<price>592</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/34be1684f2fe11ed84a84ea14262873a.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Россия, артикул 5258091308004. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="ab0b9fbd613711efb2be005056015ec6" available="true">
+<name>Герметик силиконовый аквариумный Sila AQ, бесцветный, 280 мл</name>
+<url>https://franmer-shop.ru/tovar/germetik-silikonovyy-akvariumnyy-sila-aq-bescvetnyy-280-ml-ab0b9f.html</url>
+<price>643</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/ab0b9fbd613711efb2be005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Турция. Новый товар со склада в Москве.</description>
+<country_of_origin>Турция</country_of_origin>
 </offer>
 <offer id="0d185db5695c1d" available="true">
 <name>Датчик давления для клапана OmniTronic (Speck), Eurotronik, EUROMATIK (OSF), настройка 0,5-1,5 бар, 1/4 НР</name>
@@ -559,7 +645,7 @@
 <name>Датчик уровня (минипоплавок) для OmniTronic, длина кабеля 10 м (без шины для крепления)</name>
 <vendorCode>2716090005</vendorCode>
 <url>https://franmer-shop.ru/tovar/datchik-urovnya-minipoplavok-dlya-omnitronic-dlina-kabelya-10-m-bez-sh-69b809.html</url>
-<price>9502</price>
+<price>9500</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/69b8097456adb0.jpg</picture>
@@ -677,7 +763,7 @@
 <name>Закладная деталь фонаря Standart для пленочных бассейнов (пластик)</name>
 <vendorCode>2367100000</vendorCode>
 <url>https://franmer-shop.ru/tovar/zakladnaya-detal-fonarya-standart-dlya-plenochnyh-basseynov-plastik-03983e.html</url>
-<price>8898</price>
+<price>8895</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/03983eca5b56e6.jpg</picture>
@@ -688,7 +774,7 @@
 <name>Закладная для водной пушки MINI /Sylt</name>
 <vendorCode>8731550000</vendorCode>
 <url>https://franmer-shop.ru/tovar/zakladnaya-dlya-vodnoy-pushki-mini-sylt-915aed.html</url>
-<price>12132</price>
+<price>12128</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/915aedf44dc3e4.jpg</picture>
@@ -698,7 +784,7 @@
 <name>Закладной короб для противотока Taifun Duo</name>
 <vendorCode>B761305000</vendorCode>
 <url>https://franmer-shop.ru/tovar/zakladnoy-korob-dlya-protivotoka-taifun-duo-10d904.html</url>
-<price>90658</price>
+<price>90626</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/10d904530ae1f7.jpg</picture>
@@ -753,7 +839,7 @@
 <name>Запасная лампа для Терминатора Т 36 N (модель UV-C Tech 2009 г.)</name>
 <vendorCode>F980002000</vendorCode>
 <url>https://franmer-shop.ru/tovar/zapasnaya-lampa-dlya-terminatora-t-36-n-model-uv-c-tech-2009-g-17200c.html</url>
-<price>4354</price>
+<price>4352</price>
 <currencyId>RUR</currencyId>
 <categoryId>11</categoryId>
 <picture>https://franmer-shop.ru/img/17200c93d3fe64.jpg</picture>
@@ -935,7 +1021,7 @@
 <name>Комплект обвязки для противотока Jet Swim 2000, для пленки</name>
 <vendorCode>1302020</vendorCode>
 <url>https://franmer-shop.ru/tovar/komplekt-obvyazki-dlya-protivotoka-jet-swim-2000-dlya-plenki-caa596.html</url>
-<price>35915</price>
+<price>35906</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/caa5960525713a.jpg</picture>
@@ -968,7 +1054,7 @@
 <name>Контра-гайка 2" с уплотнениями для сливных фиттингов</name>
 <vendorCode>3950050</vendorCode>
 <url>https://franmer-shop.ru/tovar/kontra-gayka-2-s-uplotneniyami-dlya-slivnyh-fittingov-2b4118.html</url>
-<price>2400</price>
+<price>2399</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/2b411878ab8a0b.jpg</picture>
@@ -985,6 +1071,16 @@
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/070c4b67e4b3b4.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Это запасная часть. Производитель Sirem, артикул 50.300. Новый товар со склада в Москве.</description>
+</offer>
+<offer id="cc1dd50b54c611e680ead4ae5290bab1" available="true">
+<name>Корзина (волосоловка) для скиммера Hugo Lahme AllFit E24</name>
+<vendorCode>1250050</vendorCode>
+<url>https://franmer-shop.ru/tovar/korzina-volosolovka-dlya-skimmera-hugo-lahme-allfit-e24-cc1dd5.html</url>
+<price>6200</price>
+<currencyId>RUR</currencyId>
+<categoryId>12</categoryId>
+<picture>https://franmer-shop.ru/img/cc1dd50b54c611e680ead4ae5290bab1.jpg</picture>
+<description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Это запасная часть. Артикул 1250050. Новый товар со склада в Москве.</description>
 </offer>
 <offer id="cf58e934b77b23" available="true">
 <name>Корпус водозабора 90° серии 5000-X</name>
@@ -1023,7 +1119,7 @@
 <name>Кран шаровый с электроприводом 1"</name>
 <vendorCode>9008321000</vendorCode>
 <url>https://franmer-shop.ru/tovar/kran-sharovyy-s-elektroprivodom-1-6caba0.html</url>
-<price>17402</price>
+<price>17398</price>
 <currencyId>RUR</currencyId>
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/6caba09efffb8e.jpg</picture>
@@ -1065,7 +1161,7 @@
 <name>Крышка для механического регулятора уровня Е24 (нерж. сталь)</name>
 <vendorCode>1620100000</vendorCode>
 <url>https://franmer-shop.ru/tovar/kryshka-dlya-mehanicheskogo-regulyatora-urovnya-e24-nerzh-stal-98c55e.html</url>
-<price>9610</price>
+<price>9606</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/98c55e3013f227.jpg</picture>
@@ -1109,7 +1205,7 @@
 <name>Лампа LED RGB, PAR 56, 17 Вт/12 В, 315 LEDs, 1250 лм, 120 град., V4A/стекло (работает с контроллером)</name>
 <vendorCode>E811204500</vendorCode>
 <url>https://franmer-shop.ru/tovar/lampa-led-rgb-par-56-17-vt-12-v-315-leds-1250-lm-120-grad-v4a-steklo-r-ceec3b.html</url>
-<price>23198</price>
+<price>23195</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/ceec3b18143e0f.jpg</picture>
@@ -1293,6 +1389,17 @@
 <picture>https://franmer-shop.ru/img/80b538847c7211.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Артикул EA13.001.004. Новый товар со склада в Москве.</description>
 </offer>
+<offer id="f375fee5726d11e580d0d4ae5290bab1" available="true">
+<name>Муфта ДКС труба-коробка, труба 16 мм, резьба M16×1,5, IP67</name>
+<vendorCode>50216</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-dks-truba-korobka-truba-16-mm-rezba-m16-1-5-ip67-f375fe.html</url>
+<price>80</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/f375fee5726d11e580d0d4ae5290bab1.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Россия, артикул 50216. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
 <offer id="d2fed912569411e780ead4ae5290bab1" available="true">
 <name>Муфта ДКС труба-коробка, труба 20 мм, резьба M20×1,5, IP67</name>
 <vendorCode>50220</vendorCode>
@@ -1304,6 +1411,17 @@
 <description>Автоматика и электрика для оборудования бассейна. Страна производства Россия, артикул 50220. Новый товар со склада в Москве.</description>
 <country_of_origin>Россия</country_of_origin>
 </offer>
+<offer id="d197294873e611e580d0d4ae5290bab1" available="true">
+<name>Муфта ДКС труба-труба 16 мм, с ограничителем, IP40</name>
+<vendorCode>54916</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-dks-truba-truba-16-mm-s-ogranichitelem-ip40-d19729.html</url>
+<price>9</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/d197294873e611e580d0d4ae5290bab1.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Россия, артикул 54916. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
 <offer id="950e489be15911ee810a0050569544e0" available="true">
 <name>Муфта ПВХ 50 мм под клей, внутренняя резьба 1 1/2"</name>
 <vendorCode>1002194</vendorCode>
@@ -1313,6 +1431,17 @@
 <categoryId>8</categoryId>
 <picture>https://franmer-shop.ru/img/950e489be15911ee810a0050569544e0.jpg</picture>
 <description>Арматура для трубной обвязки бассейна. Страна производства Испания, артикул 1002194. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
+<country_of_origin>Испания</country_of_origin>
+</offer>
+<offer id="c80ed9bb8c7d11efb2be005056015ec6" available="true">
+<name>Муфта ПВХ 50/63 мм × 2" под клей, наружная резьба</name>
+<vendorCode>1002754</vendorCode>
+<url>https://franmer-shop.ru/tovar/mufta-pvh-50-63-mm-2-pod-kley-naruzhnaya-rezba-c80ed9.html</url>
+<price>183</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/c80ed9bb8c7d11efb2be005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Испания, артикул 1002754. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Испания</country_of_origin>
 </offer>
 <offer id="bed5210887ca11db9a2a001558177c42" available="true">
@@ -1408,7 +1537,7 @@
 <vendor>Calpeda</vendor>
 <vendorCode>G8620022</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-calpeda-spam-41-dlya-gidro-aero-massazha-1-5-kvt-220-v-0e3a2d.html</url>
-<price>40813</price>
+<price>40802</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/0e3a2dafbefe79.jpg</picture>
@@ -1420,7 +1549,7 @@
 <vendor>Espa</vendor>
 <vendorCode>199399</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-espa-silenplus-2m-30-kub-ch-230-vt-2244ff.html</url>
-<price>171608</price>
+<price>171589</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/2244ff4c63a1b2.jpg</picture>
@@ -1455,7 +1584,7 @@
 <vendor>Solmar</vendor>
 <vendorCode>88022106</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-solmar-sd-120-1-20nr-14-m3-chas-0-97-kvt-220-v-klass-zaschity-ip-223a05.html</url>
-<price>33696</price>
+<price>33683</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/223a05cceef61a.jpg</picture>
@@ -1528,7 +1657,7 @@
 <vendor>Swimmey</vendor>
 <vendorCode>7242180000</vendorCode>
 <url>https://franmer-shop.ru/tovar/nasos-swimmey-19-m-220-b-13-kub-m-ch-6627a5.html</url>
-<price>22386</price>
+<price>22383</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/6627a59300831d.jpg</picture>
@@ -1556,6 +1685,17 @@
 <picture>https://franmer-shop.ru/img/f9996dfb3740c9.jpg</picture>
 <description>Автоматика и электрика для оборудования бассейна. Страна производства Чехия, артикул 00000004387. Новый товар со склада в Москве.</description>
 <country_of_origin>Чехия</country_of_origin>
+</offer>
+<offer id="ce602ae32cc811f1b2c7005056015ec6" available="true">
+<name>Ниппель латунный никелированный 3/4" × 3/4", наружная резьба</name>
+<vendorCode>SFT-0004-003434</vendorCode>
+<url>https://franmer-shop.ru/tovar/nippel-latunnyy-nikelirovannyy-3-4-3-4-naruzhnaya-rezba-ce602a.html</url>
+<price>203</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/ce602ae32cc811f1b2c7005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул SFT-0004-003434. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
 </offer>
 <offer id="d4ad7d8d1727fe" available="true">
 <name>Обратный клапан (Р-71032-1)</name>
@@ -1589,6 +1729,17 @@
 <description>Арматура для трубной обвязки бассейна. Страна производства Голландия, артикул 6.60.050. Характеристики: материал — ПВХ. Новый товар со склада в Москве.</description>
 <country_of_origin>Голландия</country_of_origin>
 </offer>
+<offer id="690165b098d111e9a2cc005056a25324" available="true">
+<name>Очиститель монтажной пены KUDO HOME, 650 мл</name>
+<vendorCode>KUPH06C</vendorCode>
+<url>https://franmer-shop.ru/tovar/ochistitel-montazhnoy-peny-kudo-home-650-ml-690165.html</url>
+<price>331</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/690165b098d111e9a2cc005056a25324.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Россия, артикул KUPH06C. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
 <offer id="7bd46d76eef1f0" available="true">
 <name>Панель управления насосом 4 кВт для противотока Jet Swim 2000</name>
 <vendorCode>1302090</vendorCode>
@@ -1615,7 +1766,7 @@
 <name>Пневмовыключатель PN для гидромассажной установки Standart 4, до 3,4 кВт, 380 В</name>
 <vendorCode>B732206000</vendorCode>
 <url>https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-dlya-gidromassazhnoy-ustanovki-standart-4-do-3-4-ee87b7.html</url>
-<price>40792</price>
+<price>40778</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/ee87b7028531ab.jpg</picture>
@@ -1625,7 +1776,7 @@
 <name>Пневмовыключатель PN-220-3KW, для потребителей до 3,0 кВт, 220 В (встроенный предохранитель)</name>
 <vendorCode>3020900000</vendorCode>
 <url>https://franmer-shop.ru/tovar/pnevmovyklyuchatel-pn-220-3kw-dlya-potrebiteley-do-3-0-kvt-220-v-vstro-34f244.html</url>
-<price>44760</price>
+<price>44754</price>
 <currencyId>RUR</currencyId>
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/34f24438dcd3e5.jpg</picture>
@@ -1667,7 +1818,7 @@
 <name>Пневмокнопка для гидромассажной установки Standart 4, для пленочных бассейнов, с корпусом и фланцем</name>
 <vendorCode>B701022000</vendorCode>
 <url>https://franmer-shop.ru/tovar/pnevmoknopka-dlya-gidromassazhnoy-ustanovki-standart-4-dlya-plenochnyh-e67bfb.html</url>
-<price>26458</price>
+<price>26452</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/e67bfb5ec776e0.jpg</picture>
@@ -1699,7 +1850,7 @@
 <name>Подключение (всас.) для насосов В7754050, прямое, 21/2"</name>
 <vendorCode>7164050</vendorCode>
 <url>https://franmer-shop.ru/tovar/podklyuchenie-vsas-dlya-nasosov-v7754050-pryamoe-21-2-41dc2a.html</url>
-<price>6936</price>
+<price>6934</price>
 <currencyId>RUR</currencyId>
 <categoryId>9</categoryId>
 <picture>https://franmer-shop.ru/img/41dc2ae88eb85a.jpg</picture>
@@ -1969,6 +2120,28 @@
 <description>Подводное освещение бассейна. Это запасная часть. Страна производства Турция, артикул 05040G-IST. Характеристики: материал — пластик. Новый товар со склада в Москве.</description>
 <country_of_origin>Турция</country_of_origin>
 </offer>
+<offer id="779ba43d17e911efb2bc005056015ec6" available="true">
+<name>Распределительная коробка ДКС, 100×100×50 мм, IP56, гладкие стенки</name>
+<vendorCode>53810</vendorCode>
+<url>https://franmer-shop.ru/tovar/raspredelitelnaya-korobka-dks-100-100-50-mm-ip56-gladkie-stenki-779ba4.html</url>
+<price>160</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/779ba43d17e911efb2bc005056015ec6.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Россия, артикул 53810. Новый товар со склада в Москве.</description>
+<country_of_origin>Россия</country_of_origin>
+</offer>
+<offer id="a0ee40f4567d11e780ead4ae5290bab1" available="true">
+<name>Регулятор температуры F&amp;F RT-820M, −30…+140 °C, 16 А, без гильзы</name>
+<vendorCode>EA07.001.007</vendorCode>
+<url>https://franmer-shop.ru/tovar/regulyator-temperatury-f-f-rt-820m-30-140-c-16-a-bez-gilzy-a0ee40.html</url>
+<price>3750</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/a0ee40f4567d11e780ead4ae5290bab1.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Беларусь, артикул EA07.001.007. Новый товар со склада в Москве.</description>
+<country_of_origin>Беларусь</country_of_origin>
+</offer>
 <offer id="997b7126155176" available="true">
 <name>Резьбовое соединение водозабора 5012</name>
 <vendorCode>P-5012</vendorCode>
@@ -2016,18 +2189,51 @@
 <name>Решетка заборная из н/ж стали 200 mm</name>
 <vendorCode>8671520000</vendorCode>
 <url>https://franmer-shop.ru/tovar/reshetka-zabornaya-iz-n-zh-stali-200-mm-a755e7.html</url>
-<price>8023</price>
+<price>8021</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/a755e732734166.jpg</picture>
 <description>Закладная деталь бассейна: через неё вода уходит на фильтрацию или возвращается в чашу. Страна производства Германия, артикул 8671520000. Новый товар со склада в Москве.</description>
 <country_of_origin>Германия</country_of_origin>
 </offer>
+<offer id="4910776df75211ee810c0050569557c4" available="true">
+<name>Розетка двойная накладная Makel, с крышками, IP55, серая</name>
+<vendorCode>36064206</vendorCode>
+<url>https://franmer-shop.ru/tovar/rozetka-dvoynaya-nakladnaya-makel-s-kryshkami-ip55-seraya-491077.html</url>
+<price>853</price>
+<currencyId>RUR</currencyId>
+<categoryId>3</categoryId>
+<picture>https://franmer-shop.ru/img/4910776df75211ee810c0050569557c4.jpg</picture>
+<description>Автоматика и электрика для оборудования бассейна. Страна производства Турция, артикул 36064206. Новый товар со склада в Москве.</description>
+<country_of_origin>Турция</country_of_origin>
+</offer>
+<offer id="7b82a33900c111f0b2be005056015ec6" available="true">
+<name>Сгон латунный 3/4", длина 100 мм, Tiemme</name>
+<vendorCode>1500271</vendorCode>
+<url>https://franmer-shop.ru/tovar/sgon-latunnyy-3-4-dlina-100-mm-tiemme-7b82a3.html</url>
+<price>619</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/7b82a33900c111f0b2be005056015ec6.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул 1500271. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
+<offer id="eccf084d901011e880f5d4ae5290bab1" available="true">
+<name>Сгон латунный 3/4", длина 100 мм, Uni-Fitt</name>
+<vendorCode>659G3100</vendorCode>
+<url>https://franmer-shop.ru/tovar/sgon-latunnyy-3-4-dlina-100-mm-uni-fitt-eccf08.html</url>
+<price>557</price>
+<currencyId>RUR</currencyId>
+<categoryId>8</categoryId>
+<picture>https://franmer-shop.ru/img/eccf084d901011e880f5d4ae5290bab1.jpg</picture>
+<description>Арматура для трубной обвязки бассейна. Страна производства Италия, артикул 659G3100. Новый товар со склада в Москве.</description>
+<country_of_origin>Италия</country_of_origin>
+</offer>
 <offer id="9afab67c54beb1" available="true">
 <name>Сенсорная кнопка в комплекте для противотока Taifun, Taifun Duo</name>
 <vendorCode>7307720</vendorCode>
 <url>https://franmer-shop.ru/tovar/sensornaya-knopka-v-komplekte-dlya-protivotoka-taifun-taifun-duo-9afab6.html</url>
-<price>15070</price>
+<price>15066</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/9afab67c54beb1.jpg</picture>
@@ -2080,7 +2286,7 @@
 <name>Скиммер EВРО 17,5 L</name>
 <vendorCode>11310</vendorCode>
 <url>https://franmer-shop.ru/tovar/skimmer-evro-17-5-l-f80c71.html</url>
-<price>22659</price>
+<price>22651</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/f80c7188f9e957.jpg</picture>
@@ -2178,7 +2384,7 @@
 <name>Соединительная коробка для пола (бронза/нерж. сталь)</name>
 <vendorCode>4010020000</vendorCode>
 <url>https://franmer-shop.ru/tovar/soedinitelnaya-korobka-dlya-pola-bronza-nerzh-stal-81286c.html</url>
-<price>11986</price>
+<price>11984</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/81286c4820309e.jpg</picture>
@@ -2409,7 +2615,7 @@
 <vendor>Elecro</vendor>
 <vendorCode>17463</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploobmennik-elecro-sst-36-kw-titanium-spiralnyy-31308b.html</url>
-<price>47920</price>
+<price>47914</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/31308bd52f153b.jpg</picture>
@@ -2420,7 +2626,7 @@
 <name>Теплообменник Q-WT 20, 20 кВт</name>
 <vendorCode>3050180000</vendorCode>
 <url>https://franmer-shop.ru/tovar/teploobmennik-q-wt-20-20-kvt-a10273.html</url>
-<price>30107</price>
+<price>30096</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/a1027399e87862.jpg</picture>
@@ -2453,7 +2659,7 @@
 <vendor>Behncke</vendor>
 <vendorCode>39006100</vendorCode>
 <url>https://franmer-shop.ru/tovar/transformator-300-vt-behncke-302200.html</url>
-<price>25854</price>
+<price>25847</price>
 <currencyId>RUR</currencyId>
 <categoryId>3</categoryId>
 <picture>https://franmer-shop.ru/img/302200a184b942.jpg</picture>
@@ -2528,7 +2734,7 @@
 <name>Удлинитель для скиммера Ocean De Luxe "М5", (прямоугольный)</name>
 <vendorCode>170613</vendorCode>
 <url>https://franmer-shop.ru/tovar/udlinitel-dlya-skimmera-ocean-de-luxe-m5-pryamougolnyy-638c2e.html</url>
-<price>14110</price>
+<price>14109</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/638c2e3f7254d0.jpg</picture>
@@ -2549,7 +2755,7 @@
 <vendor>Elecro</vendor>
 <vendorCode>17156</vendorCode>
 <url>https://franmer-shop.ru/tovar/ultrafioletovaya-ustanovka-elecro-steriliser-uv-c-e-pp-55-podkl-50-63-237ff4.html</url>
-<price>52161</price>
+<price>52142</price>
 <currencyId>RUR</currencyId>
 <categoryId>11</categoryId>
 <picture>https://franmer-shop.ru/img/237ff49708663b.jpg</picture>
@@ -2559,7 +2765,7 @@
 <name>Уплотнения (2 шт.) фланца для фонаря Standard (2785600000/ 2785500000)</name>
 <vendorCode>4403011010</vendorCode>
 <url>https://franmer-shop.ru/tovar/uplotneniya-2-sht-flanca-dlya-fonarya-standard-2785600000-2785500000-44a581.html</url>
-<price>4754</price>
+<price>4753</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/44a58138c70eee.jpg</picture>
@@ -2735,7 +2941,7 @@
 <vendor>Behncke</vendor>
 <vendorCode>39350003</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-emkost-behncke-cristall-diam-500-mm-17c91b.html</url>
-<price>40502</price>
+<price>40497</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/17c91bb6846bc6.jpg</picture>
@@ -2792,7 +2998,7 @@
 <name>Фильтровальная емкость Koln, диам. 400 мм</name>
 <vendorCode>7034000200</vendorCode>
 <url>https://franmer-shop.ru/tovar/filtrovalnaya-emkost-koln-diam-400-mm-3fcdbc.html</url>
-<price>57001</price>
+<price>56991</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/3fcdbc91849772.jpg</picture>
@@ -2848,7 +3054,7 @@
 <name>Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (пласт.)</name>
 <vendorCode>3652000000</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-boltami-m5-i-uplotneniem-dlya-stenovogo-prohoda-22cd7d.html</url>
-<price>1729</price>
+<price>1728</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/22cd7dddd63f15.jpg</picture>
@@ -2858,7 +3064,7 @@
 <name>Фланец в комплекте с 6 болтами М5 и уплотнением для стенового прохода серии Novum 36125, 36130, (серый пласт.)</name>
 <vendorCode>3652500000</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-v-komplekte-s-6-boltami-m5-i-uplotneniem-dlya-stenovogo-prohoda-eb7795.html</url>
-<price>1729</price>
+<price>1728</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/eb7795e99f67ae.jpg</picture>
@@ -2922,7 +3128,7 @@
 <name>Фланец напорный GSB40 с коленом 90° и НР 2" для гидромассажной установки Standart 4/6</name>
 <vendorCode>B715005000</vendorCode>
 <url>https://franmer-shop.ru/tovar/flanec-napornyy-gsb40-s-kolenom-90-i-nr-2-dlya-gidromassazhnoy-ustanov-22a9ac.html</url>
-<price>9380</price>
+<price>9378</price>
 <currencyId>RUR</currencyId>
 <categoryId>6</categoryId>
 <picture>https://franmer-shop.ru/img/22a9acbbbda916.jpg</picture>
@@ -2955,7 +3161,7 @@
 <name>Фонарь SPL III LU 5 Вт х 12 B LED, рамка из нерж. стали V4A</name>
 <vendorCode>8682185100</vendorCode>
 <url>https://franmer-shop.ru/tovar/fonar-spl-iii-lu-5-vt-h-12-b-led-ramka-iz-nerzh-stali-v4a-f86aee.html</url>
-<price>23409</price>
+<price>23402</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/f86aee7dab5886.jpg</picture>
@@ -2998,7 +3204,7 @@
 <name>Фонарь ЕВРО Standard 300 Вт (нерж. сталь), кругл. рамка, пластм. корпус, каб. 3 м</name>
 <vendorCode>2785500000</vendorCode>
 <url>https://franmer-shop.ru/tovar/fonar-evro-standard-300-vt-nerzh-stal-krugl-ramka-plastm-korpus-kab-3-af0c2d.html</url>
-<price>19474</price>
+<price>19467</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/af0c2d54501f62.jpg</picture>
@@ -3009,7 +3215,7 @@
 <name>Фонарь ЕВРО Standard 300 Вт (пластик), кругл. рамка, с фланцами, уплотн. и кабелем 3 м</name>
 <vendorCode>2785600000</vendorCode>
 <url>https://franmer-shop.ru/tovar/fonar-evro-standard-300-vt-plastik-krugl-ramka-s-flancami-uplotn-i-kab-97be38.html</url>
-<price>18592</price>
+<price>18586</price>
 <currencyId>RUR</currencyId>
 <categoryId>7</categoryId>
 <picture>https://franmer-shop.ru/img/97be38e8d639c5.jpg</picture>
@@ -3119,7 +3325,7 @@
 <name>Шестипозиционный клапан KOLN, 2"</name>
 <vendorCode>3925000900</vendorCode>
 <url>https://franmer-shop.ru/tovar/shestipozicionnyy-klapan-koln-2-247ab5.html</url>
-<price>28981</price>
+<price>28970</price>
 <currencyId>RUR</currencyId>
 <categoryId>4</categoryId>
 <picture>https://franmer-shop.ru/img/247ab507d5940f.jpg</picture>
@@ -3247,7 +3453,7 @@
 <vendor>Elecro</vendor>
 <vendorCode>806B-017833</vendorCode>
 <url>https://franmer-shop.ru/tovar/el-vodonagrevatel-elecro-flow-line-incoloy-6-0-kvt-230-v-e686fb.html</url>
-<price>14389</price>
+<price>14387</price>
 <currencyId>RUR</currencyId>
 <categoryId>5</categoryId>
 <picture>https://franmer-shop.ru/img/e686fbb2069ca5.jpg</picture>
@@ -3258,7 +3464,7 @@
 <name>Электронный регулятор уровня воды</name>
 <vendorCode>1701050000</vendorCode>
 <url>https://franmer-shop.ru/tovar/elektronnyy-regulyator-urovnya-vody-4376b5.html</url>
-<price>58816</price>
+<price>58802</price>
 <currencyId>RUR</currencyId>
 <categoryId>12</categoryId>
 <picture>https://franmer-shop.ru/img/4376b5d89900b1.jpg</picture>
