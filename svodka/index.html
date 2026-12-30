@@ -115,7 +115,8 @@ ol{padding-left:20px;margin-top:6px}ol li{margin-top:3px}
 <audio id="au" preload="none"></audio>
 <script src="plitki.js?v=1"></script>
 <script src="sprosit.js?v=3"></script>
-<script src="vykladka.js?v=1"></script>
+<script src="polosy.js?v=1"></script>
+<script src="vykladka.js?v=2"></script>
 <script src="likvid-sv.js?v=17"></script>
 <script>
 'use strict';
@@ -196,8 +197,8 @@ const HI={},HS_=k=>D.nt?'<div class="hs" id="h-'+k+'"></div>':'',ydd=()=>{const 
 const dn=d=>(d===ydd()?'Вчера, ':'')+dm(d)+(d.slice(0,4)===D.today.slice(0,4)?'':' '+d.slice(0,4));
 const HR={op:x=>opR(x,1),iv:x=>ivR(x,1),tk:tkR,vp:vpR,pm:pmR},HE={op:'Раньше оплат не было.',iv:'Раньше счетов не было.',tk:'Это все разговоры, что есть в записи.',vp:'Старше журнал вопросов не хранит.',pm:'Старше недели разговоры помощниц не хранятся.',vs:''};
 const futs=X=>(X.fut||[]).length?'<div class="c"><b style="font-weight:650">В 1С неверная дата, поэтому не посчитано</b>'+X.fut.map(x=>'<div class="r" style="margin-top:6px"><span>'+esc([x[3]&&'№ '+x[3],'дата '+x[1],x[0]].filter(Boolean).join(', '))+'</span><strong>'+rub(x[2])+'</strong></div>').join('')+'<p class="f">Исправь дату в этом документе в 1С, и строка отсюда уйдёт.</p></div>':'';
-const arb=()=>{const A=(D.tk||{}).arh;if(!A||!A.on||!A.tot)return'';const n=x=>String(x).replace(/\B(?=(\d{3})+$)/g,' '),P=A.left?Math.min(99,Math.floor(A.done*100/A.tot)):100,s=A.left&&A.why,e=A.eta;return'<div class="arb'+(s?' st':'')+'" id="arb"><div><span>'+(s?'Перевод старых звонков ждёт':A.left?'Перевожу старые звонки в текст':'Старые звонки переведены')+'</span><b>'+(P||!A.done?P+'%':'меньше 1%')+'</b></div><u><i style="width:'+Math.max(P,A.done?1:0)+'%"></i></u><p>'+(s?esc(A.why)+' ':'')+'Готово '+n(A.done)+' из '+n(A.tot)+(A.left&&A.mo?', сейчас '+esc(A.mo):'')+'.'+(!s&&A.left&&e!=null?' Осталось примерно '+(e<1?'меньше часа':e<36?e+' '+pl(e,'час','часа','часов'):Math.round(e/24)+' '+pl(Math.round(e/24),'день','дня','дней'))+'.':'')+(!A.left?' Они в «Разговорах с клиентами», листай вниз.':'')+(A.bad?' Не читаются: '+n(A.bad)+'.':'')+'</p></div>'};
-const arh=()=>{const A=(D.tk||{}).arh;return A&&A.n?'<p class="msg">'+(A.on&&A.left?'Старые звонки расшифровываются, осталось '+A.left+'.':'Ещё '+A.n+' '+pl(A.n,'старый звонок','старых звонка','старых звонков')+' без текста, это '+A.h+' '+pl(A.h,'час','часа','часов')+' записи. Здесь их пока нет.')+'</p>':''};
+const arb=()=>{const A=(D.tk||{}).arh;if(!A||!A.on||!A.tot||!A.left)return'';const n=x=>String(x).replace(/\B(?=(\d{3})+$)/g,' '),P=A.left?Math.min(99,Math.floor(A.done*100/A.tot)):100,s=A.left&&A.why,e=A.eta;return'<div class="arb'+(s?' st':'')+'" id="arb"><div><span>'+(s?'Перевод старых звонков ждёт':A.left?'Перевожу старые звонки в текст':'Старые звонки переведены')+'</span><b>'+(P||!A.done?P+'%':'меньше 1%')+'</b></div><u><i style="width:'+Math.max(P,A.done?1:0)+'%"></i></u><p>'+(s?esc(A.why)+' ':'')+'Готово '+n(A.done)+' из '+n(A.tot)+(A.left&&A.mo?', сейчас '+esc(A.mo):'')+'.'+(!s&&A.left&&e!=null?' Осталось примерно '+(e<1?'меньше часа':e<36?e+' '+pl(e,'час','часа','часов'):Math.round(e/24)+' '+pl(Math.round(e/24),'день','дня','дней'))+'.':'')+(!A.left?' Они в «Разговорах с клиентами», листай вниз.':'')+(A.bad?' Не читаются: '+n(A.bad)+'.':'')+'</p></div>'};
+const arh=()=>{const A=(D.tk||{}).arh;return A&&A.n?'<p class="msg">'+(!A.left&&A.bad===A.n?'Старых звонков, которые не прочитались: '+A.n+'. Текста у них не будет.':A.on&&A.left?'Старые звонки расшифровываются, осталось '+A.left+'.':'Ещё '+A.n+' '+pl(A.n,'старый звонок','старых звонка','старых звонков')+' без текста, это '+A.h+' '+pl(A.h,'час','часа','часов')+' записи. Здесь их пока нет.')+'</p>':''};
 function hist(k){const d=$('h-'+k);if(!d)return;const o=HI[k]||(HI[k]={L:[],b:'',n:0}),h=[];
   if(k==='vs'){if(o.L.length)h.push('<h2>По дням</h2><div class="c">'+part(o.L,7,x=>'<div class="ro"><span>'+esc(dn(x.d))+'</span><b>'+(x.u?x.u+'\u00a0'+pl(x.u,'человек','человека','человек'):'никого')+'</b></div>'+(x.u?'<p class="f" style="margin:-3px 0 3px">новых '+x.nw+', из поиска '+x.or+'</p>':''))+'</div>')}
   else{const G=[],S=new Set(((D[k]||{}).L||[]).filter(x=>x.new).map(x=>x.i));for(let x of o.L){if(isT(x))continue;if(S.has(x.i))x={...x,new:1};const g=G[G.length-1];if(g&&g.d===x.d)g.L.push(x);else G.push({d:x.d,L:[x]})}
@@ -215,7 +216,7 @@ function draw(){document.documentElement.classList.toggle('art',ART);$('in').hid
   if(D.upd&&d){const t=day(D.today);h.push('<p class="when">'+WD[t.getDay()]+', обновлена в '+esc(fr&&fr.at>D.upd?fr.at:D.upd)+' по Москве<span id="wr">'+(fr&&fr.r?', дочитываю клиентов и сайт…':'')+'</span></p>')}
   else if(fr)h.push('<p class="when">'+WD[d1.getDay()]+', обновлена в '+esc(fr.at)+' по Москве<span id="wr">'+(fr.r?', дочитываю клиентов и сайт…':'')+'</span></p>');
   else h.push('<p class="when">'+(d?WD[d.getDay()]+(D.at?', собрана в '+esc(D.at)+(D.day!==(D.atd||D.day)?' '+dm(D.atd):'')+' по Москве':''):'Ещё ни разу не собиралась')+'</p>');
-  if(ksBad()){if(ART&&d)h.push('<button class="c bad" id="ksb" type="button"><b>'+ksT().map(esc).join('<br>')+'</b><p class="f" style="color:var(--blue);font-weight:600">Подробности в папке «Сбои»</p></button>');else sites(h)}
+  if(ART&&d&&window.SVYAZ&&SVYAZ.strip)h.push(SVYAZ.strip());else if(ksBad()){if(ART&&d)h.push('<button class="c bad" id="ksb" type="button"><b>'+ksT().map(esc).join('<br>')+'</b><p class="f" style="color:var(--blue);font-weight:600">Подробности в папке «Сбои»</p></button>');else sites(h)}
   if(d){
     const K=D.kl||[],Z=D.zv||{},V=D.st||{},zl=Z.L||[],TK=D.tk&&D.tk.L?D.tk:null,ZT=TK?TK.L.filter(x=>x.d===D.today):zl,zok=TK?!TK.er:ok('zv');
     const HT=new Map((D.hot||[]).map(x=>[x.c,x])),IN=new Set([...K,...(ok('kl')&&D.lt||[])].map(x=>x.c)),NW=(D.hot||[]).filter(x=>!ok('kl')||!IN.has(x.c));
@@ -314,7 +315,7 @@ const kor=n=>n>=1e6?mln(n).replace(/\s*₽/,''):n>=1e5?Math.round(n/1e3)+'\u00a0
 /* какие разделы есть в этой «Сводке», решает сервер: чего в списке нет, того на странице нет совсем */
 const SK_={zv:'tk',lm:'lk',ln:'nl'},has=k=>k==='sb'?!!D.sb||ART&&!!D.ks:k==='nt'||!D.in||(k==='ks'?!!D.ks:D.in.includes(SK_[k]||k)),SD={bas:['op','iv','zv','kl'],shop:['vs','pm','st'],more:['nt'],lk:['lk'],nl:['nl'],sb:['sb']},hasd=k=>SD[k].some(has);
 /* «Сбои» только у владельца: сервер отдаёт их только ему */
-const sbC=x=>{const d1=x.f.slice(0,5),d2=(x.t||'').slice(0,5),w=x.t?(d1===d2?d1+' с '+x.f.slice(6)+' до '+x.t.slice(6):'С '+x.f+' до '+x.t):x.f?'С '+x.f+', ещё идёт':'Ещё идёт';return'<div class="c"><div class="r"><b>'+esc(x.h)+'</b><strong style="font-size:13px;'+(x.o?'color:#a3480a':'color:var(--mut);font-weight:500')+'">'+(x.o?'Ещё не исправлено':'Исправлено')+'</strong></div><p class="f">'+esc(w)+'. '+esc(x.x)+'</p>'+(x.m?ksM(x.m):'')+'</div>'};
+const sbC=x=>{const d1=x.f.slice(0,5),d2=(x.t||'').slice(0,5),w=x.t?(d1===d2?d1+' с '+x.f.slice(6)+' до '+x.t.slice(6):'С '+x.f+' до '+x.t):x.f?'С '+x.f+', ещё идёт':'Ещё идёт';return'<div class="c'+(x.o?' sbo':'')+'"><div class="r"><b>'+esc(x.h)+'</b><strong style="font-size:13px;'+(x.o?'color:#a3480a':'color:var(--mut);font-weight:500')+'">'+(x.o?'Ещё не исправлено':'Исправлено')+'</strong></div><p class="f">'+esc(w)+'. '+esc(x.x)+'</p>'+(x.m?ksM(x.m):'')+'</div>'};
 const sbs=()=>{const L=D.sb.L||[];return L.length?L.map(sbC).join(''):'<div class="c"><div class="r"><b>Сбоев нет</b></div></div>'};
 /* 29.12 Артём: «в настройке еще куча разделов про сбои… переноси в раздел сбои». На /svodkaart всё о сбоях здесь: список с сервера, сбои сайтов прямо сейчас,
    сама проверка сайтов и её «Последние сбои». Один и тот же сбой узнаём по сайту и минуте начала и показываем один раз */
@@ -326,12 +327,12 @@ const sbL=()=>{const O=D.ks,R=((D.sb||{}).L||[]).map(x=>({...x,h:x.h==='Сайт
     if(O.on){const V=O.v||{},M=O.M||[];O.L.forEach(x=>{if(x.d)add(x.n,sbT(x.d),'',x.w).m=M.find(m=>m.n===x.n)});if(V.d)add('franmerpools.ru у посетителей',sbT(V.d),'',V.w);
       M.forEach(m=>{if(!O.L.some(x=>x.d&&x.n===m.n))R.unshift({h:'Не всё загрузилось: '+m.n,x:'Не загрузилось: '+m.c+'. Сам сайт открывается.',f:sbT(m.f),t:'',o:1,m})});
       if(O.old)R.unshift({h:'Контроль сайтов остановился',x:'Сайты давно не проверялись. Напиши мне.',f:sbT(O.at),t:'',o:1})}}
-  return R};
+  return window.SVYAZ&&SVYAZ.add?SVYAZ.add(R):R};
 const sbA=()=>!!(D.sb&&D.ks&&D.ks.on);   /* есть и список, и проверка сайтов: только тогда можно сказать «сбоев нет» */
-const sbD=()=>{const L=sbL(),n=L.filter(x=>x.o).length;return dt('sb','Сбои',n?[n+' '+pl(n,'сбой','сбоя','сбоев')]:sbA()?[L.length?'исправлено':'нет сбоев',0]:[null],0).replace('<b>','<b class="er">')};
+const sbD=()=>{const L=sbL(),n=L.filter(x=>x.o).length;return dt('sb','Сбои',window.SVYAZ&&SVYAZ.tile?SVYAZ.tile(n):n?[n+' '+pl(n,'сбой','сбоя','сбоев')]:sbA()?[L.length?'исправлено':'нет сбоев',0]:[null],0).replace('<b>','<b class="er">')};
 const sbV=()=>{const L=sbL(),A=L.filter(x=>x.o),B=L.filter(x=>!x.o),h=[],none=t=>'<div class="c"><b style="font-weight:600">'+t+'</b></div>';
   if(!D.sb)h.push(bad('Сбои со звонками не собрались',{msg:'Сервер их сейчас не отдал. Проверка сайтов работает отдельно, она ниже.'}));
-  h.push(A.length?A.map(sbC).join(''):sbA()?none('Сейчас сбоев нет'):D.sb?none('Со звонками сбоев нет'):'');
+  if(window.SVYAZ&&SVYAZ.head)h.push(A.map(sbC).join('')+SVYAZ.head(A.length)+SVYAZ.row());else h.push(A.length?A.map(sbC).join(''):sbA()?none('Сейчас сбоев нет'):D.sb?none('Со звонками сбоев нет'):'');
   if(D.ks)sites(h,2);else h.push(bad('Проверка сайтов не собралась',{msg:'Сервер её сейчас не отдал.'}));
   if(B.length)h.push('<h2>Уже исправлено</h2>'+B.map(sbC).join(''));return h.join('')};
 const dr=(id,b)=>!hasd(id)?'':'<div class="dr" id="d-'+id+'"'+(OPD===id?'':' hidden')+'>'+b+'</div>';
@@ -592,8 +593,11 @@ if(ART||GD){let NP='';const npg=()=>{if(!NP||ss('sv-new')===NP||document.hidden|
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!HID||Date.now()-HID<=60000||!TAG)return;const t=await tags();if(t&&t!==TAG){NP=t;npg()}});window.addEventListener('scroll',npg,{passive:true});setInterval(npg,60000)}
 if(CODE||KAB){$('pg').hidden=false;$('pg').innerHTML='<h1>Сводка</h1><p class="when">Открываю…</p>';if(KAB)enter(KAB);else load()}else login('');
 </script>
-<script src="oplaty.js?v=6"></script>
+<script src="oplaty.js?v=7"></script>
 <script src="postavshchiki.js?v=4"></script>
 <script src="marzha.js?v=5"></script>
+<script src="hodzap.js?v=1"></script>
+<script src="hod.js?v=2"></script>
+<script src="svyaz.js?v=1"></script>
 </body>
 </html>
