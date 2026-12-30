@@ -1,0 +1,20 @@
+name: Проба сверки остальных товаров
+on:
+  push:
+    branches: [claude/proba-sverki]
+permissions:
+  contents: read
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/ostalnye.js $(cat .github/skolko 2>/dev/null)
+      - run: cat montazh/price-ostalnye.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sverka
+          path: montazh/*ostalnye.json
+          retention-days: 3
