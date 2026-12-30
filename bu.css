@@ -38,3 +38,5 @@ a.bu-p:focus-visible,.bu-c:focus-visible{outline:2px solid #20519b;outline-offse
 #cdlg .of #obur:not(:has(input:checked)):not(.miss){box-shadow:0 0 10px rgba(142,30,51,.06)}
 #cdlg .of #obur input:not(:checked){background-color:#fff;box-shadow:0 0 0 1px #e3b3c0}
 #cdlg .of #obur a{color:var(--bu-t)}
+#bud .bu-s{margin:10px 0 0;font-size:15px;font-weight:700;line-height:1.4;text-align:center}
+#bud .bu-s[hidden]{display:none}

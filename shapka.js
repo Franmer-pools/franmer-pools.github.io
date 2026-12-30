@@ -61,3 +61,21 @@ if(document.readyState==='complete')look();else addEventListener('load',look,{on
 document.addEventListener('visibilitychange',()=>{look();go()});addEventListener('pageshow',e=>{if(e.persisted)look()});
 setInterval(look,6e4);setInterval(go,5e3);
 })();
+
+/* Склад на праздники (Артём 30.12.2026, 15:39: до 11 января не работает, 11-го открывается). Короткая строка рядом с часами на всех страницах и в окошке б/у (bu.js берёт window.__sklad).
+   11.01 в 00:00 по Москве исчезает сама, и на открытой странице тоже. В корзине своя надпись, HOL в app.js. Про телефон в праздники не пишем: не знаем. */
+(()=>{
+const T0=Date.parse('2026-12-30T18:00:00+03:00'),T1=Date.parse('2027-01-11T00:00:00+03:00'),now=()=>window.__NOW||Date.now();
+window.__sklad=()=>now()>=T1?'':now()<T0?'Сегодня склад работает до 18:00, потом откроется 11 января.':'Склад откроется 11 января.';
+if(!window.__sklad())return;
+const mk=()=>{const b=document.createElement('b');b.className='sklad-ny';b.style.cssText='font-weight:700;color:inherit';b.textContent=' '+window.__sklad();return b};
+const H=/18:00, (?:сб и вс|суббота и воскресенье) выходные\.?/,W=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),L=[];
+while(W.nextNode()){const n=W.currentNode;if(H.test(n.data)&&!n.parentNode.closest('script,style,dialog,#cart,.pk'))L.push(n)}
+for(const n of L){
+ if(/Контакт-центр/.test(n.data)){const a=n.parentNode.parentNode.querySelector('.mapa');if(a)a.after(mk());continue}   // это часы телефона: строка про склад стоит у его адреса
+ const m=H.exec(n.data),r=n.splitText(m.index+m[0].length);r.before(mk())}
+document.querySelectorAll('.doc a.bu-c').forEach(a=>{const p=document.createElement('p'),b=mk();b.textContent=b.textContent.trim();p.append(b);a.after(p)});   // страница «Как мы продаём б/у», под кнопкой звонка
+const upd=()=>{const t=window.__sklad();document.querySelectorAll('.sklad-ny').forEach(b=>t?b.textContent=' '+t:b.remove())};
+for(const t of[T0,T1])if(t>now())setTimeout(upd,t-now()+500);
+addEventListener('pageshow',upd);document.addEventListener('visibilitychange',upd);
+})();
