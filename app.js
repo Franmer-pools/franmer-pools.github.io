@@ -736,7 +736,7 @@ const HOW=$('ohow').textContent;
    Названия — из её GetCurrencies для нашего магазина; СБП там до 1 000 000 ₽, дороже остаётся карта */
 const SBPMAX=1e6,opmQ=v=>$('opm').querySelector('[value='+v+']'),payBy=()=>opmQ('SBP').checked?'SBP':'BankCard';let opmMine=false;
 $('opm').addEventListener('change',()=>{opmMine=true;payDraw(totals())});
-function opmDraw(z){const e=opmQ('SBP'),no=z>SBPMAX;e.disabled=no;e.parentNode.classList.toggle('no',no);e.parentNode.querySelector('i').textContent=no?'до 1 000 000 ₽':'через приложение банка';if(no)opmQ('BankCard').checked=true;else if(!opmMine)e.checked=true;$('opm').hidden=$('opay').hidden}
+function opmDraw(z){const e=opmQ('SBP'),no=z>SBPMAX;e.disabled=no;e.parentNode.classList.toggle('no',no);e.parentNode.querySelector('i').textContent=no?'до 1 000 000 ₽':'через приложение банка';if(no)opmQ('BankCard').checked=true;else if(!opmMine)e.checked=true;$('opm').hidden=$('opay').hidden||tgOn(z)}
 function payDraw(t){fieldsDraw();const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,snd=SEND&&!(PAY.on&&can);$('opay').hidden=!on;const real=PAY.on&&can;$('ohowp').hidden=!real;$('ohow').hidden=real;$('ohow').textContent=snd?HOW:'Вопросы и заказ по телефону: +7 (495) 565-32-70.';
   const sh=on&&SHIP.on;if(sh&&SHIP.y)shipAsk();const A=sh?askW():null;if(A){$('opay').hidden=$('ohowp').hidden=true;$('ohow').hidden=false;$('ohow').textContent='Сейчас платить не нужно. '+(A.w==='nogo'?'Проверим, сможем ли доставить, и сообщим цену.':'Посчитаем доставку и сообщим вам.')}const d=sh?shipSum():0;const po=PICK&&!sh&&can;$('oship').hidden=!sh&&!po;$('oship').classList.toggle('po',po);$('oship').querySelector('h4').textContent=po?'Можно забрать самому':'Как получить заказ';if(po){$('owp').classList.add('on');$('os0').checked=true}$('osum').hidden=!sh;$('oobtn').hidden=!snd&&!A;$('ocoml').textContent=sh?'Комментарий к адресу':'Адрес доставки или комментарий';$('ocom').placeholder=sh?'Подъезд, этаж, как проехать':'';comPlace(sh);grow();$('cdlg').classList.toggle('sh',sh);
   if(sh){shipDraw();const D=d,w=!SHIP.y?'Самовывоз со склада':D?(SHIP.s==='pvz'?'Доставка в пункт выдачи':SHIP.s==='door'?'Доставка до двери':'Доставка, '+SV[SHIP.s].toLowerCase()):'Доставка',r=!SHIP.y?'0 ₽':D?rub(D):SHIP.busy?'считаю…':!SHIP.c?'укажите город':wantA()&&!SHIP.a?'укажите улицу и дом':A?(A.w==='nogo'?'уточним':'посчитаем'):shipStop()?(reg()?(reg().why==='addr'?'нужен дом':reg().why==='chem'?'только со склада':'не посчитана'):shipBad(shipQ(SHIP.s||'car'))):reg()?'выберите, куда':'выберите машину';
@@ -748,7 +748,7 @@ function payDraw(t){fieldsDraw();const can=t.s>0&&!t.ask,on=(PAY.on||SHOW)&&can,
     let g=$('oagr');if(!g){g=document.createElement('label');g.id='oagr';g.className='agr';g.innerHTML='<input type="checkbox" id="oagc"><span>Согласен с <a href="pravila-oplaty-i-vozvrata.html#dostavka-yandeksom" target="_blank" rel="noopener">условиями доставки</a></span>';e.before(g);$('oagc').onchange=()=>{$('oerr').hidden=true;payDraw(totals())}}
     g.hidden=!d;const na=!!d&&!$('oagc').checked;const nr=!!st&&!!reg()&&reg().why==='chem';e.classList.toggle('soft',na||!!ask||nr);e.classList.toggle('calm',!!ask||nr);
     e.hidden=!st&&!na&&!ask;e.textContent=st?(nr?'':'Оплатить пока нельзя. ')+st:ask?ask:na?'Чтобы оплатить, поставьте эту галочку.':'';if(st||ask){$('opay').querySelector('b').textContent='Оплатить';$('opart').hidden=true}
-    const short_=on&&stkDraw();if(A&&!sending)$('of').querySelector('.go').disabled=short_;$('opay').disabled=on&&(short_||!!lack()||!!st||SHIP.busy&&!!ask);$('opay').classList.toggle('dim',na);missDraw()}
+    const short_=on&&stkDraw();if(A&&!sending)$('of').querySelector('.go').disabled=short_;$('opay').disabled=on&&(short_||!!lack()||!!st||SHIP.busy&&!!ask);$('opay').classList.toggle('dim',na);missDraw();tgDraw(t.s+d)}
   if(sh)grow()}
 function payErr(m){$('oerr').hidden=false;$('oerr').textContent=m;try{$('oerr').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 const PIC={ok:'<circle cx="48" cy="48" r="48" fill="#2f8a3e"/><path d="M27 50l14 14 28-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',no:'<circle cx="48" cy="48" r="48" fill="#e3262f"/><path d="M33 33l30 30M63 33L33 63" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>',wait:'<circle cx="48" cy="48" r="48" fill="#2670d6"/><path d="M48 26v24l15 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'};
@@ -784,6 +784,32 @@ $('opay').onclick=()=>{const m0=PAY.busy||sending?null:missing();if(m0)return po
     if(COPY){STK.msg=null;stkDraw();return payDemo(totals())}
     if(!PAY.on){done();return stkSay('ok')} /* банк ещё не подключён: проверка настоящая, дальше страницы оплаты пока нет */
     STK.msg=null;stkDraw();payGo(b,done)}).catch(()=>{done();stkSay('fail')})};
+/* «Тянулка» (Артём 30.12, 10:06: «А может так сделать?», «Тянулку», «Сразу на сбп»): плашку СБП тянут вправо до конца, и открывается оплата. Обычное нажатие и клавиатура работают так же, карта ниже отдельной кнопкой.
+   Оплата для покупателей выключена, поэтому пока только под ?test=1. Кнопка та же #opay, порядок проверок не менялся: пока PAY.busy, второе движение ничего не делает */
+const TG=TEST,tgOn=z=>TG&&!!PAY.on&&z<=SBPMAX;
+const tgO=$('opay'),tgK=document.createElement('i'),tgF=document.createElement('u'),tgC=document.createElement('button');
+tgK.className='tgk';tgK.setAttribute('aria-hidden','true');tgK.innerHTML='<svg viewBox="0 0 28 20" width="28" height="20"><path d="M4 3l7 7-7 7M15 3l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';tgF.className='tgf';
+tgC.type='button';tgC.id='opcard';tgC.className='opcard';tgC.hidden=true;tgC.textContent='Оплатить картой';
+tgC.onclick=()=>{if(PAY.busy||sending)return;opmQ('BankCard').checked=true;opmMine=true;tgO.onclick();tgBack()};
+/* проверка не прошла и оплата не началась: выбор снова СБП, чтобы плашка вела туда, куда написано */
+function tgBack(){if(tgOn(0)&&!PAY.busy&&!opmQ('SBP').disabled){opmQ('SBP').checked=true;opmMine=false}}
+function tgDraw(z){const on=tgOn(z)&&!tgO.hidden;tgO.classList.toggle('tg',on);tgC.hidden=!on;if(!on){if(tgK.parentNode){tgK.remove();tgF.remove()}tgO.style.removeProperty('--x');if(!tgOn(z))return;return}
+  if(!tgK.parentNode)tgO.prepend(tgF,tgK);if(!tgC.parentNode)tgO.after(tgC);
+  tgBack();tgC.disabled=tgO.disabled;tgC.classList.toggle('dim',tgO.classList.contains('dim'));if(!tgM)tgSet(0);
+  const b=tgO.querySelector('b'),p=b.textContent;if(/^Оплатить/.test(p))b.textContent=p+' по СБП';tgO.querySelector(':scope>span').textContent='Потяните вправо'+(tgO.querySelector('.dp')?', с доставкой':'');}
+let tgM=null,tgMute=0;const tgW=()=>tgO.clientWidth-tgK.offsetWidth-8,tgSet=x=>tgO.style.setProperty('--x',Math.round(x)+'px');
+{ /* край экрана: на айфоне отсюда начинается жест «назад», поэтому касание у самого края забираем себе */
+  tgO.addEventListener('touchstart',e=>{if(tgO.classList.contains('tg')&&e.touches.length===1&&e.touches[0].clientX<40&&!tgO.disabled){e.preventDefault();if(tgM)tgM.edge=true;else tgEdge=true}},{passive:false});let tgEdge=false;
+  tgO.addEventListener('pointerdown',e=>{if(!tgO.classList.contains('tg')||tgO.disabled||PAY.busy||e.button||tgM)return;tgM={id:e.pointerId,x:e.clientX,y:e.clientY,d:0,on:false,edge:tgEdge,knob:!!e.target.closest('.tgk')||e.clientX-tgO.getBoundingClientRect().left<90};tgEdge=false});
+  addEventListener('pointermove',e=>{const m=tgM;if(!m||e.pointerId!==m.id||!m.knob)return;const d=e.clientX-m.x;
+    if(!m.on){if(Math.abs(d)<6||Math.abs(e.clientY-m.y)>Math.abs(d))return;m.on=true;m.lock=!!missing()||!!shipErr();try{tgO.setPointerCapture(m.id)}catch(x){}tgO.classList.add('drag')}
+    m.d=Math.max(0,Math.min(tgW(),d));tgSet(m.lock?Math.min(14,m.d/6):m.d)});
+  const end=ok=>e=>{const m=tgM;if(!m||e.pointerId!==m.id)return;tgM=null;tgO.classList.remove('drag');
+    if(m.on){tgMute=Date.now();const full=ok&&m.d>=tgW()*.86;if(full&&!m.lock){tgSet(tgW());tgO.onclick();if(!PAY.busy)tgSet(0)}else{tgSet(0);if(ok&&m.lock&&m.d>30)tgO.onclick()}}
+    else if(m.edge&&ok&&Math.abs(e.clientX-m.x)<10&&Math.abs(e.clientY-m.y)<10){tgMute=Date.now();tgO.onclick()}};
+  addEventListener('pointerup',end(true));addEventListener('pointercancel',end(false));
+  /* после движения браузер ещё присылает обычное нажатие: его пропускаем, иначе недотянутая плашка всё равно открыла бы оплату */
+  tgO.addEventListener('click',e=>{if(Date.now()-tgMute<400){e.stopImmediatePropagation();e.preventDefault()}},true)}
 function payGo(b,done){const t=totals();PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
   payApi('/stock?pay=new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
     if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}(window.top||window).location.href=j.url/* при свёрнутом разговоре сайт открыт в рамке, а страница банка в рамке может не показаться */;return}

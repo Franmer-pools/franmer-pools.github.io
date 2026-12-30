@@ -747,3 +747,24 @@ body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0
 /* «В корзину» у открытого товара (запасное окно и карточка внутри корзины) такая же синяя, как на его странице (Артём 30.12) */
 body #dlg .dbody>.buy>.add,body #ldlg .lpay .buy .add{background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);color:#fff;border:0;font-weight:700;box-shadow:0 4px 14px rgba(34,80,176,.24)}
 @media(hover:hover){body #dlg .dbody>.buy>.add:hover,body #ldlg .lpay .buy .add:hover{background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);filter:brightness(.94)}}
+/* «Тянулка» СБП (30.12): синяя, как «В корзину», без обводок. Белый бегунок тянут вправо, за ним светлый след */
+#cdlg .of .paygo.tg{position:relative;display:grid;align-content:center;justify-items:center;min-height:60px;padding:6px 18px 6px 84px;overflow:hidden;background:linear-gradient(150deg,#3f6fd4 0%,#2c59c4 48%,#2250b0 100%);box-shadow:0 4px 14px rgba(34,80,176,.2);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cdlg .of .paygo.tg[hidden]{display:none}
+#cdlg .of .paygo.tg:active{filter:none}
+#cdlg .of .paygo.tg b{font-size:16px;white-space:nowrap}
+#cdlg .of .paygo.tg>span{font-size:12.5px;color:#dbe6fd}
+.paygo.tg .tgk{position:absolute;left:4px;top:4px;bottom:4px;width:70px;display:grid;place-items:center;border-radius:100px;background:#fff;color:#2c59c4;box-shadow:0 1px 6px rgba(16,40,96,.22);transform:translateX(var(--x,0px));transition:transform .25s ease;cursor:grab;touch-action:pan-y}
+.paygo.tg .tgf{position:absolute;left:4px;top:4px;bottom:4px;width:70px;padding-right:var(--x,0px);box-sizing:content-box;border-radius:100px;background:#7f9fe6;transition:padding .25s ease;pointer-events:none}
+.paygo.tg.drag .tgk,.paygo.tg.drag .tgf{transition:none}
+.paygo.tg.drag .tgk{cursor:grabbing}
+.paygo.tg b,.paygo.tg>span{position:relative;pointer-events:none}
+.paygo.tg .tgk{z-index:1}
+.paygo.tg .tgk svg{animation:tgn 1.8s ease-in-out infinite}
+.paygo.tg.drag .tgk svg,.paygo.tg:disabled .tgk svg{animation:none}
+@keyframes tgn{0%,60%,100%{transform:none}30%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.paygo.tg .tgk svg{animation:none}}
+.of .opcard{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:100px;background:#e8f0fd;color:#1b3f8f;font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:0 1px 6px rgba(24,82,170,.08)}
+.of .opcard[hidden]{display:none}
+.of .opcard:disabled,.of .opcard.dim{opacity:.6}
+.of .opcard:focus-visible,.of .paygo.tg:focus-visible{outline:3px solid #9dbcf5;outline-offset:2px}
+@media(max-width:359px){#cdlg .of .paygo.tg{padding-left:66px;padding-right:12px}#cdlg .of .paygo.tg b{font-size:14.5px}.paygo.tg .tgk,.paygo.tg .tgf{width:54px}}
