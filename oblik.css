@@ -747,24 +747,37 @@ body .pcard .detail-value .ppr{display:block;margin:2px 0 4px;padding:0;border:0
 /* «В корзину» у открытого товара (запасное окно и карточка внутри корзины) такая же синяя, как на его странице (Артём 30.12) */
 body #dlg .dbody>.buy>.add,body #ldlg .lpay .buy .add{background:var(--kup);color:#fff;border:0;font-weight:700;box-shadow:0 4px 14px rgba(34,80,176,.24)}
 @media(hover:hover){body #dlg .dbody>.buy>.add:hover,body #ldlg .lpay .buy .add:hover{background:var(--kup);filter:brightness(.94)}}
-/* «Тянулка» СБП (30.12): синяя, как «В корзину», без обводок. Белый бегунок тянут вправо, за ним светлый след */
-#cdlg .of .paygo.tg{position:relative;display:grid;align-content:center;justify-items:center;min-height:60px;padding:6px 18px 6px 84px;overflow:hidden;background:var(--kup);box-shadow:0 4px 14px rgba(34,80,176,.2);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* «Тянулка» СБП (30.12): синяя, как «В корзину», без обводок. Белый бегунок со знаком СБП тянут вправо, за ним светлый след. .hint — нажали, а не потянули: пыльно-розовая, крупно «Потяните ползунок вправо», бегунок сам показывает движение */
+#cdlg .of .paygo.tg{--kw:92px;position:relative;display:grid;align-content:center;justify-items:center;gap:2px;height:68px;padding:6px 16px 6px calc(var(--kw) + 14px);overflow:hidden;background:var(--kup);box-shadow:0 4px 14px rgba(34,80,176,.2);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cdlg .of .paygo.tg[hidden]{display:none}
 #cdlg .of .paygo.tg:active{filter:none}
-#cdlg .of .paygo.tg b{font-size:16px;white-space:nowrap}
-#cdlg .of .paygo.tg>span{font-size:12.5px;color:#dbe6fd}
-.paygo.tg .tgk{position:absolute;left:4px;top:4px;bottom:4px;width:70px;display:grid;place-items:center;border-radius:100px;background:#fff;color:#2c59c4;box-shadow:0 1px 6px rgba(16,40,96,.22);transform:translateX(var(--x,0px));transition:transform .25s ease;cursor:grab;touch-action:pan-y}
-.paygo.tg .tgf{position:absolute;left:4px;top:4px;bottom:4px;width:70px;padding-right:var(--x,0px);box-sizing:content-box;border-radius:100px;background:#7f9fe6;transition:padding .25s ease;pointer-events:none}
+#cdlg .of .paygo.tg b{font-size:18px;line-height:1.2;white-space:nowrap}
+#cdlg .of .paygo.tg>span{font-size:15px;font-weight:600;line-height:1.2;color:#fff}
+#cdlg .of .paygo.tg>span:empty{display:none}
+.paygo.tg .tga{display:inline-block;width:8px;height:8px;margin-left:3px;border:solid currentColor;border-width:2.5px 2.5px 0 0;border-radius:1px;transform:rotate(45deg);vertical-align:1px}
+.paygo.tg .tgk{position:absolute;left:4px;top:4px;bottom:4px;width:var(--kw);display:flex;align-items:center;justify-content:center;gap:7px;border-radius:100px;background:#fff;color:#2c59c4;box-shadow:0 1px 6px rgba(16,40,96,.22);transform:translateX(var(--x,0px));transition:transform .25s ease;cursor:grab;touch-action:pan-y}
+.paygo.tg .tgk img{display:block;width:56px;height:23.5px;pointer-events:none;-webkit-user-drag:none}
+.paygo.tg .tgf{position:absolute;left:4px;top:4px;bottom:4px;width:var(--kw);padding-right:var(--x,0px);box-sizing:content-box;border-radius:100px;background:#7f9fe6;transition:padding .25s ease;pointer-events:none}
 .paygo.tg.drag .tgk,.paygo.tg.drag .tgf{transition:none}
 .paygo.tg.drag .tgk{cursor:grabbing}
 .paygo.tg b,.paygo.tg>span{position:relative;pointer-events:none}
 .paygo.tg .tgk{z-index:1}
-.paygo.tg .tgk svg{animation:tgn 1.8s ease-in-out infinite}
+.paygo.tg .tgk svg{flex:none;animation:tgn 1.8s ease-in-out infinite}
 .paygo.tg.drag .tgk svg,.paygo.tg:disabled .tgk svg{animation:none}
 @keyframes tgn{0%,60%,100%{transform:none}30%{transform:translateX(4px)}}
-@media(prefers-reduced-motion:reduce){.paygo.tg .tgk svg{animation:none}}
+#cdlg .of .paygo.tg.hint{padding-left:calc(var(--kw) + 46px);background:#f7cfdc;color:#5b1030;box-shadow:0 0 0 6px rgba(240,150,180,.28),0 4px 18px rgba(214,96,138,.3)}
+#cdlg .of .paygo.tg.hint b{max-width:190px;font-size:19px;line-height:1.15;font-weight:800;white-space:normal;text-align:center;text-wrap:balance}
+.paygo.tg.hint .tgk{color:#c2336b}
+.paygo.tg.hint .tgf{background:#eea3bb}
+.paygo.tg.hint:not(.drag) .tgk{animation:tgs 1.5s ease-in-out .15s 3}
+.paygo.tg.hint:not(.drag) .tgf{animation:tgp 1.5s ease-in-out .15s 3}
+@keyframes tgs{0%,75%,100%{transform:none}40%,52%{transform:translateX(40px)}}
+@keyframes tgp{0%,75%,100%{padding-right:0}40%,52%{padding-right:40px}}
+@media(prefers-reduced-motion:reduce){.paygo.tg .tgk svg,.paygo.tg.hint:not(.drag) .tgk,.paygo.tg.hint:not(.drag) .tgf{animation:none}}
+.tgl{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .of .opcard{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:100px;background:#e8f0fd;color:#1b3f8f;font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:0 1px 6px rgba(24,82,170,.08)}
+.of .opalt{min-height:52px;margin-top:12px;background:#fbe4ec;color:#6b1539;font-size:16px;font-weight:700;box-shadow:0 1px 8px rgba(214,96,138,.18)}
 .of .opcard[hidden]{display:none}
 .of .opcard:disabled{opacity:.6}
 .of .opcard:focus-visible,.of .paygo.tg:focus-visible{outline:3px solid #9dbcf5;outline-offset:2px}
-@media(max-width:359px){#cdlg .of .paygo.tg{padding-left:66px;padding-right:12px}#cdlg .of .paygo.tg b{font-size:14.5px}.paygo.tg .tgk,.paygo.tg .tgf{width:54px}}
+@media(max-width:359px){#cdlg .of .paygo.tg{--kw:80px;padding-left:88px;padding-right:8px}#cdlg .of .paygo.tg b{font-size:15.5px}#cdlg .of .paygo.tg>span{font-size:13.5px}#cdlg .of .paygo.tg.hint{padding-left:calc(var(--kw) + 36px)}#cdlg .of .paygo.tg.hint b{font-size:16px}.paygo.tg .tgk{gap:4px}}

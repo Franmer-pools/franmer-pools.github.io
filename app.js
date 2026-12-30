@@ -785,32 +785,45 @@ $('opay').onclick=()=>{const m0=PAY.busy||sending?null:missing();if(m0)return po
     if(COPY){STK.msg=null;stkDraw();return payDemo(totals())}
     if(!PAY.on){done();return stkSay('ok')} /* банк ещё не подключён: проверка настоящая, дальше страницы оплаты пока нет */
     STK.msg=null;stkDraw();payGo(b,done)}).catch(()=>{done();stkSay('fail')})};
-/* «Тянулка» (Артём 30.12, 10:06: «А может так сделать?», «Тянулку», «Сразу на сбп»): плашку СБП тянут вправо до конца, и открывается оплата. Обычное нажатие и клавиатура работают так же, карта ниже отдельной кнопкой.
-   Оплата для покупателей выключена, поэтому пока только под ?test=1. Кнопка та же #opay, порядок проверок не менялся: пока PAY.busy, второе движение ничего не делает */
-const TG=TEST,tgOn=z=>TG&&!!PAY.on&&z<=SBPMAX;
+/* «Тянулка» (Артём 30.12, 10:06: «А может так сделать?», «Тянулку», «Сразу на сбп»): плашку СБП тянут вправо до конца, и открывается оплата. Карта ниже отдельной кнопкой.
+   10:49: «если дедушка пытается на кнопку нажать… она должна как-то сразу подсветиться… розовым… и написать ему: потяните вправо», «И выкладывай на рабочий»: простое нажатие не платит, плашка розовеет, бегунок показывает движение.
+   Со второго нажатия под ней обычная кнопка: кому тянуть трудно, заплатит ей. Enter и пробел работают сразу. Кнопка та же #opay, порядок проверок не менялся: пока PAY.busy, второе движение ничего не делает.
+   Видна всем; что происходит после движения, решает PAY.on, как у прежней «Оплатить». Знак СБП — готовый файл с сайта Робокассы (img/sbp-znak.png), не менять: цвета, пропорции, белый фон и поля по правилам СБП */
+const TG=true,tgOn=z=>TG&&(PAY.on||SHOW)&&z<=SBPMAX;
 const tgO=$('opay'),tgK=document.createElement('i'),tgF=document.createElement('u'),tgC=document.createElement('button');
-tgK.className='tgk';tgK.setAttribute('aria-hidden','true');tgK.innerHTML='<svg viewBox="0 0 28 20" width="28" height="20"><path d="M4 3l7 7-7 7M15 3l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';tgF.className='tgf';
+tgK.className='tgk';tgK.setAttribute('aria-hidden','true');tgK.innerHTML='<img src="'+ROOT+'img/sbp-znak.png" alt="" width="56" height="24" draggable="false"><svg viewBox="0 0 12 20" width="11" height="18"><path d="M2.5 3l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';tgF.className='tgf';
 tgC.type='button';tgC.id='opcard';tgC.className='opcard';tgC.hidden=true;tgC.textContent='Оплатить картой';
+const tgA=document.createElement('button');tgA.type='button';tgA.id='opalt';tgA.className='opcard opalt';tgA.hidden=true;tgA.textContent='Не получается? Оплатить по СБП';
+tgA.onclick=()=>{if(PAY.busy||sending)return;tgBack();tgO.onclick()};
 tgC.onclick=()=>{if(PAY.busy||sending)return;opmQ('BankCard').checked=true;opmMine=true;tgO.onclick();tgBack()};
 /* проверка не прошла и оплата не началась: выбор снова СБП, чтобы плашка вела туда, куда написано */
 function tgBack(){if(tgOn(0)&&!PAY.busy&&!opmQ('SBP').disabled){opmQ('SBP').checked=true;opmMine=false}}
-function tgDraw(z){const on=tgOn(z)&&!tgO.hidden;tgO.classList.toggle('tg',on);tgC.hidden=!on;if(!on){if(tgK.parentNode){tgK.remove();tgF.remove()}tgO.style.removeProperty('--x');if(!tgOn(z))return;return}
-  if(!tgK.parentNode)tgO.prepend(tgF,tgK);if(!tgC.parentNode)tgO.after(tgC);
-  tgBack();tgC.disabled=tgO.disabled;if(!tgM)tgSet(0);
-  const b=tgO.querySelector('b'),p=b.textContent;if(/^Оплатить/.test(p))b.textContent=p+' по СБП';tgO.querySelector(':scope>span').textContent='Потяните вправо'+(tgO.querySelector('.dp')?', с доставкой':'');}
+function tgDraw(z){const on=tgOn(z)&&!tgO.hidden;tgO.classList.toggle('tg',on);tgC.hidden=!on;tgA.hidden=!on||tgN<2;if(!on){tgCalm();tgO.removeAttribute('aria-label');if(tgK.parentNode){tgK.remove();tgF.remove()}tgO.style.removeProperty('--x');return}
+  if(!tgK.parentNode)tgO.prepend(tgF,tgK);if(!tgC.parentNode)tgO.after(tgA,tgC);
+  tgBack();tgC.disabled=tgA.disabled=tgO.disabled;if(!tgM)tgSet(0);
+  const b=tgO.querySelector('b'),p=b.textContent;tgO.setAttribute('aria-label',/^Оплатить/.test(p)?p+' по СБП'+(tgO.querySelector('.dp')?', с доставкой':''):p);
+  const s=tgO.querySelector(':scope>span');s.innerHTML='Потяните вправо <i class="tga" aria-hidden="true"></i>';if(tgO.disabled)tgCalm();if(tgH){b.textContent=tgH;s.textContent=''}}
+/* подсказка после простого нажатия или недотянутого движения */
+let tgH='',tgN=0,tgT=0;
+function tgCalm(){clearTimeout(tgT);tgH='';tgO.classList.remove('hint')}
+function tgHint(t){tgN++;tgCalm();tgH=t;void tgO.offsetWidth;tgO.classList.add('hint');payDraw(totals());tgT=setTimeout(()=>{tgCalm();payDraw(totals())},9000);
+  let l=$('tgl');if(!l){l=document.createElement('p');l.id='tgl';l.className='tgl';l.setAttribute('role','status');tgO.after(l)}l.textContent='';setTimeout(()=>l.textContent=t,50)}
+/* нажали: пустое поле или нет города — ведём туда, как раньше; всё заполнено — показываем, как тянуть */
+const tgTap=t=>{if(PAY.busy||sending||tgO.disabled)return;if(missing()||shipErr())return tgO.onclick();tgHint(t||'Потяните ползунок вправо')};
 let tgM=null,tgMute=0;const tgW=()=>tgO.clientWidth-tgK.offsetWidth-8,tgSet=x=>tgO.style.setProperty('--x',Math.round(x)+'px');
 { /* край экрана: на айфоне отсюда начинается жест «назад», поэтому касание у самого края забираем себе */
   tgO.addEventListener('touchstart',e=>{if(tgO.classList.contains('tg')&&e.touches.length===1&&e.touches[0].clientX<40&&!tgO.disabled){e.preventDefault();if(tgM)tgM.edge=true;else tgEdge=true}},{passive:false});let tgEdge=false;
-  tgO.addEventListener('pointerdown',e=>{if(!tgO.classList.contains('tg')||tgO.disabled||PAY.busy||e.button||tgM)return;tgM={id:e.pointerId,x:e.clientX,y:e.clientY,d:0,on:false,edge:tgEdge,knob:!!e.target.closest('.tgk')||e.clientX-tgO.getBoundingClientRect().left<90};tgEdge=false});
+  tgO.addEventListener('pointerdown',e=>{if(!tgO.classList.contains('tg')||tgO.disabled||PAY.busy||e.button||tgM)return;tgM={id:e.pointerId,x:e.clientX,y:e.clientY,d:0,on:false,edge:tgEdge,knob:!!e.target.closest('.tgk')||e.clientX-tgO.getBoundingClientRect().left<tgK.offsetWidth+16};tgEdge=false});
   addEventListener('pointermove',e=>{const m=tgM;if(!m||e.pointerId!==m.id||!m.knob)return;const d=e.clientX-m.x;
     if(!m.on){if(Math.abs(d)<6||Math.abs(e.clientY-m.y)>Math.abs(d))return;m.on=true;m.lock=!!missing()||!!shipErr();try{tgO.setPointerCapture(m.id)}catch(x){}tgO.classList.add('drag')}
     m.d=Math.max(0,Math.min(tgW(),d));tgSet(m.lock?Math.min(14,m.d/6):m.d)});
   const end=ok=>e=>{const m=tgM;if(!m||e.pointerId!==m.id)return;tgM=null;tgO.classList.remove('drag');
-    if(m.on){tgMute=Date.now();const full=ok&&m.d>=tgW()*.86;if(full&&!m.lock){tgSet(tgW());tgO.onclick();if(!PAY.busy)tgSet(0)}else{tgSet(0);if(ok&&m.lock&&m.d>30)tgO.onclick()}}
-    else if(m.edge&&ok&&Math.abs(e.clientX-m.x)<10&&Math.abs(e.clientY-m.y)<10){tgMute=Date.now();tgO.onclick()}};
+    if(m.on){tgMute=Date.now();const full=ok&&m.d>=tgW()*.86;if(full&&!m.lock){tgCalm();tgSet(tgW());tgO.onclick();if(!PAY.busy)tgSet(0)}else{tgSet(0);if(ok&&m.d>(m.lock?30:12))tgTap('Потяните вправо до конца')}}
+    else if(!m.knob&&ok&&Math.abs(e.clientX-m.x)>24&&Math.abs(e.clientY-m.y)<24){tgMute=Date.now();tgTap()}
+    else if(m.edge&&ok&&Math.abs(e.clientX-m.x)<10&&Math.abs(e.clientY-m.y)<10){tgMute=Date.now();tgTap()}};
   addEventListener('pointerup',end(true));addEventListener('pointercancel',end(false));
   /* после движения браузер ещё присылает обычное нажатие: его пропускаем, иначе недотянутая плашка всё равно открыла бы оплату */
-  tgO.addEventListener('click',e=>{if(Date.now()-tgMute<400){e.stopImmediatePropagation();e.preventDefault()}},true)}
+  tgO.addEventListener('click',e=>{if(Date.now()-tgMute<400){e.stopImmediatePropagation();e.preventDefault()}else if(e.detail&&tgO.classList.contains('tg')){e.stopImmediatePropagation();e.preventDefault();tgTap()}},true)} /* detail 0 — Enter, пробел: платят сразу */
 function payGo(b,done){const t=totals();PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
   payApi('/stock?pay=new',{test:TEST,name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
     if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}(window.top||window).location.href=j.url/* при свёрнутом разговоре сайт открыт в рамке, а страница банка в рамке может не показаться */;return}
