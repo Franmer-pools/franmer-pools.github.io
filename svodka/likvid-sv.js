@@ -10,6 +10,7 @@
    Товар остаётся и в своей папке, в сумме плитки он один раз. Фамилии приходят только с сервера по коду. Нет отметок — папки нет.
    30.12, папки вместо строчек (Артём: «такие же папки, квадратненькие… Строчки — это просто записи»): папка по спросу, группа, раздел и «Настройки» — маленькие папки (вид в plitki.js, PLIT), внутри шапка с «Назад».
    Открыт всегда один уровень; строками остались только товары и сами настройки.
+   30.12, новые на сайте: пока сервер не прочитал по товару 1С, приходит raw у товара и общий pg {n,p,s}. Тогда пишем «ещё считаю», папку не предлагаем, сверху полоса. Нет pg — полосы нет.
    Убрать: стереть в index.html строку со script likvid-sv.js, обе папки пропадут, остальное работает. Связь пропала после нажатия: не гадаем, а спрашиваем сервер, что записано. */
 (function(){'use strict';
 if(window.LKSV)return;
@@ -22,7 +23,8 @@ var pl=function(n,a,b,c){var x=n%100,y=n%10;return num(n)+NB+(x>10&&x<20?c:y===1
 var sum=function(L){return L.reduce(function(s,x){return s+x.q*x.p},0)},qty=function(L){return L.reduce(function(s,x){return s+x.q},0)};
 var LST=function(k){return k==='nl'?D.rest:D.groups},NM={lk:'Ликвид',nl:'Неликвид'};
 var all=function(k){return LST(k).reduce(function(a,g){return a.concat(g.items)},[])},G=function(id){return(LST(sec)||[]).filter(function(x){return x.g===id})[0]},cur=function(g){return g&&g.pct||0},PC={lk:[5,10,15,20],nl:[5,10,15,20,30,50]},PN=function(p){return p?p+'%':'как у всех'};   /* 0 — своей скидки у группы нет, цены по общему правилу */
-var CSS='.lkb .nm{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.3}.lkb small{display:block;margin-top:2px;font-weight:400;font-size:13px;line-height:1.35;color:var(--mut)}'+
+var CSS='.lkb .pg{margin:10px 0 12px}.lkb .pt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;font-size:15px;line-height:1.3}.lkb .pp1{flex:none;font-style:normal;font-weight:650;color:var(--blue)}.lkb .pl{height:8px;margin:9px 0 10px;border-radius:4px;background:#e3edfb;overflow:hidden}.lkb .pl u{display:block;height:100%;border-radius:4px;background:var(--blue);transition:width .6s}.lkb .pg p{font-size:13px;line-height:1.4;color:var(--mut)}'+
+'.lkb .nm{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.3}.lkb small{display:block;margin-top:2px;font-weight:400;font-size:13px;line-height:1.35;color:var(--mut)}'+
 '.lkb .sr{display:flex;align-items:center;gap:7px;padding:9px 0 11px;box-shadow:0 -1px 0 #edf1f8;font-size:14px;color:var(--mut)}.lkb .sr b{font-weight:600;color:var(--ink)}.lkb .tx{padding:7px 13px;border-radius:11px;background:#e3edfb;color:var(--blue);font-weight:600;font-size:14px;line-height:1.3}.lkb .sr .tx{margin-left:auto}.lkb .mr{margin:9px 0 11px}.lkb .tx.q{color:var(--mut);font-weight:400}'+
 '.lkb .pp{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}.lkb .pb{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:36px;padding:4px 10px;border-radius:10px;background:#eff4fc;font-weight:500;font-size:14px;line-height:1.2}.lkb .pb[aria-pressed=true]{background:#d3e4fb;color:var(--blue);font-weight:650}.lkb .pb:disabled{opacity:.6}'+
 '.lkb .cf>b{font-weight:650}.lkb .cf{padding-bottom:9px;font-size:14px;line-height:1.4}.lkb .cf div{display:flex;gap:8px;margin-top:10px}.lkb .go,.lkb .nogo{min-height:46px;padding:8px 18px;border-radius:12px;font-size:16px;line-height:1.2;text-align:center}.lkb .go,.lkb .nogo{display:flex;align-items:center;justify-content:center;margin:0}.lkb .go{flex:1;background:var(--blue);color:#fff;font-weight:650}.lkb .nogo{flex:none;background:#eff4fc;color:var(--ink);font-weight:500}.lkb .ok,.lkb .no{padding-bottom:10px;font-size:14px;line-height:1.4;color:#0b6b3a}.lkb .no{color:#a3480a}.lkb .ok b,.lkb .no b{font-weight:650}'+
@@ -52,8 +54,8 @@ function load(){var n=++seq;if(!D){ST='';draw()}return ask().then(function(r){if
 var err=function(){return ST==='off'?'ещё не подключён':ST==='err'?'не собралось':ST===''?'смотрю…':!D.ready?'считается':''};
 function row(k){var t=document.querySelector('#t-'+k+' b'),h=document.getElementById('h-'+k),e=err()||(LST(k)?'':'ещё не подключён'),A=e?[]:all(k);if(!t)return;
   if(D&&D.folders&&!e)A=FS(k).reduce(function(a,f){return a.concat(IT(f),SI(f))},[]);
-  t.className=e||!A.length?'o':'';t.textContent=e?ST===''?'смотрю…':'нет данных':A.length?mln(sum(A)).replace(/(млн).*/,'$1'):'пусто';if(h)h.textContent=D&&D.folders&&!e?'':e||(A.length?rub(sum(A))+', '+pl(A.length,'товар','товара','товаров'):'сейчас нет')}
-function draw(){['lk','nl'].forEach(function(k){var b=box(k);if(b){row(k);OPN=false;b.innerHTML=body(k);b.classList.toggle('opn',OPN)}});PLIT.sync();document.dispatchEvent(new Event('lksv'))}
+  t.className=e||!A.length?'o':'';t.textContent=e?ST===''?'смотрю…':'нет данных':A.length?mln(sum(A)).replace(/(млн).*/,'$1'):'пусто';if(h)h.textContent=D&&D.folders&&!e?D.pg?'уточняю, '+D.pg.p+'%':'':e||(A.length?rub(sum(A))+', '+pl(A.length,'товар','товара','товаров'):'сейчас нет')}
+function draw(){['lk','nl'].forEach(function(k){var b=box(k);if(b){row(k);OPN=false;b.innerHTML=body(k);b.classList.toggle('opn',OPN)}});PLIT.sync();document.dispatchEvent(new Event('lksv'));poll()}
 var say=function(b,t){return'<div class="c"><b style="font-weight:600">'+b+'</b><p class="f">'+t+'</p></div>'};
 function body(k){var L;
   if(ST==='')return'<div class="c"><p class="mut">Смотрю, что есть на складе…</p></div>';
@@ -119,12 +121,25 @@ function FS(k){var L=[],o=k==='lk'?'nl':'lk';D.folders.forEach(function(f){var I
 function ago(d){var a=d.split('-'),b=now().split('-'),m=(b[0]-a[0])*12+(b[1]-a[1])-(+b[2]<+a[2]?1:0),y=Math.floor(m/12),n=days(d),L=[];if(y)L.push(pl(y,'год','года','лет'));if(m%12)L.push(pl(m%12,'месяц','месяца','месяцев'));return(L.length?L.join(' ')+', ':'')+pl(n,'день','дня','дней')}
 function stock(z){return z<1?'меньше месяца':z>60?'больше чем на'+NB+'5'+NB+'лет':'на '+pl(Math.round(z),'месяц','месяца','месяцев')}
 function sells(x){return x.n12?num(x.n12)+NB+'шт. за год'+(x.ls?', последняя '+day(x.ls):''):x.ls?'за год не было, последняя '+day(x.ls):'за три года ни одной'}
+/* полоса: сервер дочитывает 1С по новым товарам сайта (D.pg). Что прочитано, а каким числам верить рано. Кончилось — полосы нет. in1: внутри папки, показываем, только если такие товары здесь есть */
+function pgb(A,in1){var g=D.pg,L,n;if(!g)return'';L=A.filter(function(x){return x.raw});n=g.n;if(in1&&!L.length)return'';
+  return'<div class="c pg"><b class="pt"><span>'+(g.s==='r'?'Проверяю новые товары по 1С':g.s==='e'?'1С не ответила, проверка не закончена':'Новые товары ждут проверки по 1С')+'</span><i class="pp1">'+g.p+'%</i></b><div class="pl" role="progressbar" aria-label="Проверка новых товаров" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+g.p+'"><u style="width:'+Math.max(2,g.p)+'%"></u></div><p>'+
+    (g.s==='e'?'Повторю в течение получаса. ':g.s==='q'?'Начну в течение пяти минут. ':'')+pl(n,'товар недавно вышел','товара недавно вышли','товаров недавно вышли')+' на сайт, '+(n>1?'их':'его')+' даты и продажи ещё не прочитаны. '+
+    (L.length?'Здесь из них '+num(L.length)+' на '+rub(sum(L))+': эта часть суммы предварительная, папка может измениться.':'Здесь их сейчас нет, но часть может сюда перейти.')+' Остальные цифры уже посчитаны.</p></div>'}
+/* новые на сайте: пока сервер не прочитал по ним 1С (raw), папку не предлагаем */
+function nwl(L){var r=L.filter(function(x){return x.raw}).length,n=L.length-r;return(n?'<em>'+pl(n,'новый на сайте, реши','новых на сайте, реши','новых на сайте, реши')+', где '+(n>1?'им':'ему')+' место</em>':'')+(r?'<em>'+pl(r,'новый на сайте','новых на сайте','новых на сайте')+', ещё считаю</em>':'')}
+var PT=0;
+function poll(){clearTimeout(PT);PT=0;if(!D||!D.pg)return;PT=setTimeout(function(){PT=0;if(document.hidden||busy)return poll();var n=seq;ask().then(function(r){
+    if(n!==seq||busy)return poll();
+    if(r&&r.ok&&r.pg&&D.pg&&r.pg.n===D.pg.n&&r.pg.s===D.pg.s){D.pg=r.pg;['lk','nl'].forEach(function(k){if(box(k))row(k)});document.querySelectorAll('.lkb .pg').forEach(function(t){t.querySelector('.pp1').textContent=r.pg.p+'%';t.querySelector('u').style.width=Math.max(2,r.pg.p)+'%';t.querySelector('.pl').setAttribute('aria-valuenow',r.pg.p)});return poll()}
+    if(ed||mv||cv!=null||!r||!r.ok)return poll();   /* человек что-то выбирает: не перерисовываем под рукой */
+    take(r);draw()})},D.pg.s==='r'?8000:30000)}
 function fbody(k){var F=FS(k),A=F.reduce(function(a,f){return a.concat(IT(f))},[]),K=F.reduce(function(a,f){return a.concat(SI(f))},[]),X=D.skx||{},z=X.kit||[0,0],y=X.no||[0,0];
   if(sec===k){if(cf&&k==='nl')return conf(k);if(zo){var zv=zpb(F,k);if(zv)return zv}var fv=fo&&F.filter(function(f){return f.id===fo})[0];if(fv)return fview(fv,k)}
-  return'<div class="pla"><h3>Всего<span>'+rub(sum(A)+sum(K))+', '+pl(A.length+K.length,'товар','товара','товаров')+'</span></h3>'+(K.length?'<p class="tt">На сайте '+rub(sum(A))+', не на сайте '+rub(sum(K))+(nop(K)?' и ещё '+pl(nop(K),'товар','товара','товаров')+' без цены':'')+'</p>':'')+'</div>'+zpt(F)+F.map(ftile).join('')+
+  return'<div class="pla"><h3>Всего<span>'+rub(sum(A)+sum(K))+', '+pl(A.length+K.length,'товар','товара','товаров')+'</span></h3>'+(K.length?'<p class="tt">На сайте '+rub(sum(A))+', не на сайте '+rub(sum(K))+(nop(K)?' и ещё '+pl(nop(K),'товар','товара','товаров')+' без цены':'')+'</p>':'')+pgb(A)+'</div>'+zpt(F)+F.map(ftile).join('')+
     (k==='nl'?PLIT.tile({n:'Настройки',v:'сроки и цены',z:1,a:'data-cf="1"'}):'')+'<p class="n">Суммы по ценам сайта, скидка уже вычтена. Папку товара меняют вручную: программа сама ничего не перекладывает.'+(K.length?' У товаров не с сайта сумма по рознице 1С, папку им программа подбирает сама каждый день.':'')+(k==='nl'&&D.skx?' В папки не вошли: '+pl(z[0],'комплект','комплекта','комплектов')+' обвязки на '+rub(z[1])+' и '+pl(y[0],'позиция','позиции','позиций')+' не для продажи на '+rub(y[1])+'.':'')+'</p>'}
 var OT=function(k){return'«'+NM[k==='lk'?'nl':'lk']+'е»'};   /* «в Ликвиде» */
-var tov=function(n){return pl(n,'товар','товара','товаров')},call=function(I){var n=I.filter(function(x){return x.new}).length,t=I.filter(function(x){return x.to&&!x.new}).length;return[t?'переложить: '+num(t):'',n?'новых: '+num(n):''].filter(Boolean).join(', ')};
+var tov=function(n){return pl(n,'товар','товара','товаров')},call=function(I){var n=I.filter(function(x){return x.new&&!x.raw}).length,w=I.filter(function(x){return x.raw}).length,t=I.filter(function(x){return x.to&&!x.new}).length;return[t?'переложить: '+num(t):'',n?'новых: '+num(n):'',w?'ещё считаю: '+num(w):''].filter(Boolean).join(', ')};
 function ftile(f){var I=IT(f),A=I.concat(SI(f));return PLIT.tile({n:f.n,v:A.length?rub(sum(A)):'пусто',z:!A.length,s:A.length?tov(A.length):'',off:f.pct,p:call(I),a:'data-f="'+f.id+'"'})}
 /* открытая папка: сверху ответ на последнее действие, дальше самый глубокий открытый уровень */
 function fview(f,k){var I=IT(f),K=SI(f),A=I.concat(K),to=I.filter(function(x){return x.to&&!x.new}),nw=I.filter(function(x){return x.new}),T=to.filter(function(x,i){return to.every(function(y){return y.to===x.to})}),P=NM[k]+' › '+f.n,
@@ -132,9 +147,9 @@ function fview(f,k){var I=IT(f),K=SI(f),A=I.concat(K),to=I.filter(function(x){re
     M=who===kw('f')?bad?'<p class="no" role="alert">'+bad+'</p>':note?'<p class="ok" role="status">'+note+'</p>':'':'';OPN=true;
   if(q)return PLIT.bar({p:P+' › '+p.n.replace(/\s*\(.*/,''),n:q.g,v:rs(q.items),s:tov(q.items.length)})+'<div class="in sk">'+M+'<div class="c">'+skl(q.items,f)+'</div></div>';
   if(p)return PLIT.bar({p:P,n:p.n,v:rs(PI(p)),s:tov(PI(p).length)})+'<div class="in">'+M+'<p class="so">Этих товаров на сайте нет, скидки на них не действуют.'+(nop(PI(p))?' '+cap(cnt(PI(p)))+'.':'')+'</p>'+skb(p)+'</div>';
-  if(g)return PLIT.bar({p:P,n:g.n,v:rub(sum(g.items)),s:tov(g.items.length)+', '+num(qty(g.items))+NB+'шт.'})+'<div class="in">'+M+'<div class="c">'+disc(g)+list(g.items,f)+'</div></div>';
-  return PLIT.bar({p:NM[k],n:f.n,v:A.length?rub(sum(A)):'пусто',z:!A.length,s:A.length?tov(A.length):''})+'<div class="in">'+M+'<p class="so">'+cap(esc(f.hint))+'.'+(f.rest+f.rk?' Ещё '+tov(f.rest+f.rk)+' этой папки в'+NB+OT(k)+'.':'')+
-    (to.length?'<em>'+num(to.length)+' предлагаю переложить'+(T.length?' '+inn(FD(to[0].to)):'')+'</em>':'')+(nw.length?'<em>'+pl(nw.length,'новый на сайте, реши','новых на сайте, реши','новых на сайте, реши')+', где '+(nw.length>1?'им':'ему')+' место</em>':'')+'</p>'+
+  if(g)return PLIT.bar({p:P,n:g.n,v:rub(sum(g.items)),s:tov(g.items.length)+', '+num(qty(g.items))+NB+'шт.'})+'<div class="in">'+M+pgb(g.items,1)+'<div class="c">'+disc(g)+list(g.items,f)+'</div></div>';
+  return PLIT.bar({p:NM[k],n:f.n,v:A.length?rub(sum(A)):'пусто',z:!A.length,s:A.length?tov(A.length):''})+'<div class="in">'+M+pgb(I,1)+'<p class="so">'+cap(esc(f.hint))+'.'+(f.rest+f.rk?' Ещё '+tov(f.rest+f.rk)+' этой папки в'+NB+OT(k)+'.':'')+
+    (to.length?'<em>'+num(to.length)+' предлагаю переложить'+(T.length?' '+inn(FD(to[0].to)):'')+'</em>':'')+nwl(nw)+'</p>'+
     (f.sk.length?(I.length?'<h4>Не на сайте: '+tov(K.length)+', '+rs(K)+'</h4>':'')+PLIT.grid(f.sk.map(function(p){return PLIT.tile({n:p.n,v:rs(PI(p)),z:!sum(PI(p)),s:tov(PI(p).length),a:'data-sb="'+p.id+'"'})})):'')+
     (I.length?(K.length?'<h4>На сайте: '+tov(I.length)+', '+rub(sum(I))+'</h4>':'')+(f.groups?grs(f):'<div class="c">'+its(f)+'</div>'):K.length?'':'<div class="c">Сейчас здесь ничего нет.</div>')+'</div>'}
 var cap=function(t){return t.charAt(0).toUpperCase()+t.slice(1)};
@@ -187,13 +202,13 @@ function list(I,f){var L=I.map(function(x,i){return[x.new?0:x.to?1:2,i,x]}).sort
 var nmx=function(n){return n.replace(/\s*\([^)]*$/,'')};   /* название обрезано посреди скобки: хвост убираем */
 function itm(x,f){var R=[],B='',t=x.to&&FD(x.to),wt=x.new||x.to;
   if(x.rd)R.push(['Вернули',day(x.rd)+(x.rn<x.q?', '+num(x.rn)+' из '+num(x.q)+NB+'шт.':'')],['Лежит','<b>'+ago(x.rd)+'</b>']);
-  else if(!x.u)R.push(['Приехал',x.in?day(x.in):'в 1С не записано'],['Продажи',sells(x)]);
+  else if(!x.u)R.push(['Приехал',x.in?day(x.in):x.raw?'ещё считаю':'в 1С не записано'],['Продажи',x.raw?'ещё считаю':sells(x)]);
   if(!x.rd&&x.z)R.push(['Запас',stock(x.z)]);
   if(x.wo&&!x.rd)R.push(['Списали',num(x.wq)+NB+'шт. за год в работу']);
   if(x.x)R.push(['На сайте','нет, скидка не подействует']);
   if(x.hold)R.push(['Скидка',x.hold+'%, осталась прежняя']);
-  if(!D.ro&&!x.u&&!x.x&&mv!==x.id)B='<div class="bt">'+(wt?'<button class="tx d" type="button" data-ok="'+esc(x.id)+'" data-to="'+(x.new?f.id:x.to)+'"'+(busy?' disabled':'')+'>'+(x.new?'Да, сюда':'Переложить '+inn(t))+'</button>'+(x.new?'':'<button class="tx" type="button" data-ok="'+esc(x.id)+'" data-to="'+f.id+'"'+(busy?' disabled':'')+'>Оставить</button>'):'')+'<button class="tx" type="button" data-mv="'+esc(x.id)+'">'+(wt?'В другую':'Переложить')+'</button></div>';
-  return'<div class="iw"><div class="it2">'+(x.img?'<img class="ph" loading="lazy" alt="" src="/'+esc(x.img)+'">':'<span class="ph"></span>')+'<span class="nm">'+esc(nmx(x.n))+'<small>'+(x.u?'б/у, скидка не меняется, ':'')+num(x.q)+NB+'шт. по '+rub(x.p)+(x.np&&x.np!==x.p?', <i>станет'+NB+rub(x.np)+'</i>':'')+why(x)+'</small>'+(x.new?'<em>Новый на сайте, скидки пока нет</em>':'')+'</span><b>'+rub(x.q*x.p)+'</b></div>'+
+  if(!D.ro&&!x.u&&!x.x&&!x.raw&&mv!==x.id)B='<div class="bt">'+(wt?'<button class="tx d" type="button" data-ok="'+esc(x.id)+'" data-to="'+(x.new?f.id:x.to)+'"'+(busy?' disabled':'')+'>'+(x.new?'Да, сюда':'Переложить '+inn(t))+'</button>'+(x.new?'':'<button class="tx" type="button" data-ok="'+esc(x.id)+'" data-to="'+f.id+'"'+(busy?' disabled':'')+'>Оставить</button>'):'')+'<button class="tx" type="button" data-mv="'+esc(x.id)+'">'+(wt?'В другую':'Переложить')+'</button></div>';
+  return'<div class="iw"><div class="it2">'+(x.img?'<img class="ph" loading="lazy" alt="" src="/'+esc(x.img)+'">':'<span class="ph"></span>')+'<span class="nm">'+esc(nmx(x.n))+'<small>'+(x.u?'б/у, скидка не меняется, ':'')+num(x.q)+NB+'шт. по '+rub(x.p)+(x.np&&x.np!==x.p?', <i>станет'+NB+rub(x.np)+'</i>':'')+why(x)+'</small>'+(x.new?'<em>'+(x.raw?'Новый на сайте, идёт проверка':'Новый на сайте, скидки пока нет')+'</em>':'')+'</span><b>'+rub(x.q*x.p)+'</b></div>'+
     (R.length?'<dl>'+R.map(function(r){return'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl>':'')+B+(mv===x.id&&!D.ro?mbox(x,f):'')+(who===kw('m'+x.id)&&bad?'<p class="no" role="alert" style="margin:9px 0 0 48px">'+bad+'</p>':'')+'</div>'}
 /* скидка товара в папке t: у «Ликвида» и «Неликвида» по группе товара */
 var pin=function(x,t){return t.groups?(t.set||{})[x.g]||0:t.pct||0};
