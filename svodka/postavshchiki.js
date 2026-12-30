@@ -130,5 +130,9 @@ dir=function(id){dir0(id);try{need()}catch(e){}};
 document.addEventListener('lksv',function(){try{show()}catch(e){}});      /* «Ликвид» перерисовался: остатки могли смениться */
 ['lk','nl'].forEach(function(k){PLIT.reg(k,function(){if(!V[k].o)return false;V[k].o=false;V[k].op='';show();return true})});
 window.PVSV={v:3};
+/* плашка на главной (glavnaya.js): та же, что в папке */
+PVSV.pin={need:function(){if(!LB&&(!L||WHY||Date.now()-LT>600000))load1()},
+  get:function(k){var A=window.LKSV&&LKSV.list?LKSV.list(k):null,T=PLIT.tile,o=null,w=V[k].o;if(!A)return'wait';if(!A.length)return'none';V[k].o=false;PLIT.tile=function(x){o=x;return''};try{body(k)}finally{PLIT.tile=T;V[k].o=w}return o?Object.assign({},o,{a:''}):'none'},
+  go:function(k){V[k].o=true;V[k].op='';V[k].on=!Object.keys(V[k].sel).length;show()}};
 if(D)try{put();need()}catch(e){}
 })();

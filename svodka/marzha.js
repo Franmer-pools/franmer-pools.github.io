@@ -99,5 +99,9 @@ var draw0=draw,dir0=dir;
 draw=function(){draw0.apply(this,arguments);try{put()}catch(e){}};
 dir=function(id){dir0(id);if(id==='mz'&&Date.now()-LT>(WHY?3000:60000))load1()};
 window.MZSV={v:5,calc:EM,get:function(){return R}};
+/* плашки на главной (glavnaya.js): группа g= и ступень f= в ней. Числа те же, что на папках раздела */
+MZSV.pin={on:function(){return!!(R&&R.ready)},at:function(){return G?['g='+G].concat(F?['f='+F]:[]):[]},
+  get:function(P){if(!R)return WHY?'err':'wait';if(!R.ready)return'wait';var g=GR(P[0].slice(2)),f=P[1]&&ST(P[1].slice(2));return!g||P[1]&&!f?'none':f?{n:f.n,v:g.pct[f.id]+'%',s:'прибыли',w:g.n}:{n:g.n,v:rng(vals(g.pct)),s:'до '+big(em(g.pct))}},
+  go:function(P){G=P[0]?P[0].slice(2):'';F=P[1]?P[1].slice(2):'';NOTE=BACK=null;YY=null;show()}};
 if(D)try{put()}catch(e){}
 })();

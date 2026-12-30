@@ -263,4 +263,20 @@ function mount(o){Object.assign(O,o||{});if(!document.getElementById('lkcss')){v
 /* что лежит на свободном складе и не видно на сайте: ключи 1С, у «Возвратов» первые 8 знаков. null: сервер ещё не ответил */
 function free(){if(err()||!D.folders||!D.skx)return null;return D.folders.reduce(function(a,f){return a.concat(SI(f),IT(f).filter(function(x){return x.x}))},[]).map(function(x){return x.id})}
 window.LKSV={mount:mount,free:free,list:function(k){return err()||!LST(k)?null:D.folders?FS(k).reduce(function(a,f){return a.concat(IT(f))},[]):all(k)},refresh:function(){return busy?Promise.resolve():load()}};   /* refresh: обновление сводки жестом */
+/* плашки на главной (glavnaya.js). Путь: f= папка, g= группа, s= раздел «не с сайта», q= группа в нём, zp запчасти, zg= их раздел, cf настройки. get отдаёт то же, что рисует папка: её же функции, только плашку не рисуем, а забираем */
+LKSV.pin={on:function(){return!!(D&&D.ready&&D.folders)},busy:function(){return busy},
+  own:function(d){return d.f?'f='+d.f:d.g?'g='+d.g:d.sb?'s='+d.sb:d.sg?'q='+d.sg:d.zp?'zp':d.zg?'zg='+d.zg:d.cf?'cf':''},
+  at:function(k){return sec!==k?[]:cf?['cf']:zo?zg?['zp','zg='+zg]:['zp']:fo?['f='+fo].concat(sb?['s='+sb].concat(sg?['q='+sg]:[]):open?['g='+open]:[]):[]},
+  get:function(k,P){if(ST===''||ST==='ok'&&!D.ready)return'wait';if(!LKSV.pin.on())return'err';
+    var F=FS(k),v=function(t){return(P.filter(function(x){return x.indexOf(t+'=')===0})[0]||'').slice(t.length+1)},f,g,p,I,o=null,w=NM[k],T=PLIT.tile;PLIT.tile=function(x){o=o||x;return''};
+    try{if(P[0]==='cf')o={n:'Настройки',v:'сроки и цены',z:1};
+      else if(P[0]==='zp'){if(P[1]){w=ZN;I=zpx(zps(F)).filter(function(x){return x.zp.g===v('zg')});if(I.length)o={n:v('zg'),v:rs(I),z:!sum(I),s:tov(I.length)}}else zpt(F)}
+      else if(f=F.filter(function(x){return x.id===v('f')})[0]){
+        if(!P[1])ftile(f);
+        else if(v('g')){w=f.n;g=(f.groups||[]).filter(function(x){return x.g===v('g')&&x.items.length});if(g.length)grs({groups:g})}
+        else if(p=(f.sk||[]).filter(function(x){return x.id===v('s')})[0]){if(!v('q')){w=f.n;o={n:p.n,v:rs(PI(p)),z:!sum(PI(p)),s:tov(PI(p).length)}}else{w=p.n.replace(/\s*\(.*/,'');g=p.groups.filter(function(x){return x.g===v('q')});if(g.length)skb({groups:g})}}}
+    }finally{PLIT.tile=T}
+    return o?Object.assign({},o,{a:'',w:w}):'none'},
+  go:function(k,P){if(busy)return false;sec=k;zo=cf=false;zg=sb=sg=open=fo='';fresh();note=bad='';
+    P.forEach(function(x){var i=x.indexOf('='),a=i<0?x:x.slice(0,i),b=x.slice(i+1);if(a==='cf')cf=true;else if(a==='zp')zo=!!(D&&D.folders&&zps(FS(k)).length);else if(a==='zg')zg=b;else if(a==='f')fo=b;else if(a==='g')open=b;else if(a==='s')sb=b;else if(a==='q')sg=b});draw();return true}};
 })();
