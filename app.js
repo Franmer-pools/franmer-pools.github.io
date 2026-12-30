@@ -287,13 +287,16 @@ $('cbody').addEventListener('change',e=>{if(e.target.dataset.qm&&!PAY.busy)qmSet
 $('cbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.qm){e.preventDefault();e.target.blur()}});
 $('cbody').addEventListener('focusin',e=>{if(e.target.dataset.qm)e.target.select()});
 $('cbody').addEventListener('input',e=>{if(e.target.dataset.qm){const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v}});
+/* оплаченный заказ виден в корзине 30 дней: номер и вход на его экран */
+function zakLine(){const z=zakLS().find(x=>x.st==='paid'&&/^[\w-]{16,64}$/.test(x.t)&&(!x.at||Date.parse(x.at)>Date.now()-30*864e5));if(!z)return;const a=document.createElement('a');a.className='ozak';a.href=ROOT+'zakaz.html#'+z.t;a.innerHTML='<b></b><span>Открыть</span>';a.firstChild.textContent='Ваш заказ № '+z.no+' оплачен';$('cbody').prepend(a)}
 function drawCart(){
   const L=lines(),t=totals(),fi=document.activeElement,fm=fi&&fi.dataset&&fi.dataset.qm&&$('cbody').contains(fi)?[fi.dataset.qm,fi.value,fi.selectionStart]:null;
   $('of').hidden=!L.length;$('cshare').hidden=!canShare||!L.length;
   payDraw(t);
-  const V=lines(1);if(!V.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';return}
+  const V=lines(1);if(!V.length){$('cbody').innerHTML='<p class="cempty">Корзина пуста. Добавьте товары кнопкой «В корзину».</p>';zakLine();return}
   $('cbody').innerHTML='<ul class="cl">'+V.map(({x,n})=>{const p=price(x);return '<li'+(n?'':' class="z"')+'><div class="cim" data-lp="'+esc(x.id)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'')+'</div><div class="cn" data-lp="'+esc(x.id)+'" role="button" tabindex="0">'+(x.u?'<b class="bu-l">Б/у</b> ':'')+esc(x.n)+artLine(x,'cn-a')+(usedComparison(x,p,true)||(ed(x)==='шт'||p==null?'':'<span class="sdl"><strong>'+rub(p)+'/'+ed(x)+'</strong></span>'))+rodT(x)+'</div><div class="cr"><div class="qty"><button data-dec="'+esc(x.id)+'" aria-label="Меньше"'+(n?'':' disabled')+'>−</button>'+qField(x,n)+'<button data-inc="'+esc(x.id)+'" aria-label="Больше">+</button></div>'+stkSum(x,n,p==null?'Цена по запросу':rub(p*n))+'<button class="rm" data-rm="'+esc(x.id)+'">Убрать</button></div></li>'}).join('')+'</ul>'
    +'<div class="ctot"><span>Итого</span><span>'+rub(t.s)+'</span></div>'+(t.ask?'<p class="cask">Плюс '+t.ask+' поз. с ценой по запросу: её назовёт менеджер.</p>':'');
+  zakLine();
   if(fm){const i=$('cbody').querySelector('[data-qm="'+fm[0]+'"]');if(i){i.value=fm[1];i.focus({preventScroll:true});try{i.setSelectionRange(fm[2],fm[2])}catch(e){}}}
 }
 /* ОСТАТКИ (Артём 24.12, 15:30 и 15:32Z). Главное: не продать того, чего нет. При входе остатки загружаются со списком товаров; в корзине проверяются незаметно, она никого не ждёт;
@@ -425,7 +428,7 @@ const SUG=true,DDN='Подсказки: DaData';
 /* REAL — настоящая цена Яндекса по адресу (сервер, /stock?ship=quote), от банка не зависит. Не ответили — так и пишем, выдуманную цену не показываем.
    ВЫКЛАДЫВАТЬ ТОЛЬКО ПОСЛЕ сервера с пакетом ceny-yandeksa. false — вернуть примерные цены EST. */
 const REAL=true;
-const PAY={on:COPY,busy:false},PK='franmer-pay';
+const PAY={on:COPY,busy:false},PK='franmer-pay',ZK='fr-zak',zakLS=()=>{try{const a=JSON.parse(localStorage.getItem(ZK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 // ---- доставка: самовывоз или Яндекс Доставка. Машину выбирает покупатель, сайт выбор не проверяет. Цену с наценкой считает сервер, здесь её только показываем.
 const est=()=>!PAY.on&&!REAL;
 /* y — способ: доставка Яндексом (стоит сразу, Артём 24.12, 08:53Z) или самовывоз; s — машина, её выбирает покупатель. Переключение способа адрес и машину не стирает */
@@ -437,9 +440,11 @@ const HOL={last:'2026-12-30',open:'2027-01-11',s:'11 января'},msk=n=>new D
  hol=()=>{const t=msk();return t.slice(0,10)>=HOL.open||t.slice(0,10)<HOL.last?'':t<HOL.last+'T18'?'today':'shut'},
  zwait=off=>{for(let n=+msk().slice(11,13)>=16?2:1;n<40;n++){const d=msk(n).slice(0,10),w=new Date(d).getUTCDay();if(w&&w<6&&!(off&&d>HOL.last&&d<HOL.open))return n}return 0},
  holDays=(n,j)=>n&&hol()&&!j.zab?n+zwait(true)-zwait(false):n;
-function holDraw(){const h=hol(),y=SHIP.on&&SHIP.y;$('ohol').hidden=$('oholp').hidden=!h;if(!h)return;
-  $('ohol').querySelector('b').textContent=h==='today'?'Сегодня склад работает до 18:00, потом откроется '+HOL.s:'Склад откроется '+HOL.s;
-  $('ohol').querySelector('p').textContent=!y?(h==='today'?'После 18:00 забрать заказ можно с '+HOL.s+'.':'Забрать заказ можно с '+HOL.s+'.'):far()?'Отправим заказ не раньше '+HOL.s+'. Срок доставки уже с учётом праздников.':SHIP.c?'Машина приедет не раньше '+HOL.s+'.':'Доставка начнётся с '+HOL.s+'.';
+function holDraw(){const h=hol(),y=SHIP.on&&SHIP.y,pay=PAY.on&&!askW();$('ohol').hidden=$('oholp').hidden=!h;if(!h)return;
+  /* оплата открыта (Артём 30.12, 17:05: «сейчас вы можете оплатить, допустим, товар вывезем не раньше такого-то числа»): говорим это первым. Пока оплаты нет, этого не обещаем */
+  const day=pay?'этой даты':HOL.s,w=!y?(h==='today'&&!pay?'После 18:00 забрать':'Забрать')+' заказ можно с '+day+'.':far()?'Отправим заказ не раньше '+day+'. Срок доставки уже с учётом праздников.':SHIP.c?'Машина приедет не раньше '+day+'.':'Доставка начнётся с '+day+'.';
+  $('ohol').querySelector('b').textContent=pay?'Оплатить можно сейчас':h==='today'?'Сегодня склад работает до 18:00, потом откроется '+HOL.s:'Склад откроется '+HOL.s;
+  $('ohol').querySelector('p').textContent=(pay?'Склад работает с '+HOL.s+'. ':'')+w;
   $('oholp').innerHTML='<b>Склад откроется '+HOL.s+'</b>'}
 /* REG — доставка в регионы (Артём 29.12: «пусть будет Яндекс», «Да, делай»). Москва и область считаются машинами, как раньше. Любой другой адрес: пункт выдачи или до двери, «Доставка в другой день» Яндекса.
    Цену даёт только сервер (/stock?ship=region). Он старый или молчит: спрашиваем машины, как раньше, а выдуманной цены не показываем */
@@ -450,8 +455,14 @@ const isReg=v=>!!v&&!/^(россия,?\s*)?((г\.?|город)\s*)?(москва
 /* Отказов покупателю нет (Артём 29.12, 20:42: «Так не хочу я, чтобы такие ответы клиентам писал сайт»). Не посчитать цену (нет веса, большой товар, Яндекс не ответил) — заказ уходит без оплаты, доставку посчитает менеджер.
    askW — такой ли сейчас заказ и почему. regWhy — заказ из одной химии: в регионы её не отправляем, только со склада */
 const onlyChem=j=>{const L=lines();return L.every(l=>l.x.g==='chem')||(j.names||[]).length>=L.length};
-function regWhy(j){return j.why==='chem'&&onlyChem(j)?['Химию можно забрать со склада','В регионы мы её не отправляем: '+nmz(j.names)+'.','Химию в регионы не отправляем. Выберите «Заберу сам».']:null}
-function askW(){const j=far()?reg():null;if(!j||!SHIP.on||!SHIP.y||j.why==='addr'||regWhy(j))return null;
+function regWhy(j){if(j.why==='chem'&&onlyChem(j))return['Химию можно забрать со склада','В регионы мы её не отправляем: '+nmz(j.names)+'.','Химию в регионы не отправляем. Выберите «Заберу сам».'];
+  /* оплата включена: заказа без оплаты больше нет (координатор 30.12, 11:14), предлагаем самовывоз или другой адрес */
+  if(!PAY.on||SHIP.busy)return null;const end='Выберите «Заберу сам» или другой адрес.',N=(j.names||[]).length?': '+nmz(j.names):'';
+  if(j.why==='chem')return['Химию в регионы не отправляем','Уберите её из корзины'+N+'. Или заберите весь заказ со склада.','Уберите химию из корзины или выберите «Заберу сам».'];
+  if(j.why==='ves')return['Доставку этого заказа посчитать нельзя','Не знаем вес и размеры'+N+'. Заберите заказ со склада или уберите этот товар.',end];
+  if(/^(big|far)$/.test(j.why))return['Не можем привезти этот заказ','Яндекс не берёт его в ваш город'+N+'. Заберите заказ со склада или укажите другой адрес.',end];
+  return j.ok&&j.pvz.no&&j.door.no?['Яндекс сюда не возит','Укажите другой адрес или заберите заказ сами со склада.',end]:null}
+function askW(){const j=far()?reg():null;if(PAY.on||!j||!SHIP.on||!SHIP.y||j.why==='addr'||regWhy(j))return null;
   if(j.ok&&(j.pvz.ok||j.door.ok||j.door.need))return null;
   const w=/^(ves|big|far|chem)$/.test(j.why)?j.why:j.ok&&j.pvz.no&&j.door.no?'nogo':'';return{w,names:j.names||[],door:w==='nogo'||w==='big'&&(j.names||[]).length>0}}
 /* пометка для письма Тае: город, способ, почему не посчитано */
@@ -798,7 +809,8 @@ function payBox(k,h,ps,bs){const d=document.createElement('div');d.className='rb
   $('of').hidden=true;$('cbody').replaceChildren(d);if(!$('cdlg').open)$('cdlg').showModal();$('cdlg').querySelector('.dbody').scrollTop=0;return d}
 const payBack=()=>drawCart(),payClose=()=>$('cdlg').close();
 function payShow(j){
-  if(j.st==='paid'){window.__FRF('/q.json',{cache:'no-store'}).then(r=>r.json()).then(q=>{if(q&&q.q)stkTake(q.q)}).catch(()=>{});if(!TEST&&!j.test)ecm('purchase',lines(),{id:'p'+j.no});C={};SHIP.c=SHIP.a=SHIP.q=SHIP.rg=null;SHIP.key='';SHIP.s='';$('ocity').value=$('oaddr').value='';for(const k of['oagc','obuc'])if($(k))$(k).checked=false;save();syncCart();try{localStorage.removeItem(PK)}catch(e){}
+  if(j.st==='paid'){window.__FRF('/q.json',{cache:'no-store'}).then(r=>r.json()).then(q=>{if(q&&q.q)stkTake(q.q)}).catch(()=>{});if(!TEST&&!j.test)ecm('purchase',lines(),{id:'p'+j.no});{const z=zakLS().find(x=>x.t===j.t);/* пока шла оплата, набрали другую корзину: её не трогаем */if(!z||!z.items||z.items.map(i=>i.id+i.q).sort().join()===lines().map(l=>l.x.id+l.n).sort().join())C={}}SHIP.c=SHIP.a=SHIP.q=SHIP.rg=null;SHIP.key='';SHIP.s='';$('ocity').value=$('oaddr').value='';for(const k of['oagc','obuc'])if($(k))$(k).checked=false;save();syncCart();try{localStorage.removeItem(PK)}catch(e){}
+    if(j.t&&!COPY){try{const a=zakLS(),z=a.find(x=>x.t===j.t);if(z){z.st='paid';z.no=j.n||j.no}else a.unshift({t:j.t,st:'paid',no:j.n||j.no});localStorage.setItem(ZK,JSON.stringify(a.slice(0,10)))}catch(e){}payBox('ok','Оплата прошла',['Открываем ваш заказ…'],[]);return location.replace(ROOT+'zakaz.html#'+j.t)}
     const d=payBox('ok','Оплата прошла',[(j.test?'Это пробный платёж, деньги не списаны. ':'')+'Заказ № '+j.no+' на '+rub(j.sum)+' оплачен.',j.ship?'Доставка: '+(SV[j.ship.s]||'').toLowerCase()+', '+j.ship.v+'.':'Самовывоз со склада.'],[['Готово',payClose]]);if(j.ship)d.querySelectorAll('p')[1].className='dl'}
   else if(j.st==='fail'){try{localStorage.removeItem(PK)}catch(e){}payBox('no','Оплата не прошла',['Банк не подтвердил оплату. Товары остались в корзине.'],[['Вернуться в корзину',payBack]])}
   else payBox('wait','Ждём ответ банка',['Банк ещё не подтвердил оплату. Если вы уже заплатили, второй раз платить не нужно.'],[['Проверить ещё раз',()=>payCheck(j.t)]]);
@@ -863,11 +875,13 @@ let tgM=null,tgMute=0;const tgW=()=>tgO.clientWidth-tgK.offsetWidth-8,tgSet=x=>t
   addEventListener('pointerup',end(true));addEventListener('pointercancel',end(false));
   /* после движения браузер ещё присылает обычное нажатие: его пропускаем, иначе недотянутая плашка всё равно открыла бы оплату */
   tgO.addEventListener('click',e=>{if(Date.now()-tgMute<400){e.stopImmediatePropagation();e.preventDefault()}else if(e.detail&&tgO.classList.contains('tg')){e.stopImmediatePropagation();e.preventDefault();tgTap()}},true)} /* detail 0 — Enter, пробел: платят сразу */
+/* запоминаем, что оплачивают: экран заказа (zakaz.html) покажет товары и тогда, когда человек вернулся из банка в другое окно */
+function zakSave(t){try{localStorage.setItem(PK,t);const a=zakLS().filter(x=>x.t!==t);a.unshift({t,at:msk().slice(0,16),dost:Object.assign(dostInfo(),{days:(SHIP.q&&SHIP.s&&SHIP.q[SHIP.s]||{}).days||0}),items:lines().map(({x,n})=>({id:x.id,n:x.n+(x.u?' (б/у)':''),q:n,p:price(x),a:x.a||'',img:x.img||''}))});localStorage.setItem(ZK,JSON.stringify(a.slice(0,10)))}catch(e){}}
 function payGo(b,done){const t=totals();PAY.busy=true;$('opay').disabled=true;b.textContent='Открываю оплату…';
   payApi('/stock?pay=new',{test:TEST,...(RAZ?{one:RAZ}:{}),name:$('oname').value.trim(),phone:$('ophone').value.trim(),email:$('omail').value.trim(),comment:$('ocom').value.trim(),ship:shipInfo(),sum:t.s+(shipInfo()?shipInfo().sum:0),items:lines().map(({x,n})=>({id:x.id,q:n}))}).then(j=>{
-    if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){try{localStorage.setItem(PK,j.t)}catch(e){}(window.top||window).location.href=j.url/* при свёрнутом разговоре сайт открыт в рамке, а страница банка в рамке может не показаться */;return}
+    if(j&&j.ok&&/^https:\/\/([a-z0-9-]+\.)*(alfabank\.ru|rbsuat\.com)\//.test(j.url)){zakSave(j.t);(window.top||window).location.href=j.url/* при свёрнутом разговоре сайт открыт в рамке, а страница банка в рамке может не показаться */;return}
     /* Робокасса: её страница открывается отправкой формы, адрес только этот */
-    if(j&&j.ok&&j.form&&j.form.action==='https:/'+'/auth.robokassa.ru/Merchant/Index.aspx'){try{localStorage.setItem(PK,j.t)}catch(e){}const f=document.createElement('form');f.method='POST';f.action=j.form.action;f.target='_top';f.acceptCharset='UTF-8';f.hidden=true;
+    if(j&&j.ok&&j.form&&j.form.action==='https:/'+'/auth.robokassa.ru/Merchant/Index.aspx'){zakSave(j.t);const f=document.createElement('form');f.method='POST';f.action=j.form.action;f.target='_top';f.acceptCharset='UTF-8';f.hidden=true;
       for(const k in j.form.fields){const i=document.createElement('input');i.type='hidden';i.name=k;i.value=j.form.fields[k];f.append(i)}{const i=document.createElement('input');i.type='hidden';i.name='IncCurrLabel';i.value=payBy();f.append(i)}document.body.append(f);f.submit();setTimeout(()=>{f.remove();done()},15000);return}
     done();
     if(j&&j.why==='stock'){stkTake(j.q||{},1);drawCart();return stkSay('short')}
@@ -888,6 +902,10 @@ if(!COPY)payApi('/stock?pay=ready'+(TEST?'&test=1':'')+(RAZ?'&one='+encodeURICom
 window.addEventListener('franmer:ready',()=>{const u=new URL(location.href),q=u.searchParams,rk=q.get('InvId')&&q.get('Shp_t'),t=q.get('pay')||rk;if(!t||!/^[\w-]{16,64}$/.test(t))return;
  /* возврат из Робокассы: подпись приходит только после оплаты; верим не ей, а серверу */
  const no=!!rk&&!q.get('SignatureValue');for(const k of['pay','OutSum','InvId','SignatureValue','Culture','IsTest','Shp_t'])q.delete(k);history.replaceState(history.state,'',u.href);payCheck(t,0,no)},{once:true});
+/* не вернулись со страницы оплаты сами (СБП: банк открыл своё приложение, человек потом зашёл на сайт заново): спрашиваем сервер и открываем заказ */
+{let at=0;const look=()=>{let t='';try{t=localStorage.getItem(PK)||''}catch(e){}if(COPY||PAY.busy||!/^[\w-]{16,64}$/.test(t)||new URL(location.href).searchParams.get('Shp_t')||Date.now()-at<4000)return;const z=zakLS().find(x=>x.t===t);if(z&&Date.parse(z.at)<Date.now()-3*864e5)return;at=Date.now();
+  payApi('/stock?pay=status&t='+encodeURIComponent(t),null,15000).then(j=>{if(!j||localStorage.getItem(PK)!==t)return;if(j.st==='paid')payShow(Object.assign({},j,{t}));else if(j.st==='fail')localStorage.removeItem(PK)}).catch(()=>{})};
+ window.addEventListener('franmer:ready',()=>setTimeout(look,600),{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});addEventListener('pageshow',e=>{if(e.persisted)look()})}
 function liveNums(){ /* число позиций и «от … ₽» в тексте страницы — по живому каталогу */
   const L=D.items.filter(x=>(!B.g||x.g===B.g)&&(!B.f||!FT[B.f]||FT[B.f](x)));if(!L.length)return;
   const n=L.length,a=n%10,b=n%100,w=a===1&&b!==11?'позиция':a>=2&&a<=4&&(b<12||b>14)?'позиции':'позиций',P=L.filter(x=>ed(x)!=='м'),lo=rub(Math.min(...(P.length?P:L).map(price)));

@@ -518,7 +518,7 @@ def page(x, G, items=()):
             '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">\n'
             '<meta property="og:type" content="product"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:site_name" content="FRANMER"><meta property="product:price:amount" content="%s"><meta property="product:price:currency" content="RUB"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css?v=101"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
-            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad46">\n' + bu_vid(x) + METRIKA + '</head><body>\n'
+            '<script type="application/ld+json">%s</script><script type="application/ld+json">%s</script>\n%s\n<link rel="stylesheet" href="../oblik.css?v=yad47">\n' + bu_vid(x) + METRIKA + '</head><body>\n'
             '<header class="mast"><div class="wrap"><a href="../"><img src="../franmer-shop-header.svg" alt="FRANMER"></a><nav><a href="../#cats" class="hide">Каталог</a><a href="../%s" class="sale">Б/у</a></nav><a class="tph" href="tel:%s"><span>☎ </span>%s</a></div></header>\n'
             '<main class="wrap"><div class="phead"><nav class="pcrumbs" aria-label="Навигация"><a href="../">Оборудование для бассейнов</a>%s<span class="pcn"> › %s</span></nav><button type="button" class="shb" data-share="%s" data-name="%s">' + SHARE_SVG + '<span>Поделиться</span></button></div>\n'
             '<article class="pcard" id="live" data-id="%s" data-g="%s"%s><div class="pimg">%s</div><div>\n<div class="ptop"><h1>%s</h1>%s</div>'
@@ -629,7 +629,8 @@ def main():
             os.remove(f)
     # списки в разделах и на главной
     for f in sorted(glob.glob(os.path.join(ROOT, '*.html'))):   # код Метрики на всех страницах витрины
-        metrika(os.path.basename(f))
+        if os.path.basename(f) != 'zakaz.html':   # экран заказа: там адрес доставки и код заказа, счётчиков нет
+            metrika(os.path.basename(f))
     lists = [('index.html', items)] + [(f, [x for x in items if x['g'] == g]) for g, f in SL.items() if g != 'spare']
     lists += [(FPAGE['u'], [x for x in items if used(x)]), (FPAGE['s'], [x for x in items if spec(x)]), (FPAGE['p'], [x for x in items if x.get('p')])]
     for f, L in lists:

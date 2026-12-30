@@ -1,0 +1,30 @@
+/* Экран заказа после оплаты (30.12). Карточки без обводок, со слабой тенью, как в корзине */
+.zk{max-width:680px;padding-top:18px}
+.zkc{background:#fff;border-radius:26px;box-shadow:var(--sh);padding:22px;margin:0 0 14px;font-size:16px;line-height:1.45}
+.zkc h2{font-size:20px;font-weight:700;margin:0 0 10px}
+.zkc p{margin:0 0 6px}.zkc>:last-child{margin-bottom:0}
+.zkt{text-align:center;padding:26px 20px 24px}
+.zkt svg{width:60px;height:60px;display:block;margin:0 auto 12px}
+.doc .zkt h1{font-size:22px;font-weight:650;line-height:1.25;margin:0}
+.zkt .no{font-size:44px;font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:6px 0 6px;overflow-wrap:anywhere}
+.zkt .no.s{font-size:28px}
+.zkt .at,.zkc .m{color:var(--muted);font-size:14px}
+.zkt .t{background:#fdeef4;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14.5px}
+.zkc .big{font-size:18px;font-weight:700;line-height:1.35}
+.zkc .ho{background:var(--soft);border-radius:16px;padding:12px 14px;margin:12px 0 0;font-size:15px}
+.zkc .ho+.m{margin-top:10px}
+.zki{list-style:none;margin:0!important;padding:0!important}
+.zk .zki>li{display:grid;grid-template-columns:72px 1fr;gap:4px 14px;align-items:start;margin:0;padding:12px 0}
+.zk .zki>li::before{content:none}
+.zk .zki>li:first-child{padding-top:0}
+.zki .im{grid-row:1/3;width:72px;height:72px;border-radius:14px;background:#fff;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.zki .im img{width:100%;height:100%;object-fit:contain}
+.zki .n{font-weight:550;line-height:1.35;overflow-wrap:anywhere}
+.zki .q{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:15px}
+.zki .q b{color:var(--ink);font-weight:750;white-space:nowrap}
+.zks{margin:12px 0 0;padding-top:4px}
+.zks p{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:15px}
+.zks p b{white-space:nowrap}
+.zks .all{color:var(--ink);font-size:20px;font-weight:800;margin-top:8px}
+.zk .b{display:block;width:100%;box-sizing:border-box;border:0;border-radius:100px;min-height:50px;padding:12px 20px;margin-top:12px;font:650 16px/1.3 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer;background:var(--soft);color:#1252ad}
+.zk .b.p{background:var(--grad);color:#fff}
