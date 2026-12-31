@@ -59,7 +59,8 @@ const face=p=>A.pc('t'+p[0],'kxa','');
 const SV={n:6,sum:42900,done:2},ONE=()=>SV.sum/SV.n;
 function pays(){const a=A.K.sum,b=A.bsum(),h=Math.round(a*.5),q=Math.round(a*.4),w=Math.round(b/2),L=live();
  const P=[{n:1,t:'Аванс за бассейн',v:h,d:'15 марта',ok:1},{n:2,t:'Стройка, первая часть',v:w,d:'23 апреля',ok:1},{n:3,t:'Перед отправкой чаши',v:q,d:'5 мая',ok:1},{n:4,t:'Стройка, вторая часть',v:b-w,d:'17 мая',ok:L||S.pay2,now:!L&&!S.pay2,st:5},{n:5,t:'После пусконаладки',v:a-h-q,d:'28 мая',ok:L,st:10}];
- if(L)P.push({n:6,t:'Сервис на год',v:SV.sum,d:'1 июня',ok:1});for(const x of S.ord)P.push({n:x.n,t:'Заказ в магазине',v:x.v,d:x.d,ok:1,ord:x});return P}
+ if(!b){const x=P.find(p=>p.n===4);P.splice(0,5,P[0],{...x,n:2,t:P[2].t,v:q},{...P[4],n:3})}
+ if(L)P.push({n:P.length+1,t:'Сервис на год',v:SV.sum,d:'1 июня',ok:1});for(const x of S.ord)P.push({n:x.n,t:'Заказ в магазине',v:x.v,d:x.d,ok:1,ord:x});return P}
 const money=()=>{const P=pays(),a=P.reduce((s,x)=>s+x.v,0),k=P.reduce((s,x)=>s+(x.ok?x.v:0),0);return{a,k,l:a-k,now:P.find(x=>x.now)}};
 function visits(){const V=[];
  if(live()){V.push({d:'15 июня',w:'10:00',t:'Проверка после запуска',p:'s',ok:1,sv:1,r:'Проверили насос, фильтр и подогрев. Настроили автоматику.'},{d:'20 июля',w:'11:00',t:'Плановое обслуживание',p:'s',ok:1,sv:1,chk:!S.work,r:'Промыли фильтр, почистили чашу, проверили воду.'},{d:'24 августа',w:'10:00',t:'Плановое обслуживание',p:'s',sv:1,r:'Проверим оборудование и воду, промоем фильтр.'},{d:'28 сентября',w:'10:00',t:'Подготовка к зиме',p:'s',sv:1,r:'Понизим уровень воды и защитим оборудование от мороза.'},{d:'20 апреля',w:'10:00',t:'Открытие сезона',p:'s',sv:1,y:1,r:'Запустим оборудование после зимы и подготовим воду.'},{d:'18 мая',w:'10:00',t:'Плановое обслуживание',p:'s',sv:1,y:1,r:'Проверим оборудование и воду, промоем фильтр.'})}
@@ -163,8 +164,9 @@ const NM={pool:'Мой бассейн',build:'Стройка',visits:'Выезд
 let R='home',ARG=null,HS=[];
 function go(p,a){if(p==='home')HS=[];else if(p!==R)HS.push([R,ARG]);R=p;ARG=a||null;if(p==='build')S.st=0;render()}
 function back(){const h=HS.pop()||['home',null];[R,ARG]=h;render()}
-function render(keep){if(R==='home')S.mode='build';const y=body.scrollTop;const pg=PG[R](ARG);ARG=null;const w=el('div',null,'kxin kx-'+R);
- if(R!=='home')add(w,add(el('div',null,'kxbk'),btn('zx2',back,svg('back',18,2.2)),el('h2',NM[R])));w.querySelector('.kxbk .zx2')?.setAttribute('aria-label','Назад');
+function render(keep){const y=body.scrollTop;const pg=PG[R](ARG);ARG=null;const w=el('div',null,'kxin kx-'+R);
+ if(R==='home')add(w,add(el('div',null,'kxex'),add(el('div',null,'kxbig'),el('b','Это пример'),el('span','Так будет выглядеть ваш личный кабинет')),seg([['build','Идёт стройка'],['live','После запуска']],S.mode,k=>{S.mode=k;render(1)})));
+ else add(w,add(el('div',null,'kxbk'),btn('zx2',back,svg('back',18,2.2)),el('h2',NM[R])));w.querySelector('.kxbk .zx2')?.setAttribute('aria-label','Назад');
  body.replaceChildren(add(w,...pg));body.scrollTop=keep?y:0;chrome()}
 function chrome(){const h=o.querySelector('.khd'),n=news(),b=btn('kxbe',()=>go('news'),svg('bell',20,1.8));b.setAttribute('aria-label','Уведомления'+(n?', новых: '+n:''));if(n)b.append(el('i',String(n)));
  const x=btn('zx2',()=>A.close(),svg('x',18,2.2));x.setAttribute('aria-label','Закрыть кабинет');const nm=A.K.cl.trim().split(/\s+/)[0];
