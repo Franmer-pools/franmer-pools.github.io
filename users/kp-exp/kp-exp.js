@@ -68,14 +68,14 @@ const call=(t,c)=>{const a=el('a',null,c);a.href='tel:'+(/^\+7/.test(t)?OFTEL:TE
 function head(x){return add(el('header',null,'tp'),logo(),x?null:add(el('span',null,'hr'),kbt(),mbt(),wide()?call('+7 (495) 545-49-80','tel'):null))}
 function mbt(){const b=el('button',null,'msb');const f=el('span',null,'msf');for(const c of chats().filter(c=>c.p).slice(0,3))f.append(pc(c.p,'',''));b.append(f,el('span','Чат с командой'));b.onclick=()=>msgs();b.setAttribute('aria-label','Сообщения');return b}
 const nice=n=>n.trim().replace(/^Чаша\s+/,'').replace(/"([^"]+)"/g,'«$1»');
-async function data(){
- const n=(Q.get('n')||'').replace(/\D/g,'');let j;const ft=fetch('/users/mgr-foto.json?v=161').then(r=>r.ok?r.json():null).catch(()=>null);
- if(!PU||!PU.c)throw 'Откройте КП из кабинета: нужен вход.';const of=Q.get('of');j=await askS(n?'/rectr?kp=look&n='+n:'/rectr?kp=exp'+(/^[12]$/.test(of||'')?'&of='+of:''),{'X-Code':PU.c});
+async function data(p){
+ const n=(Q.get('n')||'').replace(/\D/g,'');let j;const ft=p?FT:fetch('/users/mgr-foto.json?v=161').then(r=>r.ok?r.json():null).catch(()=>null);
+ if(!PU||!PU.c)throw 'Откройте КП из кабинета: нужен вход.';const of=Q.get('of');j=await(p?ask1:askS)(p?'/rectr?kp=look&p=1&n='+K.n:n?'/rectr?kp=look&n='+n:'/rectr?kp=exp'+(/^[12]$/.test(of||'')?'&of='+of:''),{'X-Code':PU.c});
  if(j&&j.gone)throw {gone:j.message};if(!j||!j.ok||!j.d)throw (j&&j.message)||'Предложение сейчас не открылось. Попробуйте ещё раз через минуту.';
  FT=await ft;const d=j.d,R=d.R.map(r=>({...r,sec:SEC.some(z=>z[0]===r.sec)?r.sec:'Комплектующие'}));
  for(const r of R)r.bowl=r.sec==='Чаша'&&/^(Чаша|Купель)/.test(r.n)?1:0;
  const seen=new Set();for(const r of R){const z=d.alt&&d.alt[r.k];if(!z||seen.has(r.k)||r.sec==='Чаша')continue;seen.add(r.k);const same=z.q===r.q&&Math.abs(z.p-r.p)<.51&&Math.abs(z.d-r.d)<.006,L=(z.a||[]).filter(y=>y.n&&y.p>0&&!R.some(q=>q.k===y.k));if(L.length)r.al=L.map(y=>({r:{...y,sec:r.sec},p:y.p,d:y.d||0,m:same&&y.m!=null?y.m:null}))}
- const [Y,M,D]=d.dt.split('-');return{n:d.n,dt:new Date(+Y,M-1,+D),cl:d.cl||'',fn:d.fn||'',mg:d.mg||'',of:d.of||'',R,sum:d.sum,st:d.st||''}
+ const [Y,M,D]=d.dt.split('-');return{n:d.n,dt:new Date(+Y,M-1,+D),cl:d.cl||'',fn:d.fn||'',mg:d.mg||'',of:d.of||'',R,sum:d.sum,st:d.st||'',tm:d.tm||{}}
 }
 function altKl(L,q,s0,tot){
  const li=el('li',null,'al kl'),h=el('div',null,'ah');h.append(el('span',L.length>1?'Альтернативы: '+L.length:'Альтернатива'));li.append(h);
@@ -103,7 +103,7 @@ const POM=0;
 function chats(){if(CH)return CH;CH=!POM?[]:[{id:'ai',n:'Цифровой помощник',r:'на связи 24/7',m:[['in','Здравствуйте! Спросите меня о любой строке расчёта или скажите, с кем вас связать.',TM()]],u:0}];
  for(const n of PEOPLE[K.mg]?[K.mg,...Object.keys(PEOPLE).filter(x=>x!==K.mg)]:[])CH.push({id:PEOPLE[n][0],p:PEOPLE[n][0],n,r:'ваш менеджер',m:[],u:0});
  if(!PEOPLE[K.mg])CH.push({id:'mgr',ic:'user',n:K.mg,r:'ваш менеджер',m:[],u:0});
- for(const [k,r] of [[ENG[K.mg],'инженер проекта'],['20'],['21'],[K.st,'строитель']]){const p=k&&WHO(k);if(p)CH.push({id:'t'+p[0],p:'t'+p[0],n:p[1],r:r||p[2].toLowerCase(),m:[],u:0})}return CH}
+ for(const [k,r] of [[(WHN((K.tm||{}).i)||[])[0],'инженер проекта'],['20'],['21'],[(K.tm||{}).s?WHN(K.tm.s)[0]:K.st,'строитель']]){const p=k&&WHO(k);if(p)CH.push({id:'t'+p[0],p:'t'+p[0],n:p[1],r:r||p[2].toLowerCase(),m:[],u:0})}return CH}
 const ava=c=>c.p?pc(c.p,'cav',''):add(el('span',null,'cav cia'),svg(c.ic||'mic',20,1.9));
 const unread=()=>chats().reduce((a,c)=>a+c.u,0);
 const NEW=new Set();
@@ -304,10 +304,12 @@ const WHO=id=>DEP.flatMap(d=>d[2]).find(p=>p[0]===id);
 const ENG={'Роман Ивашкин':'03','Руслан Еркебаев':'03','Александр Полосков':'04'};
 const man=(p,r)=>{if(!p[0])return add(el('div',null,'mn nof'),add(el('span',null,'nofi'),svg('user',26,1.8)),add(el('span'),el('b',p[1]),el('small',r||p[2]),el('small',p[3])));const b=el('button',null,'mn');add(b,pc('t'+p[0],'',''),add(el('span'),el('b',p[1]),el('small',r||p[2]),el('small',p[3])));b.setAttribute('aria-label','Увеличить фото, '+p[1]);b.onclick=()=>zoom(A+'z'+p[0]+'.webp',p[1],p[2]+', '+p[3]);return b};
 const tbd=(f,r,t)=>add(el('div',null,'mn nd'),pc('tb'+f,'',''),add(el('span'),el('b',r),el('small',t)));
+const EE=x=>String(x||'').trim().toLowerCase().replace(/ё/g,'е'),WHN=n=>n?DEP.flatMap(d=>d[2]).find(p=>EE(p[1])===EE(n))||['',n,'','']:null;
+const crew=()=>{const t=K.tm||{},c=(n,f,r)=>n?man(WHN(n),r):tbd(f,r,'Пока не определён');return[c(t.i,'03','Инженер проекта'),man(WHO('20')),man(WHO('21')),!t.s&&K.st&&WHO(K.st)?man(WHO(K.st),'Строитель в вашем районе'):c(t.s,'06','Строитель'),c(t.m,'09','Монтажник'),c(t.v,'15','Специалист сервиса')]};
 function team(){const w=el('div',null,'tmv'),
  PR=['Руслан Еркебаев','Роман Ивашкин'],M=PR.includes(K.mg)?[K.mg,...PR.filter(x=>x!==K.mg)]:[K.mg];
- for(const x of M){const m=DEP[0][2].find(p=>p[1]===x);if(m)w.append(man(m,'Ваш менеджер'))}{const e=({1:'03',2:'04'})[K.of]||ENG[K.mg];if(e)w.append(man(WHO(e),'Инженер проекта'))}
- add(w,man(WHO('20')),man(WHO('21')),K.st&&WHO(K.st)?man(WHO(K.st),'Строитель в вашем районе'):tbd('06','Строитель','Пока не определён'),tbd('09','Монтажник','Пока не определён'),tbd('15','Специалист сервиса','Пока не определён'));
+ for(const x of M){const m=DEP[0][2].find(p=>p[1]===x);if(m)w.append(man(m,'Ваш менеджер'))}
+ add(w,...crew());
  const g=el('div',null,'dpg');for(const [n,q,L] of DEP){const b=el('button',null,'dp'),f=el('span',null,'dpf');for(const p of L.slice(0,3))if(p[0])f.append(pc('t'+p[0],'',''));if(L.length>3)f.append(el('i','+'+(L.length-3)));add(b,f,el('b',n),el('small',q));b.onclick=()=>sheet(n,add(el('div',null,'dpl'),...L.map(p=>man(p))));g.append(b)}
  return [ttl('team','Команда вашего проекта'),w,ttl('all','Вся компания','Нажмите на отдел, чтобы увидеть людей'),g]}
 const OFF=[['Офис в «Румянцево»','Киевское шоссе, 22-й км, БЦ «Румянцево», корпус Г, 2 этаж, павильон 308Г','https://yandex.ru/maps/org/kompozitnyye_basseyny_franmer/231972252928/'],['Бассейн вживую, «Империал Гарден»','Новорижское шоссе, 23 км от МКАД','https://yandex.ru/maps/org/franmer/161535681501/']];
@@ -462,5 +464,11 @@ async function pdfGo(){if(PB)return;PB=1;const lab=t=>{const x=root.querySelecto
  if(IOS&&canSh(f)){if(!await pdfSh(f))pdfSay(f,'Файл PDF готов','Нажмите кнопку и выберите «Сохранить в Файлы» или отправьте кому нужно.');return}
  pdfDn(f);pdfSay(f,'Файл PDF готов',PHN?'Он появится в загрузках телефона.':'Он в папке «Загрузки» на вашем компьютере.')}
 const pdfPre=x=>{if(!('IntersectionObserver'in window))return;const o=new IntersectionObserver(L=>{if(L.some(i=>i.isIntersecting)){o.disconnect();setTimeout(()=>x.isConnected&&pdfMk().catch(()=>{}),900)}},{rootMargin:'400px'});o.observe(x)};
+let FB=0,FL=Date.now();const FS=k=>JSON.stringify([k.cl,k.fn,k.mg,k.of,k.sum,k.R,+k.dt]),FP=k=>JSON.stringify([k.tm,k.st]),FK=e=>e.textContent+'|'+(e.querySelector('img')?.getAttribute('src')||'');
+function reteam(){const o=root.querySelector('.tmv'),n=o&&team(K.R.find(r=>r.bowl)).find(e=>e.matches('.tmv'));if(!n)return;const a=[...o.children],b=[...n.children];if(a.length!==b.length)return o.replaceWith(n);a.forEach((e,i)=>{if(FK(e)!==FK(b[i]))e.replaceWith(b[i])});if(CH&&!CH.some(c=>c.m.length)){CH=null;root.querySelector('header.tp')?.replaceWith(head());badge()}}
+async function fresh(){if(!K||FB||document.hidden||Date.now()-FL<20000)return;FB=1;FL=Date.now();
+ try{const k=await data(1),c=FS(K)!==FS(k),p=FP(K)!==FP(k),f=document.activeElement;
+  if(!c||root.querySelector('[role=dialog],.ntf')||f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)){if(p){K.tm=k.tm;K.st=k.st;reteam()}}else if(!document.hidden){K=k;PF=null;if(CH&&!CH.some(c=>c.m.length))CH=null;draw()}}catch(e){}finally{FB=0}}
+setInterval(fresh,60000);document.addEventListener('visibilitychange',fresh);addEventListener('pageshow',e=>{if(e.persisted)fresh()});
 wait('Открываю предложение…');data().then(k=>{K=k;seen();document.title='Коммерческое предложение № '+k.n+' · Franmer';draw();if(Q.get('print')==='1')setTimeout(()=>print(),2500)}).catch(e=>wait(typeof e==='string'?e:'Не удалось открыть КП: '+(e&&e.message||e)+'.',1));
 })();
