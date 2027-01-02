@@ -1,7 +1,7 @@
 {
- "start": "2027-01-01T07:41:47Z",
- "finish": "2027-01-01T08:04:58Z",
- "last_ok": "2027-01-01T08:04:58Z",
+ "start": "2027-01-02T07:28:23Z",
+ "finish": "2027-01-02T07:50:53Z",
+ "last_ok": "2027-01-02T07:50:53Z",
  "event": "schedule",
  "total": 665,
  "sites": [
@@ -18,15 +18,14 @@
   "A": 22,
   "R_интернет": 15
  },
- "when": "2027-01-01 08:04 UTC",
- "checked": 508,
+ "when": "2027-01-02 07:50 UTC",
+ "checked": 510,
  "status": {
-  "same": 148,
-  "review": "на сайте прежняя цена, сравнить не с чем: 46, магазины сегодня не показали цену: 86, цена у магазинов изменилась больше чем на треть: 2, магазины ещё не подключены: 23",
-  "updated": 13,
+  "same": 157,
+  "review": "на сайте прежняя цена, сравнить не с чем: 46, магазины сегодня не показали цену: 85, цена у магазинов изменилась больше чем на треть: 1, магазины ещё не подключены: 23",
   "floor": 1
  },
- "changed": 13,
+ "changed": 0,
  "cheaper_than_1c": [
   "032e022cfd75cc",
   "062e856129b45c",
@@ -148,60 +147,7 @@
   "fb2d41b2d46f73",
   "ff5b8d61975c40"
  ],
- "changes": {
-  "237ff49708663b": [
-   72425,
-   73136
-  ],
-  "34f24438dcd3e5": [
-   56132,
-   56324
-  ],
-  "17c91bb6846bc6": [
-   50832,
-   47908
-  ],
-  "eb1e6291e2cd1a": [
-   8401,
-   8495
-  ],
-  "755e73d3db50b8": [
-   7319,
-   7402
-  ],
-  "1d938975b9e8f2": [
-   6953,
-   7031
-  ],
-  "31308bd52f153b": [
-   66555,
-   67209
-  ],
-  "a126bf34304ebd": [
-   55473,
-   56018
-  ],
-  "502cdfc40f642a": [
-   11576,
-   11706
-  ],
-  "2dfdf8f6f89485": [
-   22602,
-   22696
-  ],
-  "08ee6614df1caf": [
-   10770,
-   10891
-  ],
-  "4a3f11d5c579f9": [
-   4317,
-   4366
-  ],
-  "934b479964d83e": [
-   19092,
-   19279
-  ]
- },
+ "changes": {},
  "review": {
   "05bb34d57dc37f": "магазины сегодня не прочитались — взята прошлая средняя интернета; marcobravo.ru: другое название; aquapooll.ru: по адресу страница раздела, а не товара",
   "0dab6e92712bd1": "profpool.ru: другое название; bas.ru: по адресу страница раздела, а не товара",
@@ -239,10 +185,11 @@
   "874d041ba40e7c": "ни один магазин сегодня не открылся; сайт поставщика не подошёл (aqua-t.ru: нет цены на странице)",
   "92ef9cdb10b79d": "магазины сегодня не прочитались — взята прошлая средняя интернета; solmarpools.ru: защита от роботов",
   "9909f51e3e2134": "solmarpools.ru: защита от роботов",
-  "994ded8614bc81": "spbpool.ru: защита от роботов; цена 168965 → 345513 — больше трети, оставлена прежняя",
+  "994ded8614bc81": "basseiniservis.ru: SSL Error https://basseiniservis.ru/katalog/protivotok-pahlen-jet-swim-1200-54-m3-ch-380v-2-2-kvt-universal/; spbpool.ru: защита от роботов; цена 168965 → 363698 — больше трети, оставлена прежняя",
   "997b7126155176": "solmarpools.ru: защита от роботов",
   "9ce4f214ef5610": "магазины сегодня не прочитались — взята прошлая средняя интернета; basseinexpert.ru: другое название; apexpools.ru: другое название; bas.ru: по адресу страница раздела, а не товара",
   "9ddbf197d30cb2": "ни один магазин сегодня не открылся; spa-components.com: цена в евро, не рубли",
+  "a43862cdeee6eb": "basseiniservis.ru: SSL Error https://basseiniservis.ru/katalog/bochka-filtra-600mm-bok.podsoed.-behncke-cristall-d600-2016-39360002-16/; glavpooltorg.su: другой артикул (на странице 39360002)",
   "aa16582ef1a43c": "ни один магазин сегодня не открылся",
   "ac622777dc4acc": "магазины сегодня не прочитались — взята прошлая средняя интернета; solmarpools.ru: защита от роботов",
   "ae0ee76f7b9bd2": "solmarpools.ru: защита от роботов",
@@ -253,6 +200,7 @@
   "b480c94cb45ed5": "магазины сегодня не прочитались — взята прошлая средняя интернета; apexpools.ru: пропал код модели: 26400, d6363; vse-bas.ru: пропал код модели: 26400, d6363; bas.ru: по адресу страница раздела, а не товара",
   "c03d53914e14b1": "магазины сегодня не прочитались — взята прошлая средняя интернета; solmarpools.ru: защита от роботов",
   "ca79fdadf9c0ba": "epool.ru: нет цены на странице",
+  "caa5960525713a": "basseiniservis.ru: SSL Error https://basseiniservis.ru/katalog/komplekt-obvyazki-protivotoka-jet-swim-2000-pod-beton-s-plenkoyi-1302020/",
   "cb89e142457d93": "магазины сегодня не прочитались — взята прошлая средняя интернета; SolMar (solmarpools.ru): защита от роботов; Апул (apool.pro), Emaux тот же арт. 89041610: другой артикул (на странице 89041610)",
   "cd99ec376ef31c": "магазины сегодня не прочитались — взята прошлая средняя интернета; solmarpools.ru: защита от роботов",
   "cf58e934b77b23": "solmarpools.ru: защита от роботов",
@@ -273,7 +221,9 @@
   "ef47c9fc366439": "магазины сегодня не прочитались — взята прошлая средняя интернета; solmarpools.ru: защита от роботов",
   "f9996dfb3740c9": "pribor.eworld.ru: пропал код модели: rfwb20g; domintellect.ru: в списке источников не тот товар",
   "fcac43a15e8b03": "ни один магазин сегодня не открылся; spa-components.com: цена в евро, не рубли",
-  "fdb77c41af21cf": "czar.ru: другое название; ultralampa.ru: сайт не пускает роботов"
+  "fdb77c41af21cf": "czar.ru: другое название; ultralampa.ru: сайт не пускает роботов",
+  "fe07cfca681beb": "basseiniservis.ru: SSL Error https://basseiniservis.ru/katalog/vodopad-niagara-500-mm-35-m3ch-2-vr-s-zakladnoyi-universalnyyi-aisi-304-at-0",
+  "ffd0fcb8fb67ea": "basseiniservis.ru: SSL Error https://basseiniservis.ru/katalog/vodopad-kobra-mini-350-bez-zakladnoyi-aisi-316-vk.351/"
  },
  "pages": {
   "011670119c9623": [
@@ -3037,7 +2987,7 @@
     6661,
     "",
     "ok",
-    1
+    0
    ]
   ],
   "75a12d9ed5bc43": [
@@ -3664,7 +3614,7 @@
     "нет ответа",
     null,
     "SSL Error https://basseiniservis.ru/katalog/protivotok-pahlen-jet-swim-1200-54-m3-ch-380v-2-2-kvt-universal/",
-    "transient_ok",
+    "transient",
     1
    ],
    [
@@ -3874,7 +3824,7 @@
     "нет ответа",
     null,
     "SSL Error https://basseiniservis.ru/katalog/vodopad-rondo-400-vr.40/",
-    "transient_ok",
+    "transient",
     1
    ]
   ],
@@ -4024,7 +3974,7 @@
     "нет ответа",
     null,
     "SSL Error https://basseiniservis.ru/katalog/bochka-filtra-600mm-bok.podsoed.-behncke-cristall-d600-2016-39360002-16/",
-    "transient_ok",
+    "transient",
     1
    ],
    [
@@ -4474,7 +4424,7 @@
     "нет ответа",
     null,
     "SSL Error https://basseiniservis.ru/katalog/nasos-badu-top-ii14-065-kvt-220v-kabel-35m-219.0148.138219.0146.338/",
-    "transient_ok",
+    "transient",
     1
    ],
    [
@@ -4726,7 +4676,7 @@
     "нет ответа",
     null,
     "SSL Error https://basseiniservis.ru/katalog/komplekt-obvyazki-protivotoka-jet-swim-2000-pod-beton-s-plenkoyi-1302020/",
-    "transient_ok",
+    "transient",
     1
    ]
   ],
@@ -5434,7 +5384,7 @@
     "нет ответа",
     null,
     "SSL Error https://basseiniservis.ru/katalog/vodopad-niagara-500-mm-35-m3ch-2-vr-s-zakladnoyi-universalnyyi-aisi-304-at-0",
-    "transient_ok",
+    "transient",
     1
    ],
    [
@@ -5462,7 +5412,7 @@
     "нет ответа",
     null,
     "SSL Error https://basseiniservis.ru/katalog/vodopad-kobra-mini-350-bez-zakladnoyi-aisi-316-vk.351/",
-    "transient_ok",
+    "transient",
     1
    ],
    [
@@ -5476,7 +5426,7 @@
   ]
  },
  "c1": {
-  "t": "2027-01-01T09:40:25",
+  "t": "2027-01-02T09:15:31",
   "err": "",
   "apply": true,
   "ticked": 381,
@@ -6152,25 +6102,25 @@
   308,
   168
  ],
- "review_raw": 71,
+ "review_raw": 75,
  "vse": {
-  "ok": 508,
-  "jump": 2,
-  "no": 86,
+  "ok": 510,
+  "jump": 1,
+  "no": 85,
   "wait": 23,
   "net": 46,
   "total": 665,
-  "raznica": 60,
+  "raznica": 61,
   "new": 7,
   "new_noprice": 7
  },
  "pismo": [
-  "Цены сверены с другими магазинами: 508 из 665 товаров сайта",
+  "Цены сверены с другими магазинами: 510 из 665 товаров сайта",
   "Сравнить не с чем, у других магазинов таких товаров не нашли: 46",
-  "Магазины сегодня не показали цену: 86, на сайте осталась прежняя",
-  "Цена у магазинов изменилась больше чем на треть: 2, на сайте осталась прежняя, нужна проверка",
+  "Магазины сегодня не показали цену: 85, на сайте осталась прежняя",
+  "Цена у магазинов изменилась больше чем на треть: 1, на сайте осталась прежняя, нужна проверка",
   "Магазины для сверки ещё не подключены: 23",
-  "Цены магазинов изменились ещё у 60 товаров, на сайт пока не перенесены",
+  "Цены магазинов изменились ещё у 61 товаров, на сайт пока не перенесены",
   "Новые товары с галкой в 1С, которых ещё нет на сайте: 7, в 1С у них нет розничной цены"
  ]
 }
