@@ -15,7 +15,8 @@ function card(r){const k=el('div',null,'k'),[Y,M,D]=r.dt.split('-'),z=el('div');
   add(R,el('b',note||'Ссылка для клиента готова'),ln,add(el('div',null,'a'),cp,navigator.share?btn('Отправить',()=>navigator.share({title:'Коммерческое предложение № '+r.n,url:u}).catch(()=>{})):null,of));z.replaceChildren(R)};
  const none=()=>{const er=el('p');er.hidden=true;const mk=btn('Сделать ссылку для клиента',async()=>{mk.disabled=true;mk.textContent='Делаю ссылку…';const j=await api('kp=link',{n:r.n,on:1});if(j.ok&&j.t){r.t=j.t;ready()}else{mk.disabled=false;mk.textContent='Сделать ссылку для клиента';er.textContent=j.message||'Не получилось. Повторите.';er.hidden=false}},'y');z.replaceChildren(add(el('div',null,'a'),mk),er)};
  const see=el('a','Посмотреть, как увидит клиент','b');see.href='/users/kp/?n='+r.n+(Q.get('im')==='1'?'&im=1':'');see.target='_blank';see.rel='noopener';
- r.t?ready():none();return add(k,add(el('div',null,'t'),el('b',r.cl||'Клиент не указан'),el('strong',rub(r.s))),el('p','КП № '+r.n+' от '+ +D+' '+MON[M-1]+' '+Y+(r.mg?' · '+r.mg:'')),z,add(el('div',null,'a'),see))}
+ const pv=el('a','Как клиент смотрел: '+r.z,'b');pv.href='povtor.html?n='+r.n+(OF?'&of='+OF:'');
+ r.t?ready():none();return add(k,add(el('div',null,'t'),el('b',r.cl||'Клиент не указан'),el('strong',rub(r.s))),el('p','КП № '+r.n+' от '+ +D+' '+MON[M-1]+' '+Y+(r.mg?' · '+r.mg:'')),z,add(el('div',null,'a'),see,r.z?pv:null))}
 let no=0;async function load(q){const my=++no;msg('Загружаю КП из 1С…');const j=await api('kp=list'+(q?'&q='+q:'')+(OF?'&of='+OF:''));if(my!==no)return;
  if(!j||!j.ok)return msg(j&&j.message||'КП сейчас не загрузились.',()=>load(q));if(!j.rows.length)return msg(q?'КП № '+q+' в вашем офисе не нашлось. Проверьте номер.':'КП пока нет.');
  $('l').replaceChildren(...j.rows.map(card));}

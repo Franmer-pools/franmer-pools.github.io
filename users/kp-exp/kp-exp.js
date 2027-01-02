@@ -99,8 +99,8 @@ function tcall(){const r=(t,n)=>{const w=el('div',null,'tcl'),a=el('a',TF(n),'tn
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a||a.closest('.tcl')||!(INF||matchMedia('(hover:hover) and (pointer:fine)').matches))return;e.preventDefault();tcall()},true);
 const TM=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 let CH=null,MS=null,CUR=null;
-const POM=0;
-function chats(){if(CH)return CH;CH=!POM?[]:[{id:'ai',n:'Цифровой помощник',r:'на связи 24/7',m:[['in','Здравствуйте! Спросите меня о любой строке расчёта или скажите, с кем вас связать.',TM()]],u:0}];
+const POM=1,POMH=el('div',null,'pomh'),POMD=el('div');let POMX=null;POMH.attachShadow({mode:'open'}).append(POMD);
+function chats(){if(CH)return CH;CH=[];
  for(const n of PEOPLE[K.mg]?[K.mg,...Object.keys(PEOPLE).filter(x=>x!==K.mg)]:[])CH.push({id:PEOPLE[n][0],p:PEOPLE[n][0],n,r:'ваш менеджер',m:[],u:0});
  if(!PEOPLE[K.mg])CH.push({id:'mgr',ic:'user',n:K.mg,r:'ваш менеджер',m:[],u:0});
  for(const [k,r] of [[(WHN((K.tm||{}).i)||[])[0],'инженер проекта'],['20'],['21'],[(K.tm||{}).s?WHN(K.tm.s)[0]:K.st,'строитель']]){const p=k&&WHO(k);if(p)CH.push({id:'t'+p[0],p:'t'+p[0],n:p[1],r:r||p[2].toLowerCase(),m:[],u:0})}return CH}
@@ -115,11 +115,11 @@ function push(id,...m){const c=chats().find(x=>x.id===id);c.m.push(m);if(m[0]===
 function closeMs(){if(!MS)return;MS.remove();MS=null;CUR=null;badge()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMs()});
 function msgs(id,q){if(!MS){MS=el('div',null,'ms');MS.setAttribute('role','dialog');MS.setAttribute('aria-modal','true');MS.setAttribute('aria-label','Сообщения');MS.onclick=e=>{if(e.target===MS)closeMs()};root.append(MS)}
- CUR=id||(wide()?chats()[0].id:null);paint(q)}
+ CUR=id||(wide()?chats()[0].id:null);paint(q);if(EXI>=0)exP()}
 function paint(q){const old=MS.querySelector('textarea')?.value,C=chats(),c=C.find(x=>x.id===CUR);if(c)c.u=0;
  const X=()=>{const x=el('button',null,'zx2');x.append(svg('x',18,2.2));x.setAttribute('aria-label','Закрыть');x.onclick=closeMs;return x};
  const L=el('div',null,'ml');add(L,add(el('div',null,'mh'),el('b','Чат с командой'),wide()?null:X()));
- const li=el('div',null,'mli');for(const k of [...C].sort((a,b)=>(b.m.length&&b.id!=='ai'?1:0)-(a.m.length&&a.id!=='ai'?1:0))){const l=k.m.filter(m=>m[0]!=='sys').pop(),b=el('button',null,'mi'+(k===c?' on':''));add(b,ava(k),add(el('span',null,'mt'),el('b',k.n),el('small',l?(l[0]==='out'?'Вы: ':'')+l[1]:k.r)),add(el('span',null,'mx'),l?el('small',l[2]):null,k.u?el('i',k.u):null));b.onclick=()=>msgs(k.id);li.append(b)}
+ const li=el('div',null,'mli');if(POMX){const b=el('button',null,'mi pomi');add(b,add(el('span',null,'cav cia'),svg('sp',20,1.9)),add(el('span',null,'mt'),el('b','Цифровой помощник'),el('small','Ответит на вопрос о вашем бассейне')));b.onclick=()=>{closeMs();pomGo()};li.append(b)}for(const k of [...C].sort((a,b)=>(b.m.length&&b.id!=='ai'?1:0)-(a.m.length&&a.id!=='ai'?1:0))){const l=k.m.filter(m=>m[0]!=='sys').pop(),b=el('button',null,'mi'+(k===c?' on':''));add(b,ava(k),add(el('span',null,'mt'),el('b',k.n),el('small',l?(l[0]==='out'?'Вы: ':'')+l[1]:k.r)),add(el('span',null,'mx'),l?el('small',l[2]):null,k.u?el('i',k.u):null));b.onclick=()=>msgs(k.id);li.append(b)}
  add(L,li);
  const box=el('div',null,'mb2'+(c?' has':''));add(box,L);
  if(c){const R=el('div',null,'mr'),bk=el('button',null,'zx2 bk');bk.append(svg('back',18,2.2));bk.setAttribute('aria-label','К списку');bk.onclick=()=>msgs(null);
@@ -127,24 +127,14 @@ function paint(q){const old=MS.querySelector('textarea')?.value,C=chats(),c=C.fi
   const S=el('div',null,'mf');S.setAttribute('aria-live','polite');if(!c.m.length)S.append(el('div','Напишите, ответ придёт сюда же','sys'));
   for(const [k,t,tm,by] of c.m)S.append(k==='sys'?el('div',t,'sys'):k==='typ'?add(el('div',null,'bb bin typ'),el('i'),el('i'),el('i')):add(el('div',null,k==='in'?'bb bin':'bb out'),by?el('em',by):null,el('span',t),el('small',tm)));
   const ta=el('textarea');ta.rows=1;ta.placeholder=c.id==='ai'?'Спросите помощника':'Сообщение';ta.setAttribute('aria-label','Сообщение');ta.value=q!=null?q:old||'';const gr=()=>{ta.style.height='auto';ta.style.height=Math.min(142,Math.max(46,ta.scrollHeight))+'px'};ta.oninput=gr;
-  const snd=()=>{const v=ta.value.trim();if(!v)return;ta.value='';const id=c.id;push(id,'out',v,TM());setTimeout(()=>push(id,'sys','Доставлено. Ответ придёт сюда же'),700)};
+  const snd=()=>{const v=ta.value.trim();if(!v)return;ta.value='';if(c===chats()[0]&&PU.r==='o')return void pomSend(v,'').then(o=>o||push(c.id,'sys','Не отправилось, попробуйте ещё раз'));const id=c.id;push(id,'out',v,TM());setTimeout(()=>push(id,'sys','Доставлено. Ответ придёт сюда же'),700)};
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();snd()}};
-  const sb=el('button',null,'sb');sb.append(svg('up',20,2.2));sb.setAttribute('aria-label','Отправить');sb.onclick=snd;const mb=el('button',null,'sb mm2');mb.append(svg('mic',20,1.9));mb.setAttribute('aria-label','Сказать голосом');mb.onclick=()=>{closeMs();voice()};
+  const sb=el('button',null,'sb');sb.append(svg('up',20,2.2));sb.setAttribute('aria-label','Отправить');sb.onclick=snd;
   const tp=el('div',null,'tpc mq');if(c.id===PEOPLE[K.mg]?.[0]&&!c.m.length)for(const [a,t] of [['Всё подходит','Меня всё устраивает, давайте оформлять.'],['Хочу изменить состав','Хочу изменить состав: '],['Вопрос по цене','Вопрос по цене: '],['Нужен замер','Пригласите инженера на замер. Удобный день: '],['Сроки','Когда сможете поставить бассейн?']])tp.append(bt(a,()=>{ta.value=t;gr();ta.focus()},'bt'));
-  add(R,h,S,tp.childNodes.length?tp:null,add(el('div',null,'mn'),POM?mb:null,ta,sb));add(box,R);MS.replaceChildren(box);gr();S.scrollTop=S.scrollHeight;if(q)ta.focus()}
+  add(R,h,S,tp.childNodes.length?tp:null,add(el('div',null,'mn'),ta,sb));add(box,R);MS.replaceChildren(box);gr();S.scrollTop=S.scrollHeight;if(q)ta.focus()}
  else MS.replaceChildren(box)}
 I.chev='<path d="M9 6l6 6-6 6"/>';I.up='<path d="M12 19V5.500M6 11l6-6 6 6"/>';I.ok='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
-function write(q){const m=PEOPLE[K.mg];msgs(m?m[0]:chats()[0].id,q||'')}
-const SAY='Пусть инженер позвонит мне завтра в час на Макс. Хочу спросить про подогрев воды.';
-function voice(){const l=el('div',null,'tpc v'),W2=el('div',null,'vz');for(const t of ['Что входит в монтаж?','Чем отличаются эти два насоса?','Сколько ждать чашу?'])l.append(bt(t,()=>{bg.remove();msgs('ai',t)},'bt'));
- const mc=el('button',null,'mc');mc.append(svg('mic',34,1.8));mc.setAttribute('aria-label','Говорить');const cap=el('small','Нажмите и говорите','or c'),tx=el('p','Попросите о чём угодно. Например: «'+SAY+'»','vt');
- const bg=sheet('Спросите голосом',tx,mc,cap,l);
- mc.onclick=()=>{mc.disabled=true;mc.classList.add('rec');l.remove();cap.textContent='Слушаю…';tx.textContent='';tx.classList.add('on');const w=SAY.split(' ');let i=0;const t=setInterval(()=>{if(!bg.isConnected)return clearInterval(t);tx.textContent=w.slice(0,++i).join(' ');if(i>=w.length){clearInterval(t);cap.textContent='Передаю специалисту…';setTimeout(()=>{if(bg.isConnected){bg.remove();resume()}},900)}},170)}}
-function resume(){const [p,n,r]=TEAM[0],nm=K.cl.trim().split(' ')[0]||'Клиент';
- const c=chats().find(x=>x.id===p);if(!c.m.length){c.m.push(['sys','Помощник создал переписку'],['out','Прошу позвонить мне завтра в 13:00 в MAX. Вопрос: подогрев воды. Номер предложения '+K.n+'.',TM(),'Записал помощник с ваших слов']);chats()[0].m.push(['in','Вы попросили: звонок специалиста завтра в 13:00 в MAX, вопрос про подогрев воды. Сообщение уже у него: '+n+'.',TM()]);chats()[0].u++;badge();
-  setTimeout(()=>{const y=['typ'];c.m.push(y);if(MS)paint();setTimeout(()=>{c.m.splice(c.m.indexOf(y),1);push(p,'in','Добрый день, '+nm+'! Принято, позвоню завтра в 13:00 в MAX. Подготовлю расчёт по подогреву.',TM())},2200)},2600)}
- const row=(a,b)=>add(el('div',null,'rs'),el('small',a),el('b',b)),go=el('button','Открыть переписку','go');
- const bg=sheet('Вы попросили',add(el('div',null,'rw'),pc(p,'cav',''),add(el('span'),el('b',n),el('small',r))),row('Что сделать','Позвонить вам в MAX'),row('Когда','Завтра, 13:00'),row('Вопрос','Подогрев воды'),add(el('div',null,'rk'),svg('ok',20,2.4),el('span','Уже в работе. Сообщение у специалиста')),go);go.onclick=()=>{bg.remove();msgs(p)}}
+function write(q){const m=PEOPLE[K.mg];msgs(m?m[0]:chats().find(x=>x.id!=='ai').id,q||'')}
 const OFP={s1:['s1','s1b','s1c'],s2:['s2','s2b','s2c']};
 function roll(k,nm){
  const P=OFP[k]||[k],n=P.length,bx=el('div',null,'rl'),tr=el('div',null,'rt');for(const p of P)tr.append(tapw(pc(p,'',nm),A+p+'.webp',nm));if(n>1){const l=pc(P[0],'',nm);l.setAttribute('aria-hidden','true');tr.append(l)}
@@ -197,7 +187,7 @@ addEventListener('scroll',()=>{const L=[...root.querySelectorAll('.nv button')];
 let KB=null;
 function closeKb(){if(!KB)return;KB.remove();KB=null;document.documentElement.style.overflow=''}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&KB&&!root.querySelector('.ask,.zf'))closeKb()});
-const LK=0;
+const LK=1;
 const kbt=()=>{if(!LK)return null;const b=el('button',null,'kbb');b.append(svg('user',19,1.9));b.append(el('span',wide()?'Личный кабинет':'Кабинет'));b.setAttribute('aria-label','Личный кабинет');b.onclick=kab;return b};
 const kface=(p,n)=>pc(p,'kfc',n||'');
 const KP=()=>[...Object.entries(PEOPLE).map(([n,v])=>[v[0],n,v[1].split(',')[0]]),...TEAM.map(([p,n,r])=>[p,n,r])];
@@ -224,7 +214,7 @@ function klogin(){const w=el('section',null,'kln');w.id='kvhod';
  const three=()=>{w.classList.add('kin');w.replaceChildren(add(el('div',null,'kwe'),svg('ok',26,2.8)),el('h3','Вы в кабинете'),el('p','Эти документы уже готовы для вас. Остальные появятся здесь сами.'),
    add(el('div',null,'kds'),kdoc('Коммерческое предложение',KDT(),'kon',closeKb),kdoc('Договор','появится, когда вы всё утвердите'),kdoc('Чертёж для вашего участка','появится после замера')),bt('Написать команде',()=>{closeKb();msgs()},'go'));w.scrollIntoView({behavior:'smooth',block:'center'})};
  one();return w}
-const KAPI=()=>({el,add,svg,I,bt,sheet,kac,kbl,man,DEP,WHO,K,BLD:STROY?BLD:[],bsum,rub,pl,nq,SEC,SI,ph,zoom,zoomable,pc,msgs,logo,wide,ENG,nice,close:closeKb});
+const KAPI=()=>({el,add,svg,I,bt,sheet,kac,kbl,man,DEP,WHO,WHN,K,BLD:STROY?BLD:[],bsum,rub,pl,nq,SEC,SI,ph,zoom,zoomable,pc,msgs,logo,wide,ENG,nice,close:closeKb});
 function kabNew(){closeKb();const o=window.FRKAB(KAPI());document.documentElement.style.overflow='hidden';root.append(o);KB=o}
 function kab(){if(window.FRKAB)return kabNew();closeKb();const o=el('div',null,'kab '+(wide()?'kw':'km')),x=el('button',null,'zx2'),q=bt('Войти',()=>o.querySelector('#kvhod').scrollIntoView({behavior:'smooth',block:'center'}),'');x.append(svg('x',18,2.2));x.setAttribute('aria-label','Закрыть');x.onclick=closeKb;
  const hero=add(el('div',null,'khe'),pc('p2','khb',''),add(el('div',null,'kht'),el('small','Личный кабинет'),el('h2','Вот как пойдёт работа над вашим бассейном'),el('p','Посмотрите кабинет изнутри: каждый этап, фото с участка, переписка и все, кто участвует в проекте.')));
@@ -240,14 +230,7 @@ function kab(){if(window.FRKAB)return kabNew();closeKb();const o=el('div',null,'
  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('kvi');io.unobserve(e.target)}},{root:o,threshold:.12});for(const z of o.querySelectorAll('.kss,.kln'))io.observe(z)}
 function zoom(src,nm,sub){const bg=el('button',null,'zf'),i=el('img');i.src=src;i.alt=nm;const f=add(el('span',null,'zc'),i,el('b',nm),el('small',sub));bg.append(f);bg.setAttribute('aria-label','Закрыть фото');const off=()=>{bg.remove();removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')off()};bg.onclick=off;addEventListener('keydown',k);root.append(bg);bg.focus({preventScroll:true})}
 let CO=false;I.dn='<path d="M6 9.500l6 6 6-6"/>';
-const CAN=[['star','В курсе всех договорённостей','С менеджером и с инженерами. Повторять ничего не нужно'],
-['chat','Передаст сообщение любому сотруднику','«Пусть инженер позвонит мне завтра в час на Макс». С вами свяжутся так, как вы скажете'],
-['pen','Пришлёт резюме разговора','«Вы просили: звонок инженера завтра в 13:00 на Макс. Уже в работе»'],
-['eye','Объяснит каждую строку расчёта','Что это, зачем нужно и можно ли обойтись без него'],
-['perc','Подберёт замену','Сравнит насосы, фильтры, подогрев и покажет разницу в цене'],
-['bowl','Посчитает «а что если»','Другой цвет, противоток, павильон: сразу скажет, сколько это стоит'],
-['tool','Подготовит к монтажу','Что сделать на участке, какие сроки и кто за что отвечает'],
-['drop','Поможет после запуска','Вода, химия, зимовка, гарантия. В любое время']];
+
 const SOLO={};
 const ONE=n=>{const p=DEP.flatMap(d=>d[2]).find(p=>p[1]===n);return SOLO[n]||(p&&p[0]?['t'+p[0],'менеджер','z'+p[0]]:['','менеджер',''])};
 function hello(first){const d=el('div',null,'hl'),hi=first?'Здравствуйте, '+first+'!':'Здравствуйте!',tx='Это ваш расчёт. Нажмите на раздел, чтобы посмотреть, что в него входит.';
@@ -255,12 +238,7 @@ function hello(first){const d=el('div',null,'hl'),hi=first?'Здравствуй
   for(const n of L){const m=PEOPLE[n]||ONE(n),b=el(m[0]?'button':'div',null,'mb');add(b,m[0]?pc(m[0],'pf',''):add(el('span',null,'pf pf0'),svg('man',38,1.6)),add(el('span'),el('b',n),el('small',m[1])));if(m[0]){b.setAttribute('aria-label','Увеличить фото, '+n);b.onclick=()=>zoom(A+m[2]+'.webp',n,m[1])}g.append(b)}
   add(d,add(el('h3',null,'hh'),el('span',hi+' '),el('span',two?'Мы ваши менеджеры':'Я ваш менеджер')),g,el('p',tx,'np'))}
  else add(d,el('h3',hi,'hh'),el('p',tx,'np'));
- const h=el('div',null,'ai'),o=el('button',null,'am');o.append(svg('mic',30,1.9));o.setAttribute('aria-label','Спросить голосом');o.onclick=voice;
- const u=el('ul',null,'can');u.id='can';for(const [ic,t,q] of CAN)u.append(add(el('li'),add(el('span',null,'ci'),svg(ic,20,1.8)),add(el('span'),el('b',t),el('span',q))));
- const w=add(el('div',null,'cw'),add(el('div'),u)),tg=el('button',null,'tg');add(tg,el('span','Что умеет помощник'),svg('dn',18,2.2));tg.setAttribute('aria-controls','can');
- const set=()=>{h.classList.toggle('op',CO);tg.setAttribute('aria-expanded',CO);tg.firstChild.textContent=CO?'Свернуть':'Что умеет помощник';w.inert=!CO};tg.onclick=()=>{CO=!CO;set()};set();
- add(h,o,add(el('span',null,'at'),el('small','Цифровой помощник'),add(el('b','Любой ответ на любой вопрос '),el('i','24/7')),el('span','Знает всё об этом коммерческом предложении','as')),w,tg);
- const f=document.createDocumentFragment();f.append(d);if(POM)f.append(h);return f}
+ const f=document.createDocumentFragment();f.append(d);f.append(POMH);return f}
 const STROY=0;
 const BLD=[["tool", "Работы", "Котлован, установка, отделка края", 375000, ["Разметка положения чаши", "Котлован экскаватором и доработка вручную", "Защита от вымывания песка", "Дренаж вокруг чаши", "Дренажный колодец с вводом дренажа", "Маяки и основание из щебня", "Установка и выравнивание чаши", "Приямки под закладные детали", "Обратная засыпка песком с послойной проливкой", "Бандажный пояс", "Укладка и затирка бордюрного камня"]], ["sand", "Материалы", "18 позиций с доставкой", 265795, [["Геотекстиль, 130 м²", 7800], ["Песок мытый крупный, 30 м³", 54000], ["Щебень гравийный 5–20, 9 м³", 37800], ["Пиломатериалы, 0,55 м³", 10450], ["Труба дренажная 110 мм, 28 м", 3920], ["Колодец дренажный с крышкой, 1 шт", 12500], ["Кирпич полнотелый М150, 800 шт", 23200], ["Арматура 12 мм, 155 м", 11625], ["Арматура 6 мм, 120 м", 3360], ["Цемент М500, 22 меш.", 10780], ["Труба гофрированная 110 мм, 18 м", 3960], ["Клей плиточный Mapei, 3 шт", 5100], ["Затирка Mapei, 2 шт", 2900], ["Герметик Ceresit, 13 шт", 18200], ["Грунтовка, 1 шт", 2500], ["Битумная мастика, 2 шт", 5200], ["Расходные материалы", 24500], ["Доставка материалов и инструмента", 28000]]], ["truck", "Техника", "Автокран 28–32 тонны", 30000, ["Разгрузка чаши с машины", "Установка чаши в котлован"]]];
 const bsum=()=>hasB()?BLD.reduce((a,x)=>a+x[3],0):0;
@@ -415,7 +393,7 @@ function draw(){
  const mn=el('div',null,'man');if(K.mg)add(mn,add(el('span',null,'ti'),svg('man',24,1.7)),add(el('span',K.mg),el('small','Ваш менеджер')));
  const ft=add(el('div',null,'foot'),footer(),el('div','ООО «Франмэр-Пулс»'));
  if(w){L.append(...more(b));m.append(add(el('div',null,'wd'),L,add(el('div',null,'sd'),as)));m.append(ft)}else add(L,as,...more(b),ft);
- const f=el('div',null,'ft');if(!w){const bn=el('div',null,'bn'),z=el('span');add(z,el('small','Стоимость'),el('b',rub(K.sum)));const vb=el('button',null,'vb');vb.append(svg('mic',21,1.9));vb.setAttribute('aria-label','Спросить голосом');vb.onclick=voice;const tb=el('a',null,'vb');tb.href='tel:'+(MOB[K.mg]||OFTEL);tb.append(svg('tel',20,1.9));tb.setAttribute('aria-label','Позвонить');const wb=el('button',null,'vb wr');wb.append(svg('chat',21,1.9));wb.setAttribute('aria-label','Написать');wb.onclick=()=>write('');wput(wb);add(bn,z,POM?vb:null,wb,tb);f.append(bn)}
+ const f=el('div',null,'ft');if(!w){const bn=el('div',null,'bn'),z=el('span');add(z,el('small','Стоимость'),el('b',rub(K.sum)));const vb=el('button',null,'vb');vb.className+=' pomb';vb.append(svg('sp',21,1.9));vb.setAttribute('aria-label','Спросить помощника');vb.onclick=pomGo;const tb=el('a',null,'vb');tb.href='tel:'+(MOB[K.mg]||OFTEL);tb.append(svg('tel',20,1.9));tb.setAttribute('aria-label','Позвонить');const wb=el('button',null,'vb wr');wb.append(svg('chat',21,1.9));wb.setAttribute('aria-label','Написать');wb.onclick=()=>write('');wput(wb);add(bn,z,POM?vb:null,wb,tb);f.append(bn)}
  root.replaceChildren(head(),add(el('div',null,'doc'),m),f);if(KB)root.append(KB);if(MS)root.append(MS);for(const x of [...root.querySelectorAll('.nv button')])if(!document.getElementById(x.dataset.to))x.remove();badge();qsec();scrollTo(0,y);clearTimeout(EG);EG=setTimeout(()=>{for(const i of root.querySelectorAll('img[loading=lazy]'))i.loading='eager'},1200) /* чтобы в PDF попали фото и из закрытых разделов */
 }
 let W=wide(),EG=0;addEventListener('resize',()=>{if(K&&W!==wide()){W=wide();draw()}});
@@ -464,11 +442,19 @@ async function pdfGo(){if(PB)return;PB=1;const lab=t=>{const x=root.querySelecto
  if(IOS&&canSh(f)){if(!await pdfSh(f))pdfSay(f,'Файл PDF готов','Нажмите кнопку и выберите «Сохранить в Файлы» или отправьте кому нужно.');return}
  pdfDn(f);pdfSay(f,'Файл PDF готов',PHN?'Он появится в загрузках телефона.':'Он в папке «Загрузки» на вашем компьютере.')}
 const pdfPre=x=>{if(!('IntersectionObserver'in window))return;const o=new IntersectionObserver(L=>{if(L.some(i=>i.isIntersecting)){o.disconnect();setTimeout(()=>x.isConnected&&pdfMk().catch(()=>{}),900)}},{rootMargin:'400px'});o.observe(x)};
+I.sp='<path d="M12 3.500l1.900 5.100 5.100 1.900-5.100 1.900L12 17.500l-1.900-5.100L5 10.500l5.100-1.900z"/><path d="M18.500 16v4M16.500 18h4"/>';
+let EXT=0,EXI=-1;
+async function exM(b){try{const r=await FR('/rectr?kp=msg'+(b?'':'&s=c&n='+K.n),{method:b?'POST':'GET',headers:{'X-Code':PU.c,...(b?{'Content-Type':'text/plain'}:{})},body:b?JSON.stringify({s:'c',n:K.n,...b}):undefined,cache:'no-store'});return await r.json()}catch(e){return{ok:false}}}
+function exG(j){const M=j.m||[];if(!M.length)return;const c=chats()[0],z=M[M.length-1],op=MS&&CUR===c.id,u=M.filter(m=>m.w==='m'&&m.i>(j.rc||0)).length;c.m=M.map(m=>[m.w==='c'?'out':'in',m.x,new Date(m.t*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),(m.w==='c'?m.q:m.by)||'']);c.u=op?0:u;if(op&&u)exM({read:z.i});if(EXI!==z.i){EXI=z.i;if(MS)paint()}badge();clearTimeout(EXT);EXT=setTimeout(exP,op?4000:15000)}
+async function exP(){if(PU.r!=='o')return;const j=await exM();if(j.ok)exG(j);else if(EXI>=0)EXT=setTimeout(exP,30000)}
+async function pomSend(x,q){const j=await exM({x,q,u:Date.now().toString(36)+Math.random().toString(36).slice(2,8)});if(!j.ok)return false;exG(j);return true}
+async function pomUp(){exP();if(!window.FRPOM)return;try{POMX=await FRPOM.mount(POMD,{n:K.n,code:PU.c},{fetch:FR,menedzher:K.mg,otpravit:pomSend,perepiska:()=>write('')})}catch(e){}document.documentElement.classList.toggle('pom',!!POMX);if(MS)paint()}
+const pomGo=()=>POMX&&POMX.open();
 let FB=0,FL=Date.now();const FS=k=>JSON.stringify([k.cl,k.fn,k.mg,k.of,k.sum,k.R,+k.dt]),FP=k=>JSON.stringify([k.tm,k.st]),FK=e=>e.textContent+'|'+(e.querySelector('img')?.getAttribute('src')||'');
 function reteam(){const o=root.querySelector('.tmv'),n=o&&team(K.R.find(r=>r.bowl)).find(e=>e.matches('.tmv'));if(!n)return;const a=[...o.children],b=[...n.children];if(a.length!==b.length)return o.replaceWith(n);a.forEach((e,i)=>{if(FK(e)!==FK(b[i]))e.replaceWith(b[i])});if(CH&&!CH.some(c=>c.m.length)){CH=null;root.querySelector('header.tp')?.replaceWith(head());badge()}}
 async function fresh(){if(!K||FB||document.hidden||Date.now()-FL<20000)return;FB=1;FL=Date.now();
  try{const k=await data(1),c=FS(K)!==FS(k),p=FP(K)!==FP(k),f=document.activeElement;
-  if(!c||root.querySelector('[role=dialog],.ntf')||f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)){if(p){K.tm=k.tm;K.st=k.st;reteam()}}else if(!document.hidden){K=k;PF=null;if(CH&&!CH.some(c=>c.m.length))CH=null;draw()}}catch(e){}finally{FB=0}}
+  if(!c||POMD.getRootNode().querySelector('.fpw')||root.querySelector('[role=dialog],.ntf')||f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)){if(p){K.tm=k.tm;K.st=k.st;reteam()}}else if(!document.hidden){K=k;PF=null;if(CH&&!CH.some(c=>c.m.length))CH=null;draw()}}catch(e){}finally{FB=0}}
 setInterval(fresh,60000);document.addEventListener('visibilitychange',fresh);addEventListener('pageshow',e=>{if(e.persisted)fresh()});
-wait('Открываю предложение…');data().then(k=>{K=k;seen();document.title='Коммерческое предложение № '+k.n+' · Franmer';draw();if(Q.get('print')==='1')setTimeout(()=>print(),2500)}).catch(e=>wait(typeof e==='string'?e:'Не удалось открыть КП: '+(e&&e.message||e)+'.',1));
+wait('Открываю предложение…');data().then(k=>{K=k;seen();setTimeout(pomUp);document.title='Коммерческое предложение № '+k.n+' · Franmer';draw();if(Q.get('print')==='1')setTimeout(()=>print(),2500)}).catch(e=>wait(typeof e==='string'?e:'Не удалось открыть КП: '+(e&&e.message||e)+'.',1));
 })();

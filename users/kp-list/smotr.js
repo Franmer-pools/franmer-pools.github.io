@@ -1,4 +1,4 @@
-/* FRANMER: клиент смотрит КП. Сверху плашка со звуком «Мария Иванова смотрит КП № 24070», нажатие открывает это КП.
+/* FRANMER: клиент смотрит КП. Сверху плашка со звуком «Мария Иванова смотрит КП № 24070», нажатие открывает повтор просмотра, а если записи нет, само КП.
    Настоящий кабинет менеджера (строка в users/mgr.html): только КП этого менеджера, проверяет сервер по коду входа. Имитации /officeR и /officeSh: все КП офиса, по коду владельца */
 (function(){'use strict';
 if(window.frKpv||window.frOv||window.top!==window)return;window.frKpv=1;
@@ -27,9 +27,9 @@ let R=[],TM=0,KEY='',S={},RUNG={},SIG='';
 const load=()=>{const c=code();let h=0;for(const x of c)h=(h*31+x.charCodeAt(0))|0;const k='fr-kpv-'+iso+(h>>>0).toString(36);if(k===KEY)return;KEY=k;R=[];RUNG={};try{S=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){S={}}};
 const mark=L=>{for(const r of L)S[r.n]=Math.max(S[r.n]||0,r.s);const o=Date.now()/1000-172800;for(const k in S)if(S[k]<o)delete S[k];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}draw()};
 const nm=r=>r.cl||'Клиент',when=r=>r.on?'с '+hm(r.s):day(r.s)+(r.e-r.s<60?'в '+hm(r.s):'с '+hm(r.s)+' до '+hm(r.e));
-const go=(r,many)=>{const a=el('a','r'),t=el('span','t'),s=el('small');a.href='/users/kp/?n='+encodeURIComponent(r.n);a.target='_blank';a.rel='noopener';a.dataset.n=r.n;
+const go=(r,many)=>{const a=el('a','r'),t=el('span','t'),s=el('small');a.href=(r.z?'/users/kp-list/povtor.html?n=':'/users/kp/?n=')+encodeURIComponent(r.n)+(r.z&&iso?'&of='+iso:'');a.target='_blank';a.rel='noopener';a.dataset.n=r.n;
  add(t,el('b',null,r.on?nm(r)+' смотрит КП № '+r.n:nm(r)+': КП № '+r.n),add(s,r.on?el('span','on','Сейчас на странице, '):'Смотрели ',when(r)));add(a,many?null:add(el('span','ic i'),ic(EY,22)),t,many?ic(GO,18):null);a.onclick=()=>setTimeout(()=>mark([r]));return a};
-function draw(){const L=R.filter(r=>r.s>(S[r.n]||0)),sig=JSON.stringify(L.map(r=>[r.n,r.s,r.on,r.on?0:r.e]));const g=D.getElementById('frKpMsg')?.shadowRoot?.querySelector('.top'),dy=g?g.getBoundingClientRect().height:0;box.style.top=dy>8?'calc('+Math.round(dy+18)+'px + env(safe-area-inset-top))':'';
+function draw(){const L=R.filter(r=>r.s>(S[r.n]||0)),sig=JSON.stringify(L.map(r=>[r.n,r.s,r.z,r.on,r.on?0:r.e]));const g=D.getElementById('frKpMsg')?.shadowRoot?.querySelector('.top'),dy=g?g.getBoundingClientRect().height:0;box.style.top=dy>8?'calc('+Math.round(dy+18)+'px + env(safe-area-inset-top))':'';
  if(sig===SIG)return;SIG=sig;if(!L.length){box.hidden=true;box.replaceChildren();WAIT=0;return}
  const was=!box.hidden,sc=box.querySelector('.l')?.scrollTop||0,x=el('button','x');x.append(ic(X,18));x.setAttribute('aria-label','Убрать плашку');x.onclick=()=>mark(L);
  if(L.length===1)box.replaceChildren(go(L[0]),x);else{const on=L.filter(r=>r.on).length,l=el('div','l');for(const r of L)l.append(go(r,1));box.replaceChildren(el('div','h',on?'Клиенты смотрят КП: '+on+(on<L.length?', раньше: '+(L.length-on):''):'Клиенты смотрели КП: '+L.length),l,x);l.scrollTop=sc}
@@ -37,5 +37,6 @@ function draw(){const L=R.filter(r=>r.s>(S[r.n]||0)),sig=JSON.stringify(L.map(r=
 /* один звук на всё новое разом, а не по звуку на каждое КП */
 async function poll(){clearTimeout(TM);load();const j=await api();load();if(j.ok&&Array.isArray(j.rows)){const m={};for(const r of j.rows)if(!m[r.n]||m[r.n].s<r.s)m[r.n]=r;R=Object.values(m).sort((a,b)=>b.on-a.on||b.s-a.s);let nw=0;for(const r of R){if(r.s>(S[r.n]||0)&&RUNG[r.n]!==r.s)nw=1;RUNG[r.n]=r.s}draw();if(nw)dzin()}else if(!code()){R=[];draw()}TM=setTimeout(poll,j.ok?10000:30000)}
 addEventListener('storage',e=>{if(e.key&&e.key===KEY){try{S=JSON.parse(e.newValue||'{}')}catch(x){}draw()}});
+addEventListener('fr-plashki',draw);   /* розовая плашка сообщений появилась, выросла или ушла: сразу подвинуться */
 const st=()=>{if(!D.body||D.readyState==='loading')return setTimeout(st,200);poll()};st();D.addEventListener('visibilitychange',()=>{if(!D.hidden)poll()});
 })();
